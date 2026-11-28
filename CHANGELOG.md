@@ -19,6 +19,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   document's theme fonts.
 - Excel cell borders show their weight and pattern.
 - PowerPoint placeholders take their position, size and font from their slide layout.
+- While editing, text boxes show a dashed outline; on a slide, the one being typed in is
+  outlined solid and an empty one says "Add text".
 
 ## 4.25.0
 
