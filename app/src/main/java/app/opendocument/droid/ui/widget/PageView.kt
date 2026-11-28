@@ -535,7 +535,10 @@ constructor(context: Context, attributeSet: AttributeSet?) :
                     editingKind == EditingKind.ANNOTATION ->
                         if (isEditing) "void 0"
                         else "window.odr && odr.annotation && odr.annotation.setTool(null)"
-                    isEditing -> "window.odr && odr.editing && odr.editing.enable()"
+                    isEditing ->
+                        "window.odr && odr.editing && (odr.editing.setFramePrompt(" +
+                            JSONObject.quote(context.getString(R.string.edit_frame_prompt)) +
+                            "), odr.editing.enable())"
                     else -> "window.odr && odr.editing && odr.editing.disable()"
                 } +
                 ")",
