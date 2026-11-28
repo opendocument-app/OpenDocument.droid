@@ -2,6 +2,9 @@ package app.opendocument.droid.ui
 
 import android.app.Activity
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.R
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
@@ -87,12 +90,10 @@ object SnackbarHelper {
         activity.runOnUiThread {
             val duration = if (isIndefinite) Snackbar.LENGTH_INDEFINITE else 20000
 
-            val snackbar =
-                Snackbar.make(
-                    activity.findViewById<View>(android.R.id.content),
-                    message,
-                    duration,
-                )
+            val content = activity.findViewById<View>(android.R.id.content)
+            val snackbar = Snackbar.make(content, message, duration)
+
+            liftAboveBottomBars(snackbar, content)
 
             // material stops at two lines, which toast_error_save_failed already fills in
             // english and overflows once translated
@@ -137,5 +138,21 @@ object SnackbarHelper {
 
             snackbar.show()
         }
+    }
+
+    /**
+     * MainActivity consumes the insets at the decor and leaves the content's bottom unpadded, so
+     * Material never sees the navigation bar or the keyboard. Its own gesture inset tops up only
+     * what this margin lacks.
+     */
+    private fun liftAboveBottomBars(snackbar: Snackbar, content: View) {
+        val insets = ViewCompat.getRootWindowInsets(content) ?: return
+        val bottom =
+            insets
+                .getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+                .bottom
+        val params = snackbar.view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        params.bottomMargin += bottom
+        snackbar.view.layoutParams = params
     }
 }
