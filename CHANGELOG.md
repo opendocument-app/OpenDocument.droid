@@ -21,6 +21,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - PowerPoint placeholders take their position, size and font from their slide layout.
 - While editing, text boxes show a dashed outline; on a slide, the one being typed in is
   outlined solid and an empty one says "Add text".
+- Messages at the bottom of the screen stay clear of the navigation bar and the keyboard.
+- The "Printing…" message shows once instead of sliding in again every second.
 
 ## 4.25.0
 
