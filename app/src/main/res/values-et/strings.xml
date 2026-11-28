@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Lisa veerud paremale</string>
     <string name="tool_delete_columns">Kustuta veerud</string>
     <string name="edit_refused_sheet_cut">Sellest töölehest kuvatakse ainult osa, seega ei saa seda siin muuta.</string>
+    <string name="edit_frame_prompt">Lisa tekst</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d valemiga lahter näitab tulemust, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse see võimaluse korral uuesti.</item>
         <item quantity="other">%d valemiga lahtrit näitavad tulemusi, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse need võimaluse korral uuesti.</item>

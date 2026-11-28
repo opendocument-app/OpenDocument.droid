@@ -1,0 +1,7 @@
+Older Word documents keep their page size, margins and paragraph layout, and Excel cell borders show their thickness and style.
+
+Spreadsheets go on past their last cell, and you can edit the empty cells there.
+
+Colour pickers offer more colours, plus your recent ones and those in the document.
+
+Recent documents show an icon for their file type.

@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Ionsáigh colúin ar dheis</string>
     <string name="tool_delete_columns">Scrios colúin</string>
     <string name="edit_refused_sheet_cut">Níl ach cuid den bhileog seo á taispeáint, mar sin ní féidir í a chur in eagar anseo.</string>
+    <string name="edit_frame_prompt">Cuir téacs leis</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">Taispeánann %d chill foirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir.</item>
         <item quantity="two">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>

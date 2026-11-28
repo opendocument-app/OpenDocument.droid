@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Inserisci colonne a destra</string>
     <string name="tool_delete_columns">Elimina colonne</string>
     <string name="edit_refused_sheet_cut">Viene mostrata solo una parte di questo foglio, quindi non può essere modificato qui.</string>
+    <string name="edit_frame_prompt">Aggiungi testo</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d cella con formula mostra un risultato che la tua modifica ha reso obsoleto. Al salvataggio viene ricalcolato dove possibile.</item>
         <item quantity="many">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile.</item>

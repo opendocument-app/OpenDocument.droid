@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Vložit sloupce vpravo</string>
     <string name="tool_delete_columns">Odstranit sloupce</string>
     <string name="edit_refused_sheet_cut">Zobrazuje se jen část tohoto listu, a proto ho zde nelze upravit.</string>
+    <string name="edit_frame_prompt">Přidejte text</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítá.</item>
         <item quantity="few">%d buňky se vzorcem ukazují výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>

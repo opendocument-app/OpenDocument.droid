@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">右に列を挿入</string>
     <string name="tool_delete_columns">列を削除</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
+    <string name="edit_frame_prompt">テキストを追加</string>
     <plurals name="edit_cells_stale">
         <item quantity="other">%d 個の数式セルに、編集によって古くなった結果が表示されています。保存すると、可能な範囲で再計算されます。</item>
     </plurals>

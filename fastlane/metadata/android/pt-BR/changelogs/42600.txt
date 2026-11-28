@@ -1,0 +1,7 @@
+Documentos antigos do Word mantêm o tamanho da página, as margens e o layout dos parágrafos, e as bordas das células do Excel mostram sua espessura e estilo.
+
+As planilhas continuam depois da última célula, e você pode editar as células vazias ali.
+
+Os seletores de cor oferecem mais cores, além das suas cores recentes e das usadas no documento.
+
+Os documentos recentes mostram um ícone do tipo de arquivo.

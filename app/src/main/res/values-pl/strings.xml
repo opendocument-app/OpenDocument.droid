@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Wstaw kolumny z prawej</string>
     <string name="tool_delete_columns">Usuń kolumny</string>
     <string name="edit_refused_sheet_cut">Wyświetlana jest tylko część tego arkusza, więc nie można go tu edytować.</string>
+    <string name="edit_frame_prompt">Dodaj tekst</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d komórka z formułą pokazuje wynik, który Twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe.</item>
         <item quantity="few">%d komórki z formułą pokazują wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>

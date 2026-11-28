@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Insertar columnas a la derecha</string>
     <string name="tool_delete_columns">Eliminar columnas</string>
     <string name="edit_refused_sheet_cut">Solo se muestra una parte de esta hoja, por lo que no se puede editar aquí.</string>
+    <string name="edit_frame_prompt">Añadir texto</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d celda con fórmula muestra un resultado que su edición dejó desactualizado. Al guardar, se vuelve a calcular donde sea posible.</item>
         <item quantity="many">%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde sea posible.</item>

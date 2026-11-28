@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Sağa sütun ekle</string>
     <string name="tool_delete_columns">Sütunları sil</string>
     <string name="edit_refused_sheet_cut">Bu çalışma sayfasının yalnızca bir kısmı gösteriliyor, bu yüzden burada düzenlenemez.</string>
+    <string name="edit_frame_prompt">Metin ekle</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetme, mümkün olan yerlerde onu yeniden hesaplar.</item>
         <item quantity="other">%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetme, mümkün olan yerlerde bunları yeniden hesaplar.</item>

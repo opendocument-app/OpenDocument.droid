@@ -1,0 +1,7 @@
+Vanemates Wordi dokumentides säilivad lehekülje suurus, veerised ja lõikude paigutus ning Exceli lahtriääristel on näha nende paksus ja stiil.
+
+Arvutustabelid jätkuvad ka pärast viimast lahtrit ning sealseid tühje lahtreid saab muuta.
+
+Värvivalijates on rohkem värve ning lisaks hiljuti kasutatud ja dokumendis leiduvad värvid.
+
+Hiljutiste dokumentide juures on nüüd nende failitüübi ikoon.

@@ -1,0 +1,7 @@
+Eski Word belgeleri sayfa boyutunu, kenar boşluklarını ve paragraf düzenini koruyor; Excel hücre kenarlıkları da kalınlıkları ve stilleriyle görünüyor.
+
+Hesap tabloları son hücreden sonra da devam ediyor ve oradaki boş hücreleri düzenleyebilirsiniz.
+
+Renk seçiciler artık daha fazla renk, son kullandığınız renkleri ve belgedeki renkleri sunuyor.
+
+Son belgeler artık dosya türlerini gösteren bir simgeyle görünüyor.

@@ -1,0 +1,7 @@
+I vecchi documenti Word mantengono dimensioni della pagina, margini e impaginazione dei paragrafi, e i bordi delle celle di Excel mostrano spessore e stile.
+
+I fogli di calcolo proseguono oltre l'ultima cella e puoi modificare anche le celle vuote che seguono.
+
+I selettori di colore offrono più colori, oltre a quelli usati di recente e a quelli presenti nel documento.
+
+I documenti recenti mostrano un'icona in base al tipo di file.

@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Indsæt kolonner til højre</string>
     <string name="tool_delete_columns">Slet kolonner</string>
     <string name="edit_refused_sheet_cut">Kun en del af arket vises, så det kan ikke redigeres her.</string>
+    <string name="edit_frame_prompt">Tilføj tekst</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d formelcelle viser et resultat, som din ændring har gjort forældet. Når du gemmer, beregnes det igen, hvor det er muligt.</item>
         <item quantity="other">%d formelceller viser resultater, som din ændring har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt.</item>
