@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">在右侧插入列</string>
     <string name="tool_delete_columns">删除列</string>
     <string name="edit_refused_sheet_cut">此工作表仅显示了一部分，因此无法在此编辑。</string>
+    <string name="edit_frame_prompt">添加文本</string>
     <plurals name="edit_cells_stale">
         <item quantity="other">%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。</item>
     </plurals>

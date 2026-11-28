@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">오른쪽에 열 삽입</string>
     <string name="tool_delete_columns">열 삭제</string>
     <string name="edit_refused_sheet_cut">이 시트는 일부만 표시되어 있어 여기서 편집할 수 없습니다.</string>
+    <string name="edit_frame_prompt">텍스트 추가</string>
     <plurals name="edit_cells_stale">
         <item quantity="other">수식 셀 %d개에 편집으로 인해 오래된 결과가 표시됩니다. 저장하면 가능한 경우 다시 계산됩니다.</item>
     </plurals>

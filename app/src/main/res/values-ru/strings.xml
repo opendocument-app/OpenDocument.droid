@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Вставить столбцы справа</string>
     <string name="tool_delete_columns">Удалить столбцы</string>
     <string name="edit_refused_sheet_cut">Показана только часть листа, поэтому здесь его нельзя редактировать.</string>
+    <string name="edit_frame_prompt">Добавьте текст</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d ячейка с формулой показывает результат, который устарел после вашего изменения. При сохранении он по возможности пересчитывается.</item>
         <item quantity="few">%d ячейки с формулами показывают результаты, которые устарели после вашего изменения. При сохранении они по возможности пересчитываются.</item>

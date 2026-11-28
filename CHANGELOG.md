@@ -7,7 +7,7 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
-## Unreleased
+## 4.26.0
 
 - Recent documents show an icon for their file type.
 - Text, highlight and cell colours offer a palette of 40 colours, plus the colours used

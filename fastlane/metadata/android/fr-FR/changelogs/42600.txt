@@ -1,0 +1,7 @@
+Les anciens documents Word conservent leur taille de page, leurs marges et la disposition des paragraphes ; les bordures de cellules Excel affichent leur épaisseur et leur style.
+
+Les feuilles de calcul se prolongent au-delà de leur dernière cellule, et vous pouvez y modifier les cellules vides.
+
+Les sélecteurs de couleur proposent plus de couleurs, ainsi que vos couleurs récentes et celles du document.
+
+Les documents récents affichent une icône selon leur type de fichier.

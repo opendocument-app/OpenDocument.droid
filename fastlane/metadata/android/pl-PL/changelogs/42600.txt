@@ -1,0 +1,7 @@
+Starsze dokumenty Word zachowują rozmiar strony, marginesy i układ akapitów, a w plikach Excela widać grubość i styl obramowań komórek.
+
+Arkusze kalkulacyjne nie kończą się na ostatniej komórce, a puste komórki za nią można edytować.
+
+Przy wyborze koloru dostępnych jest więcej kolorów, a także ostatnio użyte i te z dokumentu.
+
+Ostatnio otwierane dokumenty mają ikonę swojego typu pliku.

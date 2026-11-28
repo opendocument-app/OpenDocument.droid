@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Infoga kolumner till höger</string>
     <string name="tool_delete_columns">Ta bort kolumner</string>
     <string name="edit_refused_sheet_cut">Bara en del av bladet visas, så det kan inte redigeras här.</string>
+    <string name="edit_frame_prompt">Lägg till text</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d formelcell visar ett resultat som din ändring har gjort inaktuellt. När du sparar beräknas det om där det går.</item>
         <item quantity="other">%d formelceller visar resultat som din ändring har gjort inaktuella. När du sparar beräknas de om där det går.</item>

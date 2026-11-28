@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Inserir colunas à direita</string>
     <string name="tool_delete_columns">Excluir colunas</string>
     <string name="edit_refused_sheet_cut">Apenas parte desta planilha é exibida, então ela não pode ser editada aqui.</string>
+    <string name="edit_frame_prompt">Adicionar texto</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d célula com fórmula mostra um resultado que a sua edição deixou desatualizado. Ao salvar, ele é recalculado onde for possível.</item>
         <item quantity="many">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível.</item>

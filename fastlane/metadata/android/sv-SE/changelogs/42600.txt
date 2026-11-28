@@ -1,0 +1,7 @@
+Äldre Word-dokument behåller sin sidstorlek, sina marginaler och sin styckelayout, och kantlinjer i Excel-celler visas med rätt tjocklek och stil.
+
+Kalkylblad fortsätter efter den sista cellen, och du kan redigera de tomma cellerna där.
+
+Färgväljarna har fler färger, och dessutom dina senast använda färger och de färger som finns i dokumentet.
+
+Senaste dokument visar en ikon för respektive filtyp.

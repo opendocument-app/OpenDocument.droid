@@ -1,0 +1,7 @@
+Starší dokumenty Wordu si zachovávají velikost stránky, okraje i rozvržení odstavců. U ohraničení buněk z Excelu je vidět jeho tloušťka i styl čáry.
+
+Tabulky pokračují i za poslední buňkou a prázdné buňky v této oblasti můžete upravovat.
+
+Výběr barvy nabízí více barev, naposledy použité barvy i barvy z dokumentu.
+
+Nedávné dokumenty zobrazují ikonu podle typu souboru.

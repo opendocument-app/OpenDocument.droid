@@ -1,0 +1,7 @@
+Los documentos de Word antiguos conservan el tamaño de página, los márgenes y la disposición de los párrafos, y los bordes de celda de Excel muestran su grosor y estilo.
+
+Las hojas de cálculo continúan más allá de su última celda y puedes editar allí las celdas vacías.
+
+Los selectores de color ofrecen más colores, además de tus colores recientes y los del documento.
+
+Los documentos recientes muestran un icono según su tipo de archivo.

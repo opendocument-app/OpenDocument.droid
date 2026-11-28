@@ -161,6 +161,7 @@
     <string name="tool_insert_columns_right">Vstavi stolpce desno</string>
     <string name="tool_delete_columns">Izbriši stolpce</string>
     <string name="edit_refused_sheet_cut">Prikazan je le del tega lista, zato ga tukaj ni mogoče urejati.</string>
+    <string name="edit_frame_prompt">Dodajte besedilo</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d celica s formulo prikazuje rezultat, ki ga je vaše urejanje naredilo zastarelega. Ob shranjevanju se, kjer je mogoče, znova izračuna.</item>
         <item quantity="two">%d celici s formulo prikazujeta rezultata, ki ju je vaše urejanje naredilo zastarela. Ob shranjevanju se, kjer je mogoče, znova izračunata.</item>

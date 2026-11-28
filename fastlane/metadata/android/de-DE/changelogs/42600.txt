@@ -1,0 +1,7 @@
+Ältere Word-Dokumente behalten Seitengröße, Seitenränder und Absatzlayout, und Excel-Zellrahmen zeigen ihre Stärke und Linienart.
+
+Tabellen enden nicht mehr an ihrer letzten Zelle, und Sie können auch die leeren Zellen dahinter bearbeiten.
+
+Die Farbauswahl bietet mehr Farben, dazu Ihre zuletzt verwendeten und die Farben aus dem Dokument.
+
+Zuletzt geöffnete Dokumente zeigen ein Symbol für ihren Dateityp.
