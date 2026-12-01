@@ -426,6 +426,11 @@ class AdManager {
 
     private fun showPrivacyOptionsForm() {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
+            // the answer may have changed, and what waited for the form can come now
+            if (!isActivityGone()) {
+                activity.runOnUiThread { onConsentSettled?.invoke() }
+            }
+
             if (formError != null) {
                 crashManager.log("privacy options form failed: " + describe(formError))
 

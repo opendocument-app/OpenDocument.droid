@@ -217,6 +217,9 @@ class BillingManager {
         updateTrial { it.introShown() }
     }
 
+    /** Whether the start or end screen is due, or the start still waits for play. */
+    fun isTrialScreenPending(): Boolean = trialState?.screenPending == true && !isPro()
+
     /** Whether the end screen is due: the trial is over and the user has not chosen yet. */
     fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro()
 

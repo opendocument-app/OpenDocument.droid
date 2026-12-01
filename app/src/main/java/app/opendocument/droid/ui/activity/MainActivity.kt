@@ -173,6 +173,9 @@ class MainActivity : AppCompatActivity() {
     /** The trial's start or end screen while it is up. */
     private var trialDialog: AlertDialog? = null
 
+    /** A dialog the trial's screens wait for, such as why a document failed to open. */
+    private var heldBy: android.app.Dialog? = null
+
     // set by "Support us with ads", and thanked for once the consent flow has settled
     private var thankForAds = false
 
@@ -452,6 +455,9 @@ class MainActivity : AppCompatActivity() {
         // options row only exists once it has
         adManager.setConsentListener {
             landingFragment?.refresh()
+
+            // also after the privacy options form, which may have been over a due screen
+            showTrialScreenIfDue()
 
             if (thankForAds) {
                 thankForAds = false
@@ -829,6 +835,19 @@ class MainActivity : AppCompatActivity() {
         landingFragment?.refresh()
     }
 
+    /** Keeps the trial's screens back while [dialog] is up, and checks for them once it closes. */
+    fun holdTrialScreens(dialog: android.app.Dialog) {
+        heldBy = dialog
+
+        dialog.setOnDismissListener {
+            if (heldBy === dialog) {
+                heldBy = null
+            }
+
+            showTrialScreenIfDue()
+        }
+    }
+
     /** The pro trial's days left while it runs, rounded up; null otherwise. */
     fun trialDaysLeft(): Int? =
         if (::billingManager.isInitialized) billingManager.trialDaysLeft() else null
@@ -841,6 +860,7 @@ class MainActivity : AppCompatActivity() {
     private fun showTrialScreenIfDue() {
         if (
             trialDialog != null ||
+                heldBy?.isShowing == true ||
                 isFinishing ||
                 isDestroyed ||
                 !::billingManager.isInitialized ||
@@ -969,16 +989,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The pro app's listing: the way to pay once, and the edition without the ads sdk. */
-    fun openProListing() {
+    /** Whether the listing opened: a device can have nothing that takes the link. */
+    fun openProListing(): Boolean {
         analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
 
         // the play listing id is the applicationId, not the renamed java package
-        startActivity(
-            Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro"),
+        return try {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(
+                        "https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro"
+                    ),
+                )
             )
-        )
+
+            true
+        } catch (e: ActivityNotFoundException) {
+            crashManager.log(e)
+
+            false
+        }
     }
 
     /**
@@ -1070,9 +1101,11 @@ class MainActivity : AppCompatActivity() {
                 analyticsManager.report("pro_gate_tapped", "feature", feature.name.lowercase())
             }
 
-            dialog.dismiss()
-
-            openProListing()
+            // the sheet stays up until the listing is: the end screen leaves no moment without it,
+            // and stays where nothing takes the link
+            if (openProListing()) {
+                dialog.dismiss()
+            }
         }
     }
 
@@ -1188,6 +1221,11 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** The trial's start or end screen is up or still to come: no review prompt beside it. */
+    private fun trialScreenPending(): Boolean =
+        trialDialog != null ||
+            (::billingManager.isInitialized && billingManager.isTrialScreenPending())
+
     /** Called once a fresh open has rendered. */
     fun onDocumentShown() {
         adManager.onDocumentOpened()
@@ -1195,7 +1233,12 @@ class MainActivity : AppCompatActivity() {
         // a launch straight into a document gets the trial's screens once it is up
         showTrialScreenIfDue()
 
-        if (!documentOpenedExternally || reviewRequested || !ReviewInvitation.isEarned(this)) {
+        if (
+            !documentOpenedExternally ||
+                reviewRequested ||
+                trialScreenPending() ||
+                !ReviewInvitation.isEarned(this)
+        ) {
             return
         }
 
@@ -1205,7 +1248,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */
     private fun askForReviewIfEarned() {
-        if (reviewRequested || !ReviewInvitation.isEarned(this)) {
+        if (reviewRequested || trialScreenPending() || !ReviewInvitation.isEarned(this)) {
             return
         }
 
@@ -1239,9 +1282,10 @@ class MainActivity : AppCompatActivity() {
         // that was just closed up into the recently opened list
         landingFragment?.setLandingVisible(true)
 
-        // what waited for the document to close
+        // what waited for the document to close. posted, so a failure's dialog shown right after
+        // comes first, and the screen waits for it
         recheckTrial()
-        showTrialScreenIfDue()
+        handler.post { showTrialScreenIfDue() }
 
         analyticsManager.setCurrentScreen(this, "screen_main")
     }

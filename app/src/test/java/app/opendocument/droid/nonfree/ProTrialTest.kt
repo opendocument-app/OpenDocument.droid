@@ -329,6 +329,28 @@ class ProTrialTest {
     }
 
     @Test
+    fun aScreenIsPendingFromTheStartUntilTheIntroIsSeenAndAgainAtTheEnd() {
+        val running = launch()
+        assertTrue(running.screenPending)
+        assertFalse(running.introDue)
+
+        val seen = running.billingTimedOut().introShown()
+        assertFalse(seen.screenPending)
+
+        assertFalse(
+            running
+                .billingAnswered(holdsPro = true, adFree = true, passPending = false)
+                .screenPending
+        )
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = launch(seen.stored)
+        assertTrue(ended.screenPending)
+        assertFalse(ended.settled().screenPending)
+        assertFalse(ended.purchaseStarted().screenPending)
+    }
+
+    @Test
     fun theCounterRoundsUp() {
         assertEquals(7, trial.daysLeft(START))
 

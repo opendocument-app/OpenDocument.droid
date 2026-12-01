@@ -450,6 +450,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (isEditing()) {
             renderWhenEditEnds = true
 
+            // the trial's strip already works, and only its chip and dots are stale
+            val document = state.lastDocument
+            if (editingTools.showsTrial && document != null) {
+                showEditingTools(document, true)
+            }
+
             return
         }
 
@@ -1031,9 +1037,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         state.endLoadIdling()
 
-        // only a fresh open counts - reloadUri and the webview reach here mid-task.
-        // a save reloads through loadUri and so still counts, which is wanted.
-        // the ask itself waits for the document to be closed again, where nothing is pending
+        // only a fresh open counts - reloadUri, the webview and the reload after a save reach here
+        // with none pending. the ask itself waits for the document to be closed again, where
+        // nothing is pending
         if (freshOpenPending) {
             freshOpenPending = false
 
@@ -1222,20 +1228,22 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         analyticsManager.report("network_permission_offer")
 
         // strings off the activity: giveUp() already detached this fragment
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.dialog_network_denied_title)
-            .setMessage(R.string.dialog_network_denied)
-            .setPositiveButton(R.string.dialog_network_denied_settings) { _, _ ->
-                val intent =
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", activity.packageName, null),
-                    )
+        val dialog =
+            AlertDialog.Builder(activity)
+                .setTitle(R.string.dialog_network_denied_title)
+                .setMessage(R.string.dialog_network_denied)
+                .setPositiveButton(R.string.dialog_network_denied_settings) { _, _ ->
+                    val intent =
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", activity.packageName, null),
+                        )
 
-                activity.startActivity(intent)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+                    activity.startActivity(intent)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        (activity as? MainActivity)?.holdTrialScreens(dialog)
     }
 
     private fun offerContact(activity: Activity) {
@@ -1248,6 +1256,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val view = LayoutInflater.from(builder.context).inflate(R.layout.dialog_broken_file, null)
 
         val dialog = builder.setTitle(R.string.dialog_broken_file_title).setView(view).show()
+        (activity as? MainActivity)?.holdTrialScreens(dialog)
 
         view.findViewById<View>(R.id.dialog_broken_file_contact).setOnClickListener {
             contactSupport(activity)

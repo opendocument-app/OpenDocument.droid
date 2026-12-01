@@ -63,6 +63,10 @@ class ProTrial(private val clock: () -> Long) {
         val endDue: Boolean
             get() = phase == Phase.ENDED && !holdsPro && !purchaseInFlight
 
+        /** The intro or the end screen is due, or the intro waits for play: no review prompt. */
+        val screenPending: Boolean
+            get() = endDue || (phase == Phase.RUNNING && !holdsPro && !stored.introShown)
+
         /** An old ad removal has no ads to choose, and closes the end screen instead. */
         val endShowsAdsButton: Boolean
             get() = !adFree

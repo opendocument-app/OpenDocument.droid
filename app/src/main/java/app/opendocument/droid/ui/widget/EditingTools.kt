@@ -62,6 +62,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     /** The trial's days left, while pro's tools work but are still marked. */
     private var trialDays: Int? = null
 
+    /** Whether the strip counts the trial's days. */
+    val showsTrial: Boolean
+        get() = trialDays != null
+
     /** Whether pro's tools carry the dot and the badge leads: locked, or in the trial. */
     private val marked: Boolean
         get() = locked || trialDays != null
