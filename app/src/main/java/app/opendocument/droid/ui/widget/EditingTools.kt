@@ -382,8 +382,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         // the dot says the tool is pro's, and has to be spoken too
         if (isMarked(name)) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
-            tool.contentDescription =
-                context.getString(R.string.tool_pro_description, context.getString(label))
+            ViewCompat.setStateDescription(tool, context.getString(R.string.tool_pro_badge))
         }
 
         // a tool that only offers pro is dimmed, so the free one is the one that stands out

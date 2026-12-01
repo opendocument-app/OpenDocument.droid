@@ -200,8 +200,6 @@
         <item quantity="one">Pro · %d day</item>
         <item quantity="other">Pro · %d days</item>
     </plurals>
-    <!-- what a screen reader says for a tool marked with the Pro dot, e.g. "Bold, Pro" -->
-    <string name="tool_pro_description">%1$s, Pro</string>
     <!-- the purchase sheet during the trial, above pass_why -->
     <string name="trial_pass_line">Subscribe now to keep Pro after the trial. Your year starts today.</string>
     <!-- the purchase sheet once the trial is over. It stays until one of its buttons is picked -->
