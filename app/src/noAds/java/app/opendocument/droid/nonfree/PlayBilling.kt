@@ -8,6 +8,7 @@ class PlayBilling(
     context: Context,
     crashManager: CrashManager,
     onOwned: (entitlement: Entitlement, purchased: Boolean) -> Unit,
+    onPurchaseEnded: () -> Unit,
 ) {
 
     fun queryOwned(purchased: Boolean = false) {}

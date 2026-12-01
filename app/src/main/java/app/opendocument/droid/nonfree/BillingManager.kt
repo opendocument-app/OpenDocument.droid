@@ -31,6 +31,12 @@ class BillingManager {
 
     private val billingTimeout = Handler(Looper.getMainLooper())
 
+    /**
+     * From the tap on subscribe until play answers on it. The end screen waits meanwhile, so a
+     * purchase play has not confirmed yet does not bring it back.
+     */
+    private var purchaseInFlight = false
+
     /** Fires when the trial's screens may have become due or gone: play answered, or took long. */
     fun setTrialListener(listener: () -> Unit) {
         onTrialChanged = listener
@@ -88,11 +94,16 @@ class BillingManager {
         // asked at every launch, not only until something turns up: the flags live only on this
         // device, and a pass ends. the ads show until play answers
         playBilling =
-            PlayBilling(context, crashManager) { entitlement, purchased ->
-                crashManager.log("billing answered")
+            PlayBilling(
+                context,
+                crashManager,
+                { entitlement, purchased ->
+                    crashManager.log("billing answered")
 
-                apply(entitlement, purchased)
-            }
+                    apply(entitlement, purchased)
+                },
+                { endPurchase() },
+            )
         playBilling?.queryOwned()
     }
 
@@ -139,6 +150,8 @@ class BillingManager {
         if (wasAdFree != isAdFree() || wasPro != isPro()) {
             onEntitlementChanged?.invoke(unlocked, purchased)
         }
+
+        purchaseInFlight = false
 
         // pro answers the end screen too, and a pass that lapses later brings today's ads back
         billingTimeout.removeCallbacksAndMessages(null)
@@ -195,7 +208,13 @@ class BillingManager {
     }
 
     /** Whether the end screen is due: the trial is over and the user has not chosen yet. */
-    fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro()
+    fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro() && !purchaseInFlight
+
+    private fun endPurchase() {
+        purchaseInFlight = false
+
+        onTrialChanged?.invoke()
+    }
 
     /** Whether the end screen offers ads: not to an old ad removal, which closes it instead. */
     fun trialEndOffersAds(): Boolean = trialState?.endShowsAdsButton ?: !isAdFree()
@@ -235,7 +254,19 @@ class BillingManager {
 
     /** See [PlayBilling.buyPass]. Without play, [onUnavailable] runs at once. */
     fun buyPass(activity: Activity, onUnavailable: () -> Unit) {
-        playBilling?.buyPass(activity, onUnavailable) ?: onUnavailable()
+        val playBilling = playBilling
+        if (playBilling == null) {
+            onUnavailable()
+
+            return
+        }
+
+        purchaseInFlight = true
+        playBilling.buyPass(activity) {
+            endPurchase()
+
+            onUnavailable()
+        }
     }
 
     fun destroy() {

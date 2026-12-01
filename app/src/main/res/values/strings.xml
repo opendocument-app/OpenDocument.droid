@@ -212,6 +212,8 @@
     <!-- in place of trial_choose_ads, for an old ad removal: the app has no ads to offer them -->
     <string name="trial_end_close">Close</string>
     <string name="trial_ads_thanks">Thank you! Ads now support the app.</string>
+    <!-- the landing screen's ad privacy row, tapped offline or where Google has no form to show -->
+    <string name="privacy_options_unavailable">Ad privacy settings are not available right now. Try again later.</string>
     <!-- what the document says when an edit is not taken, by the reason the page gives -->
     <string name="edit_refused_new_line">A line break inside a paragraph cannot be saved. Press Enter for a new paragraph.</string>
     <string name="edit_refused_formula">That cell holds a formula and stays as it is.</string>

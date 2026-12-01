@@ -176,6 +176,9 @@ class MainActivity : AppCompatActivity() {
     // set by "Support us with ads", and thanked for once the consent flow has settled
     private var thankForAds = false
 
+    // the end screen comes back on every resume until answered, and is counted once per launch
+    private var trialEndReported = false
+
     /**
      * Loads and saves the open document. Scoped to the activity, so it survives a configuration
      * change and [DocumentFragment] finds it already there rather than waiting for a binding.
@@ -778,6 +781,9 @@ class MainActivity : AppCompatActivity() {
         currentActionMode = null
         ttsActionMode = null
         editActionMode = null
+
+        // what waited for the edit or the reading to end; posted, as the fragment hears of it too
+        handler.post { showTrialScreenIfDue() }
     }
 
     // and the framework ones, which is what selecting text in the page raises
@@ -831,6 +837,7 @@ class MainActivity : AppCompatActivity() {
         val documentFragment = this.documentFragment
         if (
             loadOnStart != null ||
+                ttsActionMode != null ||
                 (documentFragment != null &&
                     (!documentFragment.isShowingDocument() || documentFragment.isEditing()))
         ) {
@@ -872,7 +879,11 @@ class MainActivity : AppCompatActivity() {
      * choose, and closes it instead.
      */
     private fun showTrialEnd() {
-        analyticsManager.report("trial_end_shown")
+        if (!trialEndReported) {
+            trialEndReported = true
+
+            analyticsManager.report("trial_end_shown")
+        }
 
         val offersAds = billingManager.trialEndOffersAds()
 

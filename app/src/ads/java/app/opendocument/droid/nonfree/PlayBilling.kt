@@ -23,6 +23,8 @@ class PlayBilling(
     context: Context,
     private val crashManager: CrashManager,
     private val onOwned: (entitlement: Entitlement, purchased: Boolean) -> Unit,
+    /** Play's sheet closed without a purchase: cancelled, or failed. */
+    private val onPurchaseEnded: () -> Unit,
 ) {
 
     private val mainThread = Handler(Looper.getMainLooper())
@@ -205,9 +207,13 @@ class PlayBilling(
 
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> queryOwned()
 
-            BillingClient.BillingResponseCode.USER_CANCELED -> {}
+            BillingClient.BillingResponseCode.USER_CANCELED -> onPurchaseEnded()
 
-            else -> crashManager.log("purchase failed: " + result.responseCode)
+            else -> {
+                crashManager.log("purchase failed: " + result.responseCode)
+
+                onPurchaseEnded()
+            }
         }
     }
 

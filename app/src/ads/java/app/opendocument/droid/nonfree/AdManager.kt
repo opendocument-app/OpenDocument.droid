@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.opendocument.droid.R
 import app.opendocument.droid.background.AppPreferences
+import app.opendocument.droid.ui.SnackbarHelper
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -384,20 +385,49 @@ class AdManager {
                 activity,
                 params,
                 {
-                    if (!isActivityGone()) {
+                    if (isActivityGone()) {
+                        return@requestConsentInfoUpdate
+                    }
+
+                    if (
+                        UserMessagingPlatform.getConsentInformation(activity)
+                            .privacyOptionsRequirementStatus ==
+                            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                    ) {
                         showPrivacyOptionsForm()
+                    } else {
+                        showPrivacyOptionsUnavailable()
                     }
                 },
                 { requestConsentError ->
                     crashManager.log("consent info update failed: " + describe(requestConsentError))
+
+                    if (!isActivityGone()) {
+                        showPrivacyOptionsUnavailable()
+                    }
                 },
             )
+    }
+
+    /** Says so, rather than a tap that does nothing: offline, or no form to show. */
+    private fun showPrivacyOptionsUnavailable() {
+        SnackbarHelper.show(
+            activity,
+            R.string.privacy_options_unavailable,
+            null,
+            isIndefinite = false,
+            isError = true,
+        )
     }
 
     private fun showPrivacyOptionsForm() {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
             if (formError != null) {
                 crashManager.log("privacy options form failed: " + describe(formError))
+
+                if (!isActivityGone()) {
+                    showPrivacyOptionsUnavailable()
+                }
             }
         }
     }
