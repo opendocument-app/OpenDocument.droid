@@ -536,6 +536,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
+        adManager.onDocumentClosed()
         // the new document is rendered with the trial's phase as it stands now
         if (documentFragment?.isEditing() != true) {
             recheckTrial()
@@ -1257,6 +1258,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeDocument(keepMessage: Boolean = false) {
+        adManager.onDocumentClosed()
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving
         if (!keepMessage) {

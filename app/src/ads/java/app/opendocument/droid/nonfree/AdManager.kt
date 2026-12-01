@@ -192,7 +192,22 @@ class AdManager {
      * banner's time has passed - as OpenDocument.ios does.
      */
     fun onDocumentOpened() {
-        if (!enabled || isActivityGone() || !HouseAdTurn.counts(hasConsentDecision(), paused)) {
+        houseTurn.documentShown()
+        countDocumentIfReady()
+    }
+
+    fun onDocumentClosed() {
+        houseTurn.documentClosed()
+        // Unlike iOS, the banner outlives the reader. Do not carry the fifth document's turn
+        // into the next document or onto the landing screen.
+        if (houseTurn.isRunning) {
+            houseTurns.removeCallbacks(houseTurnEnd)
+            houseTurnEnd.run()
+        }
+    }
+
+    private fun countDocumentIfReady() {
+        if (!enabled || isActivityGone() || !houseTurn.takeDocument(hasConsentDecision(), paused)) {
             return
         }
 
@@ -317,6 +332,7 @@ class AdManager {
         )
 
         activity.runOnUiThread {
+            countDocumentIfReady()
             onConsentSettled?.invoke()
 
             if (enabled) {
@@ -684,6 +700,7 @@ class AdManager {
         houseTurn.resume()?.let { houseTurns.postDelayed(houseTurnEnd, it) }
 
         adView?.resume()
+        countDocumentIfReady()
 
         // a slot that came back still empty gets asked for again; a filled one is the sdk's
         if (enabled && !hasAd && !houseTurn.isRunning && adView != null && !isActivityGone()) {

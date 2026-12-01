@@ -119,17 +119,21 @@ class BillingManager {
             Features.unlocked = isPro() || next.phase == ProTrial.Phase.RUNNING
         }
 
-        updateTrial { next }
+        // The caller is opening or closing a document. It presents any due screen once that
+        // transition finishes, rather than from a synchronous listener here.
+        updateTrial(notifying = false) { next }
     }
 
-    private fun updateTrial(change: (ProTrial.State) -> ProTrial.State) {
+    private fun updateTrial(notifying: Boolean = true, change: (ProTrial.State) -> ProTrial.State) {
         val state = trialState ?: return
         val next = change(state)
 
         trialState = next
         billingPreferences?.setTrial(next.stored)
 
-        onTrialChanged?.invoke()
+        if (notifying) {
+            onTrialChanged?.invoke()
+        }
     }
 
     private fun apply(entitlement: Entitlement, purchased: Boolean, passPending: Boolean) {

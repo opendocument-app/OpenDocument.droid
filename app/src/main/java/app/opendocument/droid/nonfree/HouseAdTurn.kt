@@ -6,6 +6,23 @@ package app.opendocument.droid.nonfree
  */
 class HouseAdTurn(private val clock: () -> Long) {
 
+    private var documentPending = false
+
+    fun documentShown() {
+        documentPending = true
+    }
+
+    fun documentClosed() {
+        documentPending = false
+    }
+
+    /** Counts the current document once, even if it rendered before consent finished. */
+    fun takeDocument(bannerAllowed: Boolean, paused: Boolean): Boolean {
+        if (!documentPending || !counts(bannerAllowed, paused)) return false
+        documentPending = false
+        return true
+    }
+
     /** When the running turn ends, or null. */
     private var endsAt: Long? = null
 

@@ -66,6 +66,25 @@ class HouseAdTurnTest {
     }
 
     @Test
+    fun aDocumentWaitsForConsentAndCountsOnlyOnce() {
+        turn.documentShown()
+        assertFalse(turn.takeDocument(bannerAllowed = false, paused = false))
+        assertFalse(turn.takeDocument(bannerAllowed = true, paused = true))
+        assertTrue(turn.takeDocument(bannerAllowed = true, paused = false))
+        assertFalse(turn.takeDocument(bannerAllowed = true, paused = false))
+    }
+
+    @Test
+    fun aClosedDocumentDoesNotCountWhenConsentArrives() {
+        turn.documentShown()
+        turn.documentClosed()
+        assertFalse(turn.takeDocument(bannerAllowed = true, paused = false))
+
+        turn.documentShown()
+        assertTrue(turn.takeDocument(bannerAllowed = true, paused = false))
+    }
+
+    @Test
     fun noTurnMeansNothingToResume() {
         turn.pause()
 
