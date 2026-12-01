@@ -40,6 +40,7 @@ class BillingPreferences(context: Context) {
             startedAt = sharedPreferences.getLong(TRIAL_STARTED_AT_KEY, -1L).takeIf { it >= 0 },
             settled = sharedPreferences.getBoolean(TRIAL_SETTLED_KEY, false),
             introShown = sharedPreferences.getBoolean(TRIAL_INTRO_KEY, false),
+            ended = sharedPreferences.getBoolean(TRIAL_ENDED_KEY, false),
         )
 
     fun setTrial(trial: ProTrial.Stored) {
@@ -49,6 +50,7 @@ class BillingPreferences(context: Context) {
             else putLong(TRIAL_STARTED_AT_KEY, startedAt)
             putBoolean(TRIAL_SETTLED_KEY, trial.settled)
             putBoolean(TRIAL_INTRO_KEY, trial.introShown)
+            putBoolean(TRIAL_ENDED_KEY, trial.ended)
         }
     }
 
@@ -59,5 +61,6 @@ class BillingPreferences(context: Context) {
         const val TRIAL_STARTED_AT_KEY = "trialStartedAt"
         const val TRIAL_SETTLED_KEY = "trialSettled"
         const val TRIAL_INTRO_KEY = "trialIntroShown"
+        const val TRIAL_ENDED_KEY = "trialEnded"
     }
 }

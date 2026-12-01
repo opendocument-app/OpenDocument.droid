@@ -203,7 +203,7 @@
     <!-- what a screen reader says for a tool marked with the Pro dot, e.g. "Bold, Pro" -->
     <string name="tool_pro_description">%1$s, Pro</string>
     <!-- the purchase sheet during the trial, above pass_why -->
-    <string name="trial_pass_line">Subscribe now and Pro stays on after the trial.</string>
+    <string name="trial_pass_line">Subscribe now to keep Pro after the trial. Your year starts today.</string>
     <!-- the purchase sheet once the trial is over. It stays until one of its buttons is picked -->
     <string name="trial_end_title">Your Pro trial is over</string>
     <string name="trial_end_body">The app stays free. Ads or a purchase pay for its development.</string>

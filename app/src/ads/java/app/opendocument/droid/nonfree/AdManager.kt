@@ -3,6 +3,7 @@ package app.opendocument.droid.nonfree
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -64,15 +65,14 @@ class AdManager {
     /** Ends the house ad's turn, see [onDocumentOpened]. */
     private val houseTurns = Handler(Looper.getMainLooper())
 
-    /** Whether the house ad has the slot by turn: no request to google goes out meanwhile. */
-    private var houseTurn = false
+    private val houseTurn = HouseAdTurn(SystemClock::elapsedRealtime)
 
     /**
      * The first request after the turn, for a new banner: [AdListener.onAdLoaded] shows it, and a
      * failure keeps the house ad up and retries as usual.
      */
     private val houseTurnEnd = Runnable {
-        houseTurn = false
+        houseTurn.end()
 
         if (!enabled || isActivityGone()) {
             return@Runnable
@@ -98,7 +98,7 @@ class AdManager {
     private val retry = Runnable {
         val adView = this.adView
 
-        if (enabled && !paused && !houseTurn && adView != null && !isActivityGone()) {
+        if (enabled && !paused && !houseTurn.isRunning && adView != null && !isActivityGone()) {
             retryDelay = (retryDelay * 2).coerceAtMost(RETRY_DELAY_MS)
 
             scheduleRetry()
@@ -188,28 +188,27 @@ class AdManager {
 
     /**
      * Counts a fresh document opened where consent lets a banner be asked for. Every
-     * [HOUSE_AD_EVERY]th one starts with the house ad, and google is first asked once one banner's
-     * time has passed - as OpenDocument.ios does.
+     * [HouseAdTurn.EVERY]th one starts with the house ad, and google is first asked once one
+     * banner's time has passed - as OpenDocument.ios does.
      */
     fun onDocumentOpened() {
-        if (!enabled || !hasConsentDecision() || isActivityGone()) {
+        if (!enabled || isActivityGone() || !HouseAdTurn.counts(hasConsentDecision(), paused)) {
             return
         }
 
         val opened = documentsOnAds + 1
         documentsOnAds = opened
 
-        if (opened % HOUSE_AD_EVERY != 0) {
+        if (!houseTurn.documentOpened(opened)) {
             return
         }
 
-        houseTurn = true
         retries.removeCallbacksAndMessages(null)
 
         showHouseAd()
 
         houseTurns.removeCallbacks(houseTurnEnd)
-        houseTurns.postDelayed(houseTurnEnd, RETRY_DELAY_MS)
+        houseTurns.postDelayed(houseTurnEnd, HouseAdTurn.LENGTH_MILLIS)
     }
 
     /** Swaps the slot between the two views already in it, or hides both while neither has run. */
@@ -366,8 +365,12 @@ class AdManager {
 
         val preferences = AppPreferences.of(activity)
 
-        return preferences.getInt(IABTCF_GDPR_APPLIES, 0) == 1 &&
-            !preferences.getString(IABTCF_TC_STRING, null).isNullOrEmpty()
+        val tcf =
+            preferences.getInt(IABTCF_GDPR_APPLIES, 0) == 1 &&
+                !preferences.getString(IABTCF_TC_STRING, null).isNullOrEmpty()
+        val gpp = !preferences.getString(IABGPP_STRING, null).isNullOrEmpty()
+
+        return tcf || gpp
     }
 
     /** Only from user input - the sdk preloads the form for exactly this. */
@@ -457,7 +460,7 @@ class AdManager {
         // for a banner that is on screen, so one that is torn out never gets asked for again
         layOutHouseAd(houseAd ?: addHouseAd().also { houseAd = it }, adSize, adWidth)
 
-        if (!hasConsentDecision() || houseTurn) {
+        if (!hasConsentDecision() || houseTurn.isRunning) {
             showHouseAd()
 
             return
@@ -502,7 +505,7 @@ class AdManager {
                     hasAd = true
 
                     // one asked for before the turn waits for its end, which asks anew
-                    if (houseTurn) {
+                    if (houseTurn.isRunning) {
                         return
                     }
 
@@ -517,7 +520,7 @@ class AdManager {
                     // keeps refreshing it; only an empty slot needs the house ad and our own
                     // asking.
                     // the turn's end asks anyway
-                    if (hasAd || houseTurn) {
+                    if (hasAd || houseTurn.isRunning) {
                         return
                     }
 
@@ -663,16 +666,22 @@ class AdManager {
 
         retries.removeCallbacksAndMessages(null)
 
+        // the turn waits for the activity, and ends no sooner than a minute on screen
+        houseTurns.removeCallbacksAndMessages(null)
+        houseTurn.pause()
+
         adView?.pause()
     }
 
     fun resumeAds() {
         paused = false
 
+        houseTurn.resume()?.let { houseTurns.postDelayed(houseTurnEnd, it) }
+
         adView?.resume()
 
         // a slot that came back still empty gets asked for again; a filled one is the sdk's
-        if (enabled && !hasAd && !houseTurn && adView != null && !isActivityGone()) {
+        if (enabled && !hasAd && !houseTurn.isRunning && adView != null && !isActivityGone()) {
             scheduleRetry()
         }
     }
@@ -689,7 +698,7 @@ class AdManager {
     fun destroyAds() {
         retries.removeCallbacksAndMessages(null)
         houseTurns.removeCallbacksAndMessages(null)
-        houseTurn = false
+        houseTurn.end()
 
         destroyAdView()
 
@@ -724,8 +733,8 @@ class AdManager {
         const val IABTCF_GDPR_APPLIES = "IABTCF_gdprApplies"
         const val IABTCF_TC_STRING = "IABTCF_TCString"
 
-        /** The house ad takes the first banner of every fifth document. */
-        const val HOUSE_AD_EVERY = 5
+        // and under the iab's gpp keys, for the us states
+        const val IABGPP_STRING = "IABGPP_HDR_GppString"
 
         // 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a
         // burst of failed requests itself.

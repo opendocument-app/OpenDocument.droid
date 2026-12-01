@@ -31,12 +31,6 @@ class BillingManager {
 
     private val billingTimeout = Handler(Looper.getMainLooper())
 
-    /**
-     * From the tap on subscribe until play answers on it. The end screen waits meanwhile, so a
-     * purchase play has not confirmed yet does not bring it back.
-     */
-    private var purchaseInFlight = false
-
     /** Fires when the trial's screens may have become due or gone: play answered, or took long. */
     fun setTrialListener(listener: () -> Unit) {
         onTrialChanged = listener
@@ -97,10 +91,10 @@ class BillingManager {
             PlayBilling(
                 context,
                 crashManager,
-                { entitlement, purchased ->
+                { entitlement, purchased, passPending ->
                     crashManager.log("billing answered")
 
-                    apply(entitlement, purchased)
+                    apply(entitlement, purchased, passPending)
                 },
                 { endPurchase() },
             )
@@ -138,7 +132,7 @@ class BillingManager {
         onTrialChanged?.invoke()
     }
 
-    private fun apply(entitlement: Entitlement, purchased: Boolean) {
+    private fun apply(entitlement: Entitlement, purchased: Boolean, passPending: Boolean) {
         val preferences = billingPreferences ?: return
         val adManager = adManager ?: return
 
@@ -169,11 +163,9 @@ class BillingManager {
             onEntitlementChanged?.invoke(unlocked, purchased)
         }
 
-        purchaseInFlight = false
-
         // pro answers the end screen too, and a pass that lapses later brings today's ads back
         billingTimeout.removeCallbacksAndMessages(null)
-        updateTrial { it.billingAnswered(isPro(), isAdFree()) }
+        updateTrial { it.billingAnswered(isPro(), isAdFree(), passPending) }
     }
 
     private fun removeAds(adManager: AdManager) {
@@ -226,12 +218,10 @@ class BillingManager {
     }
 
     /** Whether the end screen is due: the trial is over and the user has not chosen yet. */
-    fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro() && !purchaseInFlight
+    fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro()
 
     private fun endPurchase() {
-        purchaseInFlight = false
-
-        onTrialChanged?.invoke()
+        updateTrial { it.purchaseEnded() }
     }
 
     /** Whether the end screen offers ads: not to an old ad removal, which closes it instead. */
@@ -279,7 +269,7 @@ class BillingManager {
             return
         }
 
-        purchaseInFlight = true
+        updateTrial { it.purchaseStarted() }
         playBilling.buyPass(activity) {
             endPurchase()
 

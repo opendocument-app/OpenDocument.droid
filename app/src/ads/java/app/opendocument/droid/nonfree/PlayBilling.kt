@@ -22,8 +22,12 @@ import com.android.billingclient.api.QueryPurchasesParams
 class PlayBilling(
     context: Context,
     private val crashManager: CrashManager,
-    private val onOwned: (entitlement: Entitlement, purchased: Boolean) -> Unit,
-    /** Play's sheet closed without a purchase: cancelled, or failed. */
+    private val onOwned:
+        (entitlement: Entitlement, purchased: Boolean, passPending: Boolean) -> Unit,
+    /**
+     * Play's sheet closed without a purchase - cancelled, or failed - or play could not be asked
+     * what the purchase came to.
+     */
     private val onPurchaseEnded: () -> Unit,
 ) {
 
@@ -52,12 +56,17 @@ class PlayBilling(
     /**
      * Reports what the account owns through `onOwned`, and acknowledges what is not acknowledged
      * yet: play refunds a purchase that is not within three days. Says nothing if play did not
-     * answer, so a launch without a network takes nothing away. [purchased] is passed on: true
-     * after the purchase sheet, false for what play restores.
+     * answer, so a launch without a network takes nothing away - but a purchase it was asked after
+     * ends there. [purchased] is passed on: true after the purchase sheet, false for what play
+     * restores. [afterSheet] says the purchase sheet led here.
      */
-    fun queryOwned(purchased: Boolean = false) {
+    fun queryOwned(purchased: Boolean = false, afterSheet: Boolean = purchased) {
         whenConnected { ok ->
             if (!ok) {
+                if (afterSheet) {
+                    onPurchaseEnded()
+                }
+
                 return@whenConnected
             }
 
@@ -65,6 +74,7 @@ class PlayBilling(
             val owned = HashMap<String, List<Purchase>>()
             var pending = types.size
             var failed = false
+            var passPending = false
 
             for (type in types) {
                 val params = QueryPurchasesParams.newBuilder().setProductType(type).build()
@@ -75,6 +85,14 @@ class PlayBilling(
                             owned[type] = purchases.filter {
                                 it.purchaseState == Purchase.PurchaseState.PURCHASED
                             }
+                            if (
+                                purchases.any {
+                                    it.purchaseState == Purchase.PurchaseState.PENDING &&
+                                        Entitlement.PASS_PRODUCT in it.products
+                                }
+                            ) {
+                                passPending = true
+                            }
                         } else {
                             crashManager.log(
                                 "billing query failed: " + type + "/" + result.responseCode
@@ -84,6 +102,9 @@ class PlayBilling(
                         }
 
                         pending--
+                        if (pending == 0 && failed && afterSheet) {
+                            onPurchaseEnded()
+                        }
                         if (pending == 0 && !failed) {
                             owned.values.flatten().forEach(::acknowledge)
 
@@ -97,6 +118,7 @@ class PlayBilling(
                                     },
                                 ),
                                 purchased,
+                                passPending,
                             )
                         }
                     }
@@ -205,7 +227,7 @@ class PlayBilling(
             // asked again rather than read from the update: one answer, whichever way it came
             BillingClient.BillingResponseCode.OK -> queryOwned(purchased = true)
 
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> queryOwned()
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> queryOwned(afterSheet = true)
 
             BillingClient.BillingResponseCode.USER_CANCELED -> onPurchaseEnded()
 

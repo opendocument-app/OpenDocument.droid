@@ -74,14 +74,16 @@ class ProTrialTest {
         val state = launch()
 
         assertFalse(state.introDue)
-        assertTrue(state.billingAnswered(holdsPro = false, adFree = false).introDue)
+        assertTrue(
+            state.billingAnswered(holdsPro = false, adFree = false, passPending = false).introDue
+        )
         assertTrue(state.billingTimedOut().introDue)
         assertFalse(state.billingTimedOut().introShown().introDue)
     }
 
     @Test
     fun aReinstallByABuyerSettlesBeforeTheIntro() {
-        val state = launch().billingAnswered(holdsPro = true, adFree = true)
+        val state = launch().billingAnswered(holdsPro = true, adFree = true, passPending = false)
 
         assertFalse(state.introDue)
         assertTrue(state.stored.settled)
@@ -153,7 +155,8 @@ class ProTrialTest {
         val stored = launch().stored
 
         now = START + ProTrial.LENGTH_MILLIS
-        val ended = launch(stored).billingAnswered(holdsPro = false, adFree = true)
+        val ended =
+            launch(stored).billingAnswered(holdsPro = false, adFree = true, passPending = false)
 
         assertTrue(ended.endDue)
         assertFalse(ended.endShowsAdsButton)
@@ -161,7 +164,7 @@ class ProTrialTest {
 
     @Test
     fun thePassDuringTheTrialSettlesIt() {
-        val running = launch().billingAnswered(holdsPro = true, adFree = true)
+        val running = launch().billingAnswered(holdsPro = true, adFree = true, passPending = false)
 
         assertTrue(running.stored.settled)
         assertTrue(running.unlocked)
@@ -203,7 +206,7 @@ class ProTrialTest {
         assertTrue(ended.adsHeld)
         // what the session learned stays
         assertTrue(ended.billingAnswered)
-        assertEquals(running.stored, ended.stored)
+        assertEquals(running.stored.copy(ended = true), ended.stored)
     }
 
     @Test
@@ -226,6 +229,103 @@ class ProTrialTest {
         val corrected = trial.recheck(running)
         assertEquals(now, corrected.stored.startedAt)
         assertEquals(Phase.RUNNING, corrected.phase)
+    }
+
+    @Test
+    fun aClockSetBackAfterTheEndGivesNoMoreDays() {
+        val stored = launch().stored
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = launch(stored)
+        assertTrue(ended.stored.ended)
+
+        now = START - 3 * ProTrial.DAY_MILLIS
+        val later = launch(ended.stored)
+        assertEquals(START, later.stored.startedAt)
+        assertEquals(Phase.ENDED, later.phase)
+        assertTrue(later.endDue)
+    }
+
+    @Test
+    fun aRecheckAfterTheEndGivesNoMoreDays() {
+        val running = launch()
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = trial.recheck(running)
+        assertTrue(ended.stored.ended)
+
+        now = START - ProTrial.DAY_MILLIS
+        assertEquals(ended, trial.recheck(ended))
+        assertEquals(Phase.ENDED, launch(ended.stored).phase)
+    }
+
+    @Test
+    fun theEndScreenWaitsWhileAPurchaseIsInFlight() {
+        val stored = launch().stored
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = launch(stored).billingTimedOut()
+        assertTrue(ended.endDue)
+
+        val buying = ended.purchaseStarted()
+        assertFalse(buying.endDue)
+        assertTrue(buying.adsHeld)
+
+        // cancelled, failed, or play could not be asked
+        assertTrue(buying.purchaseEnded().endDue)
+
+        // play answers without the pass
+        assertTrue(
+            buying.billingAnswered(holdsPro = false, adFree = false, passPending = false).endDue
+        )
+
+        // play answers with the pass
+        val bought = buying.billingAnswered(holdsPro = true, adFree = true, passPending = false)
+        assertFalse(bought.endDue)
+        assertTrue(bought.stored.settled)
+    }
+
+    @Test
+    fun aPendingPassKeepsTheEndScreenAwayUntilItCompletesOrLapses() {
+        val stored = launch().stored
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val pending =
+            launch(stored)
+                .purchaseStarted()
+                .billingAnswered(holdsPro = false, adFree = false, passPending = true)
+        assertFalse(pending.endDue)
+        assertTrue(pending.adsHeld)
+
+        // the next launch's answer still has it pending
+        val next =
+            launch(pending.stored)
+                .billingAnswered(holdsPro = false, adFree = false, passPending = true)
+        assertFalse(next.endDue)
+
+        // play dropped it
+        assertTrue(
+            next.billingAnswered(holdsPro = false, adFree = false, passPending = false).endDue
+        )
+
+        // play completed it
+        val completed = next.billingAnswered(holdsPro = true, adFree = true, passPending = false)
+        assertFalse(completed.endDue)
+        assertTrue(completed.stored.settled)
+    }
+
+    @Test
+    fun choosingAdsLiftsTheHoldAndClosingDoesTooForAnAdRemoval() {
+        val stored = launch().stored
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = launch(stored)
+        assertTrue(ended.adsHeld)
+        assertFalse(ended.settled().adsHeld)
+
+        val adFree = launch(stored, adFree = true)
+        assertFalse(adFree.endShowsAdsButton)
+        assertFalse(adFree.settled().endDue)
     }
 
     @Test

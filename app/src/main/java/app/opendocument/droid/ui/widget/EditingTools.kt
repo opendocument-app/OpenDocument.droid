@@ -156,7 +156,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
         addColorPress(ground, groundKey, groundLabel) { anchor ->
             showFormattingPalette(
-                anchor,
+                groundLabel,
                 if (sheet) R.string.color_no_fill else R.string.color_none,
             ) { color ->
                 if (color == Color.TRANSPARENT) {
@@ -316,7 +316,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     private fun pickTextColor(anchor: View) {
-        showFormattingPalette(anchor) { color ->
+        showFormattingPalette(R.string.tool_text_color) { color ->
             setToolColor(TEXT_COLOR, anchor, color)
 
             listener?.onFormat(JSONObject().put("color", hex(color)))
@@ -504,13 +504,14 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         return choice
     }
 
+    /** [title] is the tool's name, not its description, which may carry ", Pro". */
     private fun showFormattingPalette(
-        anchor: View,
+        @StringRes title: Int,
         @StringRes clearLabel: Int? = null,
         picked: (Int) -> Unit,
     ) {
         colorPicker.show(
-            title = anchor.contentDescription,
+            title = context.getString(title),
             clearLabel = clearLabel,
             documentColors = { callback ->
                 listener?.requestDocumentColors(callback) ?: callback(emptyList())

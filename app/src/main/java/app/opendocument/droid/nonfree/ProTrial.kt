@@ -21,8 +21,16 @@ class ProTrial(private val clock: () -> Long) {
         ENDED,
     }
 
-    /** What the device keeps. [startedAt] is null before the trial has started. */
-    data class Stored(val startedAt: Long?, val settled: Boolean, val introShown: Boolean)
+    /**
+     * What the device keeps. [startedAt] is null before the trial has started. [ended] holds once
+     * the trial was seen over, so a clock set back cannot give it more days.
+     */
+    data class Stored(
+        val startedAt: Long?,
+        val settled: Boolean,
+        val introShown: Boolean,
+        val ended: Boolean = false,
+    )
 
     /** Where the trial stands in this session. */
     data class State(
@@ -34,6 +42,11 @@ class ProTrial(private val clock: () -> Long) {
         val billingAnswered: Boolean,
         /** Whether this launch started the trial. */
         val startedNow: Boolean,
+        /**
+         * From the tap on subscribe until play answers on it, and while the pass is pending: the
+         * end screen waits, so it does not come back to someone who paid.
+         */
+        val purchaseInFlight: Boolean = false,
     ) {
 
         /** No banner and no call to google. */
@@ -48,20 +61,29 @@ class ProTrial(private val clock: () -> Long) {
             get() = phase == Phase.RUNNING && !holdsPro && !stored.introShown && billingAnswered
 
         val endDue: Boolean
-            get() = phase == Phase.ENDED && !holdsPro
+            get() = phase == Phase.ENDED && !holdsPro && !purchaseInFlight
 
         /** An old ad removal has no ads to choose, and closes the end screen instead. */
         val endShowsAdsButton: Boolean
             get() = !adFree
 
-        /** Pro answers the end screen too; the phase stays for the session. */
-        fun billingAnswered(holdsPro: Boolean, adFree: Boolean): State =
+        /**
+         * Pro answers the end screen too; the phase stays for the session. A pass that play holds
+         * as pending keeps the purchase in flight.
+         */
+        fun billingAnswered(holdsPro: Boolean, adFree: Boolean, passPending: Boolean): State =
             copy(
                 stored = if (holdsPro) stored.copy(settled = true) else stored,
                 holdsPro = holdsPro,
                 adFree = adFree,
                 billingAnswered = true,
+                purchaseInFlight = passPending,
             )
+
+        fun purchaseStarted(): State = copy(purchaseInFlight = true)
+
+        /** Cancelled, failed, or play could not be asked whether it went through. */
+        fun purchaseEnded(): State = copy(purchaseInFlight = false)
 
         /** Play did not answer in time. Only the intro waits for it. */
         fun billingTimedOut(): State = copy(billingAnswered = true)
@@ -73,8 +95,9 @@ class ProTrial(private val clock: () -> Long) {
     }
 
     /**
-     * Starts the trial at the first eligible launch. A clock set back before the start moves the
-     * start to now, so the trial cannot run longer than seven days from the correction.
+     * Starts the trial at the first eligible launch. A clock set back before the start of a running
+     * trial moves the start to now, so it cannot run longer than seven days from the correction. An
+     * ended trial stays ended.
      */
     fun atLaunch(stored: Stored, sellsPass: Boolean, holdsPro: Boolean, adFree: Boolean): State {
         val now = clock()
@@ -88,13 +111,18 @@ class ProTrial(private val clock: () -> Long) {
                 next = next.copy(startedAt = now)
                 startedNow = true
             }
-        } else if (now < startedAt) {
+        } else if (now < startedAt && !next.ended) {
             next = next.copy(startedAt = now)
+        }
+
+        val phase = phase(next, now)
+        if (phase == Phase.ENDED) {
+            next = next.copy(ended = true)
         }
 
         return State(
             stored = next,
-            phase = phase(next, now),
+            phase = phase,
             holdsPro = holdsPro,
             adFree = adFree,
             billingAnswered = false,
@@ -107,7 +135,7 @@ class ProTrial(private val clock: () -> Long) {
      * days, and the trial ends at the same moment as on ios. What is not running stays so.
      */
     fun recheck(state: State): State {
-        if (state.phase == Phase.NONE) {
+        if (state.phase != Phase.RUNNING) {
             return state
         }
 
@@ -119,7 +147,12 @@ class ProTrial(private val clock: () -> Long) {
             stored = stored.copy(startedAt = now)
         }
 
-        return state.copy(stored = stored, phase = phase(stored, now))
+        val phase = phase(stored, now)
+        if (phase == Phase.ENDED) {
+            stored = stored.copy(ended = true)
+        }
+
+        return state.copy(stored = stored, phase = phase)
     }
 
     /** The days left, rounded up: 7 at the start and 1 during the last day, and after it. */
@@ -134,6 +167,7 @@ class ProTrial(private val clock: () -> Long) {
 
         return when {
             startedAt == null || stored.settled -> Phase.NONE
+            stored.ended -> Phase.ENDED
             now - startedAt < LENGTH_MILLIS -> Phase.RUNNING
             else -> Phase.ENDED
         }
