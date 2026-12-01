@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the body of MainActivity.offerPass, between the dialog's own title and its "Not now". The
-     pass button starts without a price, and takes the one Play gives -->
+<!-- the body of MainActivity.offerPass, between the dialog's own title and its "Not now", and of
+     the trial's end screen. The pass button starts without a price, and takes the one Play gives -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,12 +18,32 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:visibility="gone" />
 
+    <!-- the trial's line: the counter's sheet, or the end screen; gone otherwise -->
     <TextView
+            android:id="@+id/pass_lead"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone" />
+
+    <TextView
+            android:id="@+id/pass_why"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/pass_why"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <!-- the end screen's privacy line -->
+    <TextView
+            android:id="@+id/pass_privacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/trial_privacy"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
             android:id="@+id/pass_buy"
@@ -49,4 +69,26 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/pass_get_pro" />
+
+    <!-- the end screen's free answer, in place of "Not now" -->
+    <com.google.android.material.button.MaterialButton
+            android:id="@+id/pass_ads"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/trial_choose_ads"
+            android:visibility="gone" />
+
+    <TextView
+            android:id="@+id/pass_ads_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_horizontal"
+            android:text="@string/trial_ads_note"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
 </LinearLayout>

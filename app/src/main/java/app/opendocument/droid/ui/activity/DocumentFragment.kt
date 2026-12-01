@@ -473,15 +473,18 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * there is no strip over it at all - undo, redo and save are the bar's.
      */
     private fun showEditingTools(document: LoadedDocument, editing: Boolean) {
+        val trialDays = (activity as? MainActivity)?.trialDaysLeft()
+
         when {
             !editing || !document.editing.isEditable -> editingTools.hide()
             document.editing == EditingKind.DOCUMENT || document.editing == EditingKind.SHEET ->
                 editingTools.showFormatting(
                     sheet = document.editing == EditingKind.SHEET,
                     locked = !Features.advancedEditing,
+                    trialDays = trialDays,
                 )
             document.editing == EditingKind.ANNOTATION ->
-                editingTools.showMarking(locked = !Features.advancedEditing)
+                editingTools.showMarking(locked = !Features.advancedEditing, trialDays = trialDays)
             else -> editingTools.hide()
         }
     }
@@ -565,6 +568,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
 
             override fun onLocked() {
+                // the trial's badge, which leads to the purchase sheet like the other counters
+                val mainActivity = requireActivity() as MainActivity
+                if (mainActivity.trialDaysLeft() != null) {
+                    mainActivity.offerPass(null)
+
+                    return
+                }
+
                 // bought during this edit: the tools unlock once the page is rendered again
                 if (Features.advancedEditing) {
                     showUnlockedEditing()
@@ -839,14 +850,20 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     R.drawable.ic_menu_book,
                 )
 
-        // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid
+        // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid.
+        // during the trial it counts the days left
+        val mainActivity = requireActivity() as MainActivity
+        val trialDays = mainActivity.trialDaysLeft()
         val support =
-            if (!(requireActivity() as MainActivity).offersSupport()) null
+            if (!mainActivity.offersSupport()) null
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_SUPPORT,
                     R.string.menu_support,
                     R.drawable.ic_favorite,
+                    trialDays?.let {
+                        resources.getQuantityString(R.plurals.trial_counter, it, it)
+                    },
                 )
 
         // the order they unfold in, most wanted first - and what a reader reaches for mid-document

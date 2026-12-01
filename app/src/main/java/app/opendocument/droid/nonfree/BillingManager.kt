@@ -17,6 +17,15 @@ class BillingManager {
     /** Whether removeAds ran in this session. The ads stay away until the next launch. */
     private var adsRemoved = false
 
+    private val clock: () -> Long = System::currentTimeMillis
+    private val trial = ProTrial(clock)
+
+    /** Whether this build runs the trial at all. Off under instrumented tests. */
+    private var trialOffered = true
+
+    /** Read at launch and kept for the session, like an ended pass. */
+    private var trialPhase = ProTrial.Phase.NONE
+
     /**
      * Fires when play reports what the preferences did not know: a purchase, a restore, or an ended
      * pass. [unlocked] says whether the pro features have just been unlocked, and [purchased]
@@ -37,18 +46,23 @@ class BillingManager {
             preferences.setPurchased(true)
         }
 
+        if (enabled && trialOffered) {
+            trialPhase = startTrial(preferences)
+        }
+
         // also without play: the last answer stands until play gives a new one
-        Features.unlocked = isPro()
+        Features.unlocked = isPro() || trialPhase == ProTrial.Phase.RUNNING
 
         if (!enabled) {
             adManager.showGoogleAds()
             return
         }
 
-        if (isAdFree()) {
-            removeAds(adManager)
-        } else {
-            adManager.showGoogleAds()
+        when {
+            isAdFree() -> removeAds(adManager)
+            // no banner and no consent form until the user picks ads on the end screen
+            holdsAds() -> Unit
+            else -> adManager.showGoogleAds()
         }
 
         // asked at every launch, not only until something turns up: the flags live only on this
@@ -60,6 +74,23 @@ class BillingManager {
                 apply(entitlement, purchased)
             }
         playBilling?.queryOwned()
+    }
+
+    /** Starts the trial at the first eligible launch, and reads where it stands. */
+    private fun startTrial(preferences: BillingPreferences): ProTrial.Phase {
+        if (isPro()) {
+            preferences.setTrialSettled()
+        }
+
+        if (
+            preferences.trialStartedAt() == null &&
+                !preferences.isTrialSettled() &&
+                ProTrial.isEligible(Features.withAds, isPro())
+        ) {
+            preferences.setTrialStartedAt(clock())
+        }
+
+        return trial.phase(preferences.trialStartedAt(), preferences.isTrialSettled())
     }
 
     private fun apply(entitlement: Entitlement, purchased: Boolean) {
@@ -77,6 +108,11 @@ class BillingManager {
             preferences.setLifetimePro(true)
         }
         preferences.setPass(entitlement.pass)
+
+        // pro answers the end screen too, and a pass that lapses later brings today's ads back
+        if (isPro()) {
+            preferences.setTrialSettled()
+        }
 
         if (!wasAdFree && isAdFree()) {
             removeAds(adManager)
@@ -99,6 +135,11 @@ class BillingManager {
 
         adManager.removeAds()
 
+        // the trial asks google for nothing, the consent update included
+        if (holdsAds()) {
+            return
+        }
+
         // no banner to gate, but withdrawal has to survive the purchase, and only an
         // update tells us whether the sdk wants a way back out
         adManager.updateConsentInfo()
@@ -116,7 +157,52 @@ class BillingManager {
     }
 
     /** Whether ads are on screen, or about to be: not after [isAdFree] was true in this session. */
-    fun showsAds(): Boolean = !isAdFree() && !adsRemoved
+    fun showsAds(): Boolean = !isAdFree() && !adsRemoved && !holdsAds()
+
+    /** The trial, or its end screen unanswered: no banner and no call to google. */
+    private fun holdsAds(): Boolean = trialPhase != ProTrial.Phase.NONE
+
+    /** The trial's days left while it runs, rounded up; null otherwise or with pro. */
+    fun trialDaysLeft(): Int? {
+        if (trialPhase != ProTrial.Phase.RUNNING || isPro()) {
+            return null
+        }
+
+        val startedAt = billingPreferences?.trialStartedAt() ?: return null
+
+        return trial.daysLeft(startedAt)
+    }
+
+    /** Whether the start screen is due: the trial runs and the screen was never closed. */
+    fun isTrialIntroDue(): Boolean =
+        trialDaysLeft() != null && billingPreferences?.isTrialIntroShown() == false
+
+    fun setTrialIntroShown() {
+        billingPreferences?.setTrialIntroShown()
+    }
+
+    /** Whether the end screen is due: the trial is over and the user has not chosen yet. */
+    fun isTrialEndDue(): Boolean = trialPhase == ProTrial.Phase.ENDED && !isPro()
+
+    /**
+     * The end screen's free answer: ads from now on. The consent form opens only where no answer is
+     * on file, and the banner follows.
+     */
+    fun chooseAds() {
+        settleTrial()
+
+        val adManager = adManager ?: return
+        if (!isAdFree()) {
+            adManager.showGoogleAds()
+        }
+    }
+
+    /** The end screen is answered, and the app is what the entitlement says from now on. */
+    fun settleTrial() {
+        billingPreferences?.setTrialSettled()
+
+        trialPhase = ProTrial.Phase.NONE
+    }
 
     /** The pro features bought in lite: the pass, or an old purchase for life. */
     fun isPro(): Boolean {
@@ -147,5 +233,9 @@ class BillingManager {
 
     fun setEnabled(enabled: Boolean) {
         this.enabled = enabled
+    }
+
+    fun setTrialOffered(offered: Boolean) {
+        trialOffered = offered
     }
 }

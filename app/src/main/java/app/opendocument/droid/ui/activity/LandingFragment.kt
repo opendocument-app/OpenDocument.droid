@@ -132,12 +132,17 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         // lite's pass, or foss's sponsors, where it is seen without unfolding anything. asked here
         // rather than carried in the state: what billing knows lives on the activity, not in
         // anything the ViewModel reads, and the activity refreshes this once play has answered
+        // the same row counts the trial's days while it runs
         if (mainActivity.offersSupport()) {
+            val trialDays = mainActivity.trialDaysLeft()
             items.add(
                 LandingItem.Action(
                     LandingItem.ACTION_SUPPORT,
-                    R.string.menu_support,
+                    if (trialDays != null) R.string.trial_row else R.string.menu_support,
                     R.drawable.ic_favorite,
+                    trialDays?.let {
+                        resources.getQuantityString(R.plurals.trial_days_left, it, it)
+                    },
                 )
             )
         }

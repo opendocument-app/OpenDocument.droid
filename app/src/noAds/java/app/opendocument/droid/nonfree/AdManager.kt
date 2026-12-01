@@ -29,6 +29,8 @@ class AdManager {
 
     fun refreshAds() {}
 
+    fun onDocumentOpened() {}
+
     fun isPrivacyOptionsRequired(): Boolean = false
 
     fun showPrivacyOptions() {}

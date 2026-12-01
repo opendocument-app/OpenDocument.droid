@@ -102,7 +102,7 @@ class LandingAdapter(private val listener: Listener) :
             is LandingItem.Action -> {
                 holder.icon.setImageResource(item.icon)
                 holder.title.setText(item.label)
-                holder.bindSubtitle(null)
+                holder.bindSubtitle(item.trailing)
                 holder.itemView.setOnClickListener { listener.onActionClicked(item.action) }
             }
 
@@ -163,11 +163,15 @@ class LandingAdapter(private val listener: Listener) :
                         oldItem is LandingItem.Setting && newItem is LandingItem.Setting ->
                             oldItem.checked == newItem.checked
 
+                        // the support row turns into the trial's counter and back
+                        oldItem is LandingItem.Action && newItem is LandingItem.Action ->
+                            oldItem.label == newItem.label && oldItem.trailing == newItem.trailing
+
                         // the chevron has to turn over when the section folds
                         oldItem is LandingItem.Header && newItem is LandingItem.Header ->
                             oldItem.expanded == newItem.expanded
 
-                        // actions, the open button and the intro are fully described by their id
+                        // the open button and the intro are fully described by their id
                         else -> true
                     }
             }

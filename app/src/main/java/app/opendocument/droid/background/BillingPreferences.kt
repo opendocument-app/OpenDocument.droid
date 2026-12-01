@@ -33,9 +33,34 @@ class BillingPreferences(context: Context) {
         sharedPreferences.edit { putBoolean(PASS_KEY, pass) }
     }
 
+    /** When the pro trial started, or null before it has. */
+    fun trialStartedAt(): Long? =
+        sharedPreferences.getLong(TRIAL_STARTED_AT_KEY, -1L).takeIf { it >= 0 }
+
+    fun setTrialStartedAt(startedAt: Long) {
+        sharedPreferences.edit { putLong(TRIAL_STARTED_AT_KEY, startedAt) }
+    }
+
+    /** Whether the trial needs nothing more: its end screen was answered, or pro was held. */
+    fun isTrialSettled(): Boolean = sharedPreferences.getBoolean(TRIAL_SETTLED_KEY, false)
+
+    fun setTrialSettled() {
+        sharedPreferences.edit { putBoolean(TRIAL_SETTLED_KEY, true) }
+    }
+
+    /** Whether the screen that starts the trial was closed. */
+    fun isTrialIntroShown(): Boolean = sharedPreferences.getBoolean(TRIAL_INTRO_KEY, false)
+
+    fun setTrialIntroShown() {
+        sharedPreferences.edit { putBoolean(TRIAL_INTRO_KEY, true) }
+    }
+
     private companion object {
         const val PURCHASE_KEY = "purchaseAcknowledged"
         const val LIFETIME_PRO_KEY = "lifetimePro"
         const val PASS_KEY = "pass"
+        const val TRIAL_STARTED_AT_KEY = "trialStartedAt"
+        const val TRIAL_SETTLED_KEY = "trialSettled"
+        const val TRIAL_INTRO_KEY = "trialIntroShown"
     }
 }

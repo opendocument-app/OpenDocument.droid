@@ -30,6 +30,11 @@ class AdManager {
     /** Whether [initialize] ran far enough for the fields below to exist. */
     private var initialized = false
 
+    /**
+     * Whether the ads sdk was started. Not before the first consent update: the trial asks none.
+     */
+    private var sdkStarted = false
+
     private lateinit var activity: Activity
     private lateinit var crashManager: CrashManager
     private lateinit var analyticsManager: AnalyticsManager
@@ -54,6 +59,23 @@ class AdManager {
     private var paused = false
 
     private val retries = Handler(Looper.getMainLooper())
+
+    /** Ends the house ad's turn in a slot the banner fills, see [onDocumentOpened]. */
+    private val houseTurns = Handler(Looper.getMainLooper())
+
+    private val houseTurnEnd = Runnable {
+        val adView = this.adView
+
+        if (!enabled || adView == null || isActivityGone()) {
+            return@Runnable
+        }
+
+        show(adView)
+
+        if (!paused) {
+            adView.loadAd(AdRequest.Builder().build())
+        }
+    }
 
     /**
      * How long the next retry waits: doubling from [FIRST_RETRY_DELAY_MS] up to the unit's rate.
@@ -92,6 +114,13 @@ class AdManager {
             AppPreferences.of(activity).edit().putInt(PREF_HOUSE_AD_INDEX, value).apply()
         }
 
+    /** Fresh documents opened with the banner up, on disk like [houseAdIndex]. */
+    private var documentsOnAds: Int
+        get() = AppPreferences.of(activity).getInt(PREF_DOCUMENTS_ON_ADS, 0)
+        set(value) {
+            AppPreferences.of(activity).edit().putInt(PREF_DOCUMENTS_ON_ADS, value).apply()
+        }
+
     fun initialize(
         activity: Activity,
         analyticsManager: AnalyticsManager,
@@ -107,6 +136,15 @@ class AdManager {
             return
         }
 
+        initialized = true
+    }
+
+    private fun startSdk() {
+        if (sdkStarted) {
+            return
+        }
+        sdkStarted = true
+
         try {
             MobileAds.initialize(activity)
         } catch (e: Throwable) {
@@ -119,8 +157,6 @@ class AdManager {
         val configuration =
             RequestConfiguration.Builder().setTestDeviceIds(listOf(TEST_DEVICE_ID)).build()
         MobileAds.setRequestConfiguration(configuration)
-
-        initialized = true
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -139,6 +175,29 @@ class AdManager {
     /** Where the house ad sends whoever taps it. */
     fun setPurchaseListener(listener: () -> Unit) {
         onPurchaseRequested = listener
+    }
+
+    /**
+     * Counts a fresh document opened on ads. Every [HOUSE_AD_EVERY]th one starts with the house ad
+     * in the banner's place, for as long as one banner stands.
+     */
+    fun onDocumentOpened() {
+        if (!enabled || consentInformation == null || isActivityGone()) {
+            return
+        }
+
+        val opened = documentsOnAds + 1
+        documentsOnAds = opened
+
+        // an empty slot shows the house ad already
+        if (opened % HOUSE_AD_EVERY != 0 || !hasAd || adView == null) {
+            return
+        }
+
+        showHouseAd()
+
+        houseTurns.removeCallbacks(houseTurnEnd)
+        houseTurns.postDelayed(houseTurnEnd, RETRY_DELAY_MS)
     }
 
     /** Swaps the slot between the two views already in it, or hides both while neither has run. */
@@ -185,6 +244,8 @@ class AdManager {
         if (!initialized || isActivityGone()) {
             return
         }
+
+        startSdk()
 
         val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
 
@@ -535,6 +596,7 @@ class AdManager {
 
     fun destroyAds() {
         retries.removeCallbacksAndMessages(null)
+        houseTurns.removeCallbacksAndMessages(null)
 
         destroyAdView()
 
@@ -563,6 +625,10 @@ class AdManager {
         const val TEST_DEVICE_ID = "46C05048B04145D0724C1ADA7FC17619"
 
         const val PREF_HOUSE_AD_INDEX = "house_ad_index"
+        const val PREF_DOCUMENTS_ON_ADS = "house_ad_documents"
+
+        /** The house ad takes the first banner of every fifth document. */
+        const val HOUSE_AD_EVERY = 5
 
         // 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a
         // burst of failed requests itself.

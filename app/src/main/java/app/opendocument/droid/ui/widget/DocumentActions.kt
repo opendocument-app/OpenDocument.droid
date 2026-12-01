@@ -18,8 +18,16 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     FrameLayout(context, attributeSet) {
 
-    /** One button, identified by one of the ACTION_ ids the caller gets back when it is tapped. */
-    class Action(val id: Int, @param:StringRes val label: Int, @param:DrawableRes val icon: Int)
+    /**
+     * One button, identified by one of the ACTION_ ids the caller gets back when it is tapped.
+     * [text] stands in for [label] where the label carries a number.
+     */
+    class Action(
+        val id: Int,
+        @param:StringRes val label: Int,
+        @param:DrawableRes val icon: Int,
+        val text: String? = null,
+    )
 
     fun interface Listener {
         fun onDocumentActionClicked(id: Int)
@@ -106,10 +114,10 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
                 as FloatingActionButton
 
         button.setImageResource(action.icon)
-        button.contentDescription = context.getString(action.label)
+        button.contentDescription = textOf(action)
 
         // no label plate beside it, so the name is what a long press turns up
-        TooltipCompat.setTooltipText(button, context.getString(action.label))
+        TooltipCompat.setTooltipText(button, textOf(action))
 
         button.setOnClickListener { listener?.onDocumentActionClicked(action.id) }
 
@@ -120,11 +128,11 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         val row = LayoutInflater.from(context).inflate(R.layout.item_document_action, rows, false)
 
         val label: TextView = row.findViewById(R.id.document_action_label)
-        label.setText(action.label)
+        label.text = textOf(action)
 
         val button: FloatingActionButton = row.findViewById(R.id.document_action_button)
         button.setImageResource(action.icon)
-        button.contentDescription = context.getString(action.label)
+        button.contentDescription = textOf(action)
 
         // the button is only the visible half of the row: the label is as much of a target
         val click = OnClickListener {
@@ -137,6 +145,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
         return row
     }
+
+    private fun textOf(action: Action): String = action.text ?: context.getString(action.label)
 
     private fun expand() {
         if (isExpanded || rows.childCount == 0) {
