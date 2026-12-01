@@ -2,6 +2,8 @@ package app.opendocument.droid.nonfree
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import app.opendocument.droid.background.BillingPreferences
 
 class BillingManager {
@@ -17,14 +19,22 @@ class BillingManager {
     /** Whether removeAds ran in this session. The ads stay away until the next launch. */
     private var adsRemoved = false
 
-    private val clock: () -> Long = System::currentTimeMillis
-    private val trial = ProTrial(clock)
+    private val trial = ProTrial(System::currentTimeMillis)
 
     /** Whether this build runs the trial at all. Off under instrumented tests. */
     private var trialOffered = true
 
-    /** Read at launch and kept for the session, like an ended pass. */
-    private var trialPhase = ProTrial.Phase.NONE
+    /** Read at launch, its phase kept for the session like an ended pass. Null without a trial. */
+    private var trialState: ProTrial.State? = null
+
+    private var onTrialChanged: (() -> Unit)? = null
+
+    private val billingTimeout = Handler(Looper.getMainLooper())
+
+    /** Fires when the trial's screens may have become due or gone: play answered, or took long. */
+    fun setTrialListener(listener: () -> Unit) {
+        onTrialChanged = listener
+    }
 
     /**
      * Fires when play reports what the preferences did not know: a purchase, a restore, or an ended
@@ -47,11 +57,21 @@ class BillingManager {
         }
 
         if (enabled && trialOffered) {
-            trialPhase = startTrial(preferences)
+            val state = trial.atLaunch(preferences.trial(), Features.withAds, isPro(), isAdFree())
+            preferences.setTrial(state.stored)
+            trialState = state
+
+            // the intro waits for play, but not for ever
+            billingTimeout.postDelayed(
+                {
+                    updateTrial { it.billingTimedOut() }
+                },
+                BILLING_TIMEOUT_MILLIS,
+            )
         }
 
         // also without play: the last answer stands until play gives a new one
-        Features.unlocked = isPro() || trialPhase == ProTrial.Phase.RUNNING
+        Features.unlocked = trialState?.unlocked ?: isPro()
 
         if (!enabled) {
             adManager.showGoogleAds()
@@ -76,21 +96,17 @@ class BillingManager {
         playBilling?.queryOwned()
     }
 
-    /** Starts the trial at the first eligible launch, and reads where it stands. */
-    private fun startTrial(preferences: BillingPreferences): ProTrial.Phase {
-        if (isPro()) {
-            preferences.setTrialSettled()
-        }
+    /** Whether this launch started the trial. */
+    fun startedTrial(): Boolean = trialState?.startedNow == true
 
-        if (
-            preferences.trialStartedAt() == null &&
-                !preferences.isTrialSettled() &&
-                ProTrial.isEligible(Features.withAds, isPro())
-        ) {
-            preferences.setTrialStartedAt(clock())
-        }
+    private fun updateTrial(change: (ProTrial.State) -> ProTrial.State) {
+        val state = trialState ?: return
+        val next = change(state)
 
-        return trial.phase(preferences.trialStartedAt(), preferences.isTrialSettled())
+        trialState = next
+        billingPreferences?.setTrial(next.stored)
+
+        onTrialChanged?.invoke()
     }
 
     private fun apply(entitlement: Entitlement, purchased: Boolean) {
@@ -109,11 +125,6 @@ class BillingManager {
         }
         preferences.setPass(entitlement.pass)
 
-        // pro answers the end screen too, and a pass that lapses later brings today's ads back
-        if (isPro()) {
-            preferences.setTrialSettled()
-        }
-
         if (!wasAdFree && isAdFree()) {
             removeAds(adManager)
         }
@@ -128,6 +139,10 @@ class BillingManager {
         if (wasAdFree != isAdFree() || wasPro != isPro()) {
             onEntitlementChanged?.invoke(unlocked, purchased)
         }
+
+        // pro answers the end screen too, and a pass that lapses later brings today's ads back
+        billingTimeout.removeCallbacksAndMessages(null)
+        updateTrial { it.billingAnswered(isPro(), isAdFree()) }
     }
 
     private fun removeAds(adManager: AdManager) {
@@ -160,29 +175,30 @@ class BillingManager {
     fun showsAds(): Boolean = !isAdFree() && !adsRemoved && !holdsAds()
 
     /** The trial, or its end screen unanswered: no banner and no call to google. */
-    private fun holdsAds(): Boolean = trialPhase != ProTrial.Phase.NONE
+    private fun holdsAds(): Boolean = trialState?.adsHeld == true
 
     /** The trial's days left while it runs, rounded up; null otherwise or with pro. */
     fun trialDaysLeft(): Int? {
-        if (trialPhase != ProTrial.Phase.RUNNING || isPro()) {
+        val state = trialState ?: return null
+        if (state.phase != ProTrial.Phase.RUNNING || isPro()) {
             return null
         }
 
-        val startedAt = billingPreferences?.trialStartedAt() ?: return null
-
-        return trial.daysLeft(startedAt)
+        return state.stored.startedAt?.let { trial.daysLeft(it) }
     }
 
-    /** Whether the start screen is due: the trial runs and the screen was never closed. */
-    fun isTrialIntroDue(): Boolean =
-        trialDaysLeft() != null && billingPreferences?.isTrialIntroShown() == false
+    /** Whether the start screen is due: the trial runs, play answered, and it was never closed. */
+    fun isTrialIntroDue(): Boolean = trialState?.introDue == true && !isPro()
 
     fun setTrialIntroShown() {
-        billingPreferences?.setTrialIntroShown()
+        updateTrial { it.introShown() }
     }
 
     /** Whether the end screen is due: the trial is over and the user has not chosen yet. */
-    fun isTrialEndDue(): Boolean = trialPhase == ProTrial.Phase.ENDED && !isPro()
+    fun isTrialEndDue(): Boolean = trialState?.endDue == true && !isPro()
+
+    /** Whether the end screen offers ads: not to an old ad removal, which closes it instead. */
+    fun trialEndOffersAds(): Boolean = trialState?.endShowsAdsButton ?: !isAdFree()
 
     /**
      * The end screen's free answer: ads from now on. The consent form opens only where no answer is
@@ -199,9 +215,7 @@ class BillingManager {
 
     /** The end screen is answered, and the app is what the entitlement says from now on. */
     fun settleTrial() {
-        billingPreferences?.setTrialSettled()
-
-        trialPhase = ProTrial.Phase.NONE
+        updateTrial { it.settled() }
     }
 
     /** The pro features bought in lite: the pass, or an old purchase for life. */
@@ -228,7 +242,10 @@ class BillingManager {
         playBilling?.end()
         playBilling = null
 
+        billingTimeout.removeCallbacksAndMessages(null)
+
         onEntitlementChanged = null
+        onTrialChanged = null
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -237,5 +254,10 @@ class BillingManager {
 
     fun setTrialOffered(offered: Boolean) {
         trialOffered = offered
+    }
+
+    private companion object {
+        /** How long the intro waits for play's answer on owned purchases. */
+        const val BILLING_TIMEOUT_MILLIS = 3_000L
     }
 }

@@ -63,6 +63,10 @@ class AdManager {
     /** Ends the house ad's turn in a slot the banner fills, see [onDocumentOpened]. */
     private val houseTurns = Handler(Looper.getMainLooper())
 
+    /**
+     * Asks for a new banner, and the slot counts as empty until one fills: [AdListener.onAdLoaded]
+     * shows it, and a failure keeps the house ad up and retries as usual.
+     */
     private val houseTurnEnd = Runnable {
         val adView = this.adView
 
@@ -70,11 +74,17 @@ class AdManager {
             return@Runnable
         }
 
-        show(adView)
+        hasAd = false
 
-        if (!paused) {
-            adView.loadAd(AdRequest.Builder().build())
+        retries.removeCallbacksAndMessages(null)
+        retryDelay = FIRST_RETRY_DELAY_MS
+
+        if (paused) {
+            // resumeAds asks again for a slot that is empty
+            return@Runnable
         }
+
+        adView.loadAd(AdRequest.Builder().build())
     }
 
     /**
@@ -334,13 +344,57 @@ class AdManager {
         activity.runOnUiThread { showAdaptiveBanner() }
     }
 
-    /** Not gated on [enabled]: buying ad removal clears that, withdrawal outlives it. */
-    fun isPrivacyOptionsRequired(): Boolean =
-        consentInformation?.privacyOptionsRequirementStatus ==
+    /**
+     * Not gated on [enabled]: buying ad removal clears that, withdrawal outlives it. Before an
+     * update in this launch, which the trial does not ask for, a decision stored on the device
+     * answers.
+     */
+    fun isPrivacyOptionsRequired(): Boolean {
+        val consentInformation = this.consentInformation ?: return hasStoredDecision()
+
+        return consentInformation.privacyOptionsRequirementStatus ==
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    }
+
+    /** A consent string the form left on the device, where the gdpr applies. Read locally. */
+    private fun hasStoredDecision(): Boolean {
+        if (!::activity.isInitialized) {
+            return false
+        }
+
+        val preferences = AppPreferences.of(activity)
+
+        return preferences.getInt(IABTCF_GDPR_APPLIES, 0) == 1 &&
+            !preferences.getString(IABTCF_TC_STRING, null).isNullOrEmpty()
+    }
 
     /** Only from user input - the sdk preloads the form for exactly this. */
     fun showPrivacyOptions() {
+        if (consentInformation != null) {
+            showPrivacyOptionsForm()
+
+            return
+        }
+
+        // no update in this launch yet: ask for one now, the tap being the reason, without the
+        // banner that settling the consent flow brings
+        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
+        UserMessagingPlatform.getConsentInformation(activity)
+            .requestConsentInfoUpdate(
+                activity,
+                params,
+                {
+                    if (!isActivityGone()) {
+                        showPrivacyOptionsForm()
+                    }
+                },
+                { requestConsentError ->
+                    crashManager.log("consent info update failed: " + describe(requestConsentError))
+                },
+            )
+    }
+
+    private fun showPrivacyOptionsForm() {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
             if (formError != null) {
                 crashManager.log("privacy options form failed: " + describe(formError))
@@ -412,6 +466,8 @@ class AdManager {
         adView.adListener =
             object : AdListener() {
                 override fun onAdLoaded() {
+                    // a banner that fills ends the house ad's turn early
+                    houseTurns.removeCallbacksAndMessages(null)
                     retries.removeCallbacksAndMessages(null)
                     retryDelay = FIRST_RETRY_DELAY_MS
                     hasAd = true
@@ -626,6 +682,10 @@ class AdManager {
 
         const val PREF_HOUSE_AD_INDEX = "house_ad_index"
         const val PREF_DOCUMENTS_ON_ADS = "house_ad_documents"
+
+        // what the consent form stores under the iab's tcf keys
+        const val IABTCF_GDPR_APPLIES = "IABTCF_gdprApplies"
+        const val IABTCF_TC_STRING = "IABTCF_TCString"
 
         /** The house ad takes the first banner of every fifth document. */
         const val HOUSE_AD_EVERY = 5

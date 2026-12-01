@@ -1,94 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- the body of MainActivity.offerPass, between the dialog's own title and its "Not now", and of
      the trial's end screen. The pass button starts without a price, and takes the one Play gives -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- scrolls, so that a landscape screen or a large font still reaches the last button -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="24dp">
+        android:layout_height="wrap_content">
 
-    <!-- what the reader just tried, from the gate; gone otherwise -->
-    <TextView
-            android:id="@+id/pass_feature"
+    <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:visibility="gone" />
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="24dp">
 
-    <!-- the trial's line: the counter's sheet, or the end screen; gone otherwise -->
-    <TextView
-            android:id="@+id/pass_lead"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:visibility="gone" />
+        <!-- what the reader just tried, from the gate; gone otherwise -->
+        <TextView
+                android:id="@+id/pass_feature"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:visibility="gone" />
 
-    <TextView
-            android:id="@+id/pass_why"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pass_why"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+        <!-- the trial's line: the counter's sheet, or the end screen; gone otherwise -->
+        <TextView
+                android:id="@+id/pass_lead"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:visibility="gone" />
 
-    <!-- the end screen's privacy line -->
-    <TextView
-            android:id="@+id/pass_privacy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/trial_privacy"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
+        <TextView
+                android:id="@+id/pass_why"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pass_why"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <com.google.android.material.button.MaterialButton
-            android:id="@+id/pass_buy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/pass_buy_no_price" />
+        <!-- the end screen's privacy line -->
+        <TextView
+                android:id="@+id/pass_privacy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/trial_privacy"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
 
-    <TextView
-            android:id="@+id/pass_terms"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center_horizontal"
-            android:text="@string/pass_terms"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/pass_buy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/pass_buy_no_price" />
 
-    <com.google.android.material.button.MaterialButton
-            android:id="@+id/pass_get_pro"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/pass_get_pro" />
+        <TextView
+                android:id="@+id/pass_terms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_horizontal"
+                android:text="@string/pass_terms"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <!-- the end screen's free answer, in place of "Not now" -->
-    <com.google.android.material.button.MaterialButton
-            android:id="@+id/pass_ads"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/trial_choose_ads"
-            android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/pass_get_pro"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/pass_get_pro" />
 
-    <TextView
-            android:id="@+id/pass_ads_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="8dp"
-            android:gravity="center_horizontal"
-            android:text="@string/trial_ads_note"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
-</LinearLayout>
+        <!-- the end screen's free answer, in place of "Not now" -->
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/pass_ads"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/trial_choose_ads"
+                android:visibility="gone" />
+
+        <TextView
+                android:id="@+id/pass_ads_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_horizontal"
+                android:text="@string/trial_ads_note"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

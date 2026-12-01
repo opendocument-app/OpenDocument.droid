@@ -2,6 +2,7 @@ package app.opendocument.droid.background
 
 import android.content.Context
 import androidx.core.content.edit
+import app.opendocument.droid.nonfree.ProTrial
 
 /** The last answer from play, so that a launch starts without waiting for the next one. */
 class BillingPreferences(context: Context) {
@@ -33,26 +34,22 @@ class BillingPreferences(context: Context) {
         sharedPreferences.edit { putBoolean(PASS_KEY, pass) }
     }
 
-    /** When the pro trial started, or null before it has. */
-    fun trialStartedAt(): Long? =
-        sharedPreferences.getLong(TRIAL_STARTED_AT_KEY, -1L).takeIf { it >= 0 }
+    /** The pro trial: when it started, whether its end is answered, whether its intro was seen. */
+    fun trial(): ProTrial.Stored =
+        ProTrial.Stored(
+            startedAt = sharedPreferences.getLong(TRIAL_STARTED_AT_KEY, -1L).takeIf { it >= 0 },
+            settled = sharedPreferences.getBoolean(TRIAL_SETTLED_KEY, false),
+            introShown = sharedPreferences.getBoolean(TRIAL_INTRO_KEY, false),
+        )
 
-    fun setTrialStartedAt(startedAt: Long) {
-        sharedPreferences.edit { putLong(TRIAL_STARTED_AT_KEY, startedAt) }
-    }
-
-    /** Whether the trial needs nothing more: its end screen was answered, or pro was held. */
-    fun isTrialSettled(): Boolean = sharedPreferences.getBoolean(TRIAL_SETTLED_KEY, false)
-
-    fun setTrialSettled() {
-        sharedPreferences.edit { putBoolean(TRIAL_SETTLED_KEY, true) }
-    }
-
-    /** Whether the screen that starts the trial was closed. */
-    fun isTrialIntroShown(): Boolean = sharedPreferences.getBoolean(TRIAL_INTRO_KEY, false)
-
-    fun setTrialIntroShown() {
-        sharedPreferences.edit { putBoolean(TRIAL_INTRO_KEY, true) }
+    fun setTrial(trial: ProTrial.Stored) {
+        sharedPreferences.edit {
+            val startedAt = trial.startedAt
+            if (startedAt == null) remove(TRIAL_STARTED_AT_KEY)
+            else putLong(TRIAL_STARTED_AT_KEY, startedAt)
+            putBoolean(TRIAL_SETTLED_KEY, trial.settled)
+            putBoolean(TRIAL_INTRO_KEY, trial.introShown)
+        }
     }
 
     private companion object {

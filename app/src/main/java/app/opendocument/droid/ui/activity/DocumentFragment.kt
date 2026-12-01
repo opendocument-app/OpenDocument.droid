@@ -1571,6 +1571,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         return ::state.isInitialized && state.lastRequest != null
     }
 
+    /** Whether a document has rendered and is on screen. */
+    fun isShowingDocument(): Boolean = ::state.isInitialized && state.lastDocument != null
+
     /** Whether the document is in edit mode. */
     fun isEditing(): Boolean = ::state.isInitialized && state.lastRequest?.editable == true
 
