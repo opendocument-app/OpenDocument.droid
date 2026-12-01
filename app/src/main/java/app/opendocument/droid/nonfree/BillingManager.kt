@@ -110,6 +110,24 @@ class BillingManager {
     /** Whether this launch started the trial. */
     fun startedTrial(): Boolean = trialState?.startedNow == true
 
+    /**
+     * Reads the trial's phase again, for a process that outlived the trial's end. Only where no
+     * document is open, so no tool is taken away mid-edit.
+     */
+    fun recheckTrial() {
+        val state = trialState ?: return
+        val next = trial.recheck(state)
+        if (next == state) {
+            return
+        }
+
+        if (next.phase != state.phase) {
+            Features.unlocked = isPro() || next.phase == ProTrial.Phase.RUNNING
+        }
+
+        updateTrial { next }
+    }
+
     private fun updateTrial(change: (ProTrial.State) -> ProTrial.State) {
         val state = trialState ?: return
         val next = change(state)

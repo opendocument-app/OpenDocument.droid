@@ -102,6 +102,26 @@ class ProTrial(private val clock: () -> Long) {
         )
     }
 
+    /**
+     * Reads the phase again in a running process, where no document is open: a process can live for
+     * days, and the trial ends at the same moment as on ios. What is not running stays so.
+     */
+    fun recheck(state: State): State {
+        if (state.phase == Phase.NONE) {
+            return state
+        }
+
+        val now = clock()
+
+        var stored = state.stored
+        val startedAt = stored.startedAt
+        if (startedAt != null && now < startedAt) {
+            stored = stored.copy(startedAt = now)
+        }
+
+        return state.copy(stored = stored, phase = phase(stored, now))
+    }
+
     /** The days left, rounded up: 7 at the start and 1 during the last day, and after it. */
     fun daysLeft(startedAt: Long): Int {
         val left = startedAt + LENGTH_MILLIS - clock()

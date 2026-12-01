@@ -189,6 +189,46 @@ class ProTrialTest {
     }
 
     @Test
+    fun aLongLivedProcessReachesTheEndOnRecheck() {
+        val running = launch().billingTimedOut()
+
+        now = START + ProTrial.LENGTH_MILLIS - 1
+        assertEquals(Phase.RUNNING, trial.recheck(running).phase)
+
+        now = START + ProTrial.LENGTH_MILLIS
+        val ended = trial.recheck(running)
+        assertEquals(Phase.ENDED, ended.phase)
+        assertTrue(ended.endDue)
+        assertFalse(ended.unlocked)
+        assertTrue(ended.adsHeld)
+        // what the session learned stays
+        assertTrue(ended.billingAnswered)
+        assertEquals(running.stored, ended.stored)
+    }
+
+    @Test
+    fun aRecheckLeavesWhatIsNotRunningAlone() {
+        now = START + ProTrial.LENGTH_MILLIS
+        val chosen = launch(launch().stored.copy(startedAt = START)).settled()
+
+        now += ProTrial.DAY_MILLIS
+        assertEquals(chosen, trial.recheck(chosen))
+
+        val none = launch(sellsPass = false)
+        assertEquals(none, trial.recheck(none))
+    }
+
+    @Test
+    fun aRecheckWithTheClockSetBackStartsAgainFromTheCorrection() {
+        val running = launch()
+
+        now = START - ProTrial.DAY_MILLIS
+        val corrected = trial.recheck(running)
+        assertEquals(now, corrected.stored.startedAt)
+        assertEquals(Phase.RUNNING, corrected.phase)
+    }
+
+    @Test
     fun theCounterRoundsUp() {
         assertEquals(7, trial.daysLeft(START))
 

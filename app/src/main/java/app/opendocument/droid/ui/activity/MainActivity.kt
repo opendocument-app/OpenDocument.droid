@@ -530,6 +530,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
+        // the new document is rendered with the trial's phase as it stands now
+        if (documentFragment?.isEditing() != true) {
+            recheckTrial()
+        }
+
         documentOpenedExternally = openedExternally
 
         lastSaveUri = null
@@ -813,6 +818,16 @@ class MainActivity : AppCompatActivity() {
             Features.withAds -> ::billingManager.isInitialized && billingManager.offersPass()
             else -> true
         }
+
+    /** Reads the trial's phase again, never under an open document; the counters follow. */
+    private fun recheckTrial() {
+        if (!::billingManager.isInitialized) {
+            return
+        }
+
+        billingManager.recheckTrial()
+        landingFragment?.refresh()
+    }
 
     /** The pro trial's days left while it runs, rounded up; null otherwise. */
     fun trialDaysLeft(): Int? =
@@ -1225,6 +1240,7 @@ class MainActivity : AppCompatActivity() {
         landingFragment?.setLandingVisible(true)
 
         // what waited for the document to close
+        recheckTrial()
         showTrialScreenIfDue()
 
         analyticsManager.setCurrentScreen(this, "screen_main")
@@ -1292,6 +1308,10 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
 
         if (::billingManager.isInitialized) {
+            if (documentFragment == null) {
+                recheckTrial()
+            }
+
             showTrialScreenIfDue()
         }
 
