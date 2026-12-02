@@ -23,7 +23,8 @@ import org.json.JSONObject
 
 /**
  * Formatting and annotation tools below the edit bar. Long-press opens colors; page callbacks
- * update selection. Locked editions offer only [FREE_TOOLS].
+ * update selection. Locked editions offer only [FREE_TOOLS]. The free app marks the rest with a
+ * dot, during the trial too.
  */
 class EditingTools(context: Context, attributeSet: AttributeSet?) :
     HorizontalScrollView(context, attributeSet) {
@@ -45,7 +46,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** Authored colours available on the displayed document page or sheet. */
         fun requestDocumentColors(callback: (List<Int>) -> Unit)
 
-        /** A tool of pro's was tapped in a build without it. */
+        /** A tool of pro's was tapped in a build without it, or the badge was. */
         fun onLocked()
     }
 
@@ -57,6 +58,17 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** Whether the tools only offer pro, rather than doing anything - see [showFormatting]. */
     private var locked = false
+
+    /** The trial's days left, while pro's tools work but are still marked. */
+    private var trialDays: Int? = null
+
+    /** Whether the strip counts the trial's days. */
+    val showsTrial: Boolean
+        get() = trialDays != null
+
+    /** Whether pro's tools carry the dot and the badge leads: locked, or in the trial. */
+    private val marked: Boolean
+        get() = locked || trialDays != null
 
     private val toggles = mutableMapOf<String, View>()
     private val markTools = mutableMapOf<String, View>()
@@ -102,10 +114,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     /**
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
      * `justify`, and the rows and columns tool. [locked] adds pro's badge, and makes every tool but
-     * the free one offer pro.
+     * the free one offer pro. [trialDays] marks them the same way, and the badge counts the days.
      */
-    fun showFormatting(sheet: Boolean, locked: Boolean) {
-        reset(locked)
+    fun showFormatting(sheet: Boolean, locked: Boolean, trialDays: Int?) {
+        reset(locked, trialDays)
 
         addBadge()
 
@@ -148,7 +160,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
         addColorPress(ground, groundKey, groundLabel) { anchor ->
             showFormattingPalette(
-                anchor,
+                groundLabel,
                 if (sheet) R.string.color_no_fill else R.string.color_none,
             ) { color ->
                 if (color == Color.TRANSPARENT) {
@@ -163,8 +175,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             }
         }
         groundTool = ground
-        // a locked strip leads with its free tool, so a narrow screen shows it without scrolling
-        row.addView(ground, if (locked) firstTool else row.childCount)
+        // a marked strip leads with its free tool, so a narrow screen shows it without scrolling,
+        // and nothing moves when the trial ends
+        row.addView(ground, if (marked) firstTool else row.childCount)
 
         val size = newTool(R.drawable.ic_format_size, R.string.tool_font_size, SIZE_TOOL)
         size.setOnClickListener { ifOffered(SIZE_TOOL) { showSizes(it) } }
@@ -190,8 +203,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     /** The five marking tools of a pdf, each with a colour of its own. */
-    fun showMarking(locked: Boolean) {
-        reset(locked)
+    fun showMarking(locked: Boolean, trialDays: Int?) {
+        reset(locked, trialDays)
 
         addBadge()
 
@@ -218,16 +231,22 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         visibility = View.VISIBLE
     }
 
-    /** Pro's badge, in front of a locked row, saying whose the dimmed tools are. */
+    /** Pro's badge, in front of a marked row, saying whose the dotted tools are. */
     private fun addBadge() {
-        if (!locked) {
+        if (!marked) {
             return
         }
 
         val badge =
             LayoutInflater.from(context).inflate(R.layout.item_editing_tool_badge, row, false)
                 as TextView
-        badge.setText(R.string.tool_pro_badge)
+        val days = trialDays
+        badge.text =
+            if (days != null) {
+                resources.getQuantityString(R.plurals.tool_pro_badge_trial, days, days)
+            } else {
+                context.getString(R.string.tool_pro_badge)
+            }
         badge.isSelected = true
         badge.setOnClickListener { listener?.onLocked() }
         row.addView(badge)
@@ -241,7 +260,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         // isNull is also true of a key the page left out, where the runs disagree
         // the free tool works when locked, so it shows what it would take off
-        groundTool?.isSelected = !isPro(groundKey) && !style.isNull(groundKey)
+        groundTool?.isSelected = !isLocked(groundKey) && !style.isNull(groundKey)
 
         // the caption is the size the text is in; the icon alone means the runs disagree
         selectionSize =
@@ -272,8 +291,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
-    private fun reset(locked: Boolean) {
+    private fun reset(locked: Boolean, trialDays: Int?) {
         this.locked = locked
+        this.trialDays = trialDays
 
         row.removeAllViews()
         toggles.clear()
@@ -286,10 +306,13 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     /** Whether [tool] only offers pro in this build, rather than doing its work. */
-    private fun isPro(tool: String) = locked && tool !in FREE_TOOLS
+    private fun isLocked(tool: String) = locked && tool !in FREE_TOOLS
+
+    /** Whether [tool] carries pro's dot. */
+    private fun isMarked(tool: String) = marked && tool !in FREE_TOOLS
 
     private fun ifOffered(tool: String, action: () -> Unit) {
-        if (isPro(tool)) {
+        if (isLocked(tool)) {
             listener?.onLocked()
         } else {
             action()
@@ -297,7 +320,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     private fun pickTextColor(anchor: View) {
-        showFormattingPalette(anchor) { color ->
+        showFormattingPalette(R.string.tool_text_color) { color ->
             setToolColor(TEXT_COLOR, anchor, color)
 
             listener?.onFormat(JSONObject().put("color", hex(color)))
@@ -356,8 +379,14 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         tool.findViewById<ImageView>(R.id.editing_tool_icon).setImageResource(icon)
         tool.contentDescription = context.getString(label)
 
+        // the dot says the tool is pro's, and has to be spoken too
+        if (isMarked(name)) {
+            tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
+            ViewCompat.setStateDescription(tool, context.getString(R.string.tool_pro_badge))
+        }
+
         // a tool that only offers pro is dimmed, so the free one is the one that stands out
-        if (isPro(name)) {
+        if (isLocked(name)) {
             tool.alpha = PRO_ALPHA
         }
 
@@ -471,17 +500,21 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         val choice = newTool(icon, label, name)
         // a choice carries no colour and no caption, so its icon is centred without the slot
         (choice.findViewById<View>(R.id.editing_tool_caption).parent as View).visibility = View.GONE
+        // the tool that opened it carries the dot already
+        choice.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.GONE
+        choice.contentDescription = context.getString(label)
 
         return choice
     }
 
+    /** [title] is the tool's name, not its description, which may carry ", Pro". */
     private fun showFormattingPalette(
-        anchor: View,
+        @StringRes title: Int,
         @StringRes clearLabel: Int? = null,
         picked: (Int) -> Unit,
     ) {
         colorPicker.show(
-            title = anchor.contentDescription,
+            title = context.getString(title),
             clearLabel = clearLabel,
             documentColors = { callback ->
                 listener?.requestDocumentColors(callback) ?: callback(emptyList())

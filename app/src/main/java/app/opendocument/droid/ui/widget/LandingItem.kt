@@ -37,8 +37,16 @@ sealed class LandingItem {
         override val id: String = "document:$uri"
     }
 
-    /** A tappable row that is not a document, such as "Support the app". */
-    class Action(val action: Int, @param:StringRes val label: Int, val icon: Int) : LandingItem() {
+    /**
+     * A tappable row that is not a document, such as "Support the app". [trailing] is drawn at the
+     * end of the line, like a document's time.
+     */
+    class Action(
+        val action: Int,
+        @param:StringRes val label: Int,
+        val icon: Int,
+        val trailing: String? = null,
+    ) : LandingItem() {
         override val id: String = "action:$action"
     }
 

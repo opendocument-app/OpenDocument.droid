@@ -7,7 +7,8 @@ import android.content.Context
 class PlayBilling(
     context: Context,
     crashManager: CrashManager,
-    onOwned: (entitlement: Entitlement, purchased: Boolean) -> Unit,
+    onOwned: (entitlement: Entitlement, purchased: Boolean, passPending: Boolean) -> Unit,
+    onPurchaseEnded: () -> Unit,
 ) {
 
     fun queryOwned(purchased: Boolean = false) {}

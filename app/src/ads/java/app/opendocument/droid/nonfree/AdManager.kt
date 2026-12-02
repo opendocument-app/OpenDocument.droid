@@ -3,6 +3,7 @@ package app.opendocument.droid.nonfree
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -10,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.opendocument.droid.R
 import app.opendocument.droid.background.AppPreferences
+import app.opendocument.droid.ui.SnackbarHelper
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -29,6 +31,11 @@ class AdManager {
 
     /** Whether [initialize] ran far enough for the fields below to exist. */
     private var initialized = false
+
+    /**
+     * Whether the ads sdk was started. Not before the first consent update: the trial asks none.
+     */
+    private var sdkStarted = false
 
     private lateinit var activity: Activity
     private lateinit var crashManager: CrashManager
@@ -55,6 +62,30 @@ class AdManager {
 
     private val retries = Handler(Looper.getMainLooper())
 
+    /** Ends the house ad's turn, see [onDocumentOpened]. */
+    private val houseTurns = Handler(Looper.getMainLooper())
+
+    private val houseTurn = HouseAdTurn(SystemClock::elapsedRealtime)
+
+    /**
+     * The first request after the turn, for a new banner: [AdListener.onAdLoaded] shows it, and a
+     * failure keeps the house ad up and retries as usual.
+     */
+    private val houseTurnEnd = Runnable {
+        houseTurn.end()
+
+        if (!enabled || isActivityGone()) {
+            return@Runnable
+        }
+
+        retries.removeCallbacksAndMessages(null)
+        retryDelay = FIRST_RETRY_DELAY_MS
+
+        // the banner that was up before the turn is not shown again: a new one is asked for
+        requestedWidth = 0
+        showAdaptiveBanner()
+    }
+
     /**
      * How long the next retry waits: doubling from [FIRST_RETRY_DELAY_MS] up to the unit's rate.
      */
@@ -67,7 +98,7 @@ class AdManager {
     private val retry = Runnable {
         val adView = this.adView
 
-        if (enabled && !paused && adView != null && !isActivityGone()) {
+        if (enabled && !paused && !houseTurn.isRunning && adView != null && !isActivityGone()) {
             retryDelay = (retryDelay * 2).coerceAtMost(RETRY_DELAY_MS)
 
             scheduleRetry()
@@ -92,6 +123,13 @@ class AdManager {
             AppPreferences.of(activity).edit().putInt(PREF_HOUSE_AD_INDEX, value).apply()
         }
 
+    /** Fresh documents opened with the banner up, on disk like [houseAdIndex]. */
+    private var documentsOnAds: Int
+        get() = AppPreferences.of(activity).getInt(PREF_DOCUMENTS_ON_ADS, 0)
+        set(value) {
+            AppPreferences.of(activity).edit().putInt(PREF_DOCUMENTS_ON_ADS, value).apply()
+        }
+
     fun initialize(
         activity: Activity,
         analyticsManager: AnalyticsManager,
@@ -107,6 +145,15 @@ class AdManager {
             return
         }
 
+        initialized = true
+    }
+
+    private fun startSdk() {
+        if (sdkStarted) {
+            return
+        }
+        sdkStarted = true
+
         try {
             MobileAds.initialize(activity)
         } catch (e: Throwable) {
@@ -119,8 +166,6 @@ class AdManager {
         val configuration =
             RequestConfiguration.Builder().setTestDeviceIds(listOf(TEST_DEVICE_ID)).build()
         MobileAds.setRequestConfiguration(configuration)
-
-        initialized = true
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -139,6 +184,46 @@ class AdManager {
     /** Where the house ad sends whoever taps it. */
     fun setPurchaseListener(listener: () -> Unit) {
         onPurchaseRequested = listener
+    }
+
+    /**
+     * Counts a fresh document opened where consent lets a banner be asked for. Every
+     * [HouseAdTurn.EVERY]th one starts with the house ad, and google is first asked once one
+     * banner's time has passed - as OpenDocument.ios does.
+     */
+    fun onDocumentOpened() {
+        houseTurn.documentShown()
+        countDocumentIfReady()
+    }
+
+    fun onDocumentClosed() {
+        houseTurn.documentClosed()
+        // Unlike iOS, the banner outlives the reader. Do not carry the fifth document's turn
+        // into the next document or onto the landing screen.
+        if (houseTurn.isRunning) {
+            houseTurns.removeCallbacks(houseTurnEnd)
+            houseTurnEnd.run()
+        }
+    }
+
+    private fun countDocumentIfReady() {
+        if (!enabled || isActivityGone() || !houseTurn.takeDocument(hasConsentDecision(), paused)) {
+            return
+        }
+
+        val opened = documentsOnAds + 1
+        documentsOnAds = opened
+
+        if (!houseTurn.documentOpened(opened)) {
+            return
+        }
+
+        retries.removeCallbacksAndMessages(null)
+
+        showHouseAd()
+
+        houseTurns.removeCallbacks(houseTurnEnd)
+        houseTurns.postDelayed(houseTurnEnd, HouseAdTurn.LENGTH_MILLIS)
     }
 
     /** Swaps the slot between the two views already in it, or hides both while neither has run. */
@@ -185,6 +270,8 @@ class AdManager {
         if (!initialized || isActivityGone()) {
             return
         }
+
+        startSdk()
 
         val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
 
@@ -245,6 +332,7 @@ class AdManager {
         )
 
         activity.runOnUiThread {
+            countDocumentIfReady()
             onConsentSettled?.invoke()
 
             if (enabled) {
@@ -273,16 +361,98 @@ class AdManager {
         activity.runOnUiThread { showAdaptiveBanner() }
     }
 
-    /** Not gated on [enabled]: buying ad removal clears that, withdrawal outlives it. */
-    fun isPrivacyOptionsRequired(): Boolean =
-        consentInformation?.privacyOptionsRequirementStatus ==
+    /**
+     * Not gated on [enabled]: buying ad removal clears that, withdrawal outlives it. Before an
+     * update in this launch, which the trial does not ask for, a decision stored on the device
+     * answers.
+     */
+    fun isPrivacyOptionsRequired(): Boolean {
+        val consentInformation = this.consentInformation ?: return hasStoredDecision()
+
+        return consentInformation.privacyOptionsRequirementStatus ==
             ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    }
+
+    /** A consent string the form left on the device, where the gdpr applies. Read locally. */
+    private fun hasStoredDecision(): Boolean {
+        if (!::activity.isInitialized) {
+            return false
+        }
+
+        val preferences = AppPreferences.of(activity)
+
+        val tcf =
+            preferences.getInt(IABTCF_GDPR_APPLIES, 0) == 1 &&
+                !preferences.getString(IABTCF_TC_STRING, null).isNullOrEmpty()
+        val gpp = !preferences.getString(IABGPP_STRING, null).isNullOrEmpty()
+
+        return tcf || gpp
+    }
 
     /** Only from user input - the sdk preloads the form for exactly this. */
     fun showPrivacyOptions() {
+        if (consentInformation != null) {
+            showPrivacyOptionsForm()
+
+            return
+        }
+
+        // no update in this launch yet: ask for one now, the tap being the reason, without the
+        // banner that settling the consent flow brings
+        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
+        UserMessagingPlatform.getConsentInformation(activity)
+            .requestConsentInfoUpdate(
+                activity,
+                params,
+                {
+                    if (isActivityGone()) {
+                        return@requestConsentInfoUpdate
+                    }
+
+                    if (
+                        UserMessagingPlatform.getConsentInformation(activity)
+                            .privacyOptionsRequirementStatus ==
+                            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                    ) {
+                        showPrivacyOptionsForm()
+                    } else {
+                        showPrivacyOptionsUnavailable()
+                    }
+                },
+                { requestConsentError ->
+                    crashManager.log("consent info update failed: " + describe(requestConsentError))
+
+                    if (!isActivityGone()) {
+                        showPrivacyOptionsUnavailable()
+                    }
+                },
+            )
+    }
+
+    /** Says so, rather than a tap that does nothing: offline, or no form to show. */
+    private fun showPrivacyOptionsUnavailable() {
+        SnackbarHelper.show(
+            activity,
+            R.string.privacy_options_unavailable,
+            null,
+            isIndefinite = false,
+            isError = true,
+        )
+    }
+
+    private fun showPrivacyOptionsForm() {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
+            // the answer may have changed, and what waited for the form can come now
+            if (!isActivityGone()) {
+                activity.runOnUiThread { onConsentSettled?.invoke() }
+            }
+
             if (formError != null) {
                 crashManager.log("privacy options form failed: " + describe(formError))
+
+                if (!isActivityGone()) {
+                    showPrivacyOptionsUnavailable()
+                }
             }
         }
     }
@@ -311,7 +481,7 @@ class AdManager {
         // for a banner that is on screen, so one that is torn out never gets asked for again
         layOutHouseAd(houseAd ?: addHouseAd().also { houseAd = it }, adSize, adWidth)
 
-        if (!hasConsentDecision()) {
+        if (!hasConsentDecision() || houseTurn.isRunning) {
             showHouseAd()
 
             return
@@ -355,6 +525,11 @@ class AdManager {
                     retryDelay = FIRST_RETRY_DELAY_MS
                     hasAd = true
 
+                    // one asked for before the turn waits for its end, which asks anew
+                    if (houseTurn.isRunning) {
+                        return
+                    }
+
                     show(adView)
                 }
 
@@ -363,8 +538,10 @@ class AdManager {
                     crashManager.log("ad failed to load: " + error.code + "/" + error.message)
 
                     // a refresh that did not fill leaves the ad it already has up, and the sdk
-                    // keeps refreshing it; only an empty slot needs the house ad and our own asking
-                    if (hasAd) {
+                    // keeps refreshing it; only an empty slot needs the house ad and our own
+                    // asking.
+                    // the turn's end asks anyway
+                    if (hasAd || houseTurn.isRunning) {
                         return
                     }
 
@@ -510,16 +687,23 @@ class AdManager {
 
         retries.removeCallbacksAndMessages(null)
 
+        // the turn waits for the activity, and ends no sooner than a minute on screen
+        houseTurns.removeCallbacksAndMessages(null)
+        houseTurn.pause()
+
         adView?.pause()
     }
 
     fun resumeAds() {
         paused = false
 
+        houseTurn.resume()?.let { houseTurns.postDelayed(houseTurnEnd, it) }
+
         adView?.resume()
+        countDocumentIfReady()
 
         // a slot that came back still empty gets asked for again; a filled one is the sdk's
-        if (enabled && !hasAd && adView != null && !isActivityGone()) {
+        if (enabled && !hasAd && !houseTurn.isRunning && adView != null && !isActivityGone()) {
             scheduleRetry()
         }
     }
@@ -535,6 +719,8 @@ class AdManager {
 
     fun destroyAds() {
         retries.removeCallbacksAndMessages(null)
+        houseTurns.removeCallbacksAndMessages(null)
+        houseTurn.end()
 
         destroyAdView()
 
@@ -563,6 +749,14 @@ class AdManager {
         const val TEST_DEVICE_ID = "46C05048B04145D0724C1ADA7FC17619"
 
         const val PREF_HOUSE_AD_INDEX = "house_ad_index"
+        const val PREF_DOCUMENTS_ON_ADS = "house_ad_documents"
+
+        // what the consent form stores under the iab's tcf keys
+        const val IABTCF_GDPR_APPLIES = "IABTCF_gdprApplies"
+        const val IABTCF_TC_STRING = "IABTCF_TCString"
+
+        // and under the iab's gpp keys, for the us states
+        const val IABGPP_STRING = "IABGPP_HDR_GppString"
 
         // 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a
         // burst of failed requests itself.

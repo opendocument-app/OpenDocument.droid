@@ -25,6 +25,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CatchAllSetting
@@ -168,6 +169,18 @@ class MainActivity : AppCompatActivity() {
 
     // fetched while an externally opened document is read: back must not wait on the network
     private var preparedReview: InAppReview.Prepared? = null
+
+    /** The trial's start or end screen while it is up. */
+    private var trialDialog: AlertDialog? = null
+
+    /** A dialog the trial's screens wait for, such as why a document failed to open. */
+    private var heldBy: android.app.Dialog? = null
+
+    // set by "Support us with ads", and thanked for once the consent flow has settled
+    private var thankForAds = false
+
+    // the end screen comes back on every resume until answered, and is counted once per launch
+    private var trialEndReported = false
 
     /**
      * Loads and saves the open document. Scoped to the activity, so it survives a configuration
@@ -440,12 +453,30 @@ class MainActivity : AppCompatActivity() {
         adManager.setAdContainer(adContainer)
         // the landing screen is drawn long before the consent update comes back, and the privacy
         // options row only exists once it has
-        adManager.setConsentListener { landingFragment?.refresh() }
+        adManager.setConsentListener {
+            landingFragment?.refresh()
+
+            // also after the privacy options form, which may have been over a due screen
+            showTrialScreenIfDue()
+
+            if (thankForAds) {
+                thankForAds = false
+
+                SnackbarHelper.show(
+                    this,
+                    R.string.trial_ads_thanks,
+                    null,
+                    isIndefinite = false,
+                    isError = false,
+                )
+            }
+        }
         adManager.setPurchaseListener { offerPass(null) }
         adManager.initialize(this, analyticsManager, crashManager)
 
         billingManager = BillingManager()
         billingManager.setEnabled(adsAvailable)
+        billingManager.setTrialOffered(!IS_TESTING)
         // the support row goes once play reports a purchase, and the open document is rendered
         // again with the editing scope the pass brings
         billingManager.setEntitlementListener { unlocked, purchased ->
@@ -455,7 +486,21 @@ class MainActivity : AppCompatActivity() {
                 onUnlocked(purchased)
             }
         }
+        // the intro waits for play, and goes again if play says pro is held
+        billingManager.setTrialListener {
+            if (billingManager.isPro()) {
+                trialDialog?.dismiss()
+            }
+
+            landingFragment?.refresh()
+
+            showTrialScreenIfDue()
+        }
         billingManager.initialize(this, adManager, crashManager)
+
+        if (billingManager.startedTrial()) {
+            analyticsManager.report("trial_started")
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -491,6 +536,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
+        adManager.onDocumentClosed()
+        // the new document is rendered with the trial's phase as it stands now
+        if (documentFragment?.isEditing() != true) {
+            recheckTrial()
+        }
+
         documentOpenedExternally = openedExternally
 
         lastSaveUri = null
@@ -742,6 +793,9 @@ class MainActivity : AppCompatActivity() {
         currentActionMode = null
         ttsActionMode = null
         editActionMode = null
+
+        // what waited for the edit or the reading to end; posted, as the fragment hears of it too
+        handler.post { showTrialScreenIfDue() }
     }
 
     // and the framework ones, which is what selecting text in the page raises
@@ -772,6 +826,147 @@ class MainActivity : AppCompatActivity() {
             else -> true
         }
 
+    /** Reads the trial's phase again, never under an open document; the counters follow. */
+    private fun recheckTrial() {
+        if (!::billingManager.isInitialized) {
+            return
+        }
+
+        billingManager.recheckTrial()
+        landingFragment?.refresh()
+    }
+
+    /** Keeps the trial's screens back while [dialog] is up, and checks for them once it closes. */
+    fun holdTrialScreens(dialog: android.app.Dialog) {
+        heldBy = dialog
+
+        dialog.setOnDismissListener {
+            if (heldBy === dialog) {
+                heldBy = null
+            }
+
+            showTrialScreenIfDue()
+        }
+    }
+
+    /** The pro trial's days left while it runs, rounded up; null otherwise. */
+    fun trialDaysLeft(): Int? =
+        if (::billingManager.isInitialized) billingManager.trialDaysLeft() else null
+
+    /**
+     * The trial's screens: the start once, and the end until one of its answers is picked - also
+     * after "Pay once" or a purchase that did not go through, when the user comes back. Over a
+     * document only once it has rendered, and never in the edit mode.
+     */
+    private fun showTrialScreenIfDue() {
+        if (
+            trialDialog != null ||
+                heldBy?.isShowing == true ||
+                isFinishing ||
+                isDestroyed ||
+                !::billingManager.isInitialized ||
+                !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        ) {
+            return
+        }
+
+        val documentFragment = this.documentFragment
+        if (
+            loadOnStart != null ||
+                ttsActionMode != null ||
+                (documentFragment != null &&
+                    (!documentFragment.isShowingDocument() || documentFragment.isEditing()))
+        ) {
+            return
+        }
+
+        when {
+            billingManager.isTrialIntroDue() -> showTrialIntro()
+            billingManager.isTrialEndDue() -> showTrialEnd()
+        }
+    }
+
+    private fun showTrialIntro() {
+        val message =
+            listOf(
+                    R.string.trial_start_body,
+                    R.string.trial_start_after,
+                    R.string.trial_privacy,
+                )
+                .joinToString("\n\n") { getString(it) }
+
+        trialDialog =
+            AlertDialog.Builder(this)
+                .setTitle(R.string.trial_start_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.trial_got_it, null)
+                // back and a tap outside close it too
+                .setOnDismissListener {
+                    trialDialog = null
+
+                    billingManager.setTrialIntroShown()
+                }
+                .show()
+    }
+
+    /**
+     * The purchase sheet once the trial is over, with "Support us with ads" in place of "Not now".
+     * It is not cancelable, and returns until an answer is picked. An old ad removal has no ads to
+     * choose, and closes it instead.
+     */
+    private fun showTrialEnd() {
+        if (!trialEndReported) {
+            trialEndReported = true
+
+            analyticsManager.report("trial_end_shown")
+        }
+
+        val offersAds = billingManager.trialEndOffersAds()
+
+        val view = layoutInflater.inflate(R.layout.dialog_pass, null)
+        val lead = view.findViewById<TextView>(R.id.pass_lead)
+        lead.setText(R.string.trial_end_body)
+        lead.visibility = View.VISIBLE
+        view.findViewById<View>(R.id.pass_why).visibility = View.GONE
+        view.findViewById<View>(R.id.pass_privacy).visibility = View.VISIBLE
+
+        val builder =
+            AlertDialog.Builder(this)
+                .setTitle(R.string.trial_end_title)
+                .setView(view)
+                .setCancelable(false)
+                .setOnDismissListener { trialDialog = null }
+        if (!offersAds) {
+            builder.setNegativeButton(R.string.trial_end_close) { _, _ ->
+                analyticsManager.report("trial_end_closed")
+
+                billingManager.settleTrial()
+                landingFragment?.refresh()
+            }
+        }
+
+        val dialog = builder.show()
+        trialDialog = dialog
+
+        bindPassButtons(view, dialog, null)
+
+        if (offersAds) {
+            val adsButton = view.findViewById<View>(R.id.pass_ads)
+            adsButton.visibility = View.VISIBLE
+            view.findViewById<View>(R.id.pass_ads_note).visibility = View.VISIBLE
+
+            adsButton.setOnClickListener {
+                analyticsManager.report("trial_chose_ads")
+
+                thankForAds = true
+                billingManager.chooseAds()
+
+                dialog.dismiss()
+                landingFragment?.refresh()
+            }
+        }
+    }
+
     /** The pass in lite, the sponsors anywhere else. */
     fun offerSupport() {
         if (Features.withAds) {
@@ -795,16 +990,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The pro app's listing: the way to pay once, and the edition without the ads sdk. */
-    fun openProListing() {
+    /** Whether the listing opened: a device can have nothing that takes the link. */
+    fun openProListing(): Boolean {
         analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
 
         // the play listing id is the applicationId, not the renamed java package
-        startActivity(
-            Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro"),
+        return try {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(
+                        "https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro"
+                    ),
+                )
             )
-        )
+
+            true
+        } catch (e: ActivityNotFoundException) {
+            crashManager.log(e)
+
+            false
+        }
     }
 
     /**
@@ -821,20 +1027,45 @@ class MainActivity : AppCompatActivity() {
 
         val view = layoutInflater.inflate(R.layout.dialog_pass, null)
         val featureView = view.findViewById<TextView>(R.id.pass_feature)
-        val buyButton = view.findViewById<Button>(R.id.pass_buy)
-        val proButton = view.findViewById<View>(R.id.pass_get_pro)
 
         if (feature != null) {
             featureView.setText(feature.message)
             featureView.visibility = View.VISIBLE
         }
 
+        // during the trial the sheet is the counter's, and says what subscribing keeps
+        val trialDays = billingManager.trialDaysLeft()
+        if (trialDays != null) {
+            val lead = view.findViewById<TextView>(R.id.pass_lead)
+            lead.setText(R.string.trial_pass_line)
+            lead.visibility = View.VISIBLE
+        }
+
         val dialog =
             AlertDialog.Builder(this)
-                .setTitle(if (feature != null) R.string.pro_offer_title else R.string.pass_title)
+                .setTitle(
+                    when {
+                        feature != null -> getString(R.string.pro_offer_title)
+                        trialDays != null ->
+                            resources.getQuantityString(
+                                R.plurals.trial_counter,
+                                trialDays,
+                                trialDays,
+                            )
+                        else -> getString(R.string.pass_title)
+                    }
+                )
                 .setView(view)
                 .setNegativeButton(R.string.not_now, null)
                 .show()
+
+        bindPassButtons(view, dialog, feature)
+    }
+
+    /** The two ways to pay on the purchase sheet: the pass, and the pro app's listing. */
+    private fun bindPassButtons(view: View, dialog: AlertDialog, feature: ProFeature?) {
+        val buyButton = view.findViewById<Button>(R.id.pass_buy)
+        val proButton = view.findViewById<View>(R.id.pass_get_pro)
 
         // the button is up from the start, and shows the price once play gives one. without play,
         // a tap says so
@@ -871,9 +1102,11 @@ class MainActivity : AppCompatActivity() {
                 analyticsManager.report("pro_gate_tapped", "feature", feature.name.lowercase())
             }
 
-            dialog.dismiss()
-
-            openProListing()
+            // the sheet stays up until the listing is: the end screen leaves no moment without it,
+            // and stays where nothing takes the link
+            if (openProListing()) {
+                dialog.dismiss()
+            }
         }
     }
 
@@ -989,9 +1222,24 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    /** The trial's start or end screen is up or still to come: no review prompt beside it. */
+    private fun trialScreenPending(): Boolean =
+        trialDialog != null ||
+            (::billingManager.isInitialized && billingManager.isTrialScreenPending())
+
     /** Called once a fresh open has rendered. */
     fun onDocumentShown() {
-        if (!documentOpenedExternally || reviewRequested || !ReviewInvitation.isEarned(this)) {
+        adManager.onDocumentOpened()
+
+        // a launch straight into a document gets the trial's screens once it is up
+        showTrialScreenIfDue()
+
+        if (
+            !documentOpenedExternally ||
+                reviewRequested ||
+                trialScreenPending() ||
+                !ReviewInvitation.isEarned(this)
+        ) {
             return
         }
 
@@ -1001,7 +1249,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */
     private fun askForReviewIfEarned() {
-        if (reviewRequested || !ReviewInvitation.isEarned(this)) {
+        if (reviewRequested || trialScreenPending() || !ReviewInvitation.isEarned(this)) {
             return
         }
 
@@ -1010,6 +1258,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeDocument(keepMessage: Boolean = false) {
+        adManager.onDocumentClosed()
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving
         if (!keepMessage) {
@@ -1034,6 +1283,11 @@ class MainActivity : AppCompatActivity() {
         // the fragment is only hidden, not stopped, so it has to be told to pick the document
         // that was just closed up into the recently opened list
         landingFragment?.setLandingVisible(true)
+
+        // what waited for the document to close. posted, so a failure's dialog shown right after
+        // comes first, and the screen waits for it
+        recheckTrial()
+        handler.post { showTrialScreenIfDue() }
 
         analyticsManager.setCurrentScreen(this, "screen_main")
     }
@@ -1099,12 +1353,26 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
+        if (::billingManager.isInitialized) {
+            if (documentFragment == null) {
+                recheckTrial()
+            }
+
+            showTrialScreenIfDue()
+        }
+
         if (::adManager.isInitialized) {
             adManager.resumeAds()
         }
     }
 
     override fun onDestroy() {
+        // a ui mode change recreates the activity; the next one shows it again. not a dismissal
+        // by the user, so the intro is not marked as seen
+        trialDialog?.setOnDismissListener(null)
+        trialDialog?.dismiss()
+        trialDialog = null
+
         // appcompat does not finish it for us, and TtsActionModeCallback only shuts its
         // engine down when the mode is destroyed
         currentActionMode?.finish()

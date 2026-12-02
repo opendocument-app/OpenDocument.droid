@@ -450,6 +450,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (isEditing()) {
             renderWhenEditEnds = true
 
+            // the trial's strip already works, and only its chip and dots are stale
+            val document = state.lastDocument
+            if (editingTools.showsTrial && document != null) {
+                showEditingTools(document, true)
+            }
+
             return
         }
 
@@ -473,15 +479,18 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * there is no strip over it at all - undo, redo and save are the bar's.
      */
     private fun showEditingTools(document: LoadedDocument, editing: Boolean) {
+        val trialDays = (activity as? MainActivity)?.trialDaysLeft()
+
         when {
             !editing || !document.editing.isEditable -> editingTools.hide()
             document.editing == EditingKind.DOCUMENT || document.editing == EditingKind.SHEET ->
                 editingTools.showFormatting(
                     sheet = document.editing == EditingKind.SHEET,
                     locked = !Features.advancedEditing,
+                    trialDays = trialDays,
                 )
             document.editing == EditingKind.ANNOTATION ->
-                editingTools.showMarking(locked = !Features.advancedEditing)
+                editingTools.showMarking(locked = !Features.advancedEditing, trialDays = trialDays)
             else -> editingTools.hide()
         }
     }
@@ -565,6 +574,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
 
             override fun onLocked() {
+                // the trial's badge, which leads to the purchase sheet like the other counters
+                val mainActivity = requireActivity() as MainActivity
+                if (mainActivity.trialDaysLeft() != null) {
+                    mainActivity.offerPass(null)
+
+                    return
+                }
+
                 // bought during this edit: the tools unlock once the page is rendered again
                 if (Features.advancedEditing) {
                     showUnlockedEditing()
@@ -839,14 +856,20 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     R.drawable.ic_menu_book,
                 )
 
-        // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid
+        // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid.
+        // during the trial it counts the days left
+        val mainActivity = requireActivity() as MainActivity
+        val trialDays = mainActivity.trialDaysLeft()
         val support =
-            if (!(requireActivity() as MainActivity).offersSupport()) null
+            if (!mainActivity.offersSupport()) null
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_SUPPORT,
                     R.string.menu_support,
                     R.drawable.ic_favorite,
+                    trialDays?.let {
+                        resources.getQuantityString(R.plurals.trial_counter, it, it)
+                    },
                 )
 
         // the order they unfold in, most wanted first - and what a reader reaches for mid-document
@@ -1014,9 +1037,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         state.endLoadIdling()
 
-        // only a fresh open counts - reloadUri and the webview reach here mid-task.
-        // a save reloads through loadUri and so still counts, which is wanted.
-        // the ask itself waits for the document to be closed again, where nothing is pending
+        // only a fresh open counts - reloadUri, the webview and the reload after a save reach here
+        // with none pending. the ask itself waits for the document to be closed again, where
+        // nothing is pending
         if (freshOpenPending) {
             freshOpenPending = false
 
@@ -1205,20 +1228,22 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         analyticsManager.report("network_permission_offer")
 
         // strings off the activity: giveUp() already detached this fragment
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.dialog_network_denied_title)
-            .setMessage(R.string.dialog_network_denied)
-            .setPositiveButton(R.string.dialog_network_denied_settings) { _, _ ->
-                val intent =
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", activity.packageName, null),
-                    )
+        val dialog =
+            AlertDialog.Builder(activity)
+                .setTitle(R.string.dialog_network_denied_title)
+                .setMessage(R.string.dialog_network_denied)
+                .setPositiveButton(R.string.dialog_network_denied_settings) { _, _ ->
+                    val intent =
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", activity.packageName, null),
+                        )
 
-                activity.startActivity(intent)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+                    activity.startActivity(intent)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        (activity as? MainActivity)?.holdTrialScreens(dialog)
     }
 
     private fun offerContact(activity: Activity) {
@@ -1231,6 +1256,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val view = LayoutInflater.from(builder.context).inflate(R.layout.dialog_broken_file, null)
 
         val dialog = builder.setTitle(R.string.dialog_broken_file_title).setView(view).show()
+        (activity as? MainActivity)?.holdTrialScreens(dialog)
 
         view.findViewById<View>(R.id.dialog_broken_file_contact).setOnClickListener {
             contactSupport(activity)
@@ -1553,6 +1579,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // the activity can hold a freshly constructed fragment that has not been created yet
         return ::state.isInitialized && state.lastRequest != null
     }
+
+    /** Whether a document has rendered and is on screen. */
+    fun isShowingDocument(): Boolean = ::state.isInitialized && state.lastDocument != null
 
     /** Whether the document is in edit mode. */
     fun isEditing(): Boolean = ::state.isInitialized && state.lastRequest?.editable == true

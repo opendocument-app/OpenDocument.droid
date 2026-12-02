@@ -237,7 +237,7 @@ class ScreenshotTests {
             instrumentation.runOnMainSync {
                 activity
                     .findViewById<EditingTools>(R.id.editing_tools)
-                    .showFormatting(sheet = false, locked = true)
+                    .showFormatting(sheet = false, locked = true, trialDays = null)
             }
         }
 

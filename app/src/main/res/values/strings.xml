@@ -178,6 +178,40 @@
     <string name="pass_on_editing">The Pro features are on. Leave the edit mode to use every Pro tool.</string>
     <!-- the way to the free app's purchase sheet, or in Foss to GitHub Sponsors -->
     <string name="menu_support">Support the app</string>
+    <!-- the free app's 7-day Pro trial. The start screen shows once -->
+    <string name="trial_start_title">7 days of Pro, free</string>
+    <string name="trial_start_body">All editing tools and no ads for 7 days. No payment, no sign-up.</string>
+    <string name="trial_start_after">After that the app stays free. Ads or a purchase pay for its development.</string>
+    <string name="trial_privacy">The app does not track you. Your documents never leave your device.</string>
+    <string name="trial_got_it">Got it</string>
+    <!-- the "Support the app" row on the landing screen during the trial, with the days left at its end -->
+    <string name="trial_row">Pro trial</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <!-- the reader's support row during the trial, and the title of the purchase sheet then -->
+    <plurals name="trial_counter">
+        <item quantity="one">Pro trial: %d day left</item>
+        <item quantity="other">Pro trial: %d days left</item>
+    </plurals>
+    <!-- the Pro badge of the edit strip during the trial; "Pro" (tool_pro_badge) after it -->
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d day</item>
+        <item quantity="other">Pro · %d days</item>
+    </plurals>
+    <!-- the purchase sheet during the trial, above pass_why -->
+    <string name="trial_pass_line">Subscribe now to keep Pro after the trial. Your year starts today.</string>
+    <!-- the purchase sheet once the trial is over. It stays until one of its buttons is picked -->
+    <string name="trial_end_title">Your Pro trial is over</string>
+    <string name="trial_end_body">The app stays free. Ads or a purchase pay for its development.</string>
+    <string name="trial_choose_ads">Support us with ads</string>
+    <string name="trial_ads_note">Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.</string>
+    <!-- in place of trial_choose_ads, for an old ad removal: the app has no ads to offer them -->
+    <string name="trial_end_close">Close</string>
+    <string name="trial_ads_thanks">Thank you! Ads now support the app.</string>
+    <!-- the landing screen's ad privacy row, tapped offline or where Google has no form to show -->
+    <string name="privacy_options_unavailable">Ad privacy settings are not available right now. Try again later.</string>
     <!-- what the document says when an edit is not taken, by the reason the page gives -->
     <string name="edit_refused_new_line">A line break inside a paragraph cannot be saved. Press Enter for a new paragraph.</string>
     <string name="edit_refused_formula">That cell holds a formula and stays as it is.</string>
