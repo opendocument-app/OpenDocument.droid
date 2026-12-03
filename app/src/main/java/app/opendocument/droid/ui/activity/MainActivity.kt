@@ -1341,7 +1341,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        ttsActionMode?.stop()
+        ttsActionMode?.pause()
 
         if (::adManager.isInitialized) {
             adManager.pauseAds()

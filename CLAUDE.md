@@ -101,8 +101,9 @@ Night mode uses AppCompat's local mode. Clear the override when it matches the s
 Document darkening defaults to the core's color-scheme capability, with overrides per kind.
 Translate both schemes with `HtmlColorScheme.SYSTEM`; toggle darkening without re-rendering.
 
-Margins use `textDocumentMargin` and affect text documents only. Re-render while retaining
-the selected tab and scroll fraction. Keep the existing landing-screen margins setting.
+`PaginationSetting` sets `textDocumentMargin` and `textDocumentPagination`, for text documents
+only; WebViews before 86 get the margins alone. Re-render while retaining the selected tab
+and scroll fraction. Keep the existing landing-screen margins setting.
 
 WebView owns fit and zoom through `useWideViewPort` and `loadWithOverviewMode`.
 Do not fix `HtmlConfig.viewportWidth` to the opening screen width.

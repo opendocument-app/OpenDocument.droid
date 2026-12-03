@@ -6,7 +6,7 @@ import android.os.Parcelable
 
 /**
  * A rendered document with one URI per part. [partCuts] identifies truncated sheets; [editing],
- * [readsAsDocument], [pageSize] and [locale] come from the core.
+ * [readsAsDocument], [hasText], [pageSize] and [locale] come from the core.
  */
 class LoadedDocument(
     val request: DocumentRequest,
@@ -16,6 +16,7 @@ class LoadedDocument(
     val partCuts: List<SheetCut?>,
     val editing: EditingKind,
     val readsAsDocument: Boolean,
+    val hasText: Boolean,
     val pageSize: PageSize?,
     val locale: String?,
 ) : Parcelable {
@@ -30,6 +31,7 @@ class LoadedDocument(
         parcel.writeList(partCuts)
         parcel.writeInt(editing.ordinal)
         ParcelUtil.writeBoolean(parcel, readsAsDocument)
+        ParcelUtil.writeBoolean(parcel, hasText)
         // 0 for none, which no page measures
         parcel.writeInt(pageSize?.widthMils ?: 0)
         parcel.writeInt(pageSize?.heightMils ?: 0)
@@ -60,6 +62,7 @@ class LoadedDocument(
 
                     val editing = EditingKind.entries[parcel.readInt()]
                     val readsAsDocument = ParcelUtil.readBoolean(parcel)
+                    val hasText = ParcelUtil.readBoolean(parcel)
                     val widthMils = parcel.readInt()
                     val heightMils = parcel.readInt()
                     val locale = parcel.readString()
@@ -72,6 +75,7 @@ class LoadedDocument(
                         partCuts,
                         editing,
                         readsAsDocument,
+                        hasText,
                         if (widthMils > 0 && heightMils > 0) PageSize(widthMils, heightMils)
                         else null,
                         locale,

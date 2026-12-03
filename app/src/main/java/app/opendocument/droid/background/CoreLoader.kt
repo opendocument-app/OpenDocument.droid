@@ -21,6 +21,7 @@ import app.opendocument.core.OdrException
 import app.opendocument.core.TableDimensions
 import app.opendocument.core.TextEncoding
 import app.opendocument.core.TextFile
+import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.PageView
@@ -55,6 +56,10 @@ class CoreLoader(private val context: Context) {
 
     /** The language the document [host] last opened states, as a BCP 47 tag. */
     var locale: String? = null
+        private set
+
+    /** Whether what [host] last opened has text to read aloud, which an image has not. */
+    var hasText: Boolean = false
         private set
 
     /**
@@ -106,6 +111,7 @@ class CoreLoader(private val context: Context) {
             views.map { it.sheetCut },
             editing,
             readsAsDocument,
+            hasText,
             pageSize,
             locale,
         )
@@ -136,6 +142,7 @@ class CoreLoader(private val context: Context) {
         // the type it opened as, which a markdown file read by its name is not the mime type of
         fileType = file.fileType()
         lastDocumentType = Odr.documentTypeByFileType(fileType) ?: DocumentType.UNKNOWN
+        hasText = file.capabilities().translateText
 
         // the core opens text it cannot name a charset for and only fails once a page is
         // rendered - on the server thread, long after this reported success. so ask now
@@ -157,6 +164,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.embedShippedResources = true
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
+        htmlConfig.textDocumentPagination = paging && PaginationSetting.canPaginate(context)
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)
@@ -164,6 +172,8 @@ class CoreLoader(private val context: Context) {
         // lite: the page refuses the rest with outOfScope, and DocumentFragment offers pro
         htmlConfig.editingScope =
             if (Features.advancedEditing) HtmlEditingScope.DOCUMENT else HtmlEditingScope.PARAGRAPH
+
+        htmlConfig.editingFramePrompt = context.getString(R.string.edit_frame_prompt)
 
         // every odr.on* callback, as one json string to PageView.postMessage
         htmlConfig.hostMessageHandler = PageView.HOST_MESSAGE_HANDLER
