@@ -108,6 +108,7 @@ class DocumentParcelTest {
                 listOf(null, SheetCut(80000, 12, 8333, 12), null),
                 editing = EditingKind.DOCUMENT,
                 readsAsDocument = true,
+                hasText = true,
                 pageSize = null,
                 locale = null,
             )
@@ -120,6 +121,7 @@ class DocumentParcelTest {
         assertEquals(document.partUris, restored.partUris)
         assertEquals(EditingKind.DOCUMENT, restored.editing)
         assertTrue(restored.readsAsDocument)
+        assertTrue(restored.hasText)
         assertNull(restored.pageSize)
         assertNull(restored.locale)
 
@@ -153,6 +155,7 @@ class DocumentParcelTest {
                     listOf(null),
                     editing = EditingKind.NONE,
                     readsAsDocument = true,
+                    hasText = true,
                     pageSize = PageSize(8268, 11693),
                     locale = "de-AT",
                 ),
@@ -164,6 +167,7 @@ class DocumentParcelTest {
         assertNull(restored.partCuts[0])
         assertEquals(EditingKind.NONE, restored.editing)
         assertTrue(restored.readsAsDocument)
+        assertTrue(restored.hasText)
         assertEquals(8268, restored.pageSize?.widthMils)
         assertEquals(11693, restored.pageSize?.heightMils)
         assertEquals("de-AT", restored.locale)

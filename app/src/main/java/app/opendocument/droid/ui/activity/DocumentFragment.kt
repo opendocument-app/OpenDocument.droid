@@ -856,6 +856,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     R.drawable.ic_menu_book,
                 )
 
+        val readAloud =
+            if (!document.hasText) null
+            else
+                DocumentActions.Action(
+                    DocumentActions.ACTION_TTS,
+                    R.string.menu_tts,
+                    R.drawable.ic_volume_up,
+                )
+
         // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid.
         // during the trial it counts the days left
         val mainActivity = requireActivity() as MainActivity
@@ -884,11 +893,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     R.string.menu_fullscreen,
                     R.drawable.ic_fullscreen,
                 ),
-                DocumentActions.Action(
-                    DocumentActions.ACTION_TTS,
-                    R.string.menu_tts,
-                    R.drawable.ic_volume_up,
-                ),
+                readAloud,
                 DocumentActions.Action(
                     DocumentActions.ACTION_SHARE,
                     R.string.menu_share,

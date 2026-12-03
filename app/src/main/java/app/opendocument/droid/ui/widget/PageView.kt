@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.util.Base64
 import android.util.Base64InputStream
@@ -29,7 +28,6 @@ import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileCache
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
-import app.opendocument.droid.ui.ParagraphListener
 import app.opendocument.droid.ui.activity.DocumentFragment
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -43,10 +41,7 @@ import org.json.JSONTokener
 @SuppressLint("SetJavaScriptEnabled")
 class PageView
 @SuppressLint("AddJavascriptInterface")
-constructor(context: Context, attributeSet: AttributeSet?) :
-    WebView(context, attributeSet), ParagraphListener {
-
-    private var paragraphListener: ParagraphListener? = null
+constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, attributeSet) {
 
     private lateinit var documentFragment: DocumentFragment
     private lateinit var crashManager: CrashManager
@@ -57,8 +52,12 @@ constructor(context: Context, attributeSet: AttributeSet?) :
     /** Told what the page's search reports, on the main thread - see [postMessage]. */
     var searchListener: SearchListener? = null
 
-    /** Whether [loadAllChunks] is waiting for the page. */
-    private var loadingChunks = false
+    /** Told what the page's `odr.readAloud` sends, on the main thread - see [postMessage]. */
+    var readAloudListener: ReadAloudListener? = null
+
+    /** What [loadAllChunks] calls once the page has answered; null while none is waiting. */
+    private var onChunksLoaded: (() -> Unit)? = null
+    private val chunkLoadTimeout = Runnable { finishChunkLoad() }
 
     /** What [setEditing] was last told, applied again to every page that loads. */
     private var editingKind = EditingKind.NONE
@@ -114,6 +113,11 @@ constructor(context: Context, attributeSet: AttributeSet?) :
                     }
 
                     restorePendingScroll(0)
+
+                    // the page that was asked is gone
+                    if (onChunksLoaded != null) {
+                        requestChunks()
+                    }
 
                     // a sheet loads a page per tab, and each one is a page of its own to wire up
                     if (isOwnContent(url) && isEditing) {
@@ -379,6 +383,8 @@ constructor(context: Context, attributeSet: AttributeSet?) :
 
             loadedUrl = url
             isAwaitingNewPage = false
+
+            readAloudListener?.onPageReplaced()
         }
 
         super.loadUrl(url)
@@ -392,7 +398,8 @@ constructor(context: Context, attributeSet: AttributeSet?) :
 
         scrollRestoreHandler.removeCallbacksAndMessages(null)
         scrollFractionToRestore = null
-        paragraphListener = null
+        readAloudListener?.onPageReplaced()
+        readAloudListener = null
         editingListener = null
         searchListener = null
         destroyed = true
@@ -445,39 +452,14 @@ constructor(context: Context, attributeSet: AttributeSet?) :
         this.crashManager = documentFragment.crashManager
     }
 
-    fun setParagraphListener(paragraphListener: ParagraphListener?) {
-        this.paragraphListener = paragraphListener
-    }
+    /** Calls `odr.readAloud`; [callback] gets whether the page took it. */
+    fun readAloud(call: String, callback: ((Boolean) -> Unit)? = null) {
+        if (destroyed) {
+            return
+        }
 
-    fun getParagraph(index: Int) {
-        post {
-            // a pdf is a page per chunk, with every glyph in an aria-hidden layer and again in the
-            // selection layer; read that layer one page at a time. Its pages skip rendering off
-            // screen, which empties their innerText, so join the lines instead. A page that has not
-            // loaded is read once it has, or skipped if its script never arrives
-            loadUrl(
-                "javascript:var pages = document.querySelectorAll('.p[data-odr-page]'); " +
-                    "var children = pages.length ? pages : document.body.childNodes; " +
-                    "if (children.length <= $index) { " +
-                    "paragraphListener.end();" +
-                    "} else {" +
-                    "var child = children[$index]; " +
-                    "var done = false; " +
-                    "var read = function () { " +
-                    "if (done) { return; } done = true; " +
-                    "var layer = pages.length ? child.querySelector(':scope > .sel') : null; " +
-                    "var text = !child ? null : pages.length ? (layer ? " +
-                    "Array.from(layer.children, function (l) { return l.textContent; }).join('\\n') : null) : " +
-                    "child.nodeName.toLowerCase() != 'script' ? child.innerText : null; " +
-                    "if (text) {" +
-                    " paragraphListener.paragraph(text); } else {" +
-                    " paragraphListener.increaseIndex(); } }; " +
-                    "if (pages.length && child.hasAttribute('data-odr-chunk-src') && window.odr && odr.chunks) { " +
-                    "child.addEventListener('odr-chunk-filled', read, {once: true}); " +
-                    "setTimeout(read, $CHUNK_LOAD_TIMEOUT_MS); " +
-                    "odr.chunks.show(child); " +
-                    "} else { read(); } }"
-            )
+        evaluateJavascript("!!(window.odr && odr.readAloud && odr.readAloud.$call)") {
+            callback?.invoke(it == "true")
         }
     }
 
@@ -487,34 +469,34 @@ constructor(context: Context, attributeSet: AttributeSet?) :
      * [CHUNK_LOAD_TIMEOUT_MS] and calls [then] all the same. A call while one loads is ignored.
      */
     fun loadAllChunks(then: () -> Unit) {
-        if (loadingChunks) {
+        if (onChunksLoaded != null) {
             return
         }
-        loadingChunks = true
+        onChunksLoaded = then
 
-        val deadline = SystemClock.uptimeMillis() + CHUNK_LOAD_TIMEOUT_MS
-        val script =
-            "(function(){var c=document.querySelectorAll('[data-odr-chunk-src]');" +
-                "if(window.odr&&odr.chunks){c.forEach(function(e){" +
-                "if(!e.hasAttribute('data-odr-chunk-loading'))odr.chunks.show(e);});}" +
-                "return c.length;})()"
+        postDelayed(chunkLoadTimeout, CHUNK_LOAD_TIMEOUT_MS)
+        requestChunks()
+    }
 
-        fun poll() {
-            evaluateJavascript(script) { pending ->
-                if (destroyed) {
-                    return@evaluateJavascript
-                }
-
-                if (pending == "0" || pending == "null" || SystemClock.uptimeMillis() > deadline) {
-                    loadingChunks = false
-                    then()
-                } else {
-                    postDelayed({ poll() }, CHUNK_LOAD_INTERVAL_MS)
-                }
+    /** The page answers with `chunksLoaded`, whether or not all of them did. */
+    private fun requestChunks() {
+        evaluateJavascript(
+            "!!(window.odr && odr.chunks && odr.chunks.loadAll().catch(function () {}))"
+        ) {
+            if (it != "true") {
+                finishChunkLoad()
             }
         }
+    }
 
-        poll()
+    private fun finishChunkLoad() {
+        removeCallbacks(chunkLoadTimeout)
+
+        val then = onChunksLoaded ?: return
+        onChunksLoaded = null
+        if (!destroyed) {
+            then()
+        }
     }
 
     /** Turns the page's edit mode on or off. A pdf has no mode, so leaving only disarms. */
@@ -535,10 +517,7 @@ constructor(context: Context, attributeSet: AttributeSet?) :
                     editingKind == EditingKind.ANNOTATION ->
                         if (isEditing) "void 0"
                         else "window.odr && odr.annotation && odr.annotation.setTool(null)"
-                    isEditing ->
-                        "window.odr && odr.editing && (odr.editing.setFramePrompt(" +
-                            JSONObject.quote(context.getString(R.string.edit_frame_prompt)) +
-                            "), odr.editing.enable())"
+                    isEditing -> "window.odr && odr.editing && odr.editing.enable()"
                     else -> "window.odr && odr.editing && odr.editing.disable()"
                 } +
                 ")",
@@ -692,29 +671,35 @@ constructor(context: Context, attributeSet: AttributeSet?) :
         val detail = message.optJSONObject("detail") ?: JSONObject()
 
         post {
-            if (message.optString("type") == "searchChange") {
-                searchListener?.onSearchChanged(
-                    detail.optInt("count"),
-                    detail.optInt("current", -1),
-                    detail.optBoolean("complete"),
-                )
-
-                return@post
-            }
-
-            val listener = editingListener ?: return@post
-
             when (message.optString("type")) {
+                "searchChange" ->
+                    searchListener?.onSearchChanged(
+                        detail.optInt("count"),
+                        detail.optInt("current", -1),
+                        detail.optBoolean("complete"),
+                    )
+                "readAloud" ->
+                    if (message.isNull("detail")) {
+                        readAloudListener?.onReadAloudFinished()
+                    } else {
+                        readAloudListener?.onReadAloud(
+                            detail.optString("id"),
+                            detail.optString("text"),
+                            detail.optBoolean("flush"),
+                        )
+                    }
+                "chunksLoaded" -> finishChunkLoad()
                 "editChange" ->
-                    listener.onEditChanged(
+                    editingListener?.onEditChanged(
                         detail.optBoolean("dirty"),
                         detail.optBoolean("canUndo"),
                         detail.optBoolean("canRedo"),
                     )
-                "editRefused" -> listener.onEditRefused(detail.optString("reason"))
-                "selectionChange" -> listener.onSelectionChanged(detail)
-                "annotationChange" -> listener.onMarksChanged(detail.optInt("count"))
-                "cellsStale" -> listener.onCellsStale(detail.optJSONArray("cells")?.length() ?: 0)
+                "editRefused" -> editingListener?.onEditRefused(detail.optString("reason"))
+                "selectionChange" -> editingListener?.onSelectionChanged(detail)
+                "annotationChange" -> editingListener?.onMarksChanged(detail.optInt("count"))
+                "cellsStale" ->
+                    editingListener?.onCellsStale(detail.optJSONArray("cells")?.length() ?: 0)
             }
         }
     }
@@ -746,24 +731,6 @@ constructor(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
-    @Keep
-    @JavascriptInterface
-    override fun paragraph(text: String?) {
-        post { paragraphListener?.paragraph(text) }
-    }
-
-    @Keep
-    @JavascriptInterface
-    override fun increaseIndex() {
-        post { paragraphListener?.increaseIndex() }
-    }
-
-    @Keep
-    @JavascriptInterface
-    override fun end() {
-        post { paragraphListener?.end() }
-    }
-
     interface EditingListener {
 
         fun onEditChanged(dirty: Boolean, canUndo: Boolean, canRedo: Boolean)
@@ -781,6 +748,18 @@ constructor(context: Context, attributeSet: AttributeSet?) :
         fun onCellsStale(count: Int)
     }
 
+    interface ReadAloudListener {
+
+        /** Speak [text] next; [flush] replaces what was sent before. */
+        fun onReadAloud(id: String, text: String, flush: Boolean)
+
+        /** Nothing is left to read. */
+        fun onReadAloudFinished()
+
+        /** The page that was read is gone. */
+        fun onPageReplaced()
+    }
+
     fun interface SearchListener {
 
         /**
@@ -791,7 +770,7 @@ constructor(context: Context, attributeSet: AttributeSet?) :
 
     companion object {
 
-        private const val BRIDGE_NAME = "paragraphListener"
+        private const val BRIDGE_NAME = "odrHost"
 
         /** [postMessage], as the page finds it from `window`. */
         const val HOST_MESSAGE_HANDLER = "$BRIDGE_NAME.postMessage"
@@ -803,9 +782,7 @@ constructor(context: Context, attributeSet: AttributeSet?) :
 
         private const val SCROLL_RESTORE_INTERVAL_MS = 100L
 
-        /** How long a print waits for every part, and read aloud for one page. */
+        /** How long a print waits for every part. */
         private const val CHUNK_LOAD_TIMEOUT_MS = 30000L
-
-        private const val CHUNK_LOAD_INTERVAL_MS = 200L
     }
 }

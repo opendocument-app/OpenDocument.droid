@@ -1,5 +1,6 @@
 package app.opendocument.droid.test
 
+import android.graphics.Bitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -49,7 +50,8 @@ class CoreTest {
             checkNotNull(RUN_ID.find(html)) { "the editable render of ${file.name} names no run" }
                 .groupValues[1]
 
-        val payload = """{"version":2,"ops":[{"op":"setText","id":$id,"text":"$EDITED"}]}"""
+        val payload =
+            """{"version":3,"ops":[{"op":"insertText","id":$id,"offset":0,"text":"$EDITED"}]}"""
 
         val result =
             coreLoader.writeEdits(
@@ -113,7 +115,7 @@ class CoreTest {
                 null,
                 null,
                 EditingKind.TEXT,
-                """{"version":2,"ops":[{"op":"setContent","text":"$EDITED"}]}""",
+                """{"version":3,"ops":[{"op":"setContent","from":"before\n","text":"$EDITED"}]}""",
                 File(cacheDir(), "text-edit-result").path,
             )
 
@@ -138,9 +140,9 @@ class CoreTest {
                 null,
                 null,
                 EditingKind.SHEET,
-                """{"version":2,"ops":[{"op":"insertRows","sheet":0,"row":0,"count":1},""" +
+                """{"version":3,"ops":[{"op":"insertRows","sheet":0,"row":0,"count":1},""" +
                     """{"op":"setCell","sheet":0,"column":0,"row":0,""" +
-                    """"value":{"type":"string","text":"$EDITED"}}]}""",
+                    """"from":{"type":"empty"},"value":{"type":"string","text":"$EDITED"}}]}""",
                 File(cacheDir(), "csv-edit-result").path,
             )
 
@@ -213,6 +215,23 @@ class CoreTest {
         assertEditing("doc-editable", docTestFile, EditingKind.NONE)
         assertEditing("ppt-editable", pptTestFile, EditingKind.NONE)
         assertEditing("xls-editable", xlsTestFile, EditingKind.NONE)
+    }
+
+    /** Text-to-speech is offered by this answer. */
+    @Test
+    fun testOnlyFilesWithTextAreReadAloud() {
+        for (file in listOf(testFile, spreadsheetTestFile, pdfTestFile)) {
+            coreLoader.host("has-text", file.absolutePath)
+            Assert.assertTrue(file.name, coreLoader.hasText)
+        }
+
+        val image = File(cacheDir(), "pixel.png")
+        val bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        extracted += image
+
+        coreLoader.host("has-no-text", image.absolutePath)
+        Assert.assertFalse(coreLoader.hasText)
     }
 
     private fun assertEditing(prefix: String, file: File, expected: EditingKind) {

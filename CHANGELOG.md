@@ -10,6 +10,10 @@ section the body of the GitHub release, and refuses a version without one. `scri
 ## Unreleased
 
 - The free app starts with 7 days of Pro: every editing tool and no ads.
+- Text documents show as separate pages, with their headers and footers. "Fit to screen" turns
+  this off.
+- Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.
+- Text-To-Speech is only offered for files with text, not for images and archives.
 
 ## 4.26.0
 

@@ -62,8 +62,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
@@ -876,6 +878,61 @@ class MainActivityTests {
             original,
             document.lastDocument,
         )
+    }
+
+    /** The page says what to speak, and goes on once the voice is done with it. */
+    @Test
+    fun thePageSendsWhatIsReadAloud() {
+        val activity = mainActivityActivityTestRule.activity
+        val pageView =
+            checkNotNull(loadDocument(activity, requireTestFile("test.odt")).pageView) {
+                "no page view"
+            }
+        val sent = CopyOnWriteArrayList<String>()
+        val finished = AtomicBoolean()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            pageView.readAloudListener =
+                object : PageView.ReadAloudListener {
+                    override fun onReadAloud(id: String, text: String, flush: Boolean) {
+                        sent += text
+                        pageView.readAloud("done('$id')")
+                    }
+
+                    override fun onReadAloudFinished() = finished.set(true)
+
+                    override fun onPageReplaced() = Unit
+                }
+        }
+
+        // polled: the page may not have its scripts yet
+        val started = AtomicBoolean()
+        waitFor(EDIT_MODE_TIMEOUT_MS) {
+            instrumentation.runOnMainSync {
+                if (!started.get()) pageView.readAloud("start('start')") { started.set(it) }
+            }
+            SystemClock.sleep(SCROLL_SETTLE_MS)
+            started.get()
+        }
+
+        Assert.assertTrue("no text was sent", waitFor(EDIT_MODE_TIMEOUT_MS) { sent.isNotEmpty() })
+        Assert.assertTrue("no end after $sent", waitFor(EDIT_MODE_TIMEOUT_MS) { finished.get() })
+        Assert.assertTrue(sent.all { it.isNotBlank() })
+    }
+
+    /** A print waits for this, so it has to answer on a page without chunks too. */
+    @Test
+    fun loadingEveryChunkAnswers() {
+        val activity = mainActivityActivityTestRule.activity
+
+        for (name in listOf("test.odt", "dummy.pdf")) {
+            val pageView = checkNotNull(loadDocument(activity, requireTestFile(name)).pageView)
+            val loaded = AtomicBoolean()
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                pageView.loadAllChunks { loaded.set(true) }
+            }
+            Assert.assertTrue(name, waitFor(EDIT_MODE_TIMEOUT_MS) { loaded.get() })
+        }
     }
 
     /**

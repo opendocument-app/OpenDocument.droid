@@ -1,23 +1,32 @@
 package app.opendocument.droid.background
 
 import android.content.Context
+import androidx.webkit.WebViewCompat
 import app.opendocument.core.DocumentType
 import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 
 /**
- * Controls odrcore textDocumentMargin. Changes require re-rendering; the document remains
- * continuous.
+ * Whether a text document shows as pages: odrcore's textDocumentMargin, and textDocumentPagination
+ * where [canPaginate]. Changes require re-rendering.
  */
 object PaginationSetting {
 
+    /** The first Chromium with `replaceChildren`; the core's pagination shows nothing without. */
+    private const val MIN_WEBVIEW_VERSION = 86
+
     private const val PREF_PAGINATION_ENABLED = "pagination_enabled"
 
-    /** On unless the user says otherwise: the margins are the document as it was written. */
+    /** On unless the user says otherwise: the pages are the document as it was written. */
     const val DEFAULT_ENABLED: Boolean = true
 
     fun isEnabled(context: Context): Boolean =
         AppPreferences.of(context).getBoolean(PREF_PAGINATION_ENABLED, DEFAULT_ENABLED)
+
+    fun canPaginate(context: Context): Boolean {
+        val version = WebViewCompat.getCurrentWebViewPackage(context)?.versionName
+        return (version?.substringBefore('.')?.toIntOrNull() ?: 0) >= MIN_WEBVIEW_VERSION
+    }
 
     /** Whether [mimeType] is a text document whose layout supports side margins. */
     fun affects(mimeType: String?): Boolean {
