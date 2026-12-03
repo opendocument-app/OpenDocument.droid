@@ -906,16 +906,14 @@ class MainActivityTests {
         }
 
         // polled: the page may not have its scripts yet
-        val started = AtomicBoolean()
-        waitFor(EDIT_MODE_TIMEOUT_MS) {
-            instrumentation.runOnMainSync {
-                if (!started.get()) pageView.readAloud("start('start')") { started.set(it) }
-            }
-            SystemClock.sleep(SCROLL_SETTLE_MS)
-            started.get()
-        }
-
-        Assert.assertTrue("no text was sent", waitFor(EDIT_MODE_TIMEOUT_MS) { sent.isNotEmpty() })
+        Assert.assertTrue(
+            "no text was sent",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                instrumentation.runOnMainSync { pageView.readAloud("start('start')") }
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+                sent.isNotEmpty()
+            },
+        )
         Assert.assertTrue("no end after $sent", waitFor(EDIT_MODE_TIMEOUT_MS) { finished.get() })
         Assert.assertTrue(sent.all { it.isNotBlank() })
     }
