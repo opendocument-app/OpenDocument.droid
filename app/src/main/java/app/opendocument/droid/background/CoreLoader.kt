@@ -3,7 +3,6 @@ package app.opendocument.droid.background
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import app.opendocument.core.DecodeOptions
 import app.opendocument.core.DecodedFile
 import app.opendocument.core.Document
 import app.opendocument.core.DocumentType
@@ -212,24 +211,6 @@ class CoreLoader(private val context: Context) {
     }
 
     /**
-     * [inputPath] as the core tells it from its bytes, or as [filename] says where they tell
-     * nothing: the core misses a jpeg that starts with a colour profile, for one.
-     */
-    private fun openFile(inputPath: String, filename: String?): DecodedFile {
-        // a provider may cut a name inside an emoji, and the core throws on half of one
-        val name = filename?.encodeToByteArray()?.decodeToString()
-
-        try {
-            return CoreFile(inputPath, name).use { Odr.open(it) }
-        } catch (e: OdrException.UnknownFileType) {
-            val extension = MimeTypeResolver.parseExtension(name) ?: throw e
-            val type = Odr.fileTypeByFileExtension(extension) ?: throw e
-
-            return Odr.open(inputPath, DecodeOptions().apply { asFileType = type })
-        }
-    }
-
-    /**
      * [inputPath], decrypted with [password] where it is encrypted. [filename] is the document's
      * own, which a cached copy has lost and Markdown is only told by.
      */
@@ -238,7 +219,7 @@ class CoreLoader(private val context: Context) {
         password: String?,
         filename: String?,
     ): DecodedFile {
-        val file = openFile(inputPath, filename)
+        val file = CoreFile(inputPath, filename).use { Odr.open(it) }
 
         if (!file.passwordEncrypted()) {
             return file
