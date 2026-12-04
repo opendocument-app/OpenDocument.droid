@@ -33,8 +33,7 @@ object SupportedDocumentTypes {
             listOf(
                 FileType.TEXT_FILE,
                 FileType.COMMA_SEPARATED_VALUES,
-                // text the core renders as prose, like csv - and it only does so when asked for
-                // by name, which is what CoreLoader.nameOutranksText is for
+                // text the core renders as prose, and only where the filename says so
                 FileType.MARKDOWN,
                 FileType.ZIP,
             )
@@ -49,30 +48,8 @@ object SupportedDocumentTypes {
     /** Every mime type spelling odrcore accepts for a format [CoreLoader] renders. */
     private val CORE_MIME_TYPES: Set<String> by lazy { mimeTypesOf(CORE_FILE_TYPES) }
 
-    /**
-     * Spellings of the binary office formats that mail and file apps send and odrcore does not
-     * name, each mapped to one it does. The manifest claims them as well; the bytes decide once the
-     * file is cached.
-     */
-    internal val MIME_ALIASES =
-        mapOf(
-            "application/x-msword" to "application/msword",
-            "application/doc" to "application/msword",
-            "application/x-doc" to "application/msword",
-            "application/vnd.msword" to "application/msword",
-            "application/word" to "application/msword",
-            "application/x-msexcel" to "application/vnd.ms-excel",
-            "application/x-ms-excel" to "application/vnd.ms-excel",
-            "application/x-excel" to "application/vnd.ms-excel",
-            "application/excel" to "application/vnd.ms-excel",
-            "application/vnd.msexcel" to "application/vnd.ms-excel",
-            "application/x-mspowerpoint" to "application/vnd.ms-powerpoint",
-            "application/powerpoint" to "application/vnd.ms-powerpoint",
-            "application/x-powerpoint" to "application/vnd.ms-powerpoint",
-        )
-
     /** The same for everything the app offers itself for. */
-    val MIME_TYPES: Set<String> by lazy { mimeTypesOf(CLAIMED_FILE_TYPES) + MIME_ALIASES.keys }
+    val MIME_TYPES: Set<String> by lazy { mimeTypesOf(CLAIMED_FILE_TYPES) }
 
     /**
      * The extension fallback, for the `application/octet-stream` providers regularly volunteer and
@@ -95,14 +72,12 @@ object SupportedDocumentTypes {
             return null
         }
 
-        val named = MIME_ALIASES[mimeType.lowercase()] ?: mimeType
-
-        val fileType = Odr.fileTypeByMimetype(named) ?: return named
+        val fileType = Odr.fileTypeByMimetype(mimeType) ?: return mimeType
         if (fileType == FileType.UNKNOWN) {
-            return named
+            return mimeType
         }
 
-        return Odr.mimetypeByFileType(fileType) ?: named
+        return Odr.mimetypeByFileType(fileType) ?: mimeType
     }
 
     /** Whether [CoreLoader] is expected to render this - see [CORE_FILE_TYPES]. */
@@ -118,8 +93,6 @@ object SupportedDocumentTypes {
             return false
         }
 
-        // not lowercased: the core's table is matched exactly and spells some entries with
-        // capitals ("macroEnabled"). canonicalMimeType has already been applied upstream
         val fileType = Odr.fileTypeByMimetype(mimeType) ?: return false
 
         return Odr.fileCategoryByFileType(fileType) == FileCategory.DOCUMENT

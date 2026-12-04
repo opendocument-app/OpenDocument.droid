@@ -966,6 +966,31 @@ class MainActivityTests {
         }
     }
 
+    /** Also in a WebView as old as the emulator's, where pages once came out blank. */
+    @Test
+    fun aTextDocumentShowsAsPages() {
+        val activity = mainActivityActivityTestRule.activity
+        val enabled = PaginationSetting.isEnabled(activity)
+        PaginationSetting.setEnabled(activity, true)
+        try {
+            val documentFragment = loadDocument(activity, requireTestFile("test.odt"))
+            val pageView = requireNotNull(documentFragment.pageView)
+
+            Assert.assertTrue(
+                "no page shows the text",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(
+                        pageView,
+                        "document.querySelector('.odr-pagination-column')" +
+                            ".innerText.indexOf('simple test document') >= 0",
+                    )
+                },
+            )
+        } finally {
+            PaginationSetting.setEnabled(activity, enabled)
+        }
+    }
+
     /**
      * The margin switch reloads through the same success callback as a fresh open, and must not
      * count towards the review ask.

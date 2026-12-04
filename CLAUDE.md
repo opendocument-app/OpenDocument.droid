@@ -56,7 +56,6 @@ entitlement, so a gain renders the open document again for the editing scope.
 
 The app compiles no native code. Use the single `odr-core-android` AAR for matching
 Java bindings and JNI libraries. Keep bindings compatible with API 26.
-`CoreLoader.initializeCore` sets `TMPDIR` before the first native call.
 The core AAR keeps debug info in its libraries. AGP strips them with the NDK that
 `libs.versions.toml` pins; CI installs that NDK and `verify-stripped.sh` checks releases.
 
@@ -74,12 +73,11 @@ The core AAR keeps debug info in its libraries. AGP strips them with the NDK tha
 capability. Claimed formats are documents plus text, CSV, Markdown, ZIP, and images.
 The manifest and `SupportedFormatsTest` must match these claims.
 
-Use `Odr.mimetype` after caching and canonicalize aliases. Do not lowercase MIME types
-before core lookups: some core spellings contain capitals such as `macroEnabled`.
+Use `Odr.mimetype` after caching and canonicalize aliases.
 
 The core refuses bytes that are not text, but reads an empty file as text, so
-`FileIdentifier` rejects those. Filename hints may override text detection for documents
-and types without content detection.
+`FileIdentifier` rejects those. `CoreLoader` passes the document's name to the core, which
+tells Markdown from text by it, and opens a file by its extension where the bytes tell nothing.
 
 Use core capabilities to determine editability and decryption. Carry the result as
 `EditingKind`; do not duplicate editable-format lists in the UI. Unreadable formats
@@ -102,8 +100,8 @@ Document darkening defaults to the core's color-scheme capability, with override
 Translate both schemes with `HtmlColorScheme.SYSTEM`; toggle darkening without re-rendering.
 
 `PaginationSetting` sets `textDocumentMargin` and `textDocumentPagination`, for text documents
-only; WebViews before 86 get the margins alone. Re-render while retaining the selected tab
-and scroll fraction. Keep the existing landing-screen margins setting.
+only. Re-render while retaining the selected tab and scroll fraction. Keep the existing
+landing-screen margins setting.
 
 WebView owns fit and zoom through `useWideViewPort` and `loadWithOverviewMode`.
 Do not fix `HtmlConfig.viewportWidth` to the opening screen width.

@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.FileType
 import app.opendocument.droid.R
-import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.RecentDocumentsUtil
 import java.io.File
 import org.junit.Assert.*
@@ -15,7 +14,6 @@ class DocumentIconTest {
 
     @Test
     fun storedTypeWinsOverMissingOrMisleadingExtension() {
-        CoreLoader.initializeCore(context)
         assertEquals(
             R.drawable.ic_document_spreadsheet,
             DocumentIcon.forDocument("report.pdf", FileType.OPENDOCUMENT_SPREADSHEET),
@@ -28,7 +26,6 @@ class DocumentIconTest {
 
     @Test
     fun oldEntriesUseCoreExtensionClassification() {
-        CoreLoader.initializeCore(context)
         for ((filename, icon) in
             listOf(
                 "report.ODT" to R.drawable.ic_document_text,

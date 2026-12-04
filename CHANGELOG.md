@@ -13,6 +13,9 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - Text documents show as separate pages. "Fit to screen" turns this off.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.
 - Text-To-Speech is only offered for files with text, not for images and archives.
+- The empty grid past a sheet's content also shows in OpenDocument spreadsheets (.ods).
+- While typing, the page scrolls along with the cursor.
+- PDFs no longer miss Cyrillic text or show overlapping words with some fonts.
 
 ## 4.26.0
 

@@ -63,6 +63,14 @@ class LargeTextTests {
             waitFor(TIMEOUT_MS) { needlesInDom(pageView).also { needles = it } == lines },
         )
 
+        // the scripts come after the text, and a search before the last of them is never answered
+        Assert.assertTrue(
+            "the page never finished loading",
+            waitFor(TIMEOUT_MS) {
+                evaluateJavascript(pageView, "document.readyState === 'complete'") == "true"
+            },
+        )
+
         // the page's own search, as the find bar runs it: the WebView's find skips the lines that
         // lazy layout keeps off screen. A short count is searched again, and the counts go into
         // the failure if it never comes right

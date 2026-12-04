@@ -13,6 +13,7 @@ import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileIdentifier
 import app.opendocument.droid.background.SpreadsheetBudget
 import app.opendocument.droid.nonfree.CrashManager
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -336,39 +337,87 @@ class CoreTest {
         }
     }
 
-    /** A pdf behind the http response that delivered it opens only once the name is asked. */
+    /** A pdf saved along with the http response that delivered it. */
     @Test
-    fun testWhatTheFileIsCalledOpensWhatDetectionCannotRead() {
+    fun testPdfBehindOtherData() {
         val prefixed = File(cacheDir(), "http-prefixed.pdf")
         prefixed.writeBytes(HTTP_PREAMBLE.toByteArray() + pdfTestFile.readBytes())
 
-        // the preamble puts the signature off the front, and the nul bytes behind it stop the
-        // core reading the whole thing as text
-        Assert.assertThrows(OdrException.UnknownFileType::class.java) {
-            firstView("preamble-detected", prefixed, declaredType = null)
-        }
+        coreLoader.host(prefix = "http-prefixed", inputPath = prefixed.path)
 
-        val asNamed = firstView("preamble-named", prefixed, FileType.PORTABLE_DOCUMENT_FORMAT)
-        Assert.assertFalse(
-            "a file called .pdf should open as one rather than as its own source",
-            asNamed.contains("HTTP/1.0 200 OK"),
-        )
+        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
+    }
+
+    /** The core only looks for a pdf's header in the first 1024 bytes. */
+    @Test
+    fun testPdfFarBehindOtherDataIsToldByItsName() {
+        val prefixed = File(cacheDir(), "far-prefixed.tmp")
+        prefixed.writeBytes(HTTP_PREAMBLE.repeat(20).toByteArray() + pdfTestFile.readBytes())
+
+        coreLoader.host(prefix = "far", inputPath = prefixed.path, filename = "report.pdf")
+
+        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
+    }
+
+    /** The core does not recognise a jpeg that starts with a colour profile. */
+    @Test
+    fun testJpegWithColourProfileFirst() {
+        val jpeg = ByteArrayOutputStream()
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            .compress(Bitmap.CompressFormat.JPEG, 100, jpeg)
+        val start = byteArrayOf(0xFF.toByte(), 0xD8.toByte())
+        val profile =
+            byteArrayOf(0xFF.toByte(), 0xE2.toByte(), 0, 14) + "ICC_PROFILE\u0000".toByteArray()
+        val photo = File(cacheDir(), "photo.tmp")
+        photo.writeBytes(start + profile + jpeg.toByteArray().drop(2))
+
+        coreLoader.host(prefix = "photo", inputPath = photo.path, filename = "photo.jpg")
+
+        Assert.assertEquals(FileType.JPEG, coreLoader.fileType)
+    }
+
+    /** A provider may cut a long name inside an emoji. */
+    @Test
+    fun testNameWithHalfAnEmoji() {
+        val cached = File(cacheDir(), "half-emoji.tmp")
+        cached.writeText("# Title\n")
+
+        coreLoader.host(prefix = "emoji", inputPath = cached.path, filename = "notes\uD83D.md")
+
+        Assert.assertEquals(FileType.MARKDOWN, coreLoader.fileType)
+    }
+
+    /** A cached copy has lost its name, and nothing else tells Markdown from text. */
+    @Test
+    fun testMarkdownIsToldByItsName() {
+        val cached = File(cacheDir(), "cached-file.tmp")
+        cached.writeText("# Title\n\nSome *text*.\n")
+
+        coreLoader.host(prefix = "unnamed", inputPath = cached.path)
+        Assert.assertEquals(FileType.TEXT_FILE, coreLoader.fileType)
+
+        coreLoader.host(prefix = "named", inputPath = cached.path, filename = "notes.MD")
+        Assert.assertEquals(FileType.MARKDOWN, coreLoader.fileType)
     }
 
     /** Nothing else keeps binary data out of the text view. */
     @Test
     fun testBinaryDataIsNotText() {
-        val withNul = File(cacheDir(), "with-nul.bin")
-        withNul.writeBytes(ByteArray(4096) { (it * 31 % 256).toByte() })
-        val withoutNul = File(cacheDir(), "without-nul.bin")
-        withoutNul.writeBytes(Random(1).nextBytes(4096).filter { it != 0.toByte() }.toByteArray())
+        val withNul = ByteArray(4096) { (it * 31 % 256).toByte() }
+        val withoutNul = Random(1).nextBytes(4096).filter { it != 0.toByte() }.toByteArray()
 
-        for (file in listOf(withNul, withoutNul)) {
-            Assert.assertThrows(file.name, OdrException.UnknownFileType::class.java) {
-                Odr.mimetype(file.path)
+        for (bytes in listOf(withNul, withoutNul)) {
+            val binary = File(cacheDir(), "data.bin")
+            binary.writeBytes(bytes)
+
+            Assert.assertThrows(OdrException.UnknownFileType::class.java) {
+                Odr.mimetype(binary.path)
             }
-            Assert.assertThrows(file.name, OdrException.UnknownFileType::class.java) {
-                coreLoader.host(prefix = file.name, inputPath = file.path)
+            Assert.assertThrows(OdrException.UnknownFileType::class.java) {
+                coreLoader.host(prefix = "binary", inputPath = binary.path)
+            }
+            Assert.assertThrows(OdrException::class.java) {
+                coreLoader.host("binary", inputPath = binary.path, filename = "data.txt")
             }
         }
     }
@@ -385,29 +434,16 @@ class CoreTest {
         }
     }
 
-    /** Only a text reading is outranked, so a real format still opens as itself. */
+    /** A name never overrides what the bytes say. */
     @Test
     fun testWhatTheFileIsCalledDoesNotOverrideARealFormat() {
-        val views =
-            coreLoader.host(
-                prefix = "odt-called-pdf",
-                inputPath = testFile.absolutePath,
-                declaredType = FileType.PORTABLE_DOCUMENT_FORMAT,
-            )
+        coreLoader.host(
+            prefix = "odt-called-markdown",
+            inputPath = testFile.absolutePath,
+            filename = "letter.md",
+        )
 
-        Assert.assertFalse("the odt should still open as an odt", views.isEmpty())
-    }
-
-    /** The html odrcore serves for [file]'s first view. */
-    private fun firstView(prefix: String, file: File, declaredType: FileType?): String {
-        val views =
-            coreLoader.host(
-                prefix = prefix,
-                inputPath = file.absolutePath,
-                declaredType = declaredType,
-            )
-
-        return URL(views.first().url).readText()
+        Assert.assertEquals(FileType.OPENDOCUMENT_TEXT, coreLoader.fileType)
     }
 
     /**
