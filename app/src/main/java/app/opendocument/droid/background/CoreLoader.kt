@@ -2,13 +2,11 @@ package app.opendocument.droid.background
 
 import android.content.Context
 import android.net.Uri
-import android.system.Os
 import android.util.Log
-import app.opendocument.core.DecodeOptions
 import app.opendocument.core.DecodedFile
 import app.opendocument.core.Document
 import app.opendocument.core.DocumentType
-import app.opendocument.core.FileCategory
+import app.opendocument.core.File as CoreFile
 import app.opendocument.core.FileType
 import app.opendocument.core.Html
 import app.opendocument.core.HtmlColorScheme
@@ -19,7 +17,6 @@ import app.opendocument.core.HttpServer
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
 import app.opendocument.core.TableDimensions
-import app.opendocument.core.TextFile
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
@@ -71,8 +68,7 @@ class CoreLoader(private val context: Context) {
     fun initialize(crashManager: CrashManager) {
         this.crashManager = crashManager
 
-        // loads the native library and points the core at a usable temporary directory
-        initializeCore(context)
+        Log.i(TAG, "odrcore " + Odr.identify())
 
         try {
             startSharedServer(crashManager)
@@ -99,7 +95,7 @@ class CoreLoader(private val context: Context) {
                 password = request.password,
                 paging = PaginationSetting.isEnabled(context),
                 askEditing = true,
-                declaredType = declaredType(file),
+                filename = file.filename,
             )
 
         return LoadedDocument(
@@ -117,8 +113,8 @@ class CoreLoader(private val context: Context) {
     }
 
     /**
-     * Publishes [inputPath] under [prefix]. [askEditing] enables editor support; [declaredType]
-     * provides the filename type hint.
+     * Publishes [inputPath] under [prefix]. [askEditing] enables editor support; [filename] is the
+     * document's own name.
      */
     fun host(
         prefix: String,
@@ -126,7 +122,7 @@ class CoreLoader(private val context: Context) {
         password: String? = null,
         paging: Boolean = false,
         askEditing: Boolean = false,
-        declaredType: FileType? = null,
+        filename: String? = null,
     ): List<HostedView> {
         val server = startSharedServer(crashManager)
 
@@ -134,7 +130,7 @@ class CoreLoader(private val context: Context) {
 
         server.clear()
 
-        val file = openDecrypted(inputPath, password, declaredType)
+        val file = openDecrypted(inputPath, password, filename)
 
         Log.i(TAG, "type=" + Odr.fileTypeToString(file.fileType()))
 
@@ -157,7 +153,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.embedShippedResources = true
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
-        htmlConfig.textDocumentPagination = paging && PaginationSetting.canPaginate(context)
+        htmlConfig.textDocumentPagination = paging
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)
@@ -215,72 +211,15 @@ class CoreLoader(private val context: Context) {
     }
 
     /**
-     * Returns a decodable type inferred from the filename, independently of content-based MIME
-     * detection.
+     * [inputPath], decrypted with [password] where it is encrypted. [filename] is the document's
+     * own, which a cached copy has lost and Markdown is only told by.
      */
-    private fun declaredType(file: IdentifiedFile): FileType? {
-        val extension = MimeTypeResolver.parseExtension(file.filename)?.lowercase() ?: return null
-        val type = Odr.fileTypeByFileExtension(extension) ?: return null
-
-        return type.takeIf { it != FileType.UNKNOWN && Odr.capabilitiesByFileType(it).open }
-    }
-
-    /**
-     * [inputPath] as odrcore reads its bytes, or as [declaredType] where it answers *text* - its
-     * bucket for bytes nothing else claims, and where a pdf carrying its http response lands.
-     *
-     * Detection stays first, and only some names outrank text - see [nameOutranksText].
-     */
-    private fun openFile(inputPath: String, declaredType: FileType?): DecodedFile {
-        val detected =
-            try {
-                Odr.open(inputPath)
-            } catch (e: Throwable) {
-                // nothing was recognised at all, which the name may still answer for
-                if (declaredType == null) {
-                    throw e
-                }
-
-                return openAs(inputPath, declaredType) ?: throw e
-            }
-
-        if (
-            declaredType == null ||
-                declaredType == detected.fileType() ||
-                textOf(detected) == null ||
-                !nameOutranksText(declaredType)
-        ) {
-            return detected
-        }
-
-        return openAs(inputPath, declaredType) ?: detected
-    }
-
-    /**
-     * The filename overrides text detection for documents and formats without content detection,
-     * such as Markdown.
-     */
-    private fun nameOutranksText(declaredType: FileType): Boolean =
-        Odr.fileCategoryByFileType(declaredType) == FileCategory.DOCUMENT ||
-            !Odr.capabilitiesByFileType(declaredType).detectByContent
-
-    /** [inputPath] opened as [type], or null where it is not one after all. */
-    private fun openAs(inputPath: String, type: FileType): DecodedFile? =
-        try {
-            Odr.open(inputPath, DecodeOptions().apply { asFileType = type })
-        } catch (e: Throwable) {
-            Log.i(TAG, "not a " + Odr.fileTypeToString(type))
-
-            null
-        }
-
-    /** [openFile], and decrypted with [password] where the file is encrypted. */
     private fun openDecrypted(
         inputPath: String,
         password: String?,
-        declaredType: FileType?,
+        filename: String?,
     ): DecodedFile {
-        val file = openFile(inputPath, declaredType)
+        val file = CoreFile(inputPath, filename).use { Odr.open(it) }
 
         if (!file.passwordEncrypted()) {
             return file
@@ -315,7 +254,7 @@ class CoreLoader(private val context: Context) {
             return writeEdits(
                 cachedFile.path,
                 request.password,
-                declaredType(file),
+                file.filename,
                 kind,
                 payload,
                 File(FileCache.getCacheDirectory(cachedFile), "edited").path,
@@ -335,12 +274,12 @@ class CoreLoader(private val context: Context) {
     fun writeEdits(
         inputPath: String,
         password: String?,
-        declaredType: FileType?,
+        filename: String?,
         kind: EditingKind,
         payload: String,
         outputPathPrefix: String,
     ): File {
-        openDecrypted(inputPath, password, declaredType).use { file ->
+        openDecrypted(inputPath, password, filename).use { file ->
             // not Odr.fileTypeToString, which gives names like "ooxml_encrypted"
             val extension = Odr.fileExtensionByFileType(file.fileType())
             val outputFile = File("$outputPathPrefix.$extension")
@@ -477,18 +416,9 @@ class CoreLoader(private val context: Context) {
         private fun bind(server: HttpServer, crashManager: CrashManager): Int {
             try {
                 return server.bind(SERVER_BIND_ADDRESS, PREFERRED_SERVER_PORT)
-            } catch (e: OdrException) {
+            } catch (e: OdrException.ServerSocketDenied) {
                 // no other port is going to be granted either
-                if (e.code == SERVER_SOCKET_DENIED) {
-                    throw NetworkDenied(e)
-                }
-
-                crashManager.log(
-                    IOException(
-                        "core server cannot bind $SERVER_BIND_ADDRESS:$PREFERRED_SERVER_PORT",
-                        e,
-                    )
-                )
+                throw NetworkDenied(e)
             } catch (e: Throwable) {
                 crashManager.log(
                     IOException(
@@ -551,9 +481,6 @@ class CoreLoader(private val context: Context) {
          */
         private const val SERVER_URL_HOST = "localhost"
 
-        /** `odr::ErrorCode::server_socket_denied`, which has no [OdrException] subclass. */
-        private const val SERVER_SOCKET_DENIED = 53
-
         /** What a bind asks for when any free port will do. */
         private const val ANY_PORT = 0
 
@@ -562,37 +489,6 @@ class CoreLoader(private val context: Context) {
          * the other flavor, so it is not always free. See [bind].
          */
         const val PREFERRED_SERVER_PORT: Int = 29665
-
-        private var coreInitialized = false
-
-        /** One-time process wide setup of the core: the temporary directory, and nothing else. */
-        @Synchronized
-        fun initializeCore(context: Context) {
-            if (coreInitialized) {
-                return
-            }
-
-            // core resolves its temporary directory through std::filesystem::temp_directory_path(),
-            // which falls back to /tmp - a path that does not exist on android. has to happen
-            // before the first native call, because core caches the directory on first use
-            Os.setenv("TMPDIR", context.cacheDir.absolutePath, true)
-
-            Log.i(TAG, "odrcore " + Odr.identify())
-
-            coreInitialized = true
-        }
-
-        /**
-         * The text [file] is read as, or null where it is not text. A csv and a markdown file hold
-         * one rather than being one, and are text for every question asked here.
-         */
-        private fun textOf(file: DecodedFile): TextFile? =
-            when {
-                file.isTextFile -> file.asTextFile()
-                file.isCsvFile -> file.asCsvFile().textFile()
-                file.isMarkdownFile -> file.asMarkdownFile().textFile()
-                else -> null
-            }
 
         /**
          * Spreadsheets show one tab per sheet; every other format only shows the full "document"

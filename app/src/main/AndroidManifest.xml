@@ -282,10 +282,6 @@
                 <data android:mimeType="application/x-iwork-numbers-sffnumbers" />
                 <data android:mimeType="application/vnd.apple.keynote" />
                 <data android:mimeType="application/x-iwork-keynote-sffkey" />
-                <!--
-                     spellings odrcore does not name, which SupportedDocumentTypes.MIME_ALIASES
-                     maps to ones it does. the two lists have to match.
-                -->
                 <data android:mimeType="application/x-msword" />
                 <data android:mimeType="application/doc" />
                 <data android:mimeType="application/x-doc" />

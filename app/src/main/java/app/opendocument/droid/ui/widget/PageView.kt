@@ -20,7 +20,6 @@ import android.webkit.WebViewClient
 import androidx.annotation.Keep
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
-import app.opendocument.droid.R
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.StreamUtil
@@ -507,19 +506,14 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     }
 
     private fun applyEditing() {
-        // The editing API can exist before the document's editor has attached to it.
-        // Enabling then loses the editor's initial enable callback. onPageFinished applies
-        // the latest requested mode once all scripts have loaded.
         evaluateJavascript(
-            "document.readyState === 'complete' && (" +
-                when {
-                    editingKind == EditingKind.ANNOTATION ->
-                        if (isEditing) "void 0"
-                        else "window.odr && odr.annotation && odr.annotation.setTool(null)"
-                    isEditing -> "window.odr && odr.editing && odr.editing.enable()"
-                    else -> "window.odr && odr.editing && odr.editing.disable()"
-                } +
-                ")",
+            when {
+                editingKind == EditingKind.ANNOTATION ->
+                    if (isEditing) "void 0"
+                    else "window.odr && odr.annotation && odr.annotation.setTool(null)"
+                isEditing -> "window.odr && odr.editing && odr.editing.enable()"
+                else -> "window.odr && odr.editing && odr.editing.disable()"
+            },
             null,
         )
     }
@@ -554,8 +548,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             return
         }
         val requestedUrl = url
-        val script =
-            resources.openRawResource(R.raw.document_colors).bufferedReader().use { it.readText() }
+        val script = "window.odr && odr.editing ? odr.editing.documentColors() : []"
         evaluateJavascript(script) { result ->
             if (destroyed || isAwaitingNewPage || url != requestedUrl) {
                 callback(emptyList())

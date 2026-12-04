@@ -25,9 +25,9 @@ object DocumentDarkening {
             else -> Kind.DOCUMENT
         }
 
-    private fun fileTypeOf(mimeType: String?): FileType? =
-        // not lowercased: the core's table is matched exactly, capitals included ("macroEnabled")
-        mimeType?.let { Odr.fileTypeByMimetype(it) }
+    private fun fileTypeOf(mimeType: String?): FileType? = mimeType?.let {
+        Odr.fileTypeByMimetype(it)
+    }
 
     /**
      * Whether the core renders this type dark itself, which is what darkening defaults to.
