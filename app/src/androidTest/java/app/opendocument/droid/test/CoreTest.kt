@@ -348,18 +348,17 @@ class CoreTest {
         Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
     }
 
-    /** The core only looks for a pdf's header in the first 1024 bytes. */
+    /** A long http response header. */
     @Test
-    fun testPdfFarBehindOtherDataIsToldByItsName() {
+    fun testPdfFarBehindOtherData() {
         val prefixed = File(cacheDir(), "far-prefixed.tmp")
         prefixed.writeBytes(HTTP_PREAMBLE.repeat(20).toByteArray() + pdfTestFile.readBytes())
 
-        coreLoader.host(prefix = "far", inputPath = prefixed.path, filename = "report.pdf")
+        coreLoader.host(prefix = "far", inputPath = prefixed.path)
 
         Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
     }
 
-    /** The core does not recognise a jpeg that starts with a colour profile. */
     @Test
     fun testJpegWithColourProfileFirst() {
         val jpeg = ByteArrayOutputStream()
@@ -371,7 +370,7 @@ class CoreTest {
         val photo = File(cacheDir(), "photo.tmp")
         photo.writeBytes(start + profile + jpeg.toByteArray().drop(2))
 
-        coreLoader.host(prefix = "photo", inputPath = photo.path, filename = "photo.jpg")
+        coreLoader.host(prefix = "photo", inputPath = photo.path)
 
         Assert.assertEquals(FileType.JPEG, coreLoader.fileType)
     }
