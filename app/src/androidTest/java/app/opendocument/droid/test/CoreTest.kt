@@ -13,6 +13,7 @@ import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileIdentifier
 import app.opendocument.droid.background.SpreadsheetBudget
 import app.opendocument.droid.nonfree.CrashManager
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -347,6 +348,45 @@ class CoreTest {
         Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
     }
 
+    /** The core only looks for a pdf's header in the first 1024 bytes. */
+    @Test
+    fun testPdfFarBehindOtherDataIsToldByItsName() {
+        val prefixed = File(cacheDir(), "far-prefixed.tmp")
+        prefixed.writeBytes(HTTP_PREAMBLE.repeat(20).toByteArray() + pdfTestFile.readBytes())
+
+        coreLoader.host(prefix = "far", inputPath = prefixed.path, filename = "report.pdf")
+
+        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
+    }
+
+    /** The core does not recognise a jpeg that starts with a colour profile. */
+    @Test
+    fun testJpegWithColourProfileFirst() {
+        val jpeg = ByteArrayOutputStream()
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+            .compress(Bitmap.CompressFormat.JPEG, 100, jpeg)
+        val start = byteArrayOf(0xFF.toByte(), 0xD8.toByte())
+        val profile =
+            byteArrayOf(0xFF.toByte(), 0xE2.toByte(), 0, 14) + "ICC_PROFILE\u0000".toByteArray()
+        val photo = File(cacheDir(), "photo.tmp")
+        photo.writeBytes(start + profile + jpeg.toByteArray().drop(2))
+
+        coreLoader.host(prefix = "photo", inputPath = photo.path, filename = "photo.jpg")
+
+        Assert.assertEquals(FileType.JPEG, coreLoader.fileType)
+    }
+
+    /** A provider may cut a long name inside an emoji. */
+    @Test
+    fun testNameWithHalfAnEmoji() {
+        val cached = File(cacheDir(), "half-emoji.tmp")
+        cached.writeText("# Title\n")
+
+        coreLoader.host(prefix = "emoji", inputPath = cached.path, filename = "notes\uD83D.md")
+
+        Assert.assertEquals(FileType.MARKDOWN, coreLoader.fileType)
+    }
+
     /** A cached copy has lost its name, and nothing else tells Markdown from text. */
     @Test
     fun testMarkdownIsToldByItsName() {
@@ -375,6 +415,9 @@ class CoreTest {
             }
             Assert.assertThrows(OdrException.UnknownFileType::class.java) {
                 coreLoader.host(prefix = "binary", inputPath = binary.path)
+            }
+            Assert.assertThrows(OdrException::class.java) {
+                coreLoader.host("binary", inputPath = binary.path, filename = "data.txt")
             }
         }
     }

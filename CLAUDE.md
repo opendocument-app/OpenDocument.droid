@@ -77,7 +77,7 @@ Use `Odr.mimetype` after caching and canonicalize aliases.
 
 The core refuses bytes that are not text, but reads an empty file as text, so
 `FileIdentifier` rejects those. `CoreLoader` passes the document's name to the core, which
-tells Markdown from text by it.
+tells Markdown from text by it, and opens a file by its extension where the bytes tell nothing.
 
 Use core capabilities to determine editability and decryption. Carry the result as
 `EditingKind`; do not duplicate editable-format lists in the UI. Unreadable formats
