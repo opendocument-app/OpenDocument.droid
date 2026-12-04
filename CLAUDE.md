@@ -77,9 +77,9 @@ The manifest and `SupportedFormatsTest` must match these claims.
 Use `Odr.mimetype` after caching and canonicalize aliases. Do not lowercase MIME types
 before core lookups: some core spellings contain capitals such as `macroEnabled`.
 
-Core text detection without a known charset is a fallback, not identification.
-Both `FileIdentifier` and `CoreLoader.host` reject that fallback. Filename hints may
-override text detection for documents and types without content detection.
+The core refuses bytes that are not text, but reads an empty file as text, so
+`FileIdentifier` rejects those. Filename hints may override text detection for documents
+and types without content detection.
 
 Use core capabilities to determine editability and decryption. Carry the result as
 `EditingKind`; do not duplicate editable-format lists in the UI. Unreadable formats

@@ -9,8 +9,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
-import android.util.Base64
-import android.util.Base64InputStream
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -25,12 +23,9 @@ import androidx.webkit.WebViewFeature
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
-import app.opendocument.droid.background.FileCache
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
-import java.io.ByteArrayInputStream
-import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -705,33 +700,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 "cellsStale" ->
                     editingListener?.onCellsStale(detail.optJSONArray("cells")?.length() ?: 0)
             }
-        }
-    }
-
-    @JavascriptInterface
-    @Keep
-    fun sendFile(base64: String) {
-        try {
-            val tmpFile = FileCache.createCacheFile(context)
-
-            ByteArrayInputStream(base64.toByteArray(charset(StreamUtil.ENCODING))).use { inputStream
-                ->
-                StreamUtil.copy(Base64InputStream(inputStream, Base64.NO_WRAP), tmpFile)
-            }
-
-            post {
-                if (destroyed) {
-                    FileCache.deleteCacheFile(tmpFile)
-                    return@post
-                }
-                documentFragment.loadUri(
-                    FileCache.getCacheFileUri(context, tmpFile),
-                    false,
-                    freshOpen = false,
-                )
-            }
-        } catch (e: IOException) {
-            crashManager.log(e)
         }
     }
 

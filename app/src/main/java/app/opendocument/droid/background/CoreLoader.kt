@@ -19,7 +19,6 @@ import app.opendocument.core.HttpServer
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
 import app.opendocument.core.TableDimensions
-import app.opendocument.core.TextEncoding
 import app.opendocument.core.TextFile
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.CrashManager
@@ -143,12 +142,6 @@ class CoreLoader(private val context: Context) {
         fileType = file.fileType()
         lastDocumentType = Odr.documentTypeByFileType(fileType) ?: DocumentType.UNKNOWN
         hasText = file.capabilities().translateText
-
-        // the core opens text it cannot name a charset for and only fails once a page is
-        // rendered - on the server thread, long after this reported success. so ask now
-        if (!hasKnownEncoding(file)) {
-            throw OdrException.UnsupportedFileType("no charset could be detected: $inputPath")
-        }
 
         // one decode for every question
         val paged = lastDocumentType in PAGED_DOCUMENT_TYPES
@@ -593,17 +586,13 @@ class CoreLoader(private val context: Context) {
          * The text [file] is read as, or null where it is not text. A csv and a markdown file hold
          * one rather than being one, and are text for every question asked here.
          */
-        fun textOf(file: DecodedFile): TextFile? =
+        private fun textOf(file: DecodedFile): TextFile? =
             when {
                 file.isTextFile -> file.asTextFile()
                 file.isCsvFile -> file.asCsvFile().textFile()
                 file.isMarkdownFile -> file.asMarkdownFile().textFile()
                 else -> null
             }
-
-        /** False only for text whose encoding the core cannot name. */
-        fun hasKnownEncoding(file: DecodedFile): Boolean =
-            textOf(file)?.let { it.encoding() != TextEncoding.UNKNOWN } ?: true
 
         /**
          * Spreadsheets show one tab per sheet; every other format only shows the full "document"

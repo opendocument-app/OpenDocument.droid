@@ -24,16 +24,17 @@ class FileIdentifier(private val crashManager: CrashManager) {
      * @throws FileNotFoundException when the file turns out to be empty
      */
     fun identify(context: Context, uri: Uri, cachedFile: File): IdentifiedFile {
+        // the core reads an empty file as text, whatever its name says
+        if (cachedFile.length() == 0L) {
+            throw FileNotFoundException("empty file")
+        }
+
         val filename = displayName(context, uri)
 
         var mimetype = detectMimeType(context, uri, cachedFile, filename)
 
         // one spelling per format from here on: a provider may volunteer application/csv
         mimetype = SupportedDocumentTypes.canonicalMimeType(mimetype)
-
-        if (EMPTY_MIME_TYPE == mimetype) {
-            throw FileNotFoundException()
-        }
 
         val resolution =
             MimeTypeResolver.resolve(
@@ -77,12 +78,8 @@ class FileIdentifier(private val crashManager: CrashManager) {
         filename: String,
     ): String? {
         try {
-            val mimetype = Odr.mimetype(cachedFile.absolutePath)
-
-            // text/plain without a charset is the core's fallback for bytes nothing else
-            // claims, not an identification - it would hand random binary to the text renderer
-            if (mimetype != null && (mimetype != TEXT_MIME_TYPE || hasKnownCharset(cachedFile))) {
-                return mimetype
+            Odr.mimetype(cachedFile.absolutePath)?.let {
+                return it
             }
         } catch (e: Throwable) {
             crashManager.log(e)
@@ -112,22 +109,7 @@ class FileIdentifier(private val crashManager: CrashManager) {
         return null
     }
 
-    /** Whether the core can name the encoding of a file it decided is text. */
-    private fun hasKnownCharset(file: File): Boolean =
-        try {
-            Odr.open(file.absolutePath).use { CoreLoader.hasKnownEncoding(it) }
-        } catch (e: Throwable) {
-            crashManager.log(e)
-
-            false
-        }
-
     private companion object {
-        const val TEXT_MIME_TYPE = "text/plain"
-
-        /** What the core answers for a file with nothing in it. */
-        const val EMPTY_MIME_TYPE = "inode/x-empty"
-
         val MIME_TYPE_LOOKUP =
             object : MimeTypeResolver.ExtensionLookup {
 

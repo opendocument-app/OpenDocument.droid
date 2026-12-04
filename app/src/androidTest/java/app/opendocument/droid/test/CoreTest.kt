@@ -1,18 +1,23 @@
 package app.opendocument.droid.test
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.FileType
+import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
+import app.opendocument.droid.background.FileIdentifier
 import app.opendocument.droid.background.SpreadsheetBudget
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.net.URL
+import kotlin.random.Random
 import org.junit.AfterClass
 import org.junit.Assert
 import org.junit.BeforeClass
@@ -348,6 +353,36 @@ class CoreTest {
             "a file called .pdf should open as one rather than as its own source",
             asNamed.contains("HTTP/1.0 200 OK"),
         )
+    }
+
+    /** Nothing else keeps binary data out of the text view. */
+    @Test
+    fun testBinaryDataIsNotText() {
+        val withNul = File(cacheDir(), "with-nul.bin")
+        withNul.writeBytes(ByteArray(4096) { (it * 31 % 256).toByte() })
+        val withoutNul = File(cacheDir(), "without-nul.bin")
+        withoutNul.writeBytes(Random(1).nextBytes(4096).filter { it != 0.toByte() }.toByteArray())
+
+        for (file in listOf(withNul, withoutNul)) {
+            Assert.assertThrows(file.name, OdrException.UnknownFileType::class.java) {
+                Odr.mimetype(file.path)
+            }
+            Assert.assertThrows(file.name, OdrException.UnknownFileType::class.java) {
+                coreLoader.host(prefix = file.name, inputPath = file.path)
+            }
+        }
+    }
+
+    /** The core would read it as text, and show a blank page for an empty odt. */
+    @Test
+    fun testEmptyFileIsRejected() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val empty = File(cacheDir(), "empty.odt")
+        empty.writeBytes(ByteArray(0))
+
+        Assert.assertThrows(FileNotFoundException::class.java) {
+            FileIdentifier(CrashManager()).identify(context, Uri.fromFile(empty), empty)
+        }
     }
 
     /** Only a text reading is outranked, so a real format still opens as itself. */
