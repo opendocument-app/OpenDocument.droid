@@ -98,6 +98,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // percentages, anything inherited - which the first of the two does not cover
         settings.minimumLogicalFontSize = 1
 
+        // The default follows the system font size, which enlarges the text of a page whose
+        // layout is fixed: words overlap and run off the right edge.
+        settings.textZoom = 100
+
         attachBridge(true)
 
         keepScreenOn = true
