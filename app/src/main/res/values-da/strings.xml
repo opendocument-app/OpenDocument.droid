@@ -124,6 +124,17 @@
     <string name="color_pink">Lyserød</string>
     <string name="color_none">Ingen fremhævning</string>
     <string name="color_no_fill">Intet fyld</string>
+    <string name="color_palette">Farver</string>
+    <string name="color_recent">Seneste farver</string>
+    <string name="color_document">Farver på denne side</string>
+    <string name="color_white">Hvid</string>
+    <string name="color_gray">Grå</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Lilla</string>
+    <string name="color_lightest">%1$s, meget lys</string>
+    <string name="color_light">%1$s, lys</string>
+    <string name="color_dark">%1$s, mørk</string>
+    <string name="color_darkest">%1$s, meget mørk</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Pro-funktion</string>
     <string name="pro_offer_formatting">Fed, kursiv, farver, tekststørrelse samt nye eller sammenlagte afsnit er Pro-funktioner. Fremhævning er gratis.</string>

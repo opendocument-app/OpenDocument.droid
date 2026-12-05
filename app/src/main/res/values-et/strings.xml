@@ -124,6 +124,17 @@
     <string name="color_pink">Roosa</string>
     <string name="color_none">Esiletõstuta</string>
     <string name="color_no_fill">Täiteta</string>
+    <string name="color_palette">Värvid</string>
+    <string name="color_recent">Hiljutised värvid</string>
+    <string name="color_document">Sellel lehel olevad värvid</string>
+    <string name="color_white">Valge</string>
+    <string name="color_gray">Hall</string>
+    <string name="color_orange">Oranž</string>
+    <string name="color_purple">Lilla</string>
+    <string name="color_lightest">%1$s, väga hele</string>
+    <string name="color_light">%1$s, hele</string>
+    <string name="color_dark">%1$s, tume</string>
+    <string name="color_darkest">%1$s, väga tume</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Pro-funktsioon</string>
     <string name="pro_offer_formatting">Paks kiri, kaldkiri, värvid, teksti suurus ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.</string>

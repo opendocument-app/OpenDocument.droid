@@ -124,6 +124,17 @@
     <string name="color_pink">Розовый</string>
     <string name="color_none">Без выделения</string>
     <string name="color_no_fill">Без заливки</string>
+    <string name="color_palette">Цвета</string>
+    <string name="color_recent">Недавние цвета</string>
+    <string name="color_document">Цвета на этой странице</string>
+    <string name="color_white">Белый</string>
+    <string name="color_gray">Серый</string>
+    <string name="color_orange">Оранжевый</string>
+    <string name="color_purple">Фиолетовый</string>
+    <string name="color_lightest">%1$s, очень светлый</string>
+    <string name="color_light">%1$s, светлый</string>
+    <string name="color_dark">%1$s, тёмный</string>
+    <string name="color_darkest">%1$s, очень тёмный</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Функция Pro</string>
     <string name="pro_offer_formatting">Полужирный, курсив, цвета, размер текста, а также создание и объединение абзацев — функции Pro. Выделение цветом доступно бесплатно.</string>

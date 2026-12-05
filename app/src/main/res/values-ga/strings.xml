@@ -124,6 +124,17 @@
     <string name="color_pink">Bándearg</string>
     <string name="color_none">Gan aibhsiú</string>
     <string name="color_no_fill">Gan líonadh</string>
+    <string name="color_palette">Dathanna</string>
+    <string name="color_recent">Dathanna le déanaí</string>
+    <string name="color_document">Dathanna ar an leathanach seo</string>
+    <string name="color_white">Bán</string>
+    <string name="color_gray">Liath</string>
+    <string name="color_orange">Oráiste</string>
+    <string name="color_purple">Corcra</string>
+    <string name="color_lightest">%1$s an-éadrom</string>
+    <string name="color_light">%1$s éadrom</string>
+    <string name="color_dark">%1$s dorcha</string>
+    <string name="color_darkest">%1$s an-dorcha</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Gné Pro</string>
     <string name="pro_offer_formatting">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus míreanna nua nó cumaiscthe. Tá an t-aibhsitheoir saor in aisce.</string>

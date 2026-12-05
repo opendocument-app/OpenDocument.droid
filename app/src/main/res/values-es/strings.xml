@@ -124,6 +124,17 @@
     <string name="color_pink">Rosa</string>
     <string name="color_none">Sin resaltado</string>
     <string name="color_no_fill">Sin relleno</string>
+    <string name="color_palette">Colores</string>
+    <string name="color_recent">Colores recientes</string>
+    <string name="color_document">Colores de esta página</string>
+    <string name="color_white">Blanco</string>
+    <string name="color_gray">Gris</string>
+    <string name="color_orange">Naranja</string>
+    <string name="color_purple">Morado</string>
+    <string name="color_lightest">%1$s muy claro</string>
+    <string name="color_light">%1$s claro</string>
+    <string name="color_dark">%1$s oscuro</string>
+    <string name="color_darkest">%1$s muy oscuro</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Función Pro</string>
     <string name="pro_offer_formatting">La negrita, la cursiva, los colores, el tamaño del texto y crear o unir párrafos son funciones Pro. El resaltador es gratuito.</string>

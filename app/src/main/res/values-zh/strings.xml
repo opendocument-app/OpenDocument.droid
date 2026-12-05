@@ -124,6 +124,17 @@
     <string name="color_pink">粉色</string>
     <string name="color_none">无突出显示</string>
     <string name="color_no_fill">无填充</string>
+    <string name="color_palette">颜色</string>
+    <string name="color_recent">最近使用的颜色</string>
+    <string name="color_document">本页中的颜色</string>
+    <string name="color_white">白色</string>
+    <string name="color_gray">灰色</string>
+    <string name="color_orange">橙色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_lightest">极浅%1$s</string>
+    <string name="color_light">浅%1$s</string>
+    <string name="color_dark">深%1$s</string>
+    <string name="color_darkest">极深%1$s</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Pro 功能</string>
     <string name="pro_offer_formatting">粗体、斜体、颜色、文字大小以及新建或合并段落都是 Pro 功能。突出显示可免费使用。</string>

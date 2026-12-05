@@ -124,6 +124,17 @@
     <string name="color_pink">Rose</string>
     <string name="color_none">Aucun surlignage</string>
     <string name="color_no_fill">Aucun remplissage</string>
+    <string name="color_palette">Couleurs</string>
+    <string name="color_recent">Couleurs récentes</string>
+    <string name="color_document">Couleurs de cette page</string>
+    <string name="color_white">Blanc</string>
+    <string name="color_gray">Gris</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Violet</string>
+    <string name="color_lightest">%1$s très clair</string>
+    <string name="color_light">%1$s clair</string>
+    <string name="color_dark">%1$s foncé</string>
+    <string name="color_darkest">%1$s très foncé</string>
     <string name="tool_pro_badge">Pro</string>
     <string name="pro_offer_title">Fonctionnalité Pro</string>
     <string name="pro_offer_formatting">Le gras, l\'italique, les couleurs, la taille du texte ainsi que la création ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
