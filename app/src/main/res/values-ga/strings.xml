@@ -21,6 +21,7 @@
     <string name="menu_search">Cuardaigh sa cháipéis</string>
     <string name="menu_open_with">Oscail le</string>
     <string name="menu_share">Comhroinn</string>
+    <string name="landing_share">Comhroinn an cháipéis</string>
     <string name="menu_edit">Cuir an cháipéis in eagar</string>
     <string name="menu_privacy_options">Socruithe príobháideachta fógraí</string>
     <string name="house_ad_support_headline">Tabhair tacaíocht d\'OpenDocument Reader</string>

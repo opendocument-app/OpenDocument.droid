@@ -914,9 +914,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** One screen opens by itself per launch: the trial's, or else this one. */
+    /**
+     * One screen opens by itself per launch: the consent form, else the trial's, else this one.
+     * The consent flow calls back here once it has settled.
+     */
     private fun showWhatsNewIfDue() {
-        if (!whatsNewWaiting || billingManager.isTrialScreenPending()) {
+        if (
+            !whatsNewWaiting ||
+                billingManager.isTrialScreenPending() ||
+                (::adManager.isInitialized && adManager.isConsentPending)
+        ) {
             return
         }
 

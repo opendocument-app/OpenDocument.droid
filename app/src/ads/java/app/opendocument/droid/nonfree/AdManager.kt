@@ -111,6 +111,10 @@ class AdManager {
     private var consentInformation: ConsentInformation? = null
 
     private var onConsentSettled: (() -> Unit)? = null
+
+    /** Whether the consent form may still open at this launch, which nothing else opens over. */
+    var isConsentPending = false
+        private set
     private var onPurchaseRequested: (() -> Unit)? = null
 
     /**
@@ -273,6 +277,10 @@ class AdManager {
 
         startSdk()
 
+        if (gatherConsent) {
+            isConsentPending = true
+        }
+
         val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
 
         val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
@@ -322,6 +330,7 @@ class AdManager {
 
     private fun consentSettled(consentInformation: ConsentInformation) {
         this.consentInformation = consentInformation
+        isConsentPending = false
 
         // the served mode is not readable from here; this is what decides it
         crashManager.log(

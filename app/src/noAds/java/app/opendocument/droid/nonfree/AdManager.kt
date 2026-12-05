@@ -19,6 +19,8 @@ class AdManager {
 
     fun setAdContainer(adContainer: LinearLayout) {}
 
+    val isConsentPending = false
+
     fun setConsentListener(listener: () -> Unit) {}
 
     fun setPurchaseListener(listener: () -> Unit) {}
