@@ -926,7 +926,13 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        startActivity(WhatsNewActivity.intent(this, fromSettings = false))
+        showWhatsNew(fromSettings = false)
+    }
+
+    /** Coming back from the pages is not the user opening the app, see [askForReviewIfEarned]. */
+    fun showWhatsNew(fromSettings: Boolean) {
+        leftForOwnActivity = true
+        startActivity(WhatsNewActivity.intent(this, fromSettings))
     }
 
     private fun showTrialIntro() {
@@ -1383,7 +1389,12 @@ class MainActivity : AppCompatActivity() {
 
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */
     private fun askForReviewIfEarned() {
-        if (reviewRequested || trialScreenPending() || !ReviewInvitation.isEarned(this)) {
+        if (
+            reviewRequested ||
+                whatsNewWaiting ||
+                trialScreenPending() ||
+                !ReviewInvitation.isEarned(this)
+        ) {
             return
         }
 
