@@ -149,6 +149,21 @@
     <string name="color_pink">Pink</string>
     <string name="color_none">No highlight</string>
     <string name="color_no_fill">No fill</string>
+    <!-- the palette a long press on a color tool opens: its sections -->
+    <string name="color_palette">Colors</string>
+    <string name="color_recent">Recent colors</string>
+    <string name="color_document">Colors on this page</string>
+    <string name="color_white">White</string>
+    <string name="color_gray">Gray</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_purple">Purple</string>
+    <!-- a shade of a color, read out for each swatch: "Very light Red". %1$s is a color name
+         above; reorder or inflect as the language needs -->
+    <string name="color_lightest">Very light %1$s</string>
+    <string name="color_light">Light %1$s</string>
+    <string name="color_standard">%1$s</string>
+    <string name="color_dark">Dark %1$s</string>
+    <string name="color_darkest">Very dark %1$s</string>
     <!-- a badge in front of the tools in the free app; the tools behind it are Pro's -->
     <string name="tool_pro_badge">Pro</string>
     <!-- the free app's gate: which tools are Pro, and which tool stays free in that kind of
