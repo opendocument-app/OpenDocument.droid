@@ -171,7 +171,7 @@ class MainActivityTests {
             openDocumentThroughPicker()
             waitForDocumentActions()
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
-            onView(withContentDescription(R.string.menu_search)).perform(click())
+            onView(withContentDescription(R.string.menu_search)).perform(clickThroughLongPress())
             // Type into the existing Editable: replaceText replaces the buffer and drops the
             // TextWatcher span that the find bar uses to start a search.
             onView(withId(R.id.edit)).perform(typeText("simple"), closeSoftKeyboard())
