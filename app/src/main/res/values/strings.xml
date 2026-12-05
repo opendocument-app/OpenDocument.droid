@@ -149,7 +149,7 @@
     <string name="color_pink">Pink</string>
     <string name="color_none">No highlight</string>
     <string name="color_no_fill">No fill</string>
-    <!-- the palette a long press on a color tool opens: its sections -->
+    <!-- the sections of the palette a color tool opens -->
     <string name="color_palette">Colors</string>
     <string name="color_recent">Recent colors</string>
     <string name="color_document">Colors on this page</string>
@@ -161,7 +161,7 @@
          above; reorder or inflect as the language needs -->
     <string name="color_lightest">Very light %1$s</string>
     <string name="color_light">Light %1$s</string>
-    <string name="color_standard">%1$s</string>
+    <string name="color_standard" translatable="false">%1$s</string>
     <string name="color_dark">Dark %1$s</string>
     <string name="color_darkest">Very dark %1$s</string>
     <!-- a badge in front of the tools in the free app; the tools behind it are Pro's -->

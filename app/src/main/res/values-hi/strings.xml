@@ -133,7 +133,6 @@
     <string name="color_purple">बैंगनी</string>
     <string name="color_lightest">बहुत हल्का %1$s</string>
     <string name="color_light">हल्का %1$s</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">गहरा %1$s</string>
     <string name="color_darkest">बहुत गहरा %1$s</string>
     <string name="tool_pro_badge">Pro</string>

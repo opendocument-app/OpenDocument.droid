@@ -133,7 +133,6 @@
     <string name="color_purple">Vijolična</string>
     <string name="color_lightest">%1$s, zelo svetla</string>
     <string name="color_light">%1$s, svetla</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">%1$s, temna</string>
     <string name="color_darkest">%1$s, zelo temna</string>
     <string name="tool_pro_badge">Pro</string>

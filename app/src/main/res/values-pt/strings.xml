@@ -133,7 +133,6 @@
     <string name="color_purple">Roxo</string>
     <string name="color_lightest">%1$s muito claro</string>
     <string name="color_light">%1$s claro</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">%1$s escuro</string>
     <string name="color_darkest">%1$s muito escuro</string>
     <string name="tool_pro_badge">Pro</string>

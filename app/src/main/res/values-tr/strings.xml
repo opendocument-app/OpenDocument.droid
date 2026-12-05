@@ -133,7 +133,6 @@
     <string name="color_purple">Mor</string>
     <string name="color_lightest">Çok açık %1$s</string>
     <string name="color_light">Açık %1$s</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">Koyu %1$s</string>
     <string name="color_darkest">Çok koyu %1$s</string>
     <string name="tool_pro_badge">Pro</string>

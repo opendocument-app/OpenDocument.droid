@@ -133,7 +133,6 @@
     <string name="color_purple">紫</string>
     <string name="color_lightest">ごく薄い%1$s</string>
     <string name="color_light">薄い%1$s</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">濃い%1$s</string>
     <string name="color_darkest">ごく濃い%1$s</string>
     <string name="tool_pro_badge">Pro</string>

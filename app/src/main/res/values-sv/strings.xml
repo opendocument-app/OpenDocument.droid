@@ -133,7 +133,6 @@
     <string name="color_purple">Lila</string>
     <string name="color_lightest">Mycket ljus %1$s</string>
     <string name="color_light">Ljus %1$s</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">Mörk %1$s</string>
     <string name="color_darkest">Mycket mörk %1$s</string>
     <string name="tool_pro_badge">Pro</string>

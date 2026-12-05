@@ -133,7 +133,6 @@
     <string name="color_purple">Lilla</string>
     <string name="color_lightest">%1$s, väga hele</string>
     <string name="color_light">%1$s, hele</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">%1$s, tume</string>
     <string name="color_darkest">%1$s, väga tume</string>
     <string name="tool_pro_badge">Pro</string>

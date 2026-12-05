@@ -133,7 +133,6 @@
     <string name="color_purple">Фиолетовый</string>
     <string name="color_lightest">%1$s, очень светлый</string>
     <string name="color_light">%1$s, светлый</string>
-    <string name="color_standard">%1$s</string>
     <string name="color_dark">%1$s, тёмный</string>
     <string name="color_darkest">%1$s, очень тёмный</string>
     <string name="tool_pro_badge">Pro</string>
