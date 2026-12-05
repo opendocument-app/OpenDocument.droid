@@ -17,6 +17,7 @@ object RecentDocumentsUtil {
     private const val KEY_FILENAME = "filename"
     private const val KEY_FILE_TYPE = "fileType"
     private const val KEY_LAST_OPENED_AT = "lastOpenedAt"
+    private const val KEY_FAVORITE = "favorite"
 
     /**
      * The recently opened documents, newest first.
@@ -50,12 +51,14 @@ object RecentDocumentsUtil {
         }
 
         val current = read(context)
+        val known = current.firstOrNull { it.uri == uri.toString() }
         val entry =
             RecentDocumentList.Entry(
                 title,
                 uri.toString(),
                 System.currentTimeMillis(),
-                current.firstOrNull { it.uri == uri.toString() }?.fileType,
+                known?.fileType,
+                known?.favorite ?: false,
             )
         val update = RecentDocumentList.add(current, entry)
 
@@ -74,8 +77,18 @@ object RecentDocumentsUtil {
         if (updated != current) write(context, updated)
     }
 
+    /** Stars [uri] on the home screen, or takes its star away. */
+    @Synchronized
+    fun setFavorite(context: Context, uri: Uri, favorite: Boolean) {
+        val current = read(context)
+        val updated = current.map {
+            if (it.uri == uri.toString()) it.copy(favorite = favorite) else it
+        }
+        if (updated != current) write(context, updated)
+    }
+
     /**
-     * Restores a swiped document at its previous index. Returns entries evicted by the list limit.
+     * Restores a removed document at its previous index. Returns entries evicted by the list limit.
      */
     @Synchronized
     fun restoreRecentDocument(
@@ -117,6 +130,7 @@ object RecentDocumentsUtil {
                         FileType.entries.firstOrNull {
                             it.name == document.optString(KEY_FILE_TYPE)
                         },
+                        document.optBoolean(KEY_FAVORITE, false),
                     )
             }
 
@@ -132,6 +146,7 @@ object RecentDocumentsUtil {
                 put(KEY_FILENAME, entry.filename)
                 put(KEY_LAST_OPENED_AT, entry.lastOpenedAt)
                 put(KEY_FILE_TYPE, entry.fileType?.name)
+                if (entry.favorite) put(KEY_FAVORITE, true)
             }
         }
     }

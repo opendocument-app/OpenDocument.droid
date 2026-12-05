@@ -141,6 +141,10 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 } catch (e: IOException) {
                     crashManager.log(e)
                 }
+
+                coreLoader.thumbnail?.let {
+                    DocumentThumbnails.storeCarried(context, readableUri(request.uri), it)
+                }
             }
 
             report("load_success", file)
@@ -179,6 +183,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         canDecrypt: Boolean = true,
     ) {
         failed("load_error_encrypted", file, request, error)
+        // a picture taken before it had a password would show what the password guards
+        DocumentThumbnails.delete(context, readableUri(request.uri))
 
         deliver { it.onEncrypted(request, file, canDecrypt) }
     }
@@ -255,17 +261,6 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         super.onCleared()
     }
 
-    /**
-     * Uris reach us spelled `/./content://...`, which resolves to nothing. Only what is opened is
-     * corrected; the request keeps the spelling it was handed, which is what the reopen offer and
-     * the abandoned-load check compare against.
-     */
-    private fun readableUri(uri: Uri): Uri {
-        val value = uri.toString()
-
-        return if (value.startsWith("/./")) Uri.parse(value.substring(2)) else uri
-    }
-
     interface Listener {
 
         fun onLoadSuccess(document: LoadedDocument)
@@ -285,5 +280,18 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         fun onSaveSuccess(target: Uri)
 
         fun onSaveError()
+    }
+
+    companion object {
+        /**
+         * Uris reach us spelled `/./content://...`, which resolves to nothing. Only what is opened
+         * is corrected; the request keeps the spelling it was handed, which is what the reopen
+         * offer and the abandoned-load check compare against.
+         */
+        fun readableUri(uri: Uri): Uri {
+            val value = uri.toString()
+
+            return if (value.startsWith("/./")) Uri.parse(value.substring(2)) else uri
+        }
     }
 }
