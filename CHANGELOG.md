@@ -14,6 +14,7 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - The ad banner sits under the edit tools, as on iPhone.
 - Home shows your documents as pictures, favorites first, with search. New creates a text
   document, spreadsheet or presentation, and the gear holds the settings.
+- After an update with news, What's new shows what changed. Settings shows it again.
 - The free app starts with 7 days of Pro: every editing tool and no ads.
 - Text documents show as separate pages. "Fit to screen" turns this off.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.

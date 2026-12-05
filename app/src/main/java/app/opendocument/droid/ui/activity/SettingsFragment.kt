@@ -90,6 +90,10 @@ class SettingsFragment : Fragment() {
         }
 
         addHeader(R.string.settings_about)
+        addRow(getString(R.string.whats_new)) {
+            report("settings_whats_new")
+            mainActivity.showWhatsNew(fromSettings = true)
+        }
         val trialDays = mainActivity.trialDaysLeft()
         when {
             trialDays != null ->
