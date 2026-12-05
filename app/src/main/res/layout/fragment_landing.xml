@@ -10,8 +10,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-        <!-- above the list rather than a row inside it: the app says what it is whether the
-             screen is empty or full of recent documents, and it does not scroll away with them -->
+        <!-- the app's icon and name, and the gear: above the grid, so they do not scroll away -->
         <LinearLayout
                 android:id="@+id/landing_header"
                 android:layout_width="match_parent"
@@ -20,28 +19,58 @@
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
                 android:paddingTop="8dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="8dp"
-                tools:ignore="UseCompoundDrawables"><!-- the logo is sized, a compound drawable
-                could only take its intrinsic bounds -->
+                android:paddingEnd="4dp"
+                android:paddingBottom="4dp"
+                tools:ignore="UseCompoundDrawables">
 
             <ImageView
-                    android:id="@+id/landing_header_logo"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:src="@mipmap/ic_launcher_foreground"
                     tools:ignore="ContentDescription" />
 
             <TextView
-                    android:id="@+id/landing_header_title"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:layout_weight="1"
                     android:singleLine="true"
                     android:text="@string/app_title"
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="?attr/colorOnSurface" />
+
+            <ImageButton
+                    android:id="@+id/landing_settings"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/landing_section_settings"
+                    android:src="@drawable/ic_settings"
+                    app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
+
+        <!-- filters the documents of this screen by name; shown once there is one to find -->
+        <EditText
+                android:id="@+id/landing_search"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="4dp"
+                android:autofillHints=""
+                android:background="@drawable/bg_landing_search"
+                android:drawablePadding="12dp"
+                android:hint="@string/landing_search"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_search"
+                app:drawableTint="?attr/colorOnSurfaceVariant" />
 
         <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/landing_list"
@@ -49,16 +78,19 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:clipToPadding="false"
-                android:paddingBottom="88dp"
+                android:paddingStart="8dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="96dp"
                 android:scrollbars="vertical" />
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/landing_open_fab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
             android:layout_margin="16dp"
-            android:contentDescription="@string/landing_open_file"
-            app:srcCompat="@drawable/ic_folder_open" />
+            android:text="@string/landing_open_file"
+            app:icon="@drawable/ic_folder_open" />
 </FrameLayout>

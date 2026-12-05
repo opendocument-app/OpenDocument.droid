@@ -3,6 +3,8 @@ package app.opendocument.droid.ui.activity
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -14,6 +16,7 @@ import android.text.Spanned
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.LayoutInflater
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -32,6 +35,7 @@ import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.DocumentDarkening
 import app.opendocument.droid.background.DocumentLoader
 import app.opendocument.droid.background.DocumentRequest
+import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileCache
 import app.opendocument.droid.background.IdentifiedFile
@@ -1050,7 +1054,67 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             ReviewInvitation.recordDocumentOpen(activity)
             (activity as? MainActivity)?.onDocumentShown()
+
+            takePicture(document)
         }
+    }
+
+    /**
+     * The home screen's picture of [document], where the file carries none: its first screen, a
+     * moment after it is up. None of a password-protected one.
+     */
+    private fun takePicture(document: LoadedDocument) {
+        val request = document.request
+        if (!request.persistentUri || request.password != null || !document.readsAsDocument) {
+            return
+        }
+
+        val context = requireContext().applicationContext
+        val page = pageView ?: return
+        page.postDelayed(
+            {
+                if (
+                    !isResumed ||
+                        !page.isAttachedToWindow ||
+                        state.lastDocument !== document ||
+                        page.width == 0 ||
+                        page.height == 0
+                ) {
+                    return@postDelayed
+                }
+
+                // a page's shape, from the top of the screen, copied from what the window shows
+                val height = minOf(page.height, page.width * PICTURE_HEIGHT / PICTURE_WIDTH)
+                val corner = IntArray(2).also { page.getLocationInWindow(it) }
+                val bitmap = Bitmap.createBitmap(page.width, height, Bitmap.Config.ARGB_8888)
+                // the window can lose its surface between the check and the copy
+                try {
+                    PixelCopy.request(
+                        requireActivity().window,
+                        Rect(corner[0], corner[1], corner[0] + page.width, corner[1] + height),
+                        bitmap,
+                        { result ->
+                            if (result != PixelCopy.SUCCESS) {
+                                return@request
+                            }
+
+                            Thread {
+                                DocumentThumbnails.storeTaken(
+                                    context,
+                                    DocumentLoader.readableUri(request.uri),
+                                    bitmap,
+                                )
+                            }
+                                .start()
+                        },
+                        page.handler,
+                    )
+                } catch (e: IllegalArgumentException) {
+                    // no picture this time; the next open takes one
+                }
+            },
+            PICTURE_DELAY_MILLIS,
+        )
     }
 
     override fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable) {
@@ -1649,6 +1713,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     private companion object {
+        /** The shape of the home screen's picture of a document, and how long it waits for it. */
+        const val PICTURE_WIDTH = 3
+        const val PICTURE_HEIGHT = 4
+        const val PICTURE_DELAY_MILLIS = 1500L
+
         const val SAVED_KEY_LAST_REQUEST = "LAST_REQUEST"
         const val SAVED_KEY_LAST_FILE = "LAST_FILE"
         const val SAVED_KEY_LAST_DOCUMENT = "LAST_DOCUMENT"
