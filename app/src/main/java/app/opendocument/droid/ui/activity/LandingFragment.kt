@@ -239,7 +239,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             0,
             if (document.favorite) R.string.landing_unfavorite else R.string.landing_favorite,
         )
-        menu.menu.add(0, MENU_SHARE, 0, R.string.menu_share)
+        menu.menu.add(0, MENU_SHARE, 0, R.string.landing_share)
         menu.menu.add(0, MENU_REMOVE, 0, R.string.landing_remove)
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {

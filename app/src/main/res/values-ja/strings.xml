@@ -21,6 +21,7 @@
     <string name="menu_search">ドキュメント内を検索</string>
     <string name="menu_open_with">アプリで開く</string>
     <string name="menu_share">共有</string>
+    <string name="landing_share">ドキュメントを共有</string>
     <string name="menu_edit">ドキュメントを編集</string>
     <string name="menu_privacy_options">広告のプライバシー設定</string>
     <string name="house_ad_support_headline">OpenDocument Reader を応援する</string>

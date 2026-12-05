@@ -21,6 +21,7 @@
     <string name="menu_search">Поиск в документе</string>
     <string name="menu_open_with">Открыть с помощью</string>
     <string name="menu_share">Поделиться</string>
+    <string name="landing_share">Поделиться документом</string>
     <string name="menu_edit">Редактировать документ</string>
     <string name="menu_privacy_options">Настройки конфиденциальности рекламы</string>
     <string name="house_ad_support_headline">Поддержите OpenDocument Reader</string>

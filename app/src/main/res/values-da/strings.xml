@@ -21,6 +21,7 @@
     <string name="menu_search">Søg i dokument</string>
     <string name="menu_open_with">Åbn med</string>
     <string name="menu_share">Del</string>
+    <string name="landing_share">Del dokument</string>
     <string name="menu_edit">Rediger dokument</string>
     <string name="menu_privacy_options">Privatlivsindstillinger for reklamer</string>
     <string name="house_ad_support_headline">Støt OpenDocument Reader</string>

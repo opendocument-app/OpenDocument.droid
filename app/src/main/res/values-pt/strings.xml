@@ -21,6 +21,7 @@
     <string name="menu_search">Pesquisar no documento</string>
     <string name="menu_open_with">Abrir com</string>
     <string name="menu_share">Compartilhar</string>
+    <string name="landing_share">Compartilhar documento</string>
     <string name="menu_edit">Editar documento</string>
     <string name="menu_privacy_options">Configurações de privacidade de anúncios</string>
     <string name="house_ad_support_headline">Apoie o OpenDocument Reader</string>

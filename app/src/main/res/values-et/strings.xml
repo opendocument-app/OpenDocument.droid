@@ -21,6 +21,7 @@
     <string name="menu_search">Otsi dokumendist</string>
     <string name="menu_open_with">Ava rakendusega</string>
     <string name="menu_share">Jaga</string>
+    <string name="landing_share">Jaga dokumenti</string>
     <string name="menu_edit">Muuda dokumenti</string>
     <string name="menu_privacy_options">Reklaamide privaatsusseaded</string>
     <string name="house_ad_support_headline">Toeta OpenDocument Readerit</string>

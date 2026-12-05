@@ -27,6 +27,7 @@
     <string name="menu_search">Search in document</string>
     <string name="menu_open_with">Open with</string>
     <string name="menu_share">Share</string>
+    <string name="landing_share">Share document</string>
     <string name="menu_edit">Edit document</string>
     <string name="menu_privacy_options">Ad privacy settings</string>
 
