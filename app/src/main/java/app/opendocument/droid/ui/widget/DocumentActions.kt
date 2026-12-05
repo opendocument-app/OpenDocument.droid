@@ -132,6 +132,9 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     private fun showMenu() {
         val menu = menu ?: return
+        if (sheet != null) {
+            return
+        }
         val dialog = BottomSheetDialog(context)
         val inflater = LayoutInflater.from(dialog.context)
         val content = LinearLayout(dialog.context).apply { orientation = LinearLayout.VERTICAL }
