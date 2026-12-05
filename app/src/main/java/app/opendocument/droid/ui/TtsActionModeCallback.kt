@@ -34,6 +34,9 @@ class TtsActionModeCallback(
     private var started = false
     private var playing = false
 
+    /** Paused, or the bar closed, before the voice was ready: then it does not start by itself. */
+    private var held = false
+
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
         statusView = TextView(context)
         statusView.setText(R.string.tts_status_initializing)
@@ -64,7 +67,9 @@ class TtsActionModeCallback(
             menu.findItem(R.id.tts_next).isEnabled = true
 
             // Read aloud was tapped to be heard
-            play()
+            if (!held) {
+                play()
+            }
         } else {
             statusView.setText(R.string.tts_status_failed)
 
@@ -96,6 +101,7 @@ class TtsActionModeCallback(
     }
 
     fun pause() {
+        held = true
         if (playing) {
             halt(R.string.tts_status_paused)
         }
@@ -203,6 +209,7 @@ class TtsActionModeCallback(
         }
 
     override fun onDestroyActionMode(mode: ActionMode) {
+        held = true
         pageView.readAloudListener = null
         pageView.readAloud("stop()")
 

@@ -681,7 +681,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         applyDarkening(document.file)
 
-        // the row says what tapping it does, and what it does has just changed
+        // the switch shows the state, which has just changed
         prepareActions(document)
     }
 
@@ -1671,6 +1671,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     override fun onDestroyView() {
         super.onDestroyView()
+
+        // a dialog, not a fragment: it would leak the window of an activity being recreated
+        if (::actions.isInitialized) {
+            actions.dismissMenu()
+        }
 
         // the row outlives this view, and closing a document ends no edit mode here
         if (::editingTools.isInitialized) {
