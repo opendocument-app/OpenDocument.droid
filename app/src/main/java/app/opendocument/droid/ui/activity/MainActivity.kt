@@ -915,8 +915,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * One screen opens by itself per launch: the consent form, else the trial's, else this one.
-     * The consent flow calls back here once it has settled.
+     * One screen opens by itself per launch: the consent form, else the trial's, else this one. The
+     * consent flow calls back here once it has settled, and a form it showed was the screen.
      */
     private fun showWhatsNewIfDue() {
         if (
@@ -927,9 +927,9 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // a document opened first: the next launch from the icon
+        // a document opened first, or the consent form: the next launch from the icon
         whatsNewWaiting = false
-        if (documentFragment != null) {
+        if (documentFragment != null || (::adManager.isInitialized && adManager.askedThisLaunch)) {
             return
         }
 
@@ -1400,6 +1400,7 @@ class MainActivity : AppCompatActivity() {
             reviewRequested ||
                 whatsNewWaiting ||
                 trialScreenPending() ||
+                (::adManager.isInitialized && adManager.askedThisLaunch) ||
                 !ReviewInvitation.isEarned(this)
         ) {
             return

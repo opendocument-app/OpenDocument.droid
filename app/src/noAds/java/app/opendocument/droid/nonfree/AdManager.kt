@@ -21,6 +21,8 @@ class AdManager {
 
     val isConsentPending = false
 
+    val askedThisLaunch = false
+
     fun setConsentListener(listener: () -> Unit) {}
 
     fun setPurchaseListener(listener: () -> Unit) {}
