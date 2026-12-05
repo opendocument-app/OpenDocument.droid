@@ -15,10 +15,13 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - Home shows your documents as pictures, favorites first, with search. New creates a text
   document, spreadsheet or presentation, and the gear holds the settings.
 - After an update with news, What's new shows what changed. Settings shows it again.
+- The reader's menu is one sheet: file actions on top, then reading, then switches for the
+  page's look.
+- Text-To-Speech is now Read aloud. It starts right away, and Play and Pause are one button.
 - The free app starts with 7 days of Pro: every editing tool and no ads.
-- Text documents show as separate pages. "Fit to screen" turns this off.
+- Text documents show as separate pages. "Show page borders" in the menu turns this off.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.
-- Text-To-Speech is only offered for files with text, not for images and archives.
+- Read aloud is only offered for files with text, not for images and archives.
 - The empty grid past a sheet's content also shows in OpenDocument spreadsheets (.ods).
 - While typing, the page scrolls along with the cursor.
 - PDFs no longer miss Cyrillic text or show overlapping words with some fonts.
