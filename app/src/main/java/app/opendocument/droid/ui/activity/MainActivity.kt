@@ -554,6 +554,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         documentOpenedExternally = openedExternally
+        // only the document New made goes straight into editing, not one opened while it loads
+        editWhenShown = false
 
         lastSaveUri = null
         lastUri = uri
@@ -1343,8 +1345,8 @@ class MainActivity : AppCompatActivity() {
                 return
             }
 
-        editWhenShown = true
         loadUri(uri)
+        editWhenShown = true
     }
 
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */

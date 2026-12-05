@@ -121,9 +121,10 @@ class SettingsFragment : Fragment() {
             report("settings_help")
             open(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE)))
         }
-        addRow(getString(R.string.action_contact), value = CONTACT) {
+        val contact = getString(R.string.support_email)
+        addRow(getString(R.string.action_contact), value = contact) {
             report("settings_contact")
-            open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT")))
+            open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contact")))
         }
         addRow(getString(R.string.settings_version, versionName()), onClick = null)
     }
@@ -211,6 +212,5 @@ class SettingsFragment : Fragment() {
         const val FRAGMENT_TAG: String = "settings_fragment"
 
         private const val WEBSITE = "https://opendocument.app"
-        private const val CONTACT = "support@opendocument.app"
     }
 }

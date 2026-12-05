@@ -98,6 +98,17 @@ class RecentDocumentListTest {
     }
 
     @Test
+    fun reopeningAFavoriteKeepsTheListAtItsLimit() {
+        val current =
+            listOf(entry("c"), entry("b").copy(favorite = true), entry("a").copy(favorite = true))
+
+        val update = RecentDocumentList.add(current, entry("a").copy(favorite = true), max = 2)
+
+        assertEquals(listOf("a", "b"), update.entries.map { it.uri })
+        assertEquals(listOf("c"), update.evicted.map { it.uri })
+    }
+
+    @Test
     fun removeDropsEveryEntryForTheUri() {
         val current = listOf(entry("a"), entry("b"), entry("a"))
 
