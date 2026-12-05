@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the edit strip as it fits a phone: five tools and Aa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="20dp"
+        android:background="@drawable/bg_whats_new_screen"
+        android:orientation="vertical"
+        android:padding="12dp">
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="12dp">
+            <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/ic_arrow_back"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/menu_edit"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="8dp">
+            <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="24dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_highlight"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="24dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_text_color"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="24dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_format_bold"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="24dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_format_italic"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="24dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_format_underlined"
+                    app:tint="?attr/colorOnSurface"
+                    tools:ignore="ContentDescription" />
+            <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="Aa"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:ignore="HardcodedText" />
+        </LinearLayout>
+        <View
+                android:layout_width="200dp"
+                android:layout_height="6dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_whats_new_line" />
+        <View
+                android:layout_width="180dp"
+                android:layout_height="6dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_whats_new_line" />
+        <View
+                android:layout_width="120dp"
+                android:layout_height="6dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_whats_new_line" />
+</LinearLayout>

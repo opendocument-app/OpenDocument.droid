@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the tip page's picture: three documents and a heart -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="240dp"
+        android:height="190dp"
+        android:viewportWidth="240"
+        android:viewportHeight="190">
+    <group android:pivotX="120" android:pivotY="100" android:rotation="-9">
+        <path android:fillColor="#FCA110" android:pathData="M61,44h74a9,9 0,0 1,9 9v100a9,9 0,0 1,-9 9h-74a9,9 0,0 1,-9 -9v-100a9,9 0,0 1,9 -9z" />
+    </group>
+    <group android:pivotX="120" android:pivotY="100" android:rotation="-2">
+        <path android:fillColor="#62BC77" android:pathData="M77,38h74a9,9 0,0 1,9 9v100a9,9 0,0 1,-9 9h-74a9,9 0,0 1,-9 -9v-100a9,9 0,0 1,9 -9z" />
+    </group>
+    <group android:pivotX="120" android:pivotY="100" android:rotation="6">
+        <path android:fillColor="#3D9BDC" android:pathData="M95,32h78a9,9 0,0 1,9 9v106a9,9 0,0 1,-9 9h-78a9,9 0,0 1,-9 -9v-106a9,9 0,0 1,9 -9z" />
+        <path android:fillColor="#F2FFFFFF" android:pathData="M103.5,50h35a3.5,3.5 0,0 1,0 7h-35a3.5,3.5 0,0 1,0 -7z" />
+        <path android:fillColor="#8CFFFFFF" android:pathData="M102.5,68h63a2.5,2.5 0,0 1,0 5h-63a2.5,2.5 0,0 1,0 -5z" />
+        <path android:fillColor="#8CFFFFFF" android:pathData="M102.5,81h63a2.5,2.5 0,0 1,0 5h-63a2.5,2.5 0,0 1,0 -5z" />
+        <path android:fillColor="#8CFFFFFF" android:pathData="M102.5,94h41a2.5,2.5 0,0 1,0 5h-41a2.5,2.5 0,0 1,0 -5z" />
+    </group>
+    <path android:fillColor="#FFFFFF" android:pathData="M176,138m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+    <path android:fillColor="#E5484D" android:pathData="M176,154c-11,-8 -17,-13.5 -17,-20.5a9.5,9.5 0,0 1,17 -5.8a9.5,9.5 0,0 1,17 5.8c0,7 -6,12.5 -17,20.5z" />
+</vector>

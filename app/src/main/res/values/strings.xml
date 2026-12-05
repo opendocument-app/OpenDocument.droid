@@ -199,6 +199,22 @@
     <string name="pro_offer_title">Pro feature</string>
     <string name="pro_offer_formatting">Bold, italic, colors, text size, and new or joined paragraphs are Pro features. The highlighter is free.</string>
     <string name="pro_offer_sheet">Bold, italic, colors, text size, alignment, formulas, and inserting or deleting rows and columns are Pro features. The fill is free.</string>
+    <!-- the pages after an update, and the Settings row that shows them again -->
+    <string name="whats_new">What\'s new</string>
+    <string name="whats_new_next">Next</string>
+    <string name="whats_new_done">Done</string>
+    <!-- read out for the dots under a page -->
+    <string name="whats_new_page">Page %1$d of %2$d</string>
+    <string name="whats_new_tools_title">Edit tools that fit the screen</string>
+    <string name="whats_new_tools_body">Bold, italic and underline no longer scroll away. Aa opens strikethrough, text size and alignment.</string>
+    <string name="whats_new_new_title">New documents</string>
+    <string name="whats_new_new_body">Start a text document, a spreadsheet or a presentation with New document on the home screen.</string>
+    <string name="whats_new_home_title">Previews and favorites</string>
+    <string name="whats_new_home_body">Documents show their first page. Hold one to add it to your favorites.</string>
+    <!-- the last page in the app without ads and without Play; the amounts are dollars on GitHub Sponsors -->
+    <string name="whats_new_tip_title">Leave a tip?</string>
+    <string name="whats_new_tip_body">This app is free and has no ads. Tips pay for its development.</string>
+    <string name="whats_new_tip_note">A tip is optional and paid once, on GitHub Sponsors. You need a GitHub account.</string>
     <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
     <string name="pro_offer_markup">Underline, strikethrough and drawing on a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>
