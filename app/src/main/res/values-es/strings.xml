@@ -19,7 +19,7 @@
     <string name="dialog_loading_title">Cargando…</string>
     <string name="dialog_generic_loading_message">Por favor, espere. Esto puede tardar unos minutos.</string>
     <string name="menu_search">Buscar</string>
-    <string name="menu_open_with">Abrir con...</string>
+    <string name="menu_open_with">Abrir con</string>
     <string name="menu_share">Compartir</string>
     <string name="menu_edit">Editar</string>
     <string name="menu_privacy_options">Privacidad de los anuncios</string>
@@ -38,14 +38,9 @@
     <string name="house_ad_cta_get_pro">Consiga Pro</string>
     <string name="menu_fullscreen">Pantalla completa</string>
     <string name="menu_night_mode">Modo nocturno</string>
-    <string name="menu_day_mode">Modo diurno</string>
-    <string name="menu_documents_dark">Oscurecer documentos</string>
     <string name="menu_documents_light">Mantener documentos claros</string>
-    <string name="menu_pdfs_dark">Oscurecer PDF</string>
     <string name="menu_pdfs_light">Mantener PDF claros</string>
-    <string name="menu_images_dark">Oscurecer imágenes</string>
     <string name="menu_images_light">Mantener imágenes claras</string>
-    <string name="menu_fit_to_screen">Ajustar a la pantalla</string>
     <string name="menu_page_borders">Mostrar bordes de página</string>
     <string name="menu_cloud_print">Imprimir</string>
     <string name="menu_tts">Leer en voz alta</string>
@@ -92,11 +87,9 @@
     <string name="new_failed">No se ha podido crear el documento.</string>
     <string name="landing_open_hint">¿No encuentra su archivo? Pulse ☰ en el selector o ábralo desde su gestor de archivos.</string>
     <string name="document_actions_more">Más acciones</string>
-    <string name="document_actions_close">Cerrar acciones</string>
     <string name="tts_status_reading">Leyendo…</string>
-    <string name="tts_status_initializing">Preparando la lectura…</string>
-    <string name="tts_status_ready">¡Listo!</string>
-    <string name="tts_status_failed">La lectura en voz alta ha fallado.</string>
+    <string name="tts_status_initializing">Preparando la voz…</string>
+    <string name="tts_status_failed">La lectura en voz alta no está disponible.</string>
     <string name="tts_status_paused">En pausa.</string>
     <string name="tts_status_finished">Terminado.</string>
     <string name="toast_edit_status_saved">Documento guardado.</string>

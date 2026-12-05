@@ -8,18 +8,13 @@
             android:icon="@drawable/ic_skip_previous"
             app:showAsAction="ifRoom"
             android:title="@string/action_tts_previous" />
+    <!-- Play or Pause, whichever the voice is not doing -->
     <item
-            android:id="@+id/tts_play"
+            android:id="@+id/tts_play_pause"
             android:enabled="false"
             android:icon="@drawable/ic_play_arrow"
             app:showAsAction="always"
             android:title="@string/action_tts_play" />
-    <item
-            android:id="@+id/tts_pause"
-            android:enabled="false"
-            android:icon="@drawable/ic_pause"
-            app:showAsAction="always"
-            android:title="@string/action_tts_pause" />
     <item
             android:id="@+id/tts_next"
             android:enabled="false"
