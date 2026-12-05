@@ -181,9 +181,13 @@ class MainActivityTests {
             fun checkNavigation() {
                 onView(withId(R.id.document_actions)).check(matches(not(isDisplayed())))
                 awaitMatchCount("1/7")
-                onView(withId(R.id.find_next)).check(matches(isDisplayed())).perform(click())
+                onView(withId(R.id.find_next))
+                    .check(matches(isDisplayed()))
+                    .perform(clickThroughLongPress())
                 awaitMatchCount("2/7")
-                onView(withId(R.id.find_prev)).check(matches(isDisplayed())).perform(click())
+                onView(withId(R.id.find_prev))
+                    .check(matches(isDisplayed()))
+                    .perform(clickThroughLongPress())
                 awaitMatchCount("1/7")
             }
 
@@ -193,7 +197,8 @@ class MainActivityTests {
             rotateTo(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
             checkNavigation()
 
-            onView(withId(androidx.appcompat.R.id.action_mode_close_button)).perform(click())
+            onView(withId(androidx.appcompat.R.id.action_mode_close_button))
+                .perform(clickThroughLongPress())
             onView(withId(R.id.find_next)).check(doesNotExist())
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
             waitForDocumentActions()
@@ -1313,8 +1318,8 @@ class MainActivityTests {
 
     /**
      * A click that taps again when a slow emulator stretches it into a long press, which api 26
-     * does. On a [DocumentActions] button that long press only raises the tooltip, so nothing is
-     * undone before the second tap.
+     * does. On a [DocumentActions] button or an action bar item that long press only raises the
+     * tooltip, so nothing is undone before the second tap.
      */
     private fun clickThroughLongPress(): ViewAction =
         click(
