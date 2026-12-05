@@ -4,44 +4,44 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import app.opendocument.core.FileType
 
-/** One row of the landing screen. */
+/** One item of the home screen: a tile of the grid, or a row as wide as it. */
 sealed class LandingItem {
 
-    /** The identity a row keeps across refreshes, so DiffUtil can tell a move from a change. */
+    /** The identity an item keeps across refreshes, so DiffUtil can tell a move from a change. */
     abstract val id: String
 
-    /** A section header. A non-null [section] enables folding and makes [expanded] relevant. */
-    class Header(
-        @param:StringRes val title: Int,
-        val section: Int? = null,
-        val expanded: Boolean = true,
-    ) : LandingItem() {
-        override val id: String = "header:$title"
-    }
+    /** Whether the item takes a whole row of the grid rather than one tile of it. */
+    open val fullWidth: Boolean = true
 
-    /** The Open button, at the top of the list whatever the list holds. */
-    class Open : LandingItem() {
-        override val id: String = "open"
+    /** The first tile. [proDot] in the free app; [locked] once only the purchase opens it. */
+    data class New(val proDot: Boolean, val locked: Boolean) : LandingItem() {
+        override val id: String = "new"
+        override val fullWidth: Boolean = false
     }
 
     /**
-     * A recently opened document. [subtitle] is the time it was last opened, drawn at the end of
-     * the same line, or null for an entry stored before that was recorded.
+     * A recently opened document. [time] is when it was last opened, or null for an entry stored
+     * before that was recorded. [picture] is the path of its picture and when it was taken.
      */
-    class Document(
+    data class Document(
         val filename: String,
         val uri: Uri,
-        val subtitle: String? = null,
-        val fileType: FileType? = null,
+        val time: String?,
+        val fileType: FileType?,
+        val favorite: Boolean,
+        val picture: String?,
     ) : LandingItem() {
         override val id: String = "document:$uri"
+        override val fullWidth: Boolean = false
     }
 
-    /**
-     * A tappable row that is not a document, such as "Support the app". [trailing] is drawn at the
-     * end of the line, like a document's time.
-     */
-    class Action(
+    /** Ends the row of the favorites, so the other documents start on a new one. */
+    data object RowEnd : LandingItem() {
+        override val id: String = "row_end"
+    }
+
+    /** A row with an icon, a label and [trailing] text, such as the trial's days. */
+    data class Action(
         val action: Int,
         @param:StringRes val label: Int,
         val icon: Int,
@@ -50,30 +50,17 @@ sealed class LandingItem {
         override val id: String = "action:$action"
     }
 
-    /** A switch under the settings header. */
-    class Setting(
-        val setting: Int,
-        @param:StringRes val title: Int,
-        @param:StringRes val body: Int,
-        val checked: Boolean,
-    ) : LandingItem() {
-        override val id: String = "setting:$setting"
+    /** Before the first document: where to find a file, and what the app does. */
+    data object Intro : LandingItem() {
+        override val id: String = "intro"
     }
 
-    /** What the app is for: the body of the intro section, when it is unfolded. */
-    class Intro : LandingItem() {
-        override val id: String = "intro"
+    /** A search that matches no document's name. */
+    data object NoMatch : LandingItem() {
+        override val id: String = "no_match"
     }
 
     companion object {
         const val ACTION_SUPPORT: Int = 1
-        const val ACTION_PRIVACY_OPTIONS: Int = 2
-        const val ACTION_SPONSOR: Int = 3
-
-        const val SETTING_CATCH_ALL: Int = 1
-        const val SETTING_PAGINATION: Int = 2
-
-        const val SECTION_INTRO: Int = 1
-        const val SECTION_SETTINGS: Int = 2
     }
 }

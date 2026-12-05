@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<!-- What the app is for, three lines of it, the same copy the welcome screen used to carry.
-
-     A section of the list like any other, above the settings rather than below them: a reader
-     saying what it reads is worth more of the screen than a switch that matters to a handful of
-     users. It folds away once there are documents to read instead. -->
+<!-- before the first document: where to find a file, and what the app does -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/landing_intro"
@@ -19,9 +14,24 @@
     <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="@string/landing_open_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/landing_section_intro"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="?attr/colorPrimary" />
+
+    <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:drawablePadding="20dp"
             android:gravity="center_vertical"
-            android:lineSpacingMultiplier="1.2"
             android:text="@string/landing_intro_view"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -33,7 +43,6 @@
             android:layout_marginTop="16dp"
             android:drawablePadding="20dp"
             android:gravity="center_vertical"
-            android:lineSpacingMultiplier="1.2"
             android:text="@string/landing_intro_search"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -45,7 +54,6 @@
             android:layout_marginTop="16dp"
             android:drawablePadding="20dp"
             android:gravity="center_vertical"
-            android:lineSpacingMultiplier="1.2"
             android:text="@string/landing_intro_edit"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"

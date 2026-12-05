@@ -9,26 +9,21 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
-import android.view.View
 import androidx.core.content.FileProvider
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.ViewAction
-import androidx.test.espresso.action.CoordinatesProvider
-import androidx.test.espresso.action.GeneralSwipeAction
-import androidx.test.espresso.action.Press
-import androidx.test.espresso.action.Swipe
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
+import androidx.test.espresso.action.ViewActions.longClick
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.action.ViewActions.typeText
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
-import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withParent
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -41,8 +36,8 @@ import app.opendocument.droid.ui.activity.MainActivity
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -51,7 +46,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The landing screen: the recently opened documents and the actions offered next to them. */
+/** The home screen: New, the recently opened documents as a grid, search and the settings. */
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class LandingTests {
@@ -80,34 +75,14 @@ class LandingTests {
         }
     }
 
-    /** With nothing to list, what the app is for is unfolded - there is nothing in its way. */
+    /** Before the first document: New, where to find a file, and what the app does. */
     @Test
-    fun theIntroIsUnfoldedWhenNothingWasOpenedYet() {
+    fun theIntroShowsWhenNothingWasOpenedYet() {
         launch()
 
+        onView(withText(R.string.landing_new_document)).check(matches(isDisplayed()))
         onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun theOpenButtonOpensTheSystemPicker() {
-        stubOpenDocumentCancelled()
-
-        launch()
-
-        onView(withId(R.id.landing_open)).perform(closeSoftKeyboard(), click())
-
-        Intents.intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
-    }
-
-    /** And it stays above the documents once there are some, rather than going away with them. */
-    @Test
-    fun theOpenButtonStaysAboveTheDocuments() {
-        seedRecentDocument()
-
-        launch()
-
-        onView(withId(R.id.landing_open)).check(matches(isDisplayed()))
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        onView(withId(R.id.landing_search)).check(matches(not(isDisplayed())))
     }
 
     @Test
@@ -117,6 +92,7 @@ class LandingTests {
         launch()
 
         onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        onView(withId(R.id.landing_intro)).check(doesNotExist())
     }
 
     @Test
@@ -128,14 +104,14 @@ class LandingTests {
         onView(withText(TEST_DOCUMENT)).perform(closeSoftKeyboard(), click())
 
         Assert.assertTrue(
-            "the document did not load after tapping its entry in the recent list",
+            "the document did not load after tapping its tile",
             waitForDocumentFragment(activity),
         )
     }
 
     @Test
     fun theFabOpensTheSystemPicker() {
-        // deliberately not seeded: the fab is there whatever the list holds, empty state included
+        // deliberately not seeded: the fab is there whatever the grid holds, empty state included
         stubOpenDocumentCancelled()
 
         launch()
@@ -145,141 +121,85 @@ class LandingTests {
         Intents.intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
     }
 
-    /** Swiping a recent document away is the only way to remove one, and it says so afterwards. */
+    /** A long press offers to take the tile away, and the bar says so with an undo. */
     @Test
-    fun aRecentDocumentCanBeSwipedAway() {
+    fun aRecentDocumentCanBeRemoved() {
         seedRecentDocument()
 
         launch()
 
-        onView(rowOf(TEST_DOCUMENT)).perform(closeSoftKeyboard(), swipeRowAway())
+        hold(TEST_DOCUMENT, R.string.landing_remove)
 
         onView(withText(R.string.landing_recent_removed)).check(matches(isDisplayed()))
         onView(withText(TEST_DOCUMENT)).check(doesNotExist())
     }
 
-    /** The undo next to it puts the document back. */
     @Test
     fun removingARecentDocumentCanBeUndone() {
         seedRecentDocument()
 
         launch()
 
-        onView(rowOf(TEST_DOCUMENT)).perform(closeSoftKeyboard(), swipeRowAway())
+        hold(TEST_DOCUMENT, R.string.landing_remove)
         onView(withText(R.string.landing_undo)).perform(click())
 
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        SystemClock.sleep(500)
+        settle()
+
+        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+    }
+
+    /** The star is set from the long press, and the next one offers to take it away. */
+    @Test
+    fun aRecentDocumentCanBeAFavorite() {
+        seedRecentDocument()
+
+        launch()
+
+        hold(TEST_DOCUMENT, R.string.landing_favorite)
+        settle()
+
+        onView(allOf(withId(R.id.landing_tile_star), isDisplayed())).check(matches(isDisplayed()))
+        onView(withText(TEST_DOCUMENT)).perform(longClick())
+        onView(withText(R.string.landing_unfavorite))
+            .inRoot(isPlatformPopup())
+            .check(matches(isDisplayed()))
+    }
+
+    /** Search filters the tiles by name, and says so when nothing matches. */
+    @Test
+    fun searchFiltersTheDocumentsByName() {
+        seedRecentDocument()
+
+        launch()
+
+        onView(withId(R.id.landing_search))
+            .perform(typeText("nothing like it"), closeSoftKeyboard())
+        onView(withText(R.string.landing_no_match)).check(matches(isDisplayed()))
+        onView(withText(TEST_DOCUMENT)).check(doesNotExist())
+
+        onView(withId(R.id.landing_search)).perform(replaceText("TEST"), closeSoftKeyboard())
+        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+    }
+
+    /** The settings are a screen behind the gear, and back returns to the documents. */
+    @Test
+    fun theSettingsAreBehindTheGear() {
+        seedRecentDocument()
+
+        launch()
+
+        onView(withId(R.id.landing_settings)).perform(closeSoftKeyboard(), click())
+        onView(withText(R.string.landing_catch_all_title)).check(matches(isDisplayed()))
+        onView(withText(R.string.landing_pagination_title)).check(matches(isDisplayed()))
+
+        pressBack()
 
         onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
     }
 
     /**
-     * The row itself, not the filename inside it: ItemTouchHelper dismisses at half the width of
-     * what was swiped, and the title is not wide enough to get there.
-     */
-    private fun rowOf(filename: String): Matcher<View> =
-        allOf(hasDescendant(withText(filename)), withParent(withId(R.id.landing_list)))
-
-    /**
-     * Most of the width of the row, slowly, and starting inside it.
-     *
-     * Espresso's own swipeLeft is a fling across the middle of the view, and ItemTouchHelper reads
-     * that as a flick that did not travel far enough to dismiss anything - it wants half the width.
-     * The edges are out of bounds for the opposite reason: a drag that begins on the right edge of
-     * the screen is the system back gesture, and the first version of this closed the activity
-     * instead of the row.
-     */
-    private fun swipeRowAway(): ViewAction =
-        GeneralSwipeAction(Swipe.SLOW, acrossRow(0.9f), acrossRow(0.05f), Press.FINGER)
-
-    private fun acrossRow(fraction: Float): CoordinatesProvider = CoordinatesProvider { view ->
-        val onScreen = IntArray(2)
-        view.getLocationOnScreen(onScreen)
-
-        floatArrayOf(onScreen[0] + view.width * fraction, onScreen[1] + view.height / 2f)
-    }
-
-    /**
-     * The header is above the list rather than a row in it, so that it is there whatever the list
-     * holds - a fresh install and one with documents in it both say what the app is.
-     */
-    @Test
-    fun theHeaderStaysWhileDocumentsAreListed() {
-        seedRecentDocument()
-
-        launch()
-
-        onView(withId(R.id.landing_header_logo)).check(matches(isDisplayed()))
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
-    }
-
-    /**
-     * Once there are documents, what the app is for folds itself away: the user has read it by
-     * then, and the list is what they came back for. The section itself stays.
-     */
-    @Test
-    fun theIntroFoldsItselfOnceThereAreDocuments() {
-        seedRecentDocument()
-
-        launch()
-
-        scrollTo(R.string.landing_section_intro)
-
-        onView(withText(R.string.landing_section_intro)).check(matches(isDisplayed()))
-        onView(withId(R.id.landing_intro)).check(doesNotExist())
-    }
-
-    /**
-     * Removing the last document leaves a screen with nothing on it but the intro, so it comes back
-     * open - even though it had folded itself away when the document was there.
-     */
-    @Test
-    fun theIntroUnfoldsAgainWhenTheLastDocumentGoes() {
-        seedRecentDocument()
-
-        launch()
-
-        onView(rowOf(TEST_DOCUMENT)).perform(closeSoftKeyboard(), swipeRowAway())
-
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        SystemClock.sleep(500)
-
-        onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
-    }
-
-    /** And tapping the section brings it back. */
-    @Test
-    fun theIntroCanBeUnfoldedAgain() {
-        seedRecentDocument()
-
-        launch()
-
-        scrollTo(R.string.landing_section_intro)
-        onView(withText(R.string.landing_section_intro)).perform(closeSoftKeyboard(), click())
-
-        onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
-    }
-
-    /**
-     * The settings start folded whatever the list holds - one switch, for the users who want the
-     * app out of "Open with" - so reaching them is a tap on the section.
-     */
-    @Test
-    fun theCatchAllSettingIsFoldedAway() {
-        seedRecentDocument()
-
-        launch()
-
-        scrollTo(R.string.landing_section_settings)
-
-        onView(withText(R.string.landing_catch_all_title)).check(doesNotExist())
-    }
-
-    /**
-     * A document that cannot be opened puts the user back on the list rather than on a blank page,
-     * with the bar saying why still up. The bar's own offer - hand the file to another app - needs
-     * no document, which is why leaving is safe here.
+     * A document that cannot be opened puts the user back on the grid rather than on a blank page,
+     * with the bar saying why still up.
      */
     @Test
     fun aDocumentThatFailsToOpenComesBackToTheList() {
@@ -294,58 +214,16 @@ class LandingTests {
         onView(withId(R.id.landing_list)).check(matches(isDisplayed()))
     }
 
-    @Test
-    fun theCatchAllSettingIsOffered() {
-        seedRecentDocument()
-
-        launch()
-
-        unfoldSettings()
-
-        onView(withText(R.string.landing_catch_all_title)).check(matches(isDisplayed()))
+    /** Long-presses the tile named [filename] and picks [item] from its menu. */
+    private fun hold(filename: String, item: Int) {
+        onView(withText(filename)).perform(closeSoftKeyboard(), longClick())
+        onView(withText(item)).inRoot(isPlatformPopup()).perform(click())
     }
 
-    @Test
-    fun theCatchAllSettingIsOfferedBeforeAnythingWasOpened() {
-        // a fresh install is where the switch matters most, and it is furthest down the screen
-        // there - the intro above it is unfolded
-        launch()
-
-        unfoldSettings()
-
-        onView(withText(R.string.landing_catch_all_title)).check(matches(isDisplayed()))
-    }
-
-    private fun unfoldSettings() {
-        scrollTo(R.string.landing_section_settings)
-        onView(withText(R.string.landing_section_settings)).perform(closeSoftKeyboard(), click())
-
-        scrollToCatchAllSetting()
-    }
-
-    /** Brings a row of the list on screen by the text somewhere inside it. */
-    private fun scrollTo(text: Int) {
-        onView(withId(R.id.landing_list))
-            .perform(
-                RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(hasDescendant(withText(text)))
-            )
-    }
-
-    /**
-     * The settings sit under whatever the list is showing, and the intro alone is taller than a
-     * small screen - so on the emulators CI runs, the switch is not merely off screen but never
-     * bound at all, and no matcher can find it.
-     *
-     * Scrolling is the whole point of the row being in the list rather than a screen of its own, so
-     * this scrolls the way a user would and then asserts. It has to say nothing about how far.
-     */
-    private fun scrollToCatchAllSetting() {
-        onView(withId(R.id.landing_list))
-            .perform(
-                RecyclerViewActions.scrollTo<RecyclerView.ViewHolder>(
-                    hasDescendant(withText(R.string.landing_catch_all_title))
-                )
-            )
+    /** The grid is filled from a background executor. */
+    private fun settle() {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        SystemClock.sleep(500)
     }
 
     private fun launch(): MainActivity {
@@ -391,7 +269,7 @@ class LandingTests {
         RecentDocumentsUtil.addRecentDocument(context(), BROKEN_DOCUMENT, uriOf(broken))
     }
 
-    /** A document left behind by an earlier run would keep the intro's Open button off screen. */
+    /** A document left behind by an earlier run would hide the intro. */
     private fun clearLandingState() {
         context().deleteFile("recent_documents.json")
     }
