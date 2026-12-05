@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the inside of DocumentActions: a scrim over the document, and the buttons on top of it -->
+<!-- the inside of DocumentActions: the buttons in the corner over the document -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:tools="http://schemas.android.com/tools"
         tools:parentTag="android.widget.FrameLayout">
-
-    <!-- only there while the actions are unfolded; a tap on it folds them back up -->
-    <View
-            android:id="@+id/document_actions_scrim"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/document_actions_scrim"
-            android:visibility="gone" />
 
     <!--
          clipChildren and clipToPadding are both off the whole way down: a button's elevation
@@ -22,7 +14,7 @@
     <LinearLayout
             android:id="@+id/document_actions_buttons"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -31,35 +23,7 @@
             android:padding="16dp"
             android:paddingBottom="32dp">
 
-        <!--
-             scrollable, and taking the whole height above the buttons, because seven rows do not
-             fit above them on a phone held sideways. gone while folded up, so the empty space it
-             occupies is not in the way of the document.
-        -->
-        <ScrollView
-                android:id="@+id/document_actions_rows_scroll"
-                android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_gravity="end"
-                android:layout_weight="1"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:fillViewport="true"
-                android:scrollbars="none"
-                android:visibility="gone">
-
-            <LinearLayout
-                    android:id="@+id/document_actions_rows"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end|bottom"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
-                    android:gravity="end|bottom"
-                    android:orientation="vertical" />
-        </ScrollView>
-
-        <!-- the actions that do not fold away, above the button the rest unfold from -->
+        <!-- Edit and Search, above More, which opens the reader menu -->
         <LinearLayout
                 android:id="@+id/document_actions_standing"
                 android:layout_width="wrap_content"

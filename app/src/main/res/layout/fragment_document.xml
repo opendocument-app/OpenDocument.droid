@@ -25,8 +25,8 @@
     </LinearLayout>
 
     <!--
-         over the document rather than beside it. nothing in here is clickable while the actions
-         are folded up, so every touch that misses a button reaches the page below.
+         over the document rather than beside it. nothing in here but the buttons is clickable, so
+         every touch that misses one reaches the page below.
     -->
     <app.opendocument.droid.ui.widget.DocumentActions
             android:id="@+id/document_actions"
