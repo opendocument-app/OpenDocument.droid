@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- documents as their first page, favorites with a star -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="20dp"
+        android:background="@drawable/bg_whats_new_screen"
+        android:orientation="vertical"
+        android:padding="12dp">
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="12dp">
+            <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="@string/app_title"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="horizontal"
+                android:paddingVertical="8dp">
+        <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+            <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="72dp"
+                    android:clipChildren="false">
+
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_landing_tile_picture"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingTop="2dp">
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="32dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="24dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                </LinearLayout>
+                <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="-6dp"
+                        android:layout_marginEnd="-6dp"
+                        android:background="@drawable/bg_landing_tile_star"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_star"
+                        tools:ignore="ContentDescription" />
+            </FrameLayout>
+
+            <View
+                    android:layout_width="40dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_whats_new_line" />
+        </LinearLayout>
+        <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+            <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="72dp"
+                    android:clipChildren="false">
+
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_landing_tile_picture"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingTop="2dp">
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="32dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="24dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                </LinearLayout>
+                <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="-6dp"
+                        android:layout_marginEnd="-6dp"
+                        android:background="@drawable/bg_landing_tile_star"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_star"
+                        tools:ignore="ContentDescription" />
+            </FrameLayout>
+
+            <View
+                    android:layout_width="40dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_whats_new_line" />
+        </LinearLayout>
+        <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+            <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="72dp"
+                    android:clipChildren="false">
+
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_landing_tile_picture"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="8dp"
+                        android:paddingTop="2dp">
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="32dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="40dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                        <View
+                                android:layout_width="24dp"
+                                android:layout_height="6dp"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_whats_new_line" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <View
+                    android:layout_width="40dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_whats_new_line" />
+        </LinearLayout>
+        </LinearLayout>
+</LinearLayout>
