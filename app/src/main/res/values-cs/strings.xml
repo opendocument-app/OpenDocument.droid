@@ -104,7 +104,6 @@
     <string name="tool_highlight">Zvýraznit</string>
     <string name="tool_font_size">Velikost textu</string>
     <string name="tool_fill">Výplň</string>
-    <string name="tool_align">Zarovnání</string>
     <string name="tool_align_left">Zarovnat vlevo</string>
     <string name="tool_align_center">Zarovnat na střed</string>
     <string name="tool_align_right">Zarovnat vpravo</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Úprava nemůže zasahovat přes obrázek nebo tabulku.</string>
     <string name="edit_refused_unsupported">Tato úprava zde není možná.</string>
     <string name="edit_refused_array">Tato buňka je součástí maticového vzorce a zůstane beze změny.</string>
-    <string name="tool_rows_columns">Řádky a sloupce</string>
     <string name="tool_insert_rows_above">Vložit řádky nad</string>
     <string name="tool_insert_rows_below">Vložit řádky pod</string>
     <string name="tool_delete_rows">Odstranit řádky</string>
@@ -179,4 +177,23 @@
         <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
         <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
     </plurals>
+    <string name="tool_group_text">Další nástroje pro text</string>
+    <string name="tool_group_table">Tabulka</string>
+    <string name="tool_group_back">Zpět na všechny nástroje</string>
+    <string name="tool_size_smaller">Menší text</string>
+    <string name="tool_size_larger">Větší text</string>
+    <string name="trial_start_title">7 dní Pro zdarma</string>
+    <string name="trial_start_body">Všechny nástroje pro úpravy a žádné reklamy po dobu 7 dní. Bez platby a bez registrace.</string>
+    <string name="trial_start_after">Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.</string>
+    <string name="trial_privacy">Aplikace vás nesleduje. Vaše dokumenty nikdy neopustí vaše zařízení.</string>
+    <string name="trial_got_it">Rozumím</string>
+    <string name="trial_row">Zkušební verze Pro</string>
+    <string name="trial_pass_line">Předplaťte si teď a funkce Pro vám po zkušební době zůstanou. Roční předplatné začne běžet dnes.</string>
+    <string name="trial_end_title">Zkušební verze Pro skončila</string>
+    <string name="trial_end_body">Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.</string>
+    <string name="trial_choose_ads">Podpořit nás reklamami</string>
+    <string name="trial_ads_note">Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.</string>
+    <string name="trial_end_close">Zavřít</string>
+    <string name="trial_ads_thanks">Děkujeme! Aplikaci nyní podporují reklamy.</string>
+    <string name="privacy_options_unavailable">Nastavení ochrany soukromí u reklam teď není k dispozici. Zkuste to později.</string>
 </resources>

@@ -11,7 +11,6 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -63,11 +62,6 @@ class MainActivity : AppCompatActivity() {
     // how far the gesture bar reaches into the window, kept so a DocumentFragment created after
     // the insets arrived still gets it - see applyWindowInsets
     private var bottomInset = 0
-
-    /**
-     * the decor's stack once [liftBanner] has moved the banner into it - see [applyWindowInsets]
-     */
-    private var windowRoot: ViewGroup? = null
 
     private val landingFragment: LandingFragment?
         get() =
@@ -236,7 +230,6 @@ class MainActivity : AppCompatActivity() {
         handler = Handler(Looper.getMainLooper())
 
         adContainer = findViewById(R.id.ad_container)
-        liftBanner()
         landingContainer = findViewById(R.id.landing_container)
         documentContainer = findViewById(R.id.document_container)
 
@@ -312,25 +305,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Puts the banner above everything the window shows, the bar an action mode raises included.
-     * That bar is the decor's, not this layout's, so the banner leaves the content view for the
-     * decor's own stack, in front of `action_mode_bar_stub`.
-     */
-    private fun liftBanner() {
-        val content: View = findViewById(android.R.id.content)
-        val decor = content.parent as? ViewGroup ?: return
-
-        (adContainer.parent as? ViewGroup)?.removeView(adContainer)
-        decor.addView(adContainer, 0)
-        windowRoot = decor
-    }
-
-    /**
-     * Insets the decor above system bars and cutouts. The document draws under the gesture bar;
-     * controls stay above it. The keyboard insets the document container.
+     * Insets the content and the bar an action mode raises above system bars and cutouts. The
+     * document draws under the gesture bar; controls stay above it. The keyboard insets the
+     * document container.
      */
     private fun applyWindowInsets() {
-        val root: View = windowRoot ?: findViewById(R.id.main_root)
+        // the action mode's bar is the parent's, beside the content view
+        val content: View = findViewById(android.R.id.content)
+        val root = content.parent as? View ?: content
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
             val bars =

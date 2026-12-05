@@ -104,7 +104,6 @@
     <string name="tool_highlight">Wyróżnienie</string>
     <string name="tool_font_size">Rozmiar tekstu</string>
     <string name="tool_fill">Wypełnienie</string>
-    <string name="tool_align">Wyrównanie</string>
     <string name="tool_align_left">Wyrównaj do lewej</string>
     <string name="tool_align_center">Wyśrodkuj</string>
     <string name="tool_align_right">Wyrównaj do prawej</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Edycja nie może obejmować obrazu ani tabeli.</string>
     <string name="edit_refused_unsupported">Ta edycja nie jest tu możliwa.</string>
     <string name="edit_refused_array">Ta komórka jest częścią formuły tablicowej i pozostaje bez zmian.</string>
-    <string name="tool_rows_columns">Wiersze i kolumny</string>
     <string name="tool_insert_rows_above">Wstaw wiersze powyżej</string>
     <string name="tool_insert_rows_below">Wstaw wiersze poniżej</string>
     <string name="tool_delete_rows">Usuń wiersze</string>
@@ -179,4 +177,23 @@
         <item quantity="many">%d komórek z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
         <item quantity="other">%d komórki z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
     </plurals>
+    <string name="tool_group_text">Więcej narzędzi tekstowych</string>
+    <string name="tool_group_table">Tabela</string>
+    <string name="tool_group_back">Wróć do wszystkich narzędzi</string>
+    <string name="tool_size_smaller">Mniejszy tekst</string>
+    <string name="tool_size_larger">Większy tekst</string>
+    <string name="trial_start_title">7 dni wersji Pro za darmo</string>
+    <string name="trial_start_body">Wszystkie narzędzia edycji i brak reklam przez 7 dni. Bez płatności i bez rejestracji.</string>
+    <string name="trial_start_after">Potem aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
+    <string name="trial_privacy">Aplikacja cię nie śledzi. Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
+    <string name="trial_got_it">Rozumiem</string>
+    <string name="trial_row">Okres próbny Pro</string>
+    <string name="trial_pass_line">Subskrybuj teraz, aby zachować Pro po okresie próbnym. Twój rok zaczyna się dzisiaj.</string>
+    <string name="trial_end_title">Okres próbny Pro dobiegł końca</string>
+    <string name="trial_end_body">Aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
+    <string name="trial_choose_ads">Wspieraj nas reklamami</string>
+    <string name="trial_ads_note">Bezpłatnie. Jeden mały baner, nigdy na pełnym ekranie. Reklamy pochodzą od Google i jego partnerów, którzy mogą za chwilę poprosić cię o zgodę.</string>
+    <string name="trial_end_close">Zamknij</string>
+    <string name="trial_ads_thanks">Dziękujemy! Teraz reklamy wspierają aplikację.</string>
+    <string name="privacy_options_unavailable">Ustawienia prywatności reklam są teraz niedostępne. Spróbuj ponownie później.</string>
 </resources>

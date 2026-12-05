@@ -104,7 +104,6 @@
     <string name="tool_highlight">Resaltar</string>
     <string name="tool_font_size">Tamaño del texto</string>
     <string name="tool_fill">Relleno</string>
-    <string name="tool_align">Alineación</string>
     <string name="tool_align_left">Alinear a la izquierda</string>
     <string name="tool_align_center">Centrar</string>
     <string name="tool_align_right">Alinear a la derecha</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Una edición no puede abarcar una imagen o una tabla.</string>
     <string name="edit_refused_unsupported">Esa edición no es posible aquí.</string>
     <string name="edit_refused_array">Esa celda forma parte de una fórmula matricial y se queda como está.</string>
-    <string name="tool_rows_columns">Filas y columnas</string>
     <string name="tool_insert_rows_above">Insertar filas encima</string>
     <string name="tool_insert_rows_below">Insertar filas debajo</string>
     <string name="tool_delete_rows">Eliminar filas</string>
@@ -178,4 +176,23 @@
         <item quantity="many">%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde sea posible.</item>
         <item quantity="other">%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde sea posible.</item>
     </plurals>
+    <string name="tool_group_text">Más herramientas de texto</string>
+    <string name="tool_group_table">Tabla</string>
+    <string name="tool_group_back">Volver a todas las herramientas</string>
+    <string name="tool_size_smaller">Texto más pequeño</string>
+    <string name="tool_size_larger">Texto más grande</string>
+    <string name="trial_start_title">7 días de Pro, gratis</string>
+    <string name="trial_start_body">Todas las herramientas de edición y sin anuncios durante 7 días. Sin pago y sin registro.</string>
+    <string name="trial_start_after">Después, la aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>
+    <string name="trial_privacy">La aplicación no le rastrea. Sus documentos nunca salen de su dispositivo.</string>
+    <string name="trial_got_it">Entendido</string>
+    <string name="trial_row">Prueba de Pro</string>
+    <string name="trial_pass_line">Suscríbase ahora para mantener Pro después de la prueba. Su año empieza hoy.</string>
+    <string name="trial_end_title">Su prueba de Pro ha terminado</string>
+    <string name="trial_end_body">La aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>
+    <string name="trial_choose_ads">Apóyenos con anuncios</string>
+    <string name="trial_ads_note">Gratis. Un pequeño banner, nunca a pantalla completa. Los anuncios proceden de Google y sus socios, que pueden pedirle su consentimiento a continuación.</string>
+    <string name="trial_end_close">Cerrar</string>
+    <string name="trial_ads_thanks">¡Gracias! Ahora los anuncios financian la aplicación.</string>
+    <string name="privacy_options_unavailable">La privacidad de los anuncios no está disponible en este momento. Vuelva a intentarlo más tarde.</string>
 </resources>

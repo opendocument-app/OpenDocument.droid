@@ -6,6 +6,10 @@ import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.MeasureSpec
+import android.view.ViewGroup.MarginLayoutParams
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -18,13 +22,15 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.children
 import app.opendocument.droid.R
 import org.json.JSONObject
 
 /**
- * Formatting and annotation tools below the edit bar. Long-press opens colors; page callbacks
- * update selection. Locked editions offer only [FREE_TOOLS]. The free app marks the rest with a
- * dot, during the trial too.
+ * Formatting and annotation tools below the edit bar. A narrow strip shows the tools used most and
+ * a button per group of the rest, which swaps the strip for that group; a wide one shows every
+ * group in one row. Long-press opens colors; page callbacks update selection. Locked editions offer
+ * only [FREE_TOOLS]. The free app marks the rest with a dot, during the trial too.
  */
 class EditingTools(context: Context, attributeSet: AttributeSet?) :
     HorizontalScrollView(context, attributeSet) {
@@ -50,13 +56,30 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         fun onLocked()
     }
 
+    private enum class Kind {
+        DOCUMENT,
+        SHEET,
+        PDF,
+    }
+
+    private enum class Group {
+        TEXT,
+        TABLE,
+    }
+
     var listener: Listener? = null
 
     private val colorPicker = EditingColorPicker(context)
 
     private val row: LinearLayout
 
-    /** Whether the tools only offer pro, rather than doing anything - see [showFormatting]. */
+    /** What the strip is showing tools for, or null while it is hidden. */
+    private var kind: Kind? = null
+
+    /** The group a narrow strip has swapped in, or null for the strip itself. */
+    private var group: Group? = null
+
+    /** Whether pro's tools only offer pro, rather than doing anything - see [showFormatting]. */
     private var locked = false
 
     /** The trial's days left, while pro's tools work but are still marked. */
@@ -70,7 +93,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private val marked: Boolean
         get() = locked || trialDays != null
 
+    /** The tools that share out the width the strip has, see [fitTools]. */
+    private val tools = mutableListOf<View>()
     private val toggles = mutableMapOf<String, View>()
+    private val alignTools = mutableMapOf<String, View>()
     private val markTools = mutableMapOf<String, View>()
 
     /** What each tool applies, which is what its bar shows. Kept as the document is edited. */
@@ -80,16 +106,12 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private var groundTool: View? = null
     private var groundKey = HIGHLIGHT_COLOR
     private var sizeTool: View? = null
-    private var alignTool: View? = null
+    private var stepper: View? = null
+    private var popup: PopupWindow? = null
 
-    /** The alignments [alignTool] offers: a cell has no `justify`. */
-    private var alignments = ALIGNMENTS
-
-    /** The size the selection is in, in points, or null where the runs disagree. */
-    private var selectionSize: String? = null
-
-    /** How the selection is aligned, or null where the paragraphs or cells disagree. */
-    private var selectionAlign: String? = null
+    /** The selection's style as the page last reported it, kept for a strip laid out again. */
+    private var style = JSONObject()
+    private var armedTool: String? = null
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_editing_tools, this, true)
@@ -102,133 +124,154 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     override fun onDetachedFromWindow() {
-        colorPicker.dismiss()
+        dismissPopups()
         super.onDetachedFromWindow()
     }
 
+    // a new width can fit every group in one row, or no longer fit them
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+
+        if (w != oldw && kind != null) {
+            post { build() }
+        }
+    }
+
     fun hide() {
-        colorPicker.dismiss()
+        dismissPopups()
+        kind = null
         visibility = View.GONE
     }
 
     /**
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
-     * `justify`, and the rows and columns tool. [locked] adds pro's badge, and makes every tool but
-     * the free one offer pro. [trialDays] marks them the same way, and the badge counts the days.
+     * `justify`, and the table's tools. [locked] adds pro's badge, and makes every tool but the
+     * free one offer pro. [trialDays] marks them the same way, and the badge counts the days.
      */
     fun showFormatting(sheet: Boolean, locked: Boolean, trialDays: Int?) {
-        reset(locked, trialDays)
-
-        addBadge()
-
-        val firstTool = row.childCount
-
-        addToggle("bold", R.drawable.ic_format_bold, R.string.tool_bold)
-        addToggle("italic", R.drawable.ic_format_italic, R.string.tool_italic)
-        addToggle("underline", R.drawable.ic_format_underlined, R.string.tool_underline)
-        addToggle("strikethrough", R.drawable.ic_format_strikethrough, R.string.tool_strikethrough)
-
-        // the tool has nothing to turn off, so a tap is the colours themselves; the long press
-        // opens them too, because that is where every other tool keeps its colours
-        val textColor = newTool(R.drawable.ic_text_color, R.string.tool_text_color, TEXT_COLOR)
-        paintBar(textColor, TEXT_COLOR)
-        textColor.setOnClickListener { ifOffered(TEXT_COLOR) { pickTextColor(it) } }
-        addColorPress(textColor, TEXT_COLOR, R.string.tool_text_color) { pickTextColor(it) }
-        row.addView(textColor)
-
-        // a tap flips the highlight or the fill on the selection, in the colour the long press
-        // picked
-        groundKey = if (sheet) FILL_COLOR else HIGHLIGHT_COLOR
-        val groundLabel = if (sheet) R.string.tool_fill else R.string.tool_highlight
-        val ground =
-            newTool(
-                if (sheet) R.drawable.ic_format_color_fill else R.drawable.ic_highlight,
-                groundLabel,
-                groundKey,
-            )
-        paintBar(ground, groundKey)
-        ground.setOnClickListener {
-            ifOffered(groundKey) {
-                listener?.onFormat(
-                    JSONObject()
-                        .put(
-                            groundKey,
-                            if (ground.isSelected) JSONObject.NULL else hex(colorOf(groundKey)),
-                        )
-                )
-            }
-        }
-        addColorPress(ground, groundKey, groundLabel) { anchor ->
-            showFormattingPalette(
-                groundLabel,
-                if (sheet) R.string.color_no_fill else R.string.color_none,
-            ) { color ->
-                if (color == Color.TRANSPARENT) {
-                    listener?.onFormat(JSONObject().put(groundKey, JSONObject.NULL))
-
-                    return@showFormattingPalette
-                }
-
-                setToolColor(groundKey, ground, color)
-
-                listener?.onFormat(JSONObject().put(groundKey, hex(color)))
-            }
-        }
-        groundTool = ground
-        // a marked strip leads with its free tool, so a narrow screen shows it without scrolling,
-        // and nothing moves when the trial ends
-        row.addView(ground, if (marked) firstTool else row.childCount)
-
-        val size = newTool(R.drawable.ic_format_size, R.string.tool_font_size, SIZE_TOOL)
-        size.setOnClickListener { ifOffered(SIZE_TOOL) { showSizes(it) } }
-        sizeTool = size
-        row.addView(size)
-
-        alignments = if (sheet) ALIGNMENTS.filter { it.value != "justify" } else ALIGNMENTS
-        val align = newTool(R.drawable.ic_format_align_left, R.string.tool_align, ALIGN_TOOL)
-        align.setOnClickListener { ifOffered(ALIGN_TOOL) { showAlignments(it) } }
-        alignTool = align
-        row.addView(align)
-
-        if (sheet) {
-            val structure =
-                newTool(R.drawable.ic_table_edit, R.string.tool_rows_columns, STRUCTURE_TOOL)
-            structure.setOnClickListener { ifOffered(STRUCTURE_TOOL) { showStructureEdits(it) } }
-            row.addView(structure)
-        }
-
-        setSelectionStyle(JSONObject())
-
-        visibility = View.VISIBLE
+        show(if (sheet) Kind.SHEET else Kind.DOCUMENT, locked, trialDays)
     }
 
     /** The five marking tools of a pdf, each with a colour of its own. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
-        reset(locked, trialDays)
+        show(Kind.PDF, locked, trialDays)
+    }
 
-        addBadge()
+    private fun show(kind: Kind, locked: Boolean, trialDays: Int?) {
+        this.kind = kind
+        this.locked = locked
+        this.trialDays = trialDays
+        group = null
+        style = JSONObject()
+        armedTool = null
 
-        for (mark in MARKS) {
-            val tool = newTool(mark.icon, mark.label, mark.tool)
-            paintBar(tool, mark.tool)
-            tool.setOnClickListener {
-                ifOffered(mark.tool) {
-                    listener?.onMarkTool(mark.tool, colorOf(mark.tool), false)
-                }
-            }
-            addColorPress(tool, mark.tool, mark.label) { anchor ->
-                showPalette(anchor, MARK_COLORS) { picked ->
-                    setToolColor(mark.tool, tool, picked)
-
-                    listener?.onMarkTool(mark.tool, picked, true)
-                }
-            }
-
-            markTools[mark.tool] = tool
-            row.addView(tool)
-        }
+        build()
 
         visibility = View.VISIBLE
+    }
+
+    /** Shows which of the toggles the selection has on, and the size it is set in. */
+    fun setSelectionStyle(style: JSONObject) {
+        this.style = style
+
+        showStyle()
+    }
+
+    /** Shows which marking tool is armed, or none. */
+    fun setArmedTool(tool: String?) {
+        armedTool = tool
+
+        for ((name, view) in markTools) {
+            view.isSelected = name == tool
+        }
+    }
+
+    /** Lays the strip out for [kind], as wide as it fits. */
+    private fun build() {
+        val kind = kind ?: return
+        dismissPopups()
+
+        if (kind == Kind.PDF) {
+            fill { addMarks() }
+        } else {
+            val sheet = kind == Kind.SHEET
+
+            val fitsWide =
+                width > 0 &&
+                    fill { addWide(sheet) }
+                        .let {
+                            row.measure(UNSPECIFIED, UNSPECIFIED)
+                            row.measuredWidth <= width
+                        }
+            if (!fitsWide) {
+                fill { addNarrow(sheet) }
+            }
+        }
+
+        fitTools()
+        showStyle()
+        setArmedTool(armedTool)
+        scrollTo(0, 0)
+    }
+
+    private fun fill(add: () -> Unit) {
+        row.removeAllViews()
+        tools.clear()
+        toggles.clear()
+        alignTools.clear()
+        markTools.clear()
+        groundTool = null
+        sizeTool = null
+        stepper = null
+
+        add()
+    }
+
+    /** The tools used most, then a button per group of the rest. */
+    private fun addNarrow(sheet: Boolean) {
+        when (group) {
+            null -> {
+                addBadge()
+                addGround(sheet)
+                addTextColor()
+                addToggles(BASIC_TOGGLES)
+                addGroupButton(
+                    Group.TEXT,
+                    R.drawable.ic_format_size,
+                    R.string.tool_group_text,
+                    GLYPH_TEXT_GROUP,
+                )
+                if (sheet) {
+                    addGroupButton(Group.TABLE, R.drawable.ic_table_edit, R.string.tool_group_table)
+                }
+            }
+            Group.TEXT -> {
+                addBack()
+                addToggles(listOf(STRIKETHROUGH))
+                addSizeTool()
+                addAlignments(sheet)
+            }
+            Group.TABLE -> {
+                addBack()
+                addStructureEdits()
+            }
+        }
+    }
+
+    /** Every group opened out, with a line between them. */
+    private fun addWide(sheet: Boolean) {
+        addBadge()
+        addGround(sheet)
+        addTextColor()
+        addDivider()
+        addToggles(BASIC_TOGGLES + STRIKETHROUGH)
+        addDivider()
+        addStepper()
+        addAlignments(sheet)
+        if (sheet) {
+            addDivider()
+            addStructureEdits()
+        }
     }
 
     /** Pro's badge, in front of a marked row, saying whose the dotted tools are. */
@@ -252,8 +295,240 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         row.addView(badge)
     }
 
-    /** Shows which of the toggles the selection has on, and the size it is set in. */
-    fun setSelectionStyle(style: JSONObject) {
+    /** The highlighter, or a sheet's fill: a tap flips it on the selection, in its bar's colour. */
+    private fun addGround(sheet: Boolean) {
+        groundKey = if (sheet) FILL_COLOR else HIGHLIGHT_COLOR
+        val label = if (sheet) R.string.tool_fill else R.string.tool_highlight
+        val ground =
+            addTool(
+                if (sheet) R.drawable.ic_format_color_fill else R.drawable.ic_highlight,
+                label,
+                groundKey,
+            )
+        paintBar(ground, groundKey)
+        ground.setOnClickListener {
+            ifOffered(groundKey) {
+                listener?.onFormat(
+                    JSONObject()
+                        .put(
+                            groundKey,
+                            if (ground.isSelected) JSONObject.NULL else hex(colorOf(groundKey)),
+                        )
+                )
+            }
+        }
+        addColorPress(ground, groundKey, label) {
+            showFormattingPalette(
+                label,
+                if (sheet) R.string.color_no_fill else R.string.color_none,
+            ) { color ->
+                if (color == Color.TRANSPARENT) {
+                    listener?.onFormat(JSONObject().put(groundKey, JSONObject.NULL))
+
+                    return@showFormattingPalette
+                }
+
+                setToolColor(groundKey, ground, color)
+
+                listener?.onFormat(JSONObject().put(groundKey, hex(color)))
+            }
+        }
+        groundTool = ground
+    }
+
+    /** A tap colours the selection in the bar's colour, as the highlighter does. */
+    private fun addTextColor() {
+        val tool = addTool(R.drawable.ic_text_color, R.string.tool_text_color, TEXT_COLOR)
+        paintBar(tool, TEXT_COLOR)
+        tool.setOnClickListener {
+            ifOffered(TEXT_COLOR) {
+                listener?.onFormat(JSONObject().put("color", hex(colorOf(TEXT_COLOR))))
+            }
+        }
+        addColorPress(tool, TEXT_COLOR, R.string.tool_text_color) {
+            showFormattingPalette(R.string.tool_text_color) { color ->
+                setToolColor(TEXT_COLOR, tool, color)
+
+                listener?.onFormat(JSONObject().put("color", hex(color)))
+            }
+        }
+    }
+
+    private fun addToggles(toggles: List<Toggle>) {
+        for (toggle in toggles) {
+            val tool = addTool(toggle.icon, toggle.label, toggle.property)
+            tool.setOnClickListener {
+                ifOffered(toggle.property) { listener?.onToggleStyle(toggle.property) }
+            }
+
+            this.toggles[toggle.property] = tool
+        }
+    }
+
+    /**
+     * Swaps the strip for [group]. Opens even where its tools are locked, so that the free app sees
+     * what pro holds. [glyph] is drawn in place of [icon].
+     */
+    private fun addGroupButton(
+        group: Group,
+        @DrawableRes icon: Int,
+        @StringRes label: Int,
+        glyph: String? = null,
+    ) {
+        val tool = addTool(icon, label, GROUP_TOOL)
+        if (glyph != null) {
+            tool.findViewById<View>(R.id.editing_tool_icon).visibility = View.GONE
+            tool.findViewById<TextView>(R.id.editing_tool_glyph).apply {
+                text = glyph
+                visibility = View.VISIBLE
+            }
+        }
+        tool.findViewById<View>(R.id.editing_tool_group_mark).visibility = View.VISIBLE
+        tool.setOnClickListener { swapTo(group) }
+    }
+
+    private fun addBack() {
+        addTool(R.drawable.ic_chevron_left, R.string.tool_group_back, null).setOnClickListener {
+            swapTo(null)
+        }
+    }
+
+    private fun swapTo(group: Group?) {
+        this.group = group
+        build()
+
+        // the button that was pressed is gone, so the screen reader starts on the new row
+        row.getChildAt(0)
+            ?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    }
+
+    /** The size the text is in, under its icon; a tap opens every size. */
+    private fun addSizeTool() {
+        val size = addTool(R.drawable.ic_format_size, R.string.tool_font_size, SIZE_TOOL)
+        size.setOnClickListener { ifOffered(SIZE_TOOL) { showSizes() } }
+        sizeTool = size
+    }
+
+    /** Smaller, the size, which opens every size, and larger. */
+    private fun addStepper() {
+        val stepper =
+            LayoutInflater.from(context).inflate(R.layout.item_editing_tool_stepper, row, false)
+
+        stepper.findViewById<View>(R.id.editing_stepper_smaller).setOnClickListener {
+            ifOffered(SIZE_TOOL) { step(-1) }
+        }
+        stepper.findViewById<View>(R.id.editing_stepper_size).setOnClickListener {
+            ifOffered(SIZE_TOOL) { showSizes() }
+        }
+        stepper.findViewById<View>(R.id.editing_stepper_larger).setOnClickListener {
+            ifOffered(SIZE_TOOL) { step(1) }
+        }
+        markIfPro(stepper, SIZE_TOOL)
+
+        for (id in STEPPER_PARTS) {
+            stepper.findViewById<View>(id).let {
+                TooltipCompat.setTooltipText(it, it.contentDescription)
+            }
+        }
+
+        this.stepper = stepper
+        row.addView(stepper)
+    }
+
+    /** Sets the next of [FONT_SIZES] above or below the selection's size: [direction] 1 or -1. */
+    private fun step(direction: Int) {
+        val current = selectionSize()?.toFloatOrNull() ?: return
+        val next =
+            if (direction > 0) FONT_SIZES.firstOrNull { it > current }
+            else FONT_SIZES.lastOrNull { it < current }
+
+        next?.let { listener?.onFormat(JSONObject().put("size", "${it}pt")) }
+    }
+
+    private fun addAlignments(sheet: Boolean) {
+        for (alignment in ALIGNMENTS) {
+            // a cell has no justify
+            if (sheet && alignment.value == "justify") {
+                continue
+            }
+
+            val tool = addTool(alignment.icon, alignment.label, ALIGN_TOOL)
+            tool.setOnClickListener {
+                ifOffered(ALIGN_TOOL) {
+                    listener?.onFormat(JSONObject().put("align", alignment.value))
+                }
+            }
+
+            alignTools[alignment.value] = tool
+        }
+    }
+
+    private fun addStructureEdits() {
+        for (edit in STRUCTURE_EDITS) {
+            addTool(edit.icon, edit.label, STRUCTURE_TOOL).setOnClickListener {
+                ifOffered(STRUCTURE_TOOL) { listener?.onEditStructure(edit.function, edit.where) }
+            }
+        }
+    }
+
+    private fun addMarks() {
+        addBadge()
+
+        for (mark in MARKS) {
+            val tool = addTool(mark.icon, mark.label, mark.tool)
+            paintBar(tool, mark.tool)
+            tool.setOnClickListener {
+                ifOffered(mark.tool) { listener?.onMarkTool(mark.tool, colorOf(mark.tool), false) }
+            }
+            addColorPress(tool, mark.tool, mark.label) {
+                showPalette(tool, MARK_COLORS) { picked ->
+                    setToolColor(mark.tool, tool, picked)
+
+                    listener?.onMarkTool(mark.tool, picked, true)
+                }
+            }
+
+            markTools[mark.tool] = tool
+        }
+    }
+
+    private fun addDivider() {
+        LayoutInflater.from(context).inflate(R.layout.item_editing_tool_divider, row, true)
+    }
+
+    /**
+     * Shares the width the badge leaves out between the tools: no wider than a tool is drawn, and
+     * no narrower than [MIN_TOOL_DP]. Below that the strip scrolls.
+     */
+    private fun fitTools() {
+        val available = width - row.paddingStart - row.paddingEnd
+        if (available <= 0 || tools.isEmpty()) {
+            return
+        }
+
+        var others = 0
+        for (child in row.children) {
+            if (child !in tools) {
+                child.measure(UNSPECIFIED, UNSPECIFIED)
+                val margins = child.layoutParams as MarginLayoutParams
+                others += child.measuredWidth + margins.marginStart + margins.marginEnd
+            }
+        }
+
+        val density = resources.displayMetrics.density
+        val each =
+            ((available - others) / tools.size).coerceIn(
+                (MIN_TOOL_DP * density).toInt(),
+                (TOOL_DP * density).toInt(),
+            )
+        for (tool in tools) {
+            tool.layoutParams.width = each
+        }
+        row.requestLayout()
+    }
+
+    /** What the selection is in: toggles on, highlight, size and alignment. */
+    private fun showStyle() {
         for ((property, view) in toggles) {
             view.isSelected = !locked && style.optBoolean(property, false)
         }
@@ -263,53 +538,32 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         groundTool?.isSelected = !isLocked(groundKey) && !style.isNull(groundKey)
 
         // the caption is the size the text is in; the icon alone means the runs disagree
-        selectionSize =
-            style.optString("size", "").removeSuffix("pt").takeIf {
-                it.isNotEmpty() && !style.isNull("size")
-            }
-
+        val size = selectionSize()
+        val spoken = size?.let { context.getString(R.string.tool_font_size_points, it) }
         sizeTool?.let { tool ->
-            captionOf(
-                tool,
-                selectionSize?.let { context.getString(R.string.tool_font_size_points, it) },
-            )
+            captionOf(tool, size)
+            ViewCompat.setStateDescription(tool, spoken)
+        }
+        stepper?.let {
+            val number = it.findViewById<TextView>(R.id.editing_stepper_size)
+            number.text = size.orEmpty()
+            ViewCompat.setStateDescription(number, spoken)
         }
 
-        // the icon is the alignment the selection is in; left where they disagree
-        selectionAlign = style.optString("align", "").takeIf { !style.isNull("align") }
-        alignTool
-            ?.findViewById<ImageView>(R.id.editing_tool_icon)
-            ?.setImageResource(
-                (alignments.find { it.value == selectionAlign } ?: alignments.first()).icon
-            )
-    }
-
-    /** Shows which marking tool is armed, or none. */
-    fun setArmedTool(tool: String?) {
-        for ((name, view) in markTools) {
-            view.isSelected = name == tool
+        val align = style.optString("align", "").takeIf { !style.isNull("align") }
+        for ((value, view) in alignTools) {
+            view.isSelected = !locked && value == align
         }
     }
 
-    private fun reset(locked: Boolean, trialDays: Int?) {
-        this.locked = locked
-        this.trialDays = trialDays
-
-        row.removeAllViews()
-        toggles.clear()
-        markTools.clear()
-        groundTool = null
-        sizeTool = null
-        alignTool = null
-
-        scrollTo(0, 0)
-    }
+    /** The size the selection is in, in points, or null where the runs disagree. */
+    private fun selectionSize(): String? =
+        style.optString("size", "").removeSuffix("pt").takeIf {
+            it.isNotEmpty() && !style.isNull("size")
+        }
 
     /** Whether [tool] only offers pro in this build, rather than doing its work. */
-    private fun isLocked(tool: String) = locked && tool !in FREE_TOOLS
-
-    /** Whether [tool] carries pro's dot. */
-    private fun isMarked(tool: String) = marked && tool !in FREE_TOOLS
+    private fun isLocked(tool: String?) = locked && tool != null && tool !in FREE_TOOLS
 
     private fun ifOffered(tool: String, action: () -> Unit) {
         if (isLocked(tool)) {
@@ -319,36 +573,15 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
-    private fun pickTextColor(anchor: View) {
-        showFormattingPalette(R.string.tool_text_color) { color ->
-            setToolColor(TEXT_COLOR, anchor, color)
-
-            listener?.onFormat(JSONObject().put("color", hex(color)))
-        }
-    }
-
-    private fun addToggle(property: String, @DrawableRes icon: Int, @StringRes label: Int) {
-        val tool = newTool(icon, label, property)
-        tool.setOnClickListener { ifOffered(property) { listener?.onToggleStyle(property) } }
-
-        toggles[property] = tool
-        row.addView(tool)
-    }
-
     /**
      * Puts the colours of [tool] on its long press. That is where the name of a tool is otherwise
      * read out, so the screen reader is told what the press does instead.
      */
-    private fun addColorPress(
-        tool: View,
-        name: String,
-        @StringRes label: Int,
-        open: (View) -> Unit,
-    ) {
+    private fun addColorPress(tool: View, name: String, @StringRes label: Int, open: () -> Unit) {
         val description = context.getString(R.string.tool_color_of, context.getString(label))
 
         tool.setOnLongClickListener {
-            ifOffered(name) { open(tool) }
+            ifOffered(name, open)
 
             true
         }
@@ -373,15 +606,29 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         )
     }
 
-    private fun newTool(@DrawableRes icon: Int, @StringRes label: Int, name: String): View {
+    /** A tool at the end of the row. [name] is null for one that is no one edition's. */
+    private fun addTool(@DrawableRes icon: Int, @StringRes label: Int, name: String?): View {
         val tool = LayoutInflater.from(context).inflate(R.layout.item_editing_tool, row, false)
 
         tool.findViewById<ImageView>(R.id.editing_tool_icon).setImageResource(icon)
         tool.contentDescription = context.getString(label)
+        markIfPro(tool, name)
 
-        // the dot says the tool is pro's, and has to be spoken too
-        if (isMarked(name)) {
+        // no label beside it, so the name is what a long press turns up - on the tools whose long
+        // press is not the colours, see addColorPress
+        TooltipCompat.setTooltipText(tool, context.getString(label))
+
+        tools.add(tool)
+        row.addView(tool)
+
+        return tool
+    }
+
+    /** The dot of a pro tool in the free app, and the dimming once it only offers pro. */
+    private fun markIfPro(tool: View, name: String?) {
+        if (marked && name != null && name !in FREE_TOOLS) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
+            // the dot has to be spoken too
             ViewCompat.setStateDescription(tool, context.getString(R.string.tool_pro_badge))
         }
 
@@ -389,12 +636,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         if (isLocked(name)) {
             tool.alpha = PRO_ALPHA
         }
-
-        // no label beside it, so the name is what a long press turns up - on the tools whose long
-        // press is not the colours, see addColorPress
-        TooltipCompat.setTooltipText(tool, context.getString(label))
-
-        return tool
     }
 
     /** Shows [text] under the tool's icon, or nothing where it is null. */
@@ -422,89 +663,35 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         (bar.background.mutate() as GradientDrawable).setColor(colorOf(name))
     }
 
-    /**
-     * The sizes, in one row under the strip rather than a menu down the screen: fourteen of them
-     * would otherwise cover the document they are about.
-     */
-    private fun showSizes(anchor: View) {
-        showRow(anchor, fill = true) { row, popup ->
-            var current: View? = null
+    /** Every size at once, under the strip, so that none of them covers the document. */
+    private fun showSizes() {
+        val grid =
+            LayoutInflater.from(context).inflate(R.layout.view_editing_tool_sizes, null)
+                as GridLayout
+        val current = selectionSize()
 
-            for (size in FONT_SIZES) {
-                val chip =
-                    LayoutInflater.from(context)
-                        .inflate(R.layout.item_editing_tool_size, row, false) as TextView
-                chip.text = context.getString(R.string.tool_font_size_points, "$size")
-                chip.isSelected = "$size" == selectionSize
-                chip.setOnClickListener {
-                    popup.dismiss()
-
-                    listener?.onFormat(JSONObject().put("size", "${size}pt"))
+        for (size in FONT_SIZES) {
+            val chip =
+                LayoutInflater.from(context).inflate(R.layout.item_editing_tool_size, grid, false)
+                    as TextView
+            val number = size.toString()
+            chip.layoutParams =
+                GridLayout.LayoutParams(chip.layoutParams).apply {
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 }
+            chip.text = number
+            // the unit is left off the screen, but not out of what is read out
+            chip.contentDescription = context.getString(R.string.tool_font_size_points, number)
+            chip.isSelected = number == current
+            chip.setOnClickListener {
+                popup?.dismiss()
 
-                if (chip.isSelected) {
-                    current = chip
-                }
-
-                row.addView(chip)
+                listener?.onFormat(JSONObject().put("size", "${size}pt"))
             }
-
-            // the size the text is in is what the reader is looking for, so start there - one
-            // chip short of it, so that the smaller sizes before it are not hidden
-            current?.let { chip ->
-                row.post {
-                    (row.parent as HorizontalScrollView).scrollTo(
-                        (chip.left - chip.width).coerceAtLeast(0),
-                        0,
-                    )
-                }
-            }
+            grid.addView(chip)
         }
-    }
 
-    /** The alignments, as a row of tools under the one that opened them. */
-    private fun showAlignments(anchor: View) {
-        showRow(anchor, fill = false) { row, popup ->
-            for (alignment in alignments) {
-                val choice = newChoice(alignment.icon, alignment.label, ALIGN_TOOL)
-                choice.isSelected = alignment.value == selectionAlign
-                choice.setOnClickListener {
-                    popup.dismiss()
-
-                    listener?.onFormat(JSONObject().put("align", alignment.value))
-                }
-
-                row.addView(choice)
-            }
-        }
-    }
-
-    /** The row and column edits, as a row of tools under the one that opened them. */
-    private fun showStructureEdits(anchor: View) {
-        showRow(anchor, fill = false) { row, popup ->
-            for (edit in STRUCTURE_EDITS) {
-                val choice = newChoice(edit.icon, edit.label, STRUCTURE_TOOL)
-                choice.setOnClickListener {
-                    popup.dismiss()
-
-                    listener?.onEditStructure(edit.function, edit.where)
-                }
-
-                row.addView(choice)
-            }
-        }
-    }
-
-    /** A tool in a row that a tool opened. */
-    private fun newChoice(@DrawableRes icon: Int, @StringRes label: Int, name: String): View {
-        val choice = newTool(icon, label, name)
-        // a choice carries no colour and no caption, so its icon is centred without the slot
-        (choice.findViewById<View>(R.id.editing_tool_caption).parent as View).visibility = View.GONE
-        // the tool that opened it carries the dot already
-        choice.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.GONE
-        choice.contentDescription = context.getString(label)
-
-        return choice
+        showPopup(grid, anchor = this, fill = true)
     }
 
     /** [title] is the tool's name, not its description, which may carry ", Pro". */
@@ -523,43 +710,39 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         )
     }
 
+    /** A pdf tool's colours, as a row under it. */
     private fun showPalette(anchor: View, colors: List<NamedColor>, picked: (Int) -> Unit) {
-        showRow(anchor, fill = false) { row, popup ->
-            val size = (44 * resources.displayMetrics.density).toInt()
-            val margin = (2 * resources.displayMetrics.density).toInt()
-
-            for (named in colors) {
-                val swatch = View(context)
-                swatch.layoutParams =
-                    LinearLayout.LayoutParams(size, size).apply { setMargins(margin, 0, margin, 0) }
-                swatch.background =
-                    context.getDrawable(R.drawable.bg_color_swatch)!!.mutate().also {
-                        // no fill at all is the swatch for no highlight
-                        (it as GradientDrawable).setColor(named.color)
-                    }
-                swatch.contentDescription = context.getString(named.name)
-                TooltipCompat.setTooltipText(swatch, context.getString(named.name))
-                swatch.isClickable = true
-                swatch.isFocusable = true
-                swatch.setOnClickListener {
-                    popup.dismiss()
-
-                    picked(named.color)
-                }
-
-                row.addView(swatch)
-            }
-        }
-    }
-
-    /**
-     * What a tool opens: a row of choices under it. [fill] takes the width of the screen, for a row
-     * that is too long to stand under one tool.
-     */
-    private fun showRow(anchor: View, fill: Boolean, build: (LinearLayout, PopupWindow) -> Unit) {
         val content = LayoutInflater.from(context).inflate(R.layout.view_editing_tool_popup, null)
         val row: LinearLayout = content.findViewById(R.id.editing_tool_popup_row)
+        val size = (44 * resources.displayMetrics.density).toInt()
+        val margin = (2 * resources.displayMetrics.density).toInt()
 
+        for (named in colors) {
+            val swatch = View(context)
+            swatch.layoutParams =
+                LinearLayout.LayoutParams(size, size).apply { setMargins(margin, 0, margin, 0) }
+            swatch.background =
+                context.getDrawable(R.drawable.bg_color_swatch)!!.mutate().also {
+                    (it as GradientDrawable).setColor(named.color)
+                }
+            swatch.contentDescription = context.getString(named.name)
+            TooltipCompat.setTooltipText(swatch, context.getString(named.name))
+            swatch.isClickable = true
+            swatch.isFocusable = true
+            swatch.setOnClickListener {
+                popup?.dismiss()
+
+                picked(named.color)
+            }
+
+            row.addView(swatch)
+        }
+
+        showPopup(content, anchor, fill = false)
+    }
+
+    /** [fill] takes the width of the strip and hangs under it, rather than under [anchor]. */
+    private fun showPopup(content: View, anchor: View, fill: Boolean) {
         val popup =
             PopupWindow(
                 content,
@@ -576,10 +759,14 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             }
         )
 
-        build(row, popup)
+        this.popup = popup
+        popup.showAsDropDown(anchor)
+    }
 
-        // a row that fills the screen hangs under the strip, not under the tool that opened it
-        popup.showAsDropDown(if (fill) this else anchor)
+    private fun dismissPopups() {
+        colorPicker.dismiss()
+        popup?.dismiss()
+        popup = null
     }
 
     @ColorInt
@@ -589,6 +776,12 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         return value.data
     }
+
+    private class Toggle(
+        val property: String,
+        @param:DrawableRes val icon: Int,
+        @param:StringRes val label: Int,
+    )
 
     private class NamedColor(@param:ColorInt val color: Int, @param:StringRes val name: Int)
 
@@ -628,6 +821,37 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private const val SIZE_TOOL = "size"
         private const val ALIGN_TOOL = "align"
         private const val STRUCTURE_TOOL = "structure"
+        private const val GROUP_TOOL = "group"
+
+        /** What the button of the text group shows in place of an icon. */
+        private const val GLYPH_TEXT_GROUP = "Aa"
+
+        /** How wide a tool is drawn, and how narrow it may get before the strip scrolls. */
+        private const val TOOL_DP = 48
+        private const val MIN_TOOL_DP = 40
+
+        private val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+
+        private val STEPPER_PARTS =
+            listOf(
+                R.id.editing_stepper_smaller,
+                R.id.editing_stepper_size,
+                R.id.editing_stepper_larger,
+            )
+
+        private val BASIC_TOGGLES =
+            listOf(
+                Toggle("bold", R.drawable.ic_format_bold, R.string.tool_bold),
+                Toggle("italic", R.drawable.ic_format_italic, R.string.tool_italic),
+                Toggle("underline", R.drawable.ic_format_underlined, R.string.tool_underline),
+            )
+
+        private val STRIKETHROUGH =
+            Toggle(
+                "strikethrough",
+                R.drawable.ic_format_strikethrough,
+                R.string.tool_strikethrough,
+            )
 
         /**
          * The tools a locked strip still does the work of. The highlighter, under both names it
@@ -724,7 +948,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private val STARTING_COLORS =
             mapOf(
                 TEXT_COLOR to 0xff191c1e.toInt(),
-                HIGHLIGHT_COLOR to 0xfffff59d.toInt(),
                 FILL_COLOR to 0xfffff59d.toInt(),
                 "highlight" to 0xffffe633.toInt(),
                 "underline" to 0xffe53935.toInt(),

@@ -9,6 +9,9 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- The edit tools fit the screen: highlight, text color, bold, italic and underline, then Aa for
+  strikethrough, text size and alignment. A wide screen shows every tool in one row.
+- The ad banner sits under the edit tools, as on iPhone.
 - The free app starts with 7 days of Pro: every editing tool and no ads.
 - Text documents show as separate pages. "Fit to screen" turns this off.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.

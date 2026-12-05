@@ -104,7 +104,6 @@
     <string name="tool_highlight">突出显示</string>
     <string name="tool_font_size">文字大小</string>
     <string name="tool_fill">填充</string>
-    <string name="tool_align">对齐</string>
     <string name="tool_align_left">左对齐</string>
     <string name="tool_align_center">居中</string>
     <string name="tool_align_right">右对齐</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">编辑不能跨越图片或表格。</string>
     <string name="edit_refused_unsupported">此处无法进行该编辑。</string>
     <string name="edit_refused_array">该单元格属于数组公式，将保持不变。</string>
-    <string name="tool_rows_columns">行和列</string>
     <string name="tool_insert_rows_above">在上方插入行</string>
     <string name="tool_insert_rows_below">在下方插入行</string>
     <string name="tool_delete_rows">删除行</string>
@@ -176,4 +174,23 @@
     <plurals name="edit_cells_stale">
         <item quantity="other">%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。</item>
     </plurals>
+    <string name="tool_group_text">更多文本工具</string>
+    <string name="tool_group_table">表格</string>
+    <string name="tool_group_back">返回所有工具</string>
+    <string name="tool_size_smaller">缩小文字</string>
+    <string name="tool_size_larger">放大文字</string>
+    <string name="trial_start_title">免费试用 Pro 7 天</string>
+    <string name="trial_start_body">7 天内可使用所有编辑工具，且没有广告。无需付款，无需注册。</string>
+    <string name="trial_start_after">试用结束后，本应用仍可免费使用。广告或购买将资助应用的开发。</string>
+    <string name="trial_privacy">本应用不会跟踪您。您的文档绝不会离开您的设备。</string>
+    <string name="trial_got_it">知道了</string>
+    <string name="trial_row">Pro 试用</string>
+    <string name="trial_pass_line">立即订阅，试用结束后可继续使用 Pro。一年订阅期从今天开始计算。</string>
+    <string name="trial_end_title">您的 Pro 试用已结束</string>
+    <string name="trial_end_body">本应用仍可免费使用。广告或购买将资助应用的开发。</string>
+    <string name="trial_choose_ads">通过广告支持我们</string>
+    <string name="trial_ads_note">免费。只有一个小横幅，绝不会全屏显示。广告由 Google 及其合作伙伴提供，他们接下来可能会征求您的同意。</string>
+    <string name="trial_end_close">关闭</string>
+    <string name="trial_ads_thanks">谢谢！现在由广告支持本应用。</string>
+    <string name="privacy_options_unavailable">广告隐私设置暂时不可用。请稍后重试。</string>
 </resources>

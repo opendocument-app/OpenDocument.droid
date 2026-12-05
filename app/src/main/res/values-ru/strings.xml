@@ -104,7 +104,6 @@
     <string name="tool_highlight">Выделение цветом</string>
     <string name="tool_font_size">Размер текста</string>
     <string name="tool_fill">Заливка</string>
-    <string name="tool_align">Выравнивание</string>
     <string name="tool_align_left">По левому краю</string>
     <string name="tool_align_center">По центру</string>
     <string name="tool_align_right">По правому краю</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Правка не может охватывать изображение или таблицу.</string>
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>
     <string name="edit_refused_array">Эта ячейка входит в формулу массива и не будет изменена.</string>
-    <string name="tool_rows_columns">Строки и столбцы</string>
     <string name="tool_insert_rows_above">Вставить строки выше</string>
     <string name="tool_insert_rows_below">Вставить строки ниже</string>
     <string name="tool_delete_rows">Удалить строки</string>
@@ -179,4 +177,23 @@
         <item quantity="many">%d ячеек с формулами показывают результаты, которые устарели после вашего изменения. При сохранении они по возможности пересчитываются.</item>
         <item quantity="other">%d ячейки с формулами показывают результаты, которые устарели после вашего изменения. При сохранении они по возможности пересчитываются.</item>
     </plurals>
+    <string name="tool_group_text">Другие инструменты для текста</string>
+    <string name="tool_group_table">Таблица</string>
+    <string name="tool_group_back">Ко всем инструментам</string>
+    <string name="tool_size_smaller">Уменьшить текст</string>
+    <string name="tool_size_larger">Увеличить текст</string>
+    <string name="trial_start_title">7 дней Pro бесплатно</string>
+    <string name="trial_start_body">Все инструменты редактирования и никакой рекламы в течение 7 дней. Без оплаты и без регистрации.</string>
+    <string name="trial_start_after">Затем приложение останется бесплатным. Его разработку оплачивают реклама или покупка.</string>
+    <string name="trial_privacy">Приложение не отслеживает вас. Ваши документы никогда не покидают устройство.</string>
+    <string name="trial_got_it">Понятно</string>
+    <string name="trial_row">Пробный период Pro</string>
+    <string name="trial_pass_line">Подпишитесь сейчас, чтобы сохранить Pro после пробного периода. Ваш год начнётся сегодня.</string>
+    <string name="trial_end_title">Пробный период Pro закончился</string>
+    <string name="trial_end_body">Приложение остаётся бесплатным. Его разработку оплачивают реклама или покупка.</string>
+    <string name="trial_choose_ads">Поддержать рекламой</string>
+    <string name="trial_ads_note">Бесплатно. Один небольшой баннер, никогда не на весь экран. Рекламу показывают Google и его партнёры, которые могут затем запросить ваше согласие.</string>
+    <string name="trial_end_close">Закрыть</string>
+    <string name="trial_ads_thanks">Спасибо! Теперь приложение поддерживает реклама.</string>
+    <string name="privacy_options_unavailable">Настройки конфиденциальности рекламы сейчас недоступны. Повторите попытку позже.</string>
 </resources>

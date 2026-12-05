@@ -104,7 +104,6 @@
     <string name="tool_highlight">Esiletõst</string>
     <string name="tool_font_size">Teksti suurus</string>
     <string name="tool_fill">Täide</string>
-    <string name="tool_align">Joondus</string>
     <string name="tool_align_left">Joonda vasakule</string>
     <string name="tool_align_center">Keskele</string>
     <string name="tool_align_right">Joonda paremale</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Muudatus ei saa ulatuda üle pildi ega tabeli.</string>
     <string name="edit_refused_unsupported">See muudatus pole siin võimalik.</string>
     <string name="edit_refused_array">See lahter on osa massiivivalemist, seega jääb see muutmata.</string>
-    <string name="tool_rows_columns">Read ja veerud</string>
     <string name="tool_insert_rows_above">Lisa read ülespoole</string>
     <string name="tool_insert_rows_below">Lisa read allapoole</string>
     <string name="tool_delete_rows">Kustuta read</string>
@@ -177,4 +175,23 @@
         <item quantity="one">%d valemiga lahter näitab tulemust, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse see võimaluse korral uuesti.</item>
         <item quantity="other">%d valemiga lahtrit näitavad tulemusi, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse need võimaluse korral uuesti.</item>
     </plurals>
+    <string name="tool_group_text">Rohkem tekstitööriistu</string>
+    <string name="tool_group_table">Tabel</string>
+    <string name="tool_group_back">Tagasi kõigi tööriistade juurde</string>
+    <string name="tool_size_smaller">Väiksem tekst</string>
+    <string name="tool_size_larger">Suurem tekst</string>
+    <string name="trial_start_title">7 päeva Pro\'t tasuta</string>
+    <string name="trial_start_body">Kõik muutmistööriistad ja reklaamivaba kasutus 7 päeva jooksul. Ei mingit makset ega registreerumist.</string>
+    <string name="trial_start_after">Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.</string>
+    <string name="trial_privacy">Rakendus ei jälgi sind. Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
+    <string name="trial_got_it">Selge</string>
+    <string name="trial_row">Pro-prooviperiood</string>
+    <string name="trial_pass_line">Telli kohe, et Pro jääks sulle ka pärast prooviperioodi. Sinu aasta algab täna.</string>
+    <string name="trial_end_title">Sinu Pro-prooviperiood on läbi</string>
+    <string name="trial_end_body">Rakendus jääb tasuta. Selle arendust rahastavad reklaamid või ost.</string>
+    <string name="trial_choose_ads">Toeta meid reklaamidega</string>
+    <string name="trial_ads_note">Tasuta. Üks väike bänner, mitte kunagi täisekraanil. Reklaamid tulevad Google\'ilt ja selle partneritelt, kes võivad järgmisena küsida sinu nõusolekut.</string>
+    <string name="trial_end_close">Sulge</string>
+    <string name="trial_ads_thanks">Aitäh! Nüüd toetavad rakendust reklaamid.</string>
+    <string name="privacy_options_unavailable">Reklaamide privaatsusseaded pole praegu saadaval. Proovi hiljem uuesti.</string>
 </resources>

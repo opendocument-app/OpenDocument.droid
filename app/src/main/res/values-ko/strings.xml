@@ -104,7 +104,6 @@
     <string name="tool_highlight">강조 표시</string>
     <string name="tool_font_size">글자 크기</string>
     <string name="tool_fill">채우기</string>
-    <string name="tool_align">맞춤</string>
     <string name="tool_align_left">왼쪽 맞춤</string>
     <string name="tool_align_center">가운데 맞춤</string>
     <string name="tool_align_right">오른쪽 맞춤</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">편집 범위에 그림이나 표를 포함할 수 없습니다.</string>
     <string name="edit_refused_unsupported">여기서는 그렇게 편집할 수 없습니다.</string>
     <string name="edit_refused_array">이 셀은 배열 수식의 일부이므로 그대로 유지됩니다.</string>
-    <string name="tool_rows_columns">행 및 열</string>
     <string name="tool_insert_rows_above">위에 행 삽입</string>
     <string name="tool_insert_rows_below">아래에 행 삽입</string>
     <string name="tool_delete_rows">행 삭제</string>
@@ -176,4 +174,23 @@
     <plurals name="edit_cells_stale">
         <item quantity="other">수식 셀 %d개에 편집으로 인해 오래된 결과가 표시됩니다. 저장하면 가능한 경우 다시 계산됩니다.</item>
     </plurals>
+    <string name="tool_group_text">텍스트 도구 더 보기</string>
+    <string name="tool_group_table">표</string>
+    <string name="tool_group_back">전체 도구로 돌아가기</string>
+    <string name="tool_size_smaller">글자 작게</string>
+    <string name="tool_size_larger">글자 크게</string>
+    <string name="trial_start_title">Pro 7일 무료 체험</string>
+    <string name="trial_start_body">7일 동안 모든 편집 도구를 광고 없이 사용할 수 있습니다. 결제도, 가입도 필요 없습니다.</string>
+    <string name="trial_start_after">체험이 끝나도 앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
+    <string name="trial_privacy">이 앱은 사용자를 추적하지 않습니다. 문서는 기기 밖으로 나가지 않습니다.</string>
+    <string name="trial_got_it">확인</string>
+    <string name="trial_row">Pro 체험</string>
+    <string name="trial_pass_line">체험이 끝난 후에도 Pro를 계속 사용하려면 지금 구독하세요. 구독 기간 1년은 오늘부터 시작됩니다.</string>
+    <string name="trial_end_title">Pro 체험이 종료되었습니다</string>
+    <string name="trial_end_body">앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
+    <string name="trial_choose_ads">광고로 후원하기</string>
+    <string name="trial_ads_note">무료입니다. 작은 배너 하나만 표시되며 전체 화면 광고는 없습니다. 광고는 Google과 파트너사에서 제공하며, 다음 화면에서 동의를 요청할 수 있습니다.</string>
+    <string name="trial_end_close">닫기</string>
+    <string name="trial_ads_thanks">감사합니다! 이제 광고로 앱을 후원합니다.</string>
+    <string name="privacy_options_unavailable">지금은 광고 개인정보 설정을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
 </resources>

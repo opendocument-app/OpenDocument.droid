@@ -104,7 +104,6 @@
     <string name="tool_highlight">Aibhsigh</string>
     <string name="tool_font_size">Méid an téacs</string>
     <string name="tool_fill">Líonadh</string>
-    <string name="tool_align">Ailíniú</string>
     <string name="tool_align_left">Ailínigh ar chlé</string>
     <string name="tool_align_center">Láraigh</string>
     <string name="tool_align_right">Ailínigh ar dheis</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar tábla.</string>
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
-    <string name="tool_rows_columns">Rónna agus colúin</string>
     <string name="tool_insert_rows_above">Ionsáigh rónna thuas</string>
     <string name="tool_insert_rows_below">Ionsáigh rónna thíos</string>
     <string name="tool_delete_rows">Scrios rónna</string>
@@ -180,4 +178,23 @@
         <item quantity="many">Taispeánann %d gcill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
         <item quantity="other">Taispeánann %d cill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
     </plurals>
+    <string name="tool_group_text">Tuilleadh uirlisí téacs</string>
+    <string name="tool_group_table">Tábla</string>
+    <string name="tool_group_back">Ar ais chuig na huirlisí uile</string>
+    <string name="tool_size_smaller">Téacs níos lú</string>
+    <string name="tool_size_larger">Téacs níos mó</string>
+    <string name="trial_start_title">7 lá de Pro, saor in aisce</string>
+    <string name="trial_start_body">Gach uirlis eagarthóireachta agus gan fógraí ar feadh 7 lá. Gan íocaíocht, gan chlárú.</string>
+    <string name="trial_start_after">Ina dhiaidh sin, fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
+    <string name="trial_privacy">Ní rianaíonn an aip thú. Ní fhágann do chuid cáipéisí do ghléas go deo.</string>
+    <string name="trial_got_it">Tuigim</string>
+    <string name="trial_row">Triail Pro</string>
+    <string name="trial_pass_line">Liostáil anois chun Pro a choinneáil tar éis na trialach. Tosaíonn do bhliain inniu.</string>
+    <string name="trial_end_title">Tá do thriail Pro thart</string>
+    <string name="trial_end_body">Fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
+    <string name="trial_choose_ads">Tacaigh linn le fógraí</string>
+    <string name="trial_ads_note">Saor in aisce. Meirge beag amháin, ní fógra lánscáileáin go deo. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.</string>
+    <string name="trial_end_close">Dún</string>
+    <string name="trial_ads_thanks">Go raibh maith agat! Tacaíonn fógraí leis an aip anois.</string>
+    <string name="privacy_options_unavailable">Níl socruithe príobháideachta fógraí ar fáil faoi láthair. Bain triail eile as ar ball.</string>
 </resources>

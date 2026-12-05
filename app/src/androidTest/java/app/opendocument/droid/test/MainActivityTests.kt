@@ -31,7 +31,6 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.VerificationModes.times
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
@@ -484,18 +483,7 @@ class MainActivityTests {
         )
         Assert.assertTrue(awaitEditingTools())
         Assert.assertTrue(pageAnswers(page, "odr.sheet.pin({column: 0, row: 0})"))
-        val openPalette =
-            object : ViewAction {
-                override fun getConstraints(): Matcher<View> = isEnabled()
-
-                override fun getDescription() = "open the colour palette"
-
-                override fun perform(uiController: UiController, view: View) {
-                    view.performLongClick()
-                    uiController.loopMainThreadUntilIdle()
-                }
-            }
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette)
+        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
         onView(withContentDescription(containsString("#6A1B9A")))
             .inRoot(isDialog())
             .perform(scrollTo(), tapWithoutTouch())
@@ -504,7 +492,7 @@ class MainActivityTests {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#6a1b9a') >= 0")
             }
         )
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette)
+        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
         onView(withText(R.string.color_recent)).inRoot(isDialog()).check(matches(isDisplayed()))
         onView(
                 allOf(
@@ -523,7 +511,7 @@ class MainActivityTests {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#000000') >= 0")
             },
         )
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette)
+        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
         onView(withText(R.string.color_no_fill)).inRoot(isDialog()).perform(tapWithoutTouch())
         val cleared =
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -536,7 +524,7 @@ class MainActivityTests {
 
         if (Features.advancedEditing) {
             onView(withContentDescription(R.string.tool_text_color))
-                .perform(scrollTo(), tapWithoutTouch())
+                .perform(scrollTo(), openPalette())
             onView(withContentDescription(containsString("#EF6C00")))
                 .inRoot(isDialog())
                 .perform(scrollTo(), tapWithoutTouch())
@@ -580,8 +568,7 @@ class MainActivityTests {
             """
                 .trimIndent(),
         )
-        onView(withContentDescription(R.string.tool_text_color))
-            .perform(scrollTo(), tapWithoutTouch())
+        onView(withContentDescription(R.string.tool_text_color)).perform(scrollTo(), openPalette())
         onView(withContentDescription(containsString("#CE93D8")))
             .inRoot(isDialog())
             .perform(scrollTo(), tapWithoutTouch())
@@ -669,7 +656,11 @@ class MainActivityTests {
             pageAnswers(pageView, "odr.sheet.pin({column: 0, row: 0})"),
         )
 
-        onView(withContentDescription(R.string.tool_rows_columns)).perform(scrollTo(), click())
+        // a phone opens the table's tools from their button; a wide screen shows them already
+        onView(withContentDescription(R.string.tool_group_table))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), click())
+        onView(withContentDescription(R.string.tool_insert_rows_above)).perform(scrollTo(), click())
 
         if (!Features.advancedEditing) {
             awaitViewWithText(R.string.pro_offer_sheet)
@@ -677,10 +668,6 @@ class MainActivityTests {
 
             return
         }
-
-        onView(withContentDescription(R.string.tool_insert_rows_above))
-            .inRoot(isPlatformPopup())
-            .perform(click())
 
         Assert.assertTrue(
             "a row should be inserted",
@@ -1293,6 +1280,19 @@ class MainActivityTests {
         }
         return false
     }
+
+    /** A long press, which is where a colour tool keeps its palette. */
+    private fun openPalette(): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> = isEnabled()
+
+            override fun getDescription() = "open the colour palette"
+
+            override fun perform(uiController: UiController, view: View) {
+                view.performLongClick()
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
 
     /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =

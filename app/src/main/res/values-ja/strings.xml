@@ -104,7 +104,6 @@
     <string name="tool_highlight">ハイライト</string>
     <string name="tool_font_size">文字サイズ</string>
     <string name="tool_fill">塗りつぶし</string>
-    <string name="tool_align">配置</string>
     <string name="tool_align_left">左揃え</string>
     <string name="tool_align_center">中央揃え</string>
     <string name="tool_align_right">右揃え</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">画像や表をまたいで編集することはできません。</string>
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
     <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
-    <string name="tool_rows_columns">行と列</string>
     <string name="tool_insert_rows_above">上に行を挿入</string>
     <string name="tool_insert_rows_below">下に行を挿入</string>
     <string name="tool_delete_rows">行を削除</string>
@@ -176,4 +174,23 @@
     <plurals name="edit_cells_stale">
         <item quantity="other">%d 個の数式セルに、編集によって古くなった結果が表示されています。保存すると、可能な範囲で再計算されます。</item>
     </plurals>
+    <string name="tool_group_text">その他のテキストツール</string>
+    <string name="tool_group_table">表</string>
+    <string name="tool_group_back">すべてのツールに戻る</string>
+    <string name="tool_size_smaller">文字を小さく</string>
+    <string name="tool_size_larger">文字を大きく</string>
+    <string name="trial_start_title">Pro を 7 日間無料で</string>
+    <string name="trial_start_body">7 日間、すべての編集ツールを広告なしで使えます。支払いも登録も不要です。</string>
+    <string name="trial_start_after">その後もアプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
+    <string name="trial_privacy">このアプリがあなたを追跡することはありません。ドキュメントがデバイスの外に出ることもありません。</string>
+    <string name="trial_got_it">OK</string>
+    <string name="trial_row">Pro お試し</string>
+    <string name="trial_pass_line">お試し期間後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。</string>
+    <string name="trial_end_title">Pro のお試し期間が終了しました</string>
+    <string name="trial_end_body">アプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
+    <string name="trial_choose_ads">広告で応援する</string>
+    <string name="trial_ads_note">無料です。小さなバナーが 1 つだけで、全画面広告は表示されません。広告は Google とそのパートナーから配信され、このあと同意を求められることがあります。</string>
+    <string name="trial_end_close">閉じる</string>
+    <string name="trial_ads_thanks">ありがとうございます！ 今後は広告がアプリを支えます。</string>
+    <string name="privacy_options_unavailable">現在、広告のプライバシー設定を利用できません。しばらくしてからもう一度お試しください。</string>
 </resources>

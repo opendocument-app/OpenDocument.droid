@@ -26,6 +26,19 @@
                 android:importantForAccessibility="no"
                 app:tint="?attr/colorOnSurface" />
 
+        <!-- a tool named in letters rather than drawn: Aa -->
+        <TextView
+                android:id="@+id/editing_tool_glyph"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
         <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="12dp">
@@ -53,6 +66,18 @@
                     android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
+
+    <!-- a tool that swaps the strip for a group of tools -->
+    <ImageView
+            android:id="@+id/editing_tool_group_mark"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="5dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_group_mark"
+            android:visibility="gone" />
 
     <!-- a Pro tool, in the free app: during the trial and after it -->
     <View

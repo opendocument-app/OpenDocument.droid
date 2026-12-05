@@ -104,7 +104,6 @@
     <string name="tool_highlight">Ressalta</string>
     <string name="tool_font_size">Mida del text</string>
     <string name="tool_fill">Emplenament</string>
-    <string name="tool_align">Alineació</string>
     <string name="tool_align_left">Alinea a l\'esquerra</string>
     <string name="tool_align_center">Centra</string>
     <string name="tool_align_right">Alinea a la dreta</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Una edició no pot abastar una imatge o una taula.</string>
     <string name="edit_refused_unsupported">Aquesta edició no és possible aquí.</string>
     <string name="edit_refused_array">Aquesta cel·la forma part d\'una fórmula matricial i es queda tal com està.</string>
-    <string name="tool_rows_columns">Files i columnes</string>
     <string name="tool_insert_rows_above">Insereix files a sobre</string>
     <string name="tool_insert_rows_below">Insereix files a sota</string>
     <string name="tool_delete_rows">Suprimeix les files</string>
@@ -178,4 +176,23 @@
         <item quantity="many">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot.</item>
         <item quantity="other">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot.</item>
     </plurals>
+    <string name="tool_group_text">Més eines de text</string>
+    <string name="tool_group_table">Taula</string>
+    <string name="tool_group_back">Torna a totes les eines</string>
+    <string name="tool_size_smaller">Text més petit</string>
+    <string name="tool_size_larger">Text més gran</string>
+    <string name="trial_start_title">7 dies de Pro, gratis</string>
+    <string name="trial_start_body">Totes les eines d\'edició i sense anuncis durant 7 dies. Sense pagament ni registre.</string>
+    <string name="trial_start_after">Després, l\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>
+    <string name="trial_privacy">L\'aplicació no us fa cap seguiment. Els vostres documents no surten mai del dispositiu.</string>
+    <string name="trial_got_it">Entesos</string>
+    <string name="trial_row">Prova de Pro</string>
+    <string name="trial_pass_line">Subscriviu-vos ara per conservar Pro després de la prova. El vostre any comença avui.</string>
+    <string name="trial_end_title">La prova de Pro ha acabat</string>
+    <string name="trial_end_body">L\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>
+    <string name="trial_choose_ads">Ajuda\'ns amb anuncis</string>
+    <string name="trial_ads_note">Gratuït. Un bàner petit, mai a pantalla completa. Els anuncis provenen de Google i els seus socis, que potser us demanaran el consentiment a continuació.</string>
+    <string name="trial_end_close">Tanca</string>
+    <string name="trial_ads_thanks">Gràcies! Ara els anuncis donen suport a l\'aplicació.</string>
+    <string name="privacy_options_unavailable">La configuració de privadesa dels anuncis no està disponible ara mateix. Torneu-ho a provar més tard.</string>
 </resources>

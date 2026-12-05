@@ -104,7 +104,6 @@
     <string name="tool_highlight">Označevanje</string>
     <string name="tool_font_size">Velikost besedila</string>
     <string name="tool_fill">Polnilo</string>
-    <string name="tool_align">Poravnava</string>
     <string name="tool_align_left">Poravnaj levo</string>
     <string name="tool_align_center">Na sredino</string>
     <string name="tool_align_right">Poravnaj desno</string>
@@ -164,7 +163,6 @@
     <string name="edit_refused_range">Urejanje ne more segati prek slike ali tabele.</string>
     <string name="edit_refused_unsupported">To urejanje tukaj ni mogoče.</string>
     <string name="edit_refused_array">Ta celica je del matrične formule in ostane nespremenjena.</string>
-    <string name="tool_rows_columns">Vrstice in stolpci</string>
     <string name="tool_insert_rows_above">Vstavi vrstice zgoraj</string>
     <string name="tool_insert_rows_below">Vstavi vrstice spodaj</string>
     <string name="tool_delete_rows">Izbriši vrstice</string>
@@ -179,4 +177,23 @@
         <item quantity="few">%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo.</item>
         <item quantity="other">%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo.</item>
     </plurals>
+    <string name="tool_group_text">Več orodij za besedilo</string>
+    <string name="tool_group_table">Tabela</string>
+    <string name="tool_group_back">Nazaj na vsa orodja</string>
+    <string name="tool_size_smaller">Manjše besedilo</string>
+    <string name="tool_size_larger">Večje besedilo</string>
+    <string name="trial_start_title">7 dni različice Pro brezplačno</string>
+    <string name="trial_start_body">7 dni vsa orodja za urejanje in brez oglasov. Brez plačila, brez registracije.</string>
+    <string name="trial_start_after">Nato aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
+    <string name="trial_privacy">Aplikacija vam ne sledi. Vaši dokumenti nikoli ne zapustijo naprave.</string>
+    <string name="trial_got_it">Razumem</string>
+    <string name="trial_row">Preskus različice Pro</string>
+    <string name="trial_pass_line">Naročite se zdaj, da obdržite Pro po preskusu. Vaše leto se začne danes.</string>
+    <string name="trial_end_title">Vaš preskus različice Pro je končan</string>
+    <string name="trial_end_body">Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
+    <string name="trial_choose_ads">Podprite nas z oglasi</string>
+    <string name="trial_ads_note">Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.</string>
+    <string name="trial_end_close">Zapri</string>
+    <string name="trial_ads_thanks">Hvala! Aplikacijo zdaj podpirajo oglasi.</string>
+    <string name="privacy_options_unavailable">Nastavitve zasebnosti oglasov trenutno niso na voljo. Poskusite znova pozneje.</string>
 </resources>
