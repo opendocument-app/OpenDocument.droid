@@ -11,7 +11,9 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -26,9 +28,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import app.opendocument.core.FileType
+import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CatchAllSetting
 import app.opendocument.droid.background.DocumentLoader
+import app.opendocument.droid.background.DocumentThumbnails
+import app.opendocument.droid.background.NewDocument
 import app.opendocument.droid.background.NightModeSetting
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.PersistedUriPermissions
@@ -49,6 +55,8 @@ import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.widget.DocumentActions
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.chip.Chip
 
 class MainActivity : AppCompatActivity() {
 
@@ -68,13 +76,27 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.findFragmentByTag(LandingFragment.FRAGMENT_TAG)
                 as LandingFragment?
 
+    private val settingsFragment: SettingsFragment?
+        get() =
+            supportFragmentManager.findFragmentByTag(SettingsFragment.FRAGMENT_TAG)
+                as SettingsFragment?
+
     private var fullscreen = false
+
+    /** A new document goes into the edit mode once it is up. */
+    private var editWhenShown = false
 
     // predictive back (default from targetSdk 36) delivers neither KEYCODE_BACK nor
     // onBackPressed(), so back is intercepted through the dispatcher
     private val backCallback =
         object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (settingsFragment != null && documentFragment == null) {
+                    supportFragmentManager.popBackStack()
+
+                    return
+                }
+
                 if (fullscreen) {
                     leaveFullscreen()
 
@@ -253,7 +275,14 @@ class MainActivity : AppCompatActivity() {
 
         // reclaims the grants of documents that dropped off the recent list; hits the
         // filesystem and the permission binder, so off the main thread
-        Thread { PersistedUriPermissions.prune(applicationContext) }.start()
+        Thread {
+            PersistedUriPermissions.prune(applicationContext)
+            DocumentThumbnails.prune(
+                applicationContext,
+                RecentDocumentsUtil.getRecentDocuments(applicationContext).map { it.uri },
+            )
+        }
+            .start()
 
         crashManager.log("onCreate")
 
@@ -436,7 +465,7 @@ class MainActivity : AppCompatActivity() {
         // the landing screen is drawn long before the consent update comes back, and the privacy
         // options row only exists once it has
         adManager.setConsentListener {
-            landingFragment?.refresh()
+            refreshLanding()
 
             // also after the privacy options form, which may have been over a due screen
             showTrialScreenIfDue()
@@ -462,7 +491,7 @@ class MainActivity : AppCompatActivity() {
         // the support row goes once play reports a purchase, and the open document is rendered
         // again with the editing scope the pass brings
         billingManager.setEntitlementListener { unlocked, purchased ->
-            landingFragment?.refresh()
+            refreshLanding()
 
             if (unlocked) {
                 onUnlocked(purchased)
@@ -474,7 +503,7 @@ class MainActivity : AppCompatActivity() {
                 trialDialog?.dismiss()
             }
 
-            landingFragment?.refresh()
+            refreshLanding()
 
             showTrialScreenIfDue()
         }
@@ -525,6 +554,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         documentOpenedExternally = openedExternally
+        // only the document New made goes straight into editing, not one opened while it loads
+        editWhenShown = false
 
         lastSaveUri = null
         lastUri = uri
@@ -815,7 +846,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         billingManager.recheckTrial()
-        landingFragment?.refresh()
+        refreshLanding()
     }
 
     /** Keeps the trial's screens back while [dialog] is up, and checks for them once it closes. */
@@ -923,7 +954,7 @@ class MainActivity : AppCompatActivity() {
                 analyticsManager.report("trial_end_closed")
 
                 billingManager.settleTrial()
-                landingFragment?.refresh()
+                refreshLanding()
             }
         }
 
@@ -944,7 +975,7 @@ class MainActivity : AppCompatActivity() {
                 billingManager.chooseAds()
 
                 dialog.dismiss()
-                landingFragment?.refresh()
+                refreshLanding()
             }
         }
     }
@@ -1129,6 +1160,9 @@ class MainActivity : AppCompatActivity() {
 
         /** Marking up a pdf past the highlighter. */
         PDF(R.string.pro_offer_markup),
+
+        /** A document of one's own from New. */
+        NEW_DOCUMENT(R.string.pro_offer_new_document),
     }
 
     /** What [offerPass] is for a build with nothing to sell. */
@@ -1213,6 +1247,11 @@ class MainActivity : AppCompatActivity() {
     fun onDocumentShown() {
         adManager.onDocumentOpened()
 
+        if (editWhenShown) {
+            editWhenShown = false
+            onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+
         // a launch straight into a document gets the trial's screens once it is up
         showTrialScreenIfDue()
 
@@ -1229,6 +1268,87 @@ class MainActivity : AppCompatActivity() {
         preparedReview = InAppReview.prepare(this, analyticsManager)
     }
 
+    /** What billing or consent decided reaches the rows that show it. */
+    private fun refreshLanding() {
+        landingFragment?.refresh()
+        settingsFragment?.refresh()
+    }
+
+    /** Over the home screen, which keeps its place and its search underneath. */
+    fun showSettings() {
+        if (settingsFragment != null) {
+            return
+        }
+
+        supportFragmentManager
+            .beginTransaction()
+            .add(R.id.landing_container, SettingsFragment(), SettingsFragment.FRAGMENT_TAG)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    /**
+     * The kinds New makes, each in the OpenDocument format or, from its chip, the Office one. Pro's
+     * in the free app: the trial opens it, and after it the purchase sheet does instead.
+     */
+    fun offerNewDocument() {
+        if (!Features.advancedEditing) {
+            offerPass(ProFeature.NEW_DOCUMENT)
+
+            return
+        }
+
+        val sheet = BottomSheetDialog(this)
+        val content = layoutInflater.inflate(R.layout.dialog_new_document, null) as ViewGroup
+
+        for (kind in NewDocument.KINDS) {
+            val row = layoutInflater.inflate(R.layout.item_new_document, content, false)
+            row.findViewById<ImageView>(R.id.new_document_icon).setImageResource(kind.icon)
+            row.findViewById<TextView>(R.id.new_document_label).setText(kind.label)
+            row.setOnClickListener {
+                sheet.dismiss()
+                createDocument(kind.openDocument, kind.label)
+            }
+
+            val office = row.findViewById<Chip>(R.id.new_document_office)
+            office.text = NewDocument.extensionOf(kind.office)
+            office.contentDescription =
+                getString(R.string.new_office_format, getString(kind.label), office.text)
+            office.setOnClickListener {
+                sheet.dismiss()
+                createDocument(kind.office, kind.label)
+            }
+
+            content.addView(row)
+        }
+
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
+    private fun createDocument(type: FileType, @StringRes name: Int) {
+        analyticsManager.report("new_document", "type", Odr.fileTypeToString(type))
+
+        val uri =
+            try {
+                NewDocument.create(this, type, getString(name))
+            } catch (e: Exception) {
+                crashManager.log(e)
+                SnackbarHelper.show(
+                    this,
+                    R.string.new_failed,
+                    null,
+                    isIndefinite = false,
+                    isError = true,
+                )
+
+                return
+            }
+
+        loadUri(uri)
+        editWhenShown = true
+    }
+
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */
     private fun askForReviewIfEarned() {
         if (reviewRequested || trialScreenPending() || !ReviewInvitation.isEarned(this)) {
@@ -1241,6 +1361,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeDocument(keepMessage: Boolean = false) {
         adManager.onDocumentClosed()
+        editWhenShown = false
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving
         if (!keepMessage) {

@@ -21,6 +21,7 @@ object RecentDocumentList {
         val uri: String,
         val lastOpenedAt: Long,
         val fileType: FileType? = null,
+        val favorite: Boolean = false,
     )
 
     /**
@@ -54,12 +55,14 @@ object RecentDocumentList {
         return cap(entries, max)
     }
 
-    /** Keeps the first [max] entries, handing the tail back to be released. */
+    /**
+     * Keeps every favorite, the first entry - the document just opened - even past [max], and the
+     * newest of the rest up to [max] in all. The others are handed back to be released.
+     */
     private fun cap(entries: List<Entry>, max: Int): Update {
-        if (entries.size <= max) {
-            return Update(entries, emptyList())
-        }
+        val kept = entries.filterIndexed { index, entry -> index == 0 || entry.favorite }
+        val dropped = (entries - kept.toSet()).drop(maxOf(max - kept.size, 0)).toSet()
 
-        return Update(entries.subList(0, max).toList(), entries.subList(max, entries.size).toList())
+        return Update(entries.filterNot { it in dropped }, dropped.toList())
     }
 }

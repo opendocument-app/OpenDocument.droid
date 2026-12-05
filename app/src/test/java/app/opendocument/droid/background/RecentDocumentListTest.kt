@@ -78,6 +78,37 @@ class RecentDocumentListTest {
     }
 
     @Test
+    fun aFavoriteIsNeverEvicted() {
+        val current = listOf(entry("b"), entry("a").copy(favorite = true))
+
+        val update = RecentDocumentList.add(current, entry("c"), max = 2)
+
+        assertEquals(listOf("c", "a"), update.entries.map { it.uri })
+        assertEquals(listOf("b"), update.evicted.map { it.uri })
+    }
+
+    @Test
+    fun aListFullOfFavoritesStillTakesTheNewDocument() {
+        val current = listOf(entry("b").copy(favorite = true), entry("a").copy(favorite = true))
+
+        val update = RecentDocumentList.add(current, entry("c"), max = 2)
+
+        assertEquals(listOf("c", "b", "a"), update.entries.map { it.uri })
+        assertTrue(update.evicted.isEmpty())
+    }
+
+    @Test
+    fun reopeningAFavoriteKeepsTheListAtItsLimit() {
+        val current =
+            listOf(entry("c"), entry("b").copy(favorite = true), entry("a").copy(favorite = true))
+
+        val update = RecentDocumentList.add(current, entry("a").copy(favorite = true), max = 2)
+
+        assertEquals(listOf("a", "b"), update.entries.map { it.uri })
+        assertEquals(listOf("c"), update.evicted.map { it.uri })
+    }
+
+    @Test
     fun removeDropsEveryEntryForTheUri() {
         val current = listOf(entry("a"), entry("b"), entry("a"))
 

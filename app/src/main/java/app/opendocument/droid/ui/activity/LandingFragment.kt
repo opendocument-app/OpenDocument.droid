@@ -1,15 +1,19 @@
 package app.opendocument.droid.ui.activity
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
 import app.opendocument.droid.background.RecentDocumentList
@@ -18,13 +22,11 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.LandingAdapter
 import app.opendocument.droid.ui.widget.LandingItem
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 
 /**
- * The screen the app opens on: the documents the user was last working on, and the settings.
- *
- * A fragment rather than more views inside MainActivity, following DocumentFragment - the list
- * state belongs in a ViewModel so it survives the recreation a theme or rotation change causes.
+ * The screen the app opens on: New document and the documents the user was last working on, as a
+ * grid of pictures. The favorites lead; a search filters them all by name.
  */
 class LandingFragment : Fragment(), LandingAdapter.Listener {
 
@@ -33,12 +35,9 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
     private lateinit var viewModel: LandingViewModel
 
     private lateinit var adapter: LandingAdapter
-    private lateinit var list: RecyclerView
-    private lateinit var fab: FloatingActionButton
+    private lateinit var search: EditText
 
-    // the entries behind the rows, kept so a swipe can restore the exact one - the rows themselves
-    // only carry what they need to draw
-    private var lastDocuments: List<RecentDocumentList.Entry> = emptyList()
+    private var lastState: LandingViewModel.State? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -53,18 +52,51 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
         adapter = LandingAdapter(this)
 
-        list = view.findViewById(R.id.landing_list)
-        list.layoutManager = LinearLayoutManager(requireContext())
+        val columns = maxOf(MIN_COLUMNS, resources.configuration.screenWidthDp / COLUMN_DP)
+        val grid = GridLayoutManager(requireContext(), columns)
+        grid.spanSizeLookup =
+            object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int =
+                    if (adapter.isFullWidth(position)) columns else 1
+            }
+
+        val list: RecyclerView = view.findViewById(R.id.landing_list)
+        list.layoutManager = grid
         list.adapter = adapter
 
-        fab = view.findViewById(R.id.landing_open_fab)
+        val fab: ExtendedFloatingActionButton = view.findViewById(R.id.landing_open_fab)
         fab.setOnClickListener {
             mainActivity.analyticsManager.report("fab_open")
 
             mainActivity.findDocument()
         }
+        // shrinks to its icon while the grid scrolls down, so it covers less of it
+        list.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    if (dy > 0) fab.shrink() else if (dy < 0) fab.extend()
+                }
+            }
+        )
 
-        attachSwipeToRemove()
+        view.findViewById<View>(R.id.landing_settings).setOnClickListener {
+            mainActivity.analyticsManager.report("settings_opened")
+
+            mainActivity.showSettings()
+        }
+
+        search = view.findViewById(R.id.landing_search)
+        search.addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+
+                override fun afterTextChanged(s: Editable?) {
+                    lastState?.let { render(it) }
+                }
+            }
+        )
 
         viewModel.state.observe(viewLifecycleOwner) { state -> render(state) }
     }
@@ -93,12 +125,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         }
     }
 
-    /**
-     * Re-renders the rows the screen does not own.
-     *
-     * The consent flow settles seconds after launch and decides whether the privacy options row is
-     * there at all - nothing the ViewModel could see, so the activity says when to look again.
-     */
+    /** Re-renders what the screen does not own: the trial's days, and New's lock. */
     fun refresh() {
         if (!::viewModel.isInitialized) {
             return
@@ -108,32 +135,54 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
     }
 
     private fun render(state: LandingViewModel.State) {
-        lastDocuments = state.documents
+        lastState = state
 
+        search.visibility = if (state.documents.isEmpty()) View.GONE else View.VISIBLE
+
+        val query = search.text.toString().trim()
+        val documents =
+            state.documents
+                .filter { query.isEmpty() || it.filename.contains(query, ignoreCase = true) }
+                .sortedByDescending { it.favorite }
         val items = ArrayList<LandingItem>()
 
-        // the way in, above everything else and there whatever the list holds
-        items.add(LandingItem.Open())
-
-        if (state.documents.isNotEmpty()) {
-            items.add(LandingItem.Header(R.string.landing_section_recent))
-            for (document in state.documents) {
-                items.add(
-                    LandingItem.Document(
-                        document.filename,
-                        Uri.parse(document.uri),
-                        lastOpenedLabel(document.lastOpenedAt),
-                        document.fileType,
-                    )
+        if (query.isEmpty()) {
+            // pro's, as the strip's tools are: marked during the trial, dimmed after it
+            val locked = !Features.advancedEditing
+            items.add(
+                LandingItem.New(
+                    proDot = locked || mainActivity.trialDaysLeft() != null,
+                    locked = locked,
                 )
-            }
+            )
         }
 
-        // lite's pass, or foss's sponsors, where it is seen without unfolding anything. asked here
-        // rather than carried in the state: what billing knows lives on the activity, not in
-        // anything the ViewModel reads, and the activity refreshes this once play has answered
-        // the same row counts the trial's days while it runs
-        if (mainActivity.offersSupport()) {
+        for ((index, document) in documents.withIndex()) {
+            // the rest start on a row of their own, under the favorites
+            if (index > 0 && documents[index - 1].favorite && !document.favorite) {
+                items.add(LandingItem.RowEnd)
+            }
+
+            items.add(
+                LandingItem.Document(
+                    document.filename,
+                    Uri.parse(document.uri),
+                    lastOpenedLabel(document.lastOpenedAt),
+                    document.fileType,
+                    document.favorite,
+                    state.pictures[document.uri],
+                )
+            )
+        }
+
+        when {
+            query.isNotEmpty() && documents.isEmpty() -> items.add(LandingItem.NoMatch)
+            state.documents.isEmpty() -> items.add(LandingItem.Intro)
+        }
+
+        // lite's pass, or foss's sponsors; the same row counts the trial's days while it runs.
+        // asked here rather than carried in the state: what billing knows lives on the activity
+        if (query.isEmpty() && mainActivity.offersSupport()) {
             val trialDays = mainActivity.trialDaysLeft()
             items.add(
                 LandingItem.Action(
@@ -147,140 +196,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             )
         }
 
-        // what the app is for, above the settings and folded away once there are documents to
-        // read instead - by then the user has seen all three lines and wants the list back
-        items.add(
-            LandingItem.Header(
-                R.string.landing_section_intro,
-                LandingItem.SECTION_INTRO,
-                state.introExpanded,
-            )
-        )
-        if (state.introExpanded) {
-            items.add(LandingItem.Intro())
-        }
-
-        // folded to begin with: the switches under here are about how a document is laid out and
-        // how it arrives, both of which are right for most people as they stand
-        items.add(
-            LandingItem.Header(
-                R.string.landing_section_settings,
-                LandingItem.SECTION_SETTINGS,
-                state.settingsExpanded,
-            )
-        )
-        if (state.settingsExpanded) {
-            // first, because it is about every document the app shows - the one below it is about
-            // the few that will not come across at all
-            items.add(
-                LandingItem.Setting(
-                    LandingItem.SETTING_PAGINATION,
-                    R.string.landing_pagination_title,
-                    R.string.landing_pagination_body,
-                    state.paginationEnabled,
-                )
-            )
-
-            items.add(
-                LandingItem.Setting(
-                    LandingItem.SETTING_CATCH_ALL,
-                    R.string.landing_catch_all_title,
-                    R.string.landing_intro_open_all,
-                    state.catchAllEnabled,
-                )
-            )
-
-            // pro's way to give something back, kept out of the way: its users have paid already.
-            // lite and foss have theirs above the folds
-            if (!Features.promotesSupport) {
-                items.add(
-                    LandingItem.Action(
-                        LandingItem.ACTION_SPONSOR,
-                        R.string.landing_sponsor,
-                        R.drawable.ic_favorite,
-                    )
-                )
-            }
-
-            // the way back into the consent form, which the ump sdk requires an app to offer for
-            // as long as it holds a decision that can be withdrawn. asked the same way as the ad
-            // removal, and for the same reason: only the activity has been told
-            if (mainActivity.offersPrivacyOptions()) {
-                items.add(
-                    LandingItem.Action(
-                        LandingItem.ACTION_PRIVACY_OPTIONS,
-                        R.string.menu_privacy_options,
-                        R.drawable.ic_privacy_tip,
-                    )
-                )
-            }
-        }
-
         adapter.submitList(items)
-    }
-
-    /** Allows recent-document rows to be swiped away and restored with undo. */
-    private fun attachSwipeToRemove() {
-        val callback =
-            object :
-                ItemTouchHelper.SimpleCallback(
-                    0,
-                    ItemTouchHelper.START or ItemTouchHelper.END,
-                ) {
-
-                override fun onMove(
-                    recyclerView: RecyclerView,
-                    viewHolder: RecyclerView.ViewHolder,
-                    target: RecyclerView.ViewHolder,
-                ): Boolean = false
-
-                override fun getSwipeDirs(
-                    recyclerView: RecyclerView,
-                    viewHolder: RecyclerView.ViewHolder,
-                ): Int =
-                    if (adapter.isRemovable(viewHolder.bindingAdapterPosition))
-                        super.getSwipeDirs(recyclerView, viewHolder)
-                    else 0
-
-                override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                    val item = adapter.itemAt(viewHolder.bindingAdapterPosition)
-                    if (item is LandingItem.Document) {
-                        removeWithUndo(item)
-                    }
-                }
-            }
-
-        ItemTouchHelper(callback).attachToRecyclerView(list)
-    }
-
-    private fun removeWithUndo(document: LandingItem.Document) {
-        val entry = entryFor(document) ?: return
-
-        // where it sits among the documents, which is what restoring it needs - an adapter
-        // position would count the section header too
-        val index = lastDocuments.indexOfFirst { it.uri == entry.uri }
-
-        mainActivity.analyticsManager.report("recent_removed")
-
-        viewModel.removeRecentDocument(document.uri)
-
-        // the grant it was holding is deliberately not released here: an undo would need it back,
-        // and prune() reclaims it on the next launch anyway, which is the whole point of
-        // reconciling against the stored list rather than bookkeeping every removal
-        SnackbarHelper.show(
-            requireActivity(),
-            R.string.landing_recent_removed,
-            R.string.landing_undo,
-            { viewModel.restoreRecentDocument(entry, index) },
-            isIndefinite = false,
-            isError = false,
-        )
-    }
-
-    private fun entryFor(document: LandingItem.Document): RecentDocumentList.Entry? {
-        val uri = document.uri.toString()
-
-        return lastDocuments.firstOrNull { it.uri == uri }
     }
 
     /** "2 hours ago", or nothing at all for entries written before this was recorded. */
@@ -297,6 +213,12 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             .toString()
     }
 
+    override fun onNewClicked() {
+        mainActivity.analyticsManager.report("landing_new")
+
+        mainActivity.offerNewDocument()
+    }
+
     override fun onDocumentClicked(document: LandingItem.Document) {
         mainActivity.analyticsManager.report(
             AnalyticsConstants.EVENT_SELECT_CONTENT,
@@ -307,25 +229,72 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         mainActivity.loadUri(document.uri)
     }
 
+    /** The menu under the full name: the star, sharing, and taking the tile away. */
+    override fun onDocumentHeld(document: LandingItem.Document, anchor: View) {
+        val menu = PopupMenu(requireContext(), anchor)
+        menu.menu.add(document.filename).isEnabled = false
+        menu.menu.add(
+            0,
+            MENU_FAVORITE,
+            0,
+            if (document.favorite) R.string.landing_unfavorite else R.string.landing_favorite,
+        )
+        menu.menu.add(0, MENU_SHARE, 0, R.string.menu_share)
+        menu.menu.add(0, MENU_REMOVE, 0, R.string.landing_remove)
+        menu.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                MENU_FAVORITE -> {
+                    mainActivity.analyticsManager.report(
+                        if (document.favorite) "recent_unfavorite" else "recent_favorite"
+                    )
+                    viewModel.setFavorite(document.uri, !document.favorite)
+                }
+                MENU_SHARE -> share(document)
+                MENU_REMOVE -> removeWithUndo(document)
+            }
+            true
+        }
+        menu.show()
+    }
+
+    private fun share(document: LandingItem.Document) {
+        mainActivity.analyticsManager.report("recent_shared")
+
+        val intent =
+            Intent(Intent.ACTION_SEND)
+                .setType(requireContext().contentResolver.getType(document.uri) ?: "*/*")
+                .putExtra(Intent.EXTRA_STREAM, document.uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+        startActivity(Intent.createChooser(intent, null))
+    }
+
+    private fun removeWithUndo(document: LandingItem.Document) {
+        val documents = lastState?.documents ?: return
+        val uri = document.uri.toString()
+        val index = documents.indexOfFirst { it.uri == uri }
+        val entry: RecentDocumentList.Entry = documents.getOrNull(index) ?: return
+
+        mainActivity.analyticsManager.report("recent_removed")
+
+        viewModel.removeRecentDocument(document.uri)
+
+        // its grant and its picture are kept for the undo; the next launch prunes both
+        SnackbarHelper.show(
+            requireActivity(),
+            R.string.landing_recent_removed,
+            R.string.landing_undo,
+            { viewModel.restoreRecentDocument(entry, index) },
+            isIndefinite = false,
+            isError = false,
+        )
+    }
+
     override fun onActionClicked(action: Int) {
-        when (action) {
-            LandingItem.ACTION_SUPPORT -> {
-                mainActivity.analyticsManager.report("landing_support")
+        if (action == LandingItem.ACTION_SUPPORT) {
+            mainActivity.analyticsManager.report("landing_support")
 
-                mainActivity.offerSupport()
-            }
-
-            LandingItem.ACTION_SPONSOR -> {
-                mainActivity.analyticsManager.report("settings_sponsor")
-
-                mainActivity.openSponsorPage()
-            }
-
-            LandingItem.ACTION_PRIVACY_OPTIONS -> {
-                mainActivity.analyticsManager.report("settings_privacy_options")
-
-                mainActivity.showPrivacyOptions()
-            }
+            mainActivity.offerSupport()
         }
     }
 
@@ -335,45 +304,18 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         mainActivity.findDocument()
     }
 
-    override fun onSectionToggled(section: Int) {
-        val expanded =
-            when (section) {
-                LandingItem.SECTION_INTRO -> viewModel.toggleIntro()
-                LandingItem.SECTION_SETTINGS -> viewModel.toggleSettings()
-                else -> return
-            }
-
-        mainActivity.analyticsManager.report(
-            if (section == LandingItem.SECTION_INTRO) "intro_section" else "settings_section",
-            AnalyticsConstants.PARAM_CONTENT_TYPE,
-            if (expanded) "unfolded" else "folded",
-        )
-    }
-
-    override fun onSettingChanged(setting: Int, enabled: Boolean) {
-        when (setting) {
-            LandingItem.SETTING_PAGINATION -> {
-                viewModel.setPaginationEnabled(enabled)
-
-                mainActivity.analyticsManager.report(
-                    if (enabled) "pagination_enabled" else "pagination_disabled"
-                )
-            }
-
-            LandingItem.SETTING_CATCH_ALL -> {
-                viewModel.setCatchAllEnabled(enabled)
-
-                mainActivity.analyticsManager.report(
-                    if (enabled) "catch_all_enabled" else "catch_all_disabled"
-                )
-            }
-        }
-    }
-
     private val mainActivity: MainActivity
         get() = requireActivity() as MainActivity
 
     companion object {
         const val FRAGMENT_TAG: String = "landing_fragment"
+
+        /** A phone's columns, and how wide a column gets before a wider screen adds one. */
+        private const val MIN_COLUMNS = 3
+        private const val COLUMN_DP = 120
+
+        private const val MENU_FAVORITE = 1
+        private const val MENU_SHARE = 2
+        private const val MENU_REMOVE = 3
     }
 }

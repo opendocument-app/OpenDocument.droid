@@ -25,7 +25,7 @@ formats belong in OpenDocument.core; documents stay on the device.
 `DocumentRequest` describes the open request; `IdentifiedFile` describes the cached
 copy; `LoadedDocument` adds rendered parts and core capabilities.
 
-`LandingFragment` shows recents and settings. `DocumentFragment` displays documents
+`LandingFragment` shows recents; its gear opens `SettingsFragment`. `DocumentFragment` displays documents
 in `PageView`, with `DocumentActions` above the page. Document actions belong there;
 app settings and consent belong on the landing screen. "Support the app" is on both.
 

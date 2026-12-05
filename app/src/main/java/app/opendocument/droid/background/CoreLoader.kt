@@ -58,6 +58,10 @@ class CoreLoader(private val context: Context) {
     var hasText: Boolean = false
         private set
 
+    /** The picture the document [host] last opened carries, unless it was locked. */
+    var thumbnail: ByteArray? = null
+        private set
+
     /**
      * Whether the core reads what [host] last opened as a document rather than only showing it -
      * true of csv and markdown as well as the document formats, false of an image or an archive.
@@ -138,6 +142,7 @@ class CoreLoader(private val context: Context) {
         fileType = file.fileType()
         lastDocumentType = Odr.documentTypeByFileType(fileType) ?: DocumentType.UNKNOWN
         hasText = file.capabilities().translateText
+        thumbnail = if (password == null) thumbnailOf(file) else null
 
         // one decode for every question
         val paged = lastDocumentType in PAGED_DOCUMENT_TYPES
@@ -335,6 +340,17 @@ class CoreLoader(private val context: Context) {
         return if (document.documentType() == DocumentType.SPREADSHEET) EditingKind.SHEET
         else EditingKind.DOCUMENT
     }
+
+    private fun thumbnailOf(file: DecodedFile): ByteArray? =
+        try {
+            if (file.isDocumentFile)
+                file.asDocumentFile().use { it.thumbnail()?.use { t -> t.read() } }
+            else null
+        } catch (e: Exception) {
+            // a picture is only a nicety; the document opens without one
+            Log.w(TAG, "no thumbnail", e)
+            null
+        }
 
     /** The document [file] holds: a document file's, or the one sheet of a csv. */
     private fun documentOf(file: DecodedFile): Document? =

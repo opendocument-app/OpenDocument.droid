@@ -8,8 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import app.opendocument.core.Odr
-import app.opendocument.droid.background.CatchAllSetting
-import app.opendocument.droid.background.PaginationSetting
+import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.background.PersistedUriPermissions
 import app.opendocument.droid.background.RecentDocumentList
 import app.opendocument.droid.background.RecentDocumentsUtil
@@ -22,31 +21,15 @@ import java.util.concurrent.Executors
  */
 class LandingViewModel(application: Application) : AndroidViewModel(application) {
 
-    class State(
-        val documents: List<RecentDocumentList.Entry>,
-        val paginationEnabled: Boolean,
-        val catchAllEnabled: Boolean,
-        val introExpanded: Boolean,
-        val settingsExpanded: Boolean,
-    )
+    /** The recent documents, newest first, and the path of each one's picture by uri. */
+    class State(val documents: List<RecentDocumentList.Entry>, val pictures: Map<String, String>)
 
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
 
     private val mutableState = MutableLiveData<State>()
     val state: LiveData<State> = mutableState
 
-    /**
-     * Session-only intro expansion override. Null follows list emptiness; crossing between empty
-     * and nonempty resets it.
-     */
-    @Volatile private var introExpanded: Boolean? = null
-
-    @Volatile private var settingsExpanded = false
-
-    /** What the list held last time, to notice it becoming empty or stopping being empty. */
-    @Volatile private var listWasEmpty: Boolean? = null
-
-    /** Publishes what is on disk. What the screen's own doing - an edit - needs. */
+    /** Publishes what is on disk. What the screen's own doing - a star - needs. */
     fun refresh() {
         publish(dropUnreachable = false)
     }
@@ -70,10 +53,8 @@ class LandingViewModel(application: Application) : AndroidViewModel(application)
         // Icon classification uses core's metadata. Load JNI on this worker, before publishing
         // entries whose icons will be bound on the UI thread.
         if (stored.isNotEmpty()) Odr.identify()
-        val pagination = PaginationSetting.isEnabled(context)
-        val catchAll = CatchAllSetting.isEnabled(context)
 
-        mutableState.postValue(stateOf(stored, pagination, catchAll))
+        mutableState.postValue(stateOf(context, stored))
 
         if (!dropUnreachable) {
             return
@@ -89,75 +70,31 @@ class LandingViewModel(application: Application) : AndroidViewModel(application)
         }
         PersistedUriPermissions.prune(context)
 
-        mutableState.postValue(stateOf(alive, pagination, catchAll))
+        mutableState.postValue(stateOf(context, alive))
     }
 
-    private fun stateOf(
-        documents: List<RecentDocumentList.Entry>,
-        paginationEnabled: Boolean,
-        catchAllEnabled: Boolean,
-    ): State {
-        val isEmpty = documents.isEmpty()
-
-        rememberEmptiness(isEmpty)
-
-        return State(
-            documents,
-            paginationEnabled,
-            catchAllEnabled,
-            introExpanded = introExpanded ?: isEmpty,
-            settingsExpanded = settingsExpanded,
-        )
-    }
-
-    /** Resets the intro override when the recent list changes between empty and nonempty. */
-    private fun rememberEmptiness(isEmpty: Boolean) {
-        if (listWasEmpty == isEmpty) {
-            return
+    private fun stateOf(context: Context, documents: List<RecentDocumentList.Entry>): State {
+        val pictures = HashMap<String, String>()
+        for (entry in documents) {
+            // the time it was taken tells a new picture from the one the screen holds
+            DocumentThumbnails.fileFor(context, Uri.parse(entry.uri))?.let {
+                pictures[entry.uri] = it.path + "?" + it.lastModified()
+            }
         }
 
-        listWasEmpty = isEmpty
-        introExpanded = null
+        return State(documents, pictures)
     }
 
-    /** @return whether the section is unfolded afterwards. */
-    fun toggleIntro(): Boolean {
-        val expanded = !(state.value?.introExpanded ?: true)
-        introExpanded = expanded
+    fun setFavorite(uri: Uri, favorite: Boolean) {
+        executor.execute {
+            RecentDocumentsUtil.setFavorite(getApplication(), uri, favorite)
 
-        refresh()
-
-        return expanded
-    }
-
-    /** @return whether the section is unfolded afterwards. */
-    fun toggleSettings(): Boolean {
-        settingsExpanded = !settingsExpanded
-
-        refresh()
-
-        return settingsExpanded
+            publishSync(dropUnreachable = false)
+        }
     }
 
     /**
-     * A document already on the screen keeps the layout it was translated with - this reaches the
-     * next one that is opened. The switch is only on the landing screen, which is only reached by
-     * closing whatever was open, so there is nothing on screen to re-lay out.
-     */
-    fun setPaginationEnabled(enabled: Boolean) {
-        PaginationSetting.setEnabled(getApplication(), enabled)
-
-        refresh()
-    }
-
-    fun setCatchAllEnabled(enabled: Boolean) {
-        CatchAllSetting.setEnabled(getApplication(), enabled)
-
-        refresh()
-    }
-
-    /**
-     * Puts a swiped away document back where it was.
+     * Puts a removed document back where it was.
      *
      * The grant it needs is still held: [prune] only runs after a removal that the user has had the
      * chance to undo, so nothing has been handed back yet.

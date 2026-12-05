@@ -68,13 +68,11 @@
     <string name="action_tts_previous">Previous</string>
     <string name="action_edit_save">Save</string>
     <string name="action_contact">Contact</string>
-    <string name="landing_intro_open_all">This is on by default, so that apps like \"Samsung My Files\" can open documents here. Turn it off and this app offers to open only the document types that it supports.</string>
-    <string name="landing_intro_view">OpenDocument Reader allows you to view documents that are stored in OpenDocument format (.odt, .ods, .odp and .odg) wherever you are.</string>
-    <string name="landing_intro_search">With OpenDocument Reader you can read and search through your documents in a breeze.</string>
-    <string name="landing_intro_edit">Found one last typo left to fix ahead of your big presentation? It now supports modifications too!</string>
-    <string name="landing_section_recent">Recent</string>
+    <string name="landing_intro_open_all">Lets other apps, such as Samsung My Files, open documents here.</string>
+    <string name="landing_intro_view">Open text documents, spreadsheets, presentations and PDFs. OpenDocument and Office formats.</string>
+    <string name="landing_intro_search">Search a document and read it on any screen.</string>
+    <string name="landing_intro_edit">Fix a typo, highlight a line, and save.</string>
     <string name="landing_section_intro">What you can do</string>
-    <string name="landing_section_settings">Settings</string>
     <string name="landing_pagination_title">Show page borders</string>
     <string name="landing_pagination_body">Keep the side margins of a printed page instead of filling the screen.</string>
     <string name="landing_catch_all_title">Offer to open any file</string>
@@ -82,6 +80,31 @@
     <string name="landing_recent_removed">Removed from recent</string>
     <string name="landing_undo">Undo</string>
     <string name="landing_open_file">Open a file</string>
+    <!-- the home screen: the first tile, the search over the documents' names, and the menu a
+         long press on a document opens -->
+    <string name="landing_new_document">New document</string>
+    <string name="landing_search">Search</string>
+    <string name="landing_no_match">No document with this name here.</string>
+    <string name="landing_favorite">Add to favorites</string>
+    <string name="landing_unfavorite">Remove from favorites</string>
+    <!-- read out after a favorite's name -->
+    <string name="landing_favorite_state">Favorite</string>
+    <string name="landing_remove">Remove from list</string>
+    <!-- what New makes; the Office format is a small chip at the end of each row -->
+    <string name="new_text_document">Text document</string>
+    <string name="new_spreadsheet">Spreadsheet</string>
+    <string name="new_presentation">Presentation</string>
+    <!-- read out for the chip: "Text document, DOCX" -->
+    <string name="new_office_format">%1$s, %2$s</string>
+    <string name="new_failed">The document could not be made.</string>
+    <!-- the settings screen behind the home screen's gear, and its groups -->
+    <string name="landing_section_settings">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_documents">Documents</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_about">About</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_version">Version %s</string>
     <!-- under the Open button. ☰ is the menu button at the top left of Android's file picker -->
     <string name="landing_open_hint">Can\'t find your file? Tap ☰ in the picker, or open it from your file manager.</string>
     <string name="document_actions_more">More actions</string>
@@ -176,6 +199,7 @@
     <string name="pro_offer_title">Pro feature</string>
     <string name="pro_offer_formatting">Bold, italic, colors, text size, and new or joined paragraphs are Pro features. The highlighter is free.</string>
     <string name="pro_offer_sheet">Bold, italic, colors, text size, alignment, formulas, and inserting or deleting rows and columns are Pro features. The fill is free.</string>
+    <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
     <string name="pro_offer_markup">Underline, strikethrough and drawing on a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>
     <!-- the free app's purchase sheet, from the gate above or from "Support the app". The
