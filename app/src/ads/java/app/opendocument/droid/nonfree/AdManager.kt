@@ -115,6 +115,11 @@ class AdManager {
     /** Whether the consent form may still open at this launch, which nothing else opens over. */
     var isConsentPending = false
         private set
+
+    /** Whether the consent form was put in front of the user at this launch. */
+    var askedThisLaunch = false
+        private set
+
     private var onPurchaseRequested: (() -> Unit)? = null
 
     /**
@@ -295,6 +300,13 @@ class AdManager {
                 }
 
                 if (gatherConsent) {
+                    if (
+                        consentInformation.consentStatus ==
+                            ConsentInformation.ConsentStatus.REQUIRED
+                    ) {
+                        askedThisLaunch = true
+                    }
+
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
                         loadAndShowError ->
                         if (isActivityGone()) {
