@@ -659,7 +659,7 @@ class MainActivityTests {
         // a phone opens the table's tools from their button; a wide screen shows them already
         onView(withContentDescription(R.string.tool_group_table))
             .withFailureHandler { _, _ -> }
-            .perform(click())
+            .perform(scrollTo(), click())
         onView(withContentDescription(R.string.tool_insert_rows_above)).perform(scrollTo(), click())
 
         if (!Features.advancedEditing) {
@@ -1281,7 +1281,6 @@ class MainActivityTests {
         return false
     }
 
-    /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     /** A long press, which is where a colour tool keeps its palette. */
     private fun openPalette(): ViewAction =
         object : ViewAction {
@@ -1295,6 +1294,7 @@ class MainActivityTests {
             }
         }
 
+    /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =
         waitFor(EDIT_MODE_TIMEOUT_MS) {
             // the activity is looked up first: resumedMainActivity syncs with the main thread
