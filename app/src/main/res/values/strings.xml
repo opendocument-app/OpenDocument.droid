@@ -108,6 +108,12 @@
     <string name="action_annotate_banner">Select text, then a tool, to mark it</string>
     <string name="action_undo">Undo</string>
     <string name="action_redo">Redo</string>
+    <!-- the button Aa, which swaps the strip for strikethrough, text size and alignment -->
+    <string name="tool_group_text">More text tools</string>
+    <!-- the spreadsheet's button that swaps the strip for the row and column edits -->
+    <string name="tool_group_table">Table</string>
+    <!-- the button that swaps a group of tools back for the strip -->
+    <string name="tool_group_back">Back to all tools</string>
     <string name="tool_bold">Bold</string>
     <string name="tool_italic">Italic</string>
     <string name="tool_underline">Underline</string>
@@ -115,17 +121,16 @@
     <string name="tool_text_color">Text color</string>
     <string name="tool_highlight">Highlight</string>
     <string name="tool_font_size">Text size</string>
+    <!-- the minus and plus either side of the text size, on a wide screen -->
+    <string name="tool_size_smaller">Smaller text</string>
+    <string name="tool_size_larger">Larger text</string>
     <!-- the color behind a cell of a spreadsheet -->
     <string name="tool_fill">Fill</string>
-    <!-- the tool that opens the four alignments; each name below is one of them -->
-    <string name="tool_align">Alignment</string>
     <string name="tool_align_left">Align left</string>
     <string name="tool_align_center">Center</string>
     <string name="tool_align_right">Align right</string>
     <string name="tool_align_justify">Justify</string>
-    <!-- the spreadsheet tool that opens the six edits below; each acts on the rows or the
-         columns that the selection spans -->
-    <string name="tool_rows_columns">Rows and columns</string>
+    <!-- each of the six edits below acts on the rows or the columns that the selection spans -->
     <string name="tool_insert_rows_above">Insert rows above</string>
     <string name="tool_insert_rows_below">Insert rows below</string>
     <string name="tool_delete_rows">Delete rows</string>

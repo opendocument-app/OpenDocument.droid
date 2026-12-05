@@ -104,7 +104,6 @@
     <string name="tool_highlight">Hervorheben</string>
     <string name="tool_font_size">Textgröße</string>
     <string name="tool_fill">Füllfarbe</string>
-    <string name="tool_align">Ausrichtung</string>
     <string name="tool_align_left">Linksbündig</string>
     <string name="tool_align_center">Zentriert</string>
     <string name="tool_align_right">Rechtsbündig</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.</string>
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>
     <string name="edit_refused_array">Diese Zelle ist Teil einer Matrixformel und bleibt, wie sie ist.</string>
-    <string name="tool_rows_columns">Zeilen und Spalten</string>
     <string name="tool_insert_rows_above">Zeilen oberhalb einfügen</string>
     <string name="tool_insert_rows_below">Zeilen unterhalb einfügen</string>
     <string name="tool_delete_rows">Zeilen löschen</string>
@@ -166,4 +164,23 @@
         <item quantity="one">%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird es, wo möglich, neu berechnet.</item>
         <item quantity="other">%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie, wo möglich, neu berechnet.</item>
     </plurals>
+    <string name="tool_group_text">Weitere Textwerkzeuge</string>
+    <string name="tool_group_table">Tabelle</string>
+    <string name="tool_group_back">Zurück zu allen Werkzeugen</string>
+    <string name="tool_size_smaller">Text verkleinern</string>
+    <string name="tool_size_larger">Text vergrößern</string>
+    <string name="trial_start_title">7 Tage Pro, kostenlos</string>
+    <string name="trial_start_body">Alle Bearbeitungswerkzeuge und keine Werbung für 7 Tage. Keine Zahlung, keine Anmeldung.</string>
+    <string name="trial_start_after">Danach bleibt die App kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
+    <string name="trial_privacy">Die App verfolgt Sie nicht. Ihre Dokumente verlassen nie Ihr Gerät.</string>
+    <string name="trial_got_it">OK</string>
+    <string name="trial_row">Pro-Testphase</string>
+    <string name="trial_pass_line">Abonnieren Sie jetzt, um Pro nach der Testphase zu behalten. Ihr Jahr beginnt heute.</string>
+    <string name="trial_end_title">Ihre Pro-Testphase ist abgelaufen</string>
+    <string name="trial_end_body">Die App bleibt kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
+    <string name="trial_choose_ads">Mit Werbung unterstützen</string>
+    <string name="trial_ads_note">Kostenlos. Ein kleines Banner, nie im Vollbild. Die Werbung stammt von Google und seinen Partnern, die Sie als Nächstes möglicherweise um Ihre Einwilligung bitten.</string>
+    <string name="trial_end_close">Schließen</string>
+    <string name="trial_ads_thanks">Vielen Dank! Die App wird jetzt durch Werbung unterstützt.</string>
+    <string name="privacy_options_unavailable">Die Datenschutzeinstellungen für Werbung sind gerade nicht verfügbar. Versuchen Sie es später erneut.</string>
 </resources>

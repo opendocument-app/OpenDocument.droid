@@ -104,7 +104,6 @@
     <string name="tool_highlight">Evidenzia</string>
     <string name="tool_font_size">Dimensione del testo</string>
     <string name="tool_fill">Riempimento</string>
-    <string name="tool_align">Allineamento</string>
     <string name="tool_align_left">Allinea a sinistra</string>
     <string name="tool_align_center">Centra</string>
     <string name="tool_align_right">Allinea a destra</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">Una modifica non può estendersi su un\'immagine o una tabella.</string>
     <string name="edit_refused_unsupported">Questa modifica non è possibile qui.</string>
     <string name="edit_refused_array">Questa cella fa parte di una formula di matrice e resta così com\'è.</string>
-    <string name="tool_rows_columns">Righe e colonne</string>
     <string name="tool_insert_rows_above">Inserisci righe sopra</string>
     <string name="tool_insert_rows_below">Inserisci righe sotto</string>
     <string name="tool_delete_rows">Elimina righe</string>
@@ -167,4 +165,23 @@
         <item quantity="many">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile.</item>
         <item quantity="other">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile.</item>
     </plurals>
+    <string name="tool_group_text">Altri strumenti di testo</string>
+    <string name="tool_group_table">Tabella</string>
+    <string name="tool_group_back">Torna a tutti gli strumenti</string>
+    <string name="tool_size_smaller">Testo più piccolo</string>
+    <string name="tool_size_larger">Testo più grande</string>
+    <string name="trial_start_title">7 giorni di Pro, gratis</string>
+    <string name="trial_start_body">Tutti gli strumenti di modifica e niente pubblicità per 7 giorni. Nessun pagamento, nessuna registrazione.</string>
+    <string name="trial_start_after">Dopo, l\'app resta gratuita. La pubblicità o un acquisto ne finanziano lo sviluppo.</string>
+    <string name="trial_privacy">L\'app non ti traccia. I tuoi documenti non lasciano mai il tuo dispositivo.</string>
+    <string name="trial_got_it">Ho capito</string>
+    <string name="trial_row">Prova di Pro</string>
+    <string name="trial_pass_line">Abbonati ora per mantenere Pro dopo la prova. Il tuo anno inizia oggi.</string>
+    <string name="trial_end_title">La tua prova di Pro è terminata</string>
+    <string name="trial_end_body">L\'app resta gratuita. La pubblicità o un acquisto ne finanziano lo sviluppo.</string>
+    <string name="trial_choose_ads">Sostienici con la pubblicità</string>
+    <string name="trial_ads_note">Gratis. Un piccolo banner, mai a schermo intero. Gli annunci provengono da Google e dai suoi partner, che potrebbero chiederti il consenso subito dopo.</string>
+    <string name="trial_end_close">Chiudi</string>
+    <string name="trial_ads_thanks">Grazie! Ora la pubblicità sostiene l\'app.</string>
+    <string name="privacy_options_unavailable">Le impostazioni privacy per la pubblicità non sono disponibili al momento. Riprova più tardi.</string>
 </resources>

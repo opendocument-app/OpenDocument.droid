@@ -8,8 +8,7 @@
 
         NoActionBar, and no screen puts anything in a bar: find, tts and edit raise their own
         through startSupportActionMode, which appcompat inflates into the decor's
-        action_mode_bar_stub. That stub is what the ad banner has to sit above, and it can
-        only be reached in a decor that stacks its children - see MainActivity.liftBanner.
+        action_mode_bar_stub, above the content: bar, edit tools, ad banner, document.
     -->
     <style name="Base.MainTheme" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_primary</item>

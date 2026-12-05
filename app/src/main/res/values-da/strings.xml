@@ -104,7 +104,6 @@
     <string name="tool_highlight">Fremhæv</string>
     <string name="tool_font_size">Tekststørrelse</string>
     <string name="tool_fill">Fyld</string>
-    <string name="tool_align">Justering</string>
     <string name="tool_align_left">Venstrejuster</string>
     <string name="tool_align_center">Centrer</string>
     <string name="tool_align_right">Højrejuster</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">En redigering kan ikke strække sig over et billede eller en tabel.</string>
     <string name="edit_refused_unsupported">Den redigering er ikke mulig her.</string>
     <string name="edit_refused_array">Cellen er en del af en matrixformel og forbliver, som den er.</string>
-    <string name="tool_rows_columns">Rækker og kolonner</string>
     <string name="tool_insert_rows_above">Indsæt rækker over</string>
     <string name="tool_insert_rows_below">Indsæt rækker under</string>
     <string name="tool_delete_rows">Slet rækker</string>
@@ -166,4 +164,23 @@
         <item quantity="one">%d formelcelle viser et resultat, som din ændring har gjort forældet. Når du gemmer, beregnes det igen, hvor det er muligt.</item>
         <item quantity="other">%d formelceller viser resultater, som din ændring har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt.</item>
     </plurals>
+    <string name="tool_group_text">Flere tekstværktøjer</string>
+    <string name="tool_group_table">Tabel</string>
+    <string name="tool_group_back">Tilbage til alle værktøjer</string>
+    <string name="tool_size_smaller">Mindre tekst</string>
+    <string name="tool_size_larger">Større tekst</string>
+    <string name="trial_start_title">7 dages Pro, gratis</string>
+    <string name="trial_start_body">Alle redigeringsværktøjer og ingen reklamer i 7 dage. Ingen betaling, ingen tilmelding.</string>
+    <string name="trial_start_after">Derefter forbliver appen gratis. Reklamer eller et køb betaler for udviklingen.</string>
+    <string name="trial_privacy">Appen sporer dig ikke. Dine dokumenter forlader aldrig din enhed.</string>
+    <string name="trial_got_it">Forstået</string>
+    <string name="trial_row">Pro-prøveperiode</string>
+    <string name="trial_pass_line">Abonner nu for at beholde Pro efter prøveperioden. Dit år starter i dag.</string>
+    <string name="trial_end_title">Din Pro-prøveperiode er slut</string>
+    <string name="trial_end_body">Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.</string>
+    <string name="trial_choose_ads">Støt os med reklamer</string>
+    <string name="trial_ads_note">Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.</string>
+    <string name="trial_end_close">Luk</string>
+    <string name="trial_ads_thanks">Tak! Reklamer støtter nu appen.</string>
+    <string name="privacy_options_unavailable">Privatlivsindstillinger for reklamer er ikke tilgængelige lige nu. Prøv igen senere.</string>
 </resources>
