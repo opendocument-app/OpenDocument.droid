@@ -104,7 +104,6 @@
     <string name="tool_highlight">हाइलाइट</string>
     <string name="tool_font_size">टेक्स्ट का आकार</string>
     <string name="tool_fill">रंग भरें</string>
-    <string name="tool_align">अलाइनमेंट</string>
     <string name="tool_align_left">बाईं ओर करें</string>
     <string name="tool_align_center">बीच में करें</string>
     <string name="tool_align_right">दाईं ओर करें</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">कोई संपादन किसी चित्र या तालिका के पार नहीं जा सकता।</string>
     <string name="edit_refused_unsupported">यह संपादन यहाँ संभव नहीं है।</string>
     <string name="edit_refused_array">यह सेल एक ऐरे सूत्र का हिस्सा है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
-    <string name="tool_rows_columns">पंक्तियाँ और कॉलम</string>
     <string name="tool_insert_rows_above">ऊपर पंक्तियाँ डालें</string>
     <string name="tool_insert_rows_below">नीचे पंक्तियाँ डालें</string>
     <string name="tool_delete_rows">पंक्तियाँ हटाएँ</string>
@@ -166,4 +164,23 @@
         <item quantity="one">%d फ़ॉर्मूला सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है।</item>
         <item quantity="other">%d फ़ॉर्मूला सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है।</item>
     </plurals>
+    <string name="tool_group_text">और टेक्स्ट टूल</string>
+    <string name="tool_group_table">तालिका</string>
+    <string name="tool_group_back">सभी टूल पर वापस जाएँ</string>
+    <string name="tool_size_smaller">छोटा टेक्स्ट</string>
+    <string name="tool_size_larger">बड़ा टेक्स्ट</string>
+    <string name="trial_start_title">7 दिन Pro, मुफ़्त</string>
+    <string name="trial_start_body">7 दिनों तक संपादन के सभी टूल और कोई विज्ञापन नहीं। न कोई भुगतान, न साइन-अप।</string>
+    <string name="trial_start_after">उसके बाद भी ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
+    <string name="trial_privacy">यह ऐप आपको ट्रैक नहीं करता। आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
+    <string name="trial_got_it">समझ गए</string>
+    <string name="trial_row">Pro ट्रायल</string>
+    <string name="trial_pass_line">ट्रायल के बाद भी Pro रखने के लिए अभी सदस्यता लें। आपका साल आज से शुरू होता है।</string>
+    <string name="trial_end_title">आपका Pro ट्रायल खत्म हो गया है</string>
+    <string name="trial_end_body">ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
+    <string name="trial_choose_ads">विज्ञापनों से हमारा समर्थन करें</string>
+    <string name="trial_ads_note">मुफ़्त। बस एक छोटा बैनर, कभी फ़ुल स्क्रीन नहीं। विज्ञापन Google और उसके पार्टनर दिखाते हैं, जो इसके बाद आपसे सहमति माँग सकते हैं।</string>
+    <string name="trial_end_close">बंद करें</string>
+    <string name="trial_ads_thanks">धन्यवाद! अब विज्ञापनों से ऐप को मदद मिलती है।</string>
+    <string name="privacy_options_unavailable">विज्ञापन गोपनीयता सेटिंग अभी उपलब्ध नहीं है। बाद में फिर से कोशिश करें।</string>
 </resources>

@@ -104,7 +104,6 @@
     <string name="tool_highlight">Vurgula</string>
     <string name="tool_font_size">Metin boyutu</string>
     <string name="tool_fill">Dolgu</string>
-    <string name="tool_align">Hizalama</string>
     <string name="tool_align_left">Sola hizala</string>
     <string name="tool_align_center">Ortala</string>
     <string name="tool_align_right">Sağa hizala</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">Bir düzenleme bir resmin veya tablonun üzerinden geçemez.</string>
     <string name="edit_refused_unsupported">Bu düzenleme burada mümkün değil.</string>
     <string name="edit_refused_array">Bu hücre bir dizi formülünün parçası olduğu için değiştirilmez.</string>
-    <string name="tool_rows_columns">Satırlar ve sütunlar</string>
     <string name="tool_insert_rows_above">Üste satır ekle</string>
     <string name="tool_insert_rows_below">Alta satır ekle</string>
     <string name="tool_delete_rows">Satırları sil</string>
@@ -166,4 +164,23 @@
         <item quantity="one">%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetme, mümkün olan yerlerde onu yeniden hesaplar.</item>
         <item quantity="other">%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetme, mümkün olan yerlerde bunları yeniden hesaplar.</item>
     </plurals>
+    <string name="tool_group_text">Diğer metin araçları</string>
+    <string name="tool_group_table">Tablo</string>
+    <string name="tool_group_back">Tüm araçlara dön</string>
+    <string name="tool_size_smaller">Metni küçült</string>
+    <string name="tool_size_larger">Metni büyüt</string>
+    <string name="trial_start_title">7 gün ücretsiz Pro</string>
+    <string name="trial_start_body">7 gün boyunca tüm düzenleme araçları ve reklamsız kullanım. Ödeme yok, kayıt yok.</string>
+    <string name="trial_start_after">Bundan sonra uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
+    <string name="trial_privacy">Uygulama sizi takip etmez. Belgeleriniz cihazınızdan asla çıkmaz.</string>
+    <string name="trial_got_it">Anladım</string>
+    <string name="trial_row">Pro denemesi</string>
+    <string name="trial_pass_line">Deneme süresinden sonra da Pro\'yu kullanmak için şimdi abone olun. Yılınız bugün başlar.</string>
+    <string name="trial_end_title">Pro deneme süreniz sona erdi</string>
+    <string name="trial_end_body">Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
+    <string name="trial_choose_ads">Reklamlarla destek olun</string>
+    <string name="trial_ads_note">Ücretsiz. Yalnızca küçük bir reklam şeridi, asla tam ekran değil. Reklamlar Google\'dan ve iş ortaklarından gelir; bunlar sonraki adımda izninizi isteyebilir.</string>
+    <string name="trial_end_close">Kapat</string>
+    <string name="trial_ads_thanks">Teşekkürler! Uygulama artık reklamlarla destekleniyor.</string>
+    <string name="privacy_options_unavailable">Reklam gizlilik ayarları şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
 </resources>

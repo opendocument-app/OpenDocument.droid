@@ -104,7 +104,6 @@
     <string name="tool_highlight">Surligner</string>
     <string name="tool_font_size">Taille du texte</string>
     <string name="tool_fill">Remplissage</string>
-    <string name="tool_align">Alignement</string>
     <string name="tool_align_left">Aligner à gauche</string>
     <string name="tool_align_center">Centrer</string>
     <string name="tool_align_right">Aligner à droite</string>
@@ -153,7 +152,6 @@
     <string name="edit_refused_range">Une modification ne peut pas s\'étendre sur une image ou un tableau.</string>
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
     <string name="edit_refused_array">Cette cellule fait partie d\'une formule matricielle et reste telle quelle.</string>
-    <string name="tool_rows_columns">Lignes et colonnes</string>
     <string name="tool_insert_rows_above">Insérer des lignes au-dessus</string>
     <string name="tool_insert_rows_below">Insérer des lignes en dessous</string>
     <string name="tool_delete_rows">Supprimer les lignes</string>
@@ -167,4 +165,23 @@
         <item quantity="many">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible.</item>
         <item quantity="other">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible.</item>
     </plurals>
+    <string name="tool_group_text">Plus d\'outils de texte</string>
+    <string name="tool_group_table">Tableau</string>
+    <string name="tool_group_back">Retour à tous les outils</string>
+    <string name="tool_size_smaller">Texte plus petit</string>
+    <string name="tool_size_larger">Texte plus grand</string>
+    <string name="trial_start_title">7 jours de Pro offerts</string>
+    <string name="trial_start_body">Tous les outils de modification et aucune publicité pendant 7 jours. Sans paiement, sans inscription.</string>
+    <string name="trial_start_after">Ensuite, l\'application reste gratuite. La publicité ou un achat financent son développement.</string>
+    <string name="trial_privacy">L\'application ne vous piste pas. Vos documents ne quittent jamais votre appareil.</string>
+    <string name="trial_got_it">J\'ai compris</string>
+    <string name="trial_row">Essai Pro</string>
+    <string name="trial_pass_line">Abonnez-vous maintenant pour garder Pro après l\'essai. Votre année commence aujourd\'hui.</string>
+    <string name="trial_end_title">Votre essai Pro est terminé</string>
+    <string name="trial_end_body">L\'application reste gratuite. La publicité ou un achat financent son développement.</string>
+    <string name="trial_choose_ads">Nous soutenir avec la publicité</string>
+    <string name="trial_ads_note">Gratuit. Une petite bannière, jamais en plein écran. Les publicités proviennent de Google et de ses partenaires, qui peuvent ensuite vous demander votre consentement.</string>
+    <string name="trial_end_close">Fermer</string>
+    <string name="trial_ads_thanks">Merci ! La publicité soutient désormais l\'application.</string>
+    <string name="privacy_options_unavailable">Les paramètres de confidentialité des publicités ne sont pas disponibles pour le moment. Réessayez plus tard.</string>
 </resources>
