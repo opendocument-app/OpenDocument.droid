@@ -23,7 +23,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
@@ -90,14 +89,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** How many formula cells the page last said were out of date - see `onCellsStale`. */
     private var staleCells = 0
-
-    /** Folding the actions back up is what back does first, while they are unfolded. */
-    private val actionsBackCallback =
-        object : OnBackPressedCallback(false) {
-            override fun handleOnBackPressed() {
-                actions.collapse()
-            }
-        }
 
     /** A loader callback that arrived while the activity was stopped, replayed by [onStart]. */
     private var replayOnStart: (() -> Unit)? = null
@@ -244,15 +235,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         actions.listener = DocumentActions.Listener { action ->
             mainActivity.onDocumentAction(action)
         }
-        actions.expandedListener = { expanded -> actionsBackCallback.isEnabled = expanded }
 
         // the activity's, so it sits above the banner - see main.xml
         editingTools = mainActivity.findViewById(R.id.editing_tools)
         editingTools.listener = editingToolsListener
-
-        // on viewLifecycleOwner, so it stacks above the activity's own callback - the dispatcher
-        // runs the most recently added enabled callback first
-        mainActivity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, actionsBackCallback)
 
         documentLoader = mainActivity.documentLoader
         documentLoader.listener = this
@@ -775,7 +761,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         // guarded like resetTabs below: a load can fail before there is a view to put right
         if (::actions.isInitialized) {
-            actions.setActions(emptyList(), emptyList())
+            actions.setActions(emptyList(), null)
         }
 
         resetTabs()
@@ -814,63 +800,38 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     )
             }
 
-        // what the display rows offer is the opposite of what is on screen, so each says what
-        // tapping it does rather than what it is called
-        val night =
-            DocumentActions.Action(
-                DocumentActions.ACTION_NIGHT_MODE,
-                if (NightModeSetting.isNight(requireContext())) R.string.menu_day_mode
-                else R.string.menu_night_mode,
-                R.drawable.ic_lightbulb,
-            )
+        val context = requireContext()
+        val night = NightModeSetting.isNight(context)
 
         // only while the app is dark: below that the webview darkens nothing whatever it is
-        // allowed, so the row would be a switch with nothing on the other end
-        val darkening =
-            if (!NightModeSetting.isNight(requireContext())) null
-            else {
-                val kind = DocumentDarkening.kindOf(document.file.mimeType)
-                val darkened = DocumentDarkening.isAllowed(requireContext(), document.file.mimeType)
-
+        // allowed. it is remembered for the kind, not for the file, so it names the kind
+        val keepLight =
+            if (!night) null
+            else
                 DocumentActions.Action(
                     DocumentActions.ACTION_DOCUMENT_DARKENING,
-                    // it is remembered for the kind, not for the file, so it says which kind
-                    when (kind) {
-                        DocumentDarkening.Kind.PDF ->
-                            if (darkened) R.string.menu_pdfs_light else R.string.menu_pdfs_dark
-                        DocumentDarkening.Kind.IMAGE ->
-                            if (darkened) R.string.menu_images_light else R.string.menu_images_dark
-                        DocumentDarkening.Kind.DOCUMENT ->
-                            if (darkened) R.string.menu_documents_light
-                            else R.string.menu_documents_dark
+                    when (DocumentDarkening.kindOf(document.file.mimeType)) {
+                        DocumentDarkening.Kind.PDF -> R.string.menu_pdfs_light
+                        DocumentDarkening.Kind.IMAGE -> R.string.menu_images_light
+                        DocumentDarkening.Kind.DOCUMENT -> R.string.menu_documents_light
                     },
                     R.drawable.ic_invert_colors,
+                    checked = !DocumentDarkening.isAllowed(context, document.file.mimeType),
                 )
-            }
 
-        // odrcore applies them to a text document and nothing else, so anywhere else the row would
-        // render the document again to show nothing new - see PaginationSetting.affects
-        val margins =
+        // odrcore applies them to a text document and nothing else, so anywhere else the switch
+        // would render the document again to show nothing new - see PaginationSetting.affects
+        val pageBorders =
             if (!PaginationSetting.affects(document.file.mimeType)) null
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_PAGE_MARGINS,
-                    if (PaginationSetting.isEnabled(requireContext())) R.string.menu_fit_to_screen
-                    else R.string.menu_page_borders,
+                    R.string.menu_page_borders,
                     R.drawable.ic_menu_book,
+                    checked = PaginationSetting.isEnabled(context),
                 )
 
-        val readAloud =
-            if (!document.hasText) null
-            else
-                DocumentActions.Action(
-                    DocumentActions.ACTION_TTS,
-                    R.string.menu_tts,
-                    R.drawable.ic_volume_up,
-                )
-
-        // last, so the furthest from the thumb: lite's pass and foss's sponsors. pro has paid.
-        // during the trial it counts the days left
+        // lite's pass and foss's sponsors; pro has paid. during the trial it counts the days left
         val mainActivity = requireActivity() as MainActivity
         val trialDays = mainActivity.trialDaysLeft()
         val support =
@@ -878,47 +839,65 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_SUPPORT,
-                    R.string.menu_support,
+                    if (trialDays != null) R.string.trial_row else R.string.menu_support,
                     R.drawable.ic_favorite,
                     trialDays?.let {
-                        resources.getQuantityString(R.plurals.trial_counter, it, it)
+                        resources.getQuantityString(R.plurals.trial_days_left, it, it)
                     },
                 )
 
-        // the order they unfold in, most wanted first - and what a reader reaches for mid-document
-        // is how it is displayed, not what else can be done to it
-        val unfolding =
-            listOfNotNull(
-                night,
-                darkening,
-                margins,
-                DocumentActions.Action(
-                    DocumentActions.ACTION_FULLSCREEN,
-                    R.string.menu_fullscreen,
-                    R.drawable.ic_fullscreen,
-                ),
-                readAloud,
-                DocumentActions.Action(
-                    DocumentActions.ACTION_SHARE,
-                    R.string.menu_share,
-                    R.drawable.ic_share,
-                ),
-                DocumentActions.Action(
-                    DocumentActions.ACTION_PRINT,
-                    R.string.menu_cloud_print,
-                    R.drawable.ic_print,
-                ),
-                DocumentActions.Action(
-                    DocumentActions.ACTION_OPEN_WITH,
-                    R.string.menu_open_with,
-                    R.drawable.ic_open_in_new,
-                ),
-                DocumentActions.Action(
-                    DocumentActions.ACTION_SAVE,
-                    R.string.action_edit_save,
-                    R.drawable.ic_save,
-                ),
-                support,
+        val menu =
+            DocumentActions.Menu(
+                file =
+                    listOf(
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_SHARE,
+                            R.string.menu_share,
+                            R.drawable.ic_share,
+                        ),
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_PRINT,
+                            R.string.menu_cloud_print,
+                            R.drawable.ic_print,
+                        ),
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_OPEN_WITH,
+                            R.string.menu_open_with,
+                            R.drawable.ic_open_in_new,
+                        ),
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_SAVE,
+                            R.string.action_edit_save,
+                            R.drawable.ic_save,
+                        ),
+                    ),
+                reading =
+                    listOfNotNull(
+                        if (!document.hasText) null
+                        else
+                            DocumentActions.Action(
+                                DocumentActions.ACTION_TTS,
+                                R.string.menu_tts,
+                                R.drawable.ic_volume_up,
+                            ),
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_FULLSCREEN,
+                            R.string.menu_fullscreen,
+                            R.drawable.ic_fullscreen,
+                        ),
+                    ),
+                look =
+                    listOfNotNull(
+                        DocumentActions.Action(
+                            DocumentActions.ACTION_NIGHT_MODE,
+                            R.string.menu_night_mode,
+                            R.drawable.ic_lightbulb,
+                            checked = night,
+                        ),
+                        pageBorders,
+                        keepLight,
+                    ),
+                support = support,
             )
 
         // Edit above Search, not below it: Search is offered for every document and Edit is not,
@@ -932,7 +911,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     R.drawable.ic_search,
                 ),
             ),
-            unfolding,
+            menu,
         )
     }
 
@@ -954,7 +933,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        actions.collapse()
+        actions.dismissMenu()
         actions.visibility = if (visible) View.VISIBLE else View.GONE
     }
 

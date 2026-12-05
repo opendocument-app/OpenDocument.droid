@@ -51,8 +51,6 @@ class TtsActionModeCallback(
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            statusView.setText(R.string.tts_status_ready)
-
             textToSpeech.setOnUtteranceProgressListener(progressListener)
 
             // otherwise the engine's own language, which is the phone's rather than the document's
@@ -61,10 +59,12 @@ class TtsActionModeCallback(
                 ?.takeIf { textToSpeech.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
                 ?.let { textToSpeech.setLanguage(it) }
 
-            menu.findItem(R.id.tts_play).isEnabled = true
-            menu.findItem(R.id.tts_pause).isEnabled = true
+            menu.findItem(R.id.tts_play_pause).isEnabled = true
             menu.findItem(R.id.tts_previous).isEnabled = true
             menu.findItem(R.id.tts_next).isEnabled = true
+
+            // Read aloud was tapped to be heard
+            play()
         } else {
             statusView.setText(R.string.tts_status_failed)
 
@@ -77,8 +77,7 @@ class TtsActionModeCallback(
     override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.tts_previous -> skip("previous()")
-            R.id.tts_play -> play()
-            R.id.tts_pause -> pause()
+            R.id.tts_play_pause -> if (playing) pause() else play()
             R.id.tts_next -> skip("next()")
             else -> return false
         }
@@ -126,12 +125,21 @@ class TtsActionModeCallback(
     private fun setPlaying() {
         playing = true
         statusView.setText(R.string.tts_status_reading)
+        showPlayPause()
     }
 
     private fun halt(status: Int) {
         playing = false
         textToSpeech.stop()
         statusView.setText(status)
+        showPlayPause()
+    }
+
+    private fun showPlayPause() {
+        menu.findItem(R.id.tts_play_pause).apply {
+            setIcon(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)
+            setTitle(if (playing) R.string.action_tts_pause else R.string.action_tts_play)
+        }
     }
 
     private fun reset(status: Int) {
@@ -157,7 +165,7 @@ class TtsActionModeCallback(
 
     override fun onPageReplaced() {
         if (started) {
-            reset(R.string.tts_status_ready)
+            reset(R.string.tts_status_paused)
         }
     }
 

@@ -4,29 +4,51 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
 import app.opendocument.droid.R
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
 
-/** Document actions at the bottom-right: persistent buttons and an expandable list. */
+/**
+ * Document actions at the bottom-right: Edit and Search on their own buttons, and More, which opens
+ * the reader menu as one sheet.
+ */
 class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     FrameLayout(context, attributeSet) {
 
     /**
-     * One button, identified by one of the ACTION_ ids the caller gets back when it is tapped.
-     * [text] stands in for [label] where the label carries a number.
+     * One action, identified by one of the ACTION_ ids the caller gets back when it is tapped.
+     * [value] sits at the end of its row, such as the trial's days left. [checked] makes the row a
+     * switch.
      */
     class Action(
         val id: Int,
         @param:StringRes val label: Int,
         @param:DrawableRes val icon: Int,
-        val text: String? = null,
+        val value: String? = null,
+        val checked: Boolean? = null,
+    )
+
+    /**
+     * The reader menu, in its groups: what to do with the file along the top, then reading, then
+     * the look of the page as switches, then the edition's own row.
+     */
+    class Menu(
+        val file: List<Action>,
+        val reading: List<Action>,
+        val look: List<Action>,
+        val support: Action?,
     )
 
     fun interface Listener {
@@ -35,20 +57,14 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     var listener: Listener? = null
 
-    /** Told whenever the actions unfold or fold back up, so back can close them. */
-    var expandedListener: ((Boolean) -> Unit)? = null
-
-    private val scrim: View
     private val buttons: LinearLayout
-    private val rowsScroll: ScrollView
-    private val rows: LinearLayout
     private val standingButtons: LinearLayout
     private val moreButton: FloatingActionButton
 
     private val basePaddingBottom: Int
 
-    var isExpanded: Boolean = false
-        private set
+    private var menu: Menu? = null
+    private var sheet: BottomSheetDialog? = null
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_document_actions, this, true)
@@ -58,22 +74,18 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         clipChildren = false
         clipToPadding = false
 
-        scrim = findViewById(R.id.document_actions_scrim)
         buttons = findViewById(R.id.document_actions_buttons)
-        rowsScroll = findViewById(R.id.document_actions_rows_scroll)
-        rows = findViewById(R.id.document_actions_rows)
         standingButtons = findViewById(R.id.document_actions_standing)
         moreButton = findViewById(R.id.document_actions_more)
 
         basePaddingBottom = buttons.paddingBottom
 
-        scrim.setOnClickListener { collapse() }
-        moreButton.setOnClickListener { if (isExpanded) collapse() else expand() }
+        moreButton.setOnClickListener { showMenu() }
 
-        setActions(emptyList(), emptyList())
+        setActions(emptyList(), null)
     }
 
-    /** Insets the buttons above the gesture bar while keeping the scrim full-height. */
+    /** Insets the buttons above the gesture bar. */
     fun setBottomInset(inset: Int) {
         buttons.setPadding(
             buttons.paddingLeft,
@@ -83,28 +95,22 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         )
     }
 
-    /**
-     * [standing] is ordered top-to-bottom; [unfolding] starts nearest the expand button. Empty
-     * lists hide all actions.
-     */
-    fun setActions(standing: List<Action>, unfolding: List<Action>) {
-        collapse()
+    /** [standing] is ordered top-to-bottom. Without a [menu] there is no More. */
+    fun setActions(standing: List<Action>, menu: Menu?) {
+        dismissMenu()
 
         standingButtons.removeAllViews()
-
         for (action in standing) {
             standingButtons.addView(newStandingButton(action))
         }
 
-        rows.removeAllViews()
+        this.menu = menu
+        moreButton.visibility = if (menu == null) View.GONE else View.VISIBLE
+    }
 
-        // added back to front, because the row added last is the one that ends up at the bottom
-        // of the column, right above the button they unfold from
-        for (action in unfolding.asReversed()) {
-            rows.addView(newRow(action))
-        }
-
-        moreButton.visibility = if (unfolding.isEmpty()) View.GONE else View.VISIBLE
+    fun dismissMenu() {
+        sheet?.dismiss()
+        sheet = null
     }
 
     private fun newStandingButton(action: Action): View {
@@ -114,101 +120,94 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
                 as FloatingActionButton
 
         button.setImageResource(action.icon)
-        button.contentDescription = textOf(action)
+        button.contentDescription = context.getString(action.label)
 
         // no label plate beside it, so the name is what a long press turns up
-        TooltipCompat.setTooltipText(button, textOf(action))
+        TooltipCompat.setTooltipText(button, button.contentDescription)
 
         button.setOnClickListener { listener?.onDocumentActionClicked(action.id) }
 
         return button
     }
 
-    private fun newRow(action: Action): View {
-        val row = LayoutInflater.from(context).inflate(R.layout.item_document_action, rows, false)
-
-        val label: TextView = row.findViewById(R.id.document_action_label)
-        label.text = textOf(action)
-
-        val button: FloatingActionButton = row.findViewById(R.id.document_action_button)
-        button.setImageResource(action.icon)
-        button.contentDescription = textOf(action)
-
-        // the button is only the visible half of the row: the label is as much of a target
-        val click = OnClickListener {
-            collapse()
-
+    private fun showMenu() {
+        val menu = menu ?: return
+        val dialog = BottomSheetDialog(context)
+        val inflater = LayoutInflater.from(dialog.context)
+        val content = LinearLayout(dialog.context).apply { orientation = LinearLayout.VERTICAL }
+        val pick = { action: Action ->
+            dialog.dismiss()
             listener?.onDocumentActionClicked(action.id)
+            Unit
         }
-        row.setOnClickListener(click)
-        button.setOnClickListener(click)
+
+        val file = LinearLayout(dialog.context).apply { setPadding(0, dp(16), 0, dp(8)) }
+        for (action in menu.file) {
+            val item = inflater.inflate(R.layout.item_reader_menu_quick, file, false)
+            item.findViewById<ImageView>(R.id.reader_menu_quick_icon).setImageResource(action.icon)
+            item.findViewById<TextView>(R.id.reader_menu_quick_label).setText(action.label)
+            item.setOnClickListener { pick(action) }
+            file.addView(item)
+        }
+        content.addView(file)
+
+        // a line before each group there is
+        val groups = listOf(menu.reading, menu.look, listOfNotNull(menu.support))
+        for (group in groups.filter { it.isNotEmpty() }) {
+            content.addView(MaterialDivider(dialog.context))
+            for (action in group) {
+                content.addView(newRow(inflater, content, action, pick))
+            }
+        }
+
+        content.setPadding(0, 0, 0, dp(16))
+        dialog.setContentView(content)
+        dialog.setOnDismissListener { if (sheet === dialog) sheet = null }
+        sheet = dialog
+        dialog.show()
+    }
+
+    private fun newRow(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        action: Action,
+        pick: (Action) -> Unit,
+    ): View {
+        val row = inflater.inflate(R.layout.item_reader_menu_row, parent, false)
+        row.findViewById<ImageView>(R.id.reader_menu_row_icon).setImageResource(action.icon)
+        row.findViewById<TextView>(R.id.reader_menu_row_label).setText(action.label)
+        row.findViewById<TextView>(R.id.reader_menu_row_value).apply {
+            text = action.value
+            visibility = if (action.value == null) View.GONE else View.VISIBLE
+        }
+
+        val checked = action.checked
+        if (checked != null) {
+            row.findViewById<MaterialSwitch>(R.id.reader_menu_row_switch).apply {
+                visibility = View.VISIBLE
+                isChecked = checked
+            }
+            // the row is what a screen reader focuses, so it says on or off
+            row.accessibilityDelegate =
+                object : AccessibilityDelegate() {
+                    override fun onInitializeAccessibilityNodeInfo(
+                        host: View,
+                        info: AccessibilityNodeInfo,
+                    ) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.className = Switch::class.java.name
+                        info.isCheckable = true
+                        info.isChecked = checked
+                    }
+                }
+        }
+
+        row.setOnClickListener { pick(action) }
 
         return row
     }
 
-    private fun textOf(action: Action): String = action.text ?: context.getString(action.label)
-
-    private fun expand() {
-        if (isExpanded || rows.childCount == 0) {
-            return
-        }
-
-        isExpanded = true
-
-        // a fold that was still fading out would otherwise hide all of this again when it ends
-        scrim.animate().cancel()
-        rowsScroll.animate().cancel()
-
-        scrim.alpha = 0f
-        scrim.visibility = View.VISIBLE
-        scrim.animate().alpha(1f).setDuration(ANIMATION_MILLIS)
-
-        rowsScroll.alpha = 1f
-        rowsScroll.visibility = View.VISIBLE
-
-        // the rows hang off the bottom of the scroller, and that is the end the buttons are at
-        rowsScroll.post { rowsScroll.fullScroll(View.FOCUS_DOWN) }
-
-        val rise = RISE_DP * resources.displayMetrics.density
-        for (index in 0 until rows.childCount) {
-            val row = rows.getChildAt(index)
-
-            row.alpha = 0f
-            row.translationY = rise
-            row.animate().alpha(1f).translationY(0f).setDuration(ANIMATION_MILLIS)
-        }
-
-        moreButton.setImageResource(R.drawable.ic_close)
-        moreButton.contentDescription = context.getString(R.string.document_actions_close)
-
-        expandedListener?.invoke(true)
-    }
-
-    fun collapse() {
-        if (!isExpanded) {
-            // also the state setActions() starts from, so the views have to be put right anyway
-            scrim.visibility = View.GONE
-            rowsScroll.visibility = View.GONE
-
-            return
-        }
-
-        isExpanded = false
-
-        scrim.animate().alpha(0f).setDuration(ANIMATION_MILLIS).withEndAction {
-            scrim.visibility = View.GONE
-        }
-
-        rowsScroll.animate().alpha(0f).setDuration(ANIMATION_MILLIS).withEndAction {
-            rowsScroll.visibility = View.GONE
-            rowsScroll.alpha = 1f
-        }
-
-        moreButton.setImageResource(R.drawable.ic_more_vert)
-        moreButton.contentDescription = context.getString(R.string.document_actions_more)
-
-        expandedListener?.invoke(false)
-    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
         const val ACTION_SEARCH: Int = 1
@@ -223,10 +222,5 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         const val ACTION_PAGE_MARGINS: Int = 10
         const val ACTION_DOCUMENT_DARKENING: Int = 11
         const val ACTION_SUPPORT: Int = 12
-
-        private const val ANIMATION_MILLIS = 150L
-
-        /** How far below its place a row starts out, so the column rises as it appears. */
-        private const val RISE_DP = 16f
     }
 }

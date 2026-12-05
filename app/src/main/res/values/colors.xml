@@ -49,12 +49,6 @@
     <color name="document_background">#FFFFFF</color>
 
     <!--
-        Dims the document while the actions are unfolded. Black either way, like every material
-        scrim: it dims what is behind it rather than tinting it, so night mode changes nothing.
-    -->
-    <color name="document_actions_scrim">#52000000</color>
-
-    <!--
         The house ad stands in for a banner, so it stays on the white a banner comes on in both
         themes - and takes none of its colours from MainTheme, whose on-surface roles go light
         in values-night and would leave it white on white.
