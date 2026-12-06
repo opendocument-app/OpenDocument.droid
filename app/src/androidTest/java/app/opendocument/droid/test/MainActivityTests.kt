@@ -1391,7 +1391,6 @@ class MainActivityTests {
             }
         }
 
-    /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     /** An edit tool by its name, spoken alone or, with the free app's dot, as "Bold, Pro". */
     private fun withTool(@StringRes label: Int): Matcher<View> {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -1402,6 +1401,7 @@ class MainActivityTests {
         )
     }
 
+    /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =
         waitFor(EDIT_MODE_TIMEOUT_MS) {
             // the activity is looked up first: resumedMainActivity syncs with the main thread

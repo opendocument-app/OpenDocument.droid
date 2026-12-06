@@ -41,6 +41,16 @@
                 android:visibility="gone"
                 tools:ignore="ContentDescription" />
 
+        <!-- New document, in the free app -->
+        <View
+                android:id="@+id/landing_tile_pro_dot"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_pro_dot"
+                android:visibility="gone" />
     </FrameLayout>
 
     <TextView

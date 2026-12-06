@@ -88,19 +88,32 @@ class LandingAdapter(private val listener: Listener) :
     }
 
     private fun bindNew(holder: ViewHolder, item: LandingItem.New) {
+        val context = holder.itemView.context
+
         holder.showIcon(R.drawable.ic_add, R.drawable.bg_landing_tile_new)
         holder.picture.alpha = if (item.locked) LOCKED_ALPHA else 1f
+        holder.proDot.visibility = if (item.proDot) View.VISIBLE else View.GONE
         holder.star.visibility = View.GONE
         holder.name.setText(R.string.landing_new_document)
         holder.time.visibility = View.GONE
-        // its name is its label; a recycled tile may still carry a document's
-        holder.itemView.contentDescription = null
+        // the dot is spoken as the tools' are, "New document, Pro"; without it the name is the
+        // label, and a recycled tile may still carry a document's
+        holder.itemView.contentDescription =
+            if (item.proDot) {
+                context.getString(
+                    R.string.tool_pro_label,
+                    context.getString(R.string.landing_new_document),
+                )
+            } else {
+                null
+            }
         holder.itemView.setOnClickListener { listener.onNewClicked() }
         holder.itemView.setOnLongClickListener(null)
     }
 
     private fun bindDocument(holder: ViewHolder, item: LandingItem.Document) {
         holder.picture.alpha = 1f
+        holder.proDot.visibility = View.GONE
         holder.star.visibility = if (item.favorite) View.VISIBLE else View.GONE
         holder.showName(item.filename)
         holder.time.text = item.time
@@ -156,6 +169,7 @@ class LandingAdapter(private val listener: Listener) :
             view.findViewById<ImageView>(R.id.landing_tile_picture).apply { clipToOutline = true }
         }
         val star: View by lazy { view.findViewById(R.id.landing_tile_star) }
+        val proDot: View by lazy { view.findViewById(R.id.landing_tile_pro_dot) }
         val name: TextView by lazy { view.findViewById(R.id.landing_tile_name) }
         val time: TextView by lazy { view.findViewById(R.id.landing_tile_time) }
 

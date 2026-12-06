@@ -387,6 +387,9 @@ class AdManager {
 
     /** Only from user input - the sdk preloads the form for exactly this. */
     fun showPrivacyOptions() {
+        // a second tap while the form loads takes over the first one's retries
+        formRetries.removeCallbacksAndMessages(null)
+
         consentInformation?.let {
             if (it.privacyOptionsRequirementStatus == PRIVACY_OPTIONS_REQUIRED) {
                 showPrivacyOptionsForm()
@@ -428,7 +431,6 @@ class AdManager {
             )
     }
 
-    /** Says so, rather than a tap that does nothing: offline, or no form to show. */
     /** Google answered, and has no form for where the phone is: the row stays, as on ios. */
     private fun showNoPrivacyOptions() {
         SnackbarHelper.show(
@@ -440,6 +442,7 @@ class AdManager {
         )
     }
 
+    /** Says so, rather than a tap that does nothing: offline, or the form failed. */
     private fun showPrivacyOptionsUnavailable() {
         SnackbarHelper.show(
             activity,

@@ -10,7 +10,6 @@ section the body of the GitHub release, and refuses a version without one. `scri
 ## Unreleased
 
 - TalkBack says "Bold, Pro" for a Pro tool in the free app, as VoiceOver does on iPhone.
-- New document has no Pro dot, as on iPhone. After the trial it is still dimmed and opens Pro.
 - The alignment buttons are called Left, Center, Right and Justify, as on iPhone.
 - Ad privacy settings is always in the free app's settings, also during the trial and with the pass.
   Where Google has no choices to offer, a tap says so.
