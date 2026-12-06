@@ -92,8 +92,10 @@
     <string name="new_text_document">Text document</string>
     <string name="new_spreadsheet">Spreadsheet</string>
     <string name="new_presentation">Presentation</string>
+    <!-- the two formats on New's switch -->
+    <string name="new_format_opendocument" translatable="false">OpenDocument</string>
+    <string name="new_format_office" translatable="false">Office</string>
     <!-- read out for the chip: "Text document, DOCX" -->
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">The document could not be made.</string>
     <!-- the settings screen behind the home screen's gear, and its groups -->
     <string name="landing_section_settings">Settings</string>

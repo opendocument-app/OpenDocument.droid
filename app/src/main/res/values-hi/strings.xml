@@ -84,7 +84,6 @@
     <string name="new_text_document">टेक्स्ट दस्तावेज़</string>
     <string name="new_spreadsheet">स्प्रेडशीट</string>
     <string name="new_presentation">प्रेज़ेंटेशन</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">दस्तावेज़ नहीं बनाया जा सका।</string>
     <string name="landing_open_hint">आपकी फ़ाइल नहीं मिल रही? फ़ाइल चुनने वाली स्क्रीन में ☰ पर टैप करें, या इसे अपने फ़ाइल मैनेजर से खोलें।</string>
     <string name="document_actions_more">और विकल्प</string>

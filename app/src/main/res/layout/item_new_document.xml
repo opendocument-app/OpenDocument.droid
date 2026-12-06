@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- one kind of new document: a tap makes the OpenDocument file, the chip the Office one -->
+<!-- one kind of new document, with the ending of the format the switch above is set to -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
@@ -9,7 +9,7 @@
         android:minHeight="56dp"
         android:orientation="horizontal"
         android:paddingStart="24dp"
-        android:paddingEnd="16dp">
+        android:paddingEnd="24dp">
 
     <ImageView
             android:id="@+id/new_document_icon"
@@ -26,9 +26,11 @@
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
 
-    <com.google.android.material.chip.Chip
-            android:id="@+id/new_document_office"
-            style="@style/Widget.Material3.Chip.Assist"
+    <TextView
+            android:id="@+id/new_document_ending"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

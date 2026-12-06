@@ -84,7 +84,6 @@
     <string name="new_text_document">텍스트 문서</string>
     <string name="new_spreadsheet">스프레드시트</string>
     <string name="new_presentation">프레젠테이션</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">문서를 만들 수 없습니다.</string>
     <string name="landing_open_hint">파일을 찾을 수 없나요? 파일 선택 화면에서 ☰을 누르거나 파일 관리자 앱에서 열어 보세요.</string>
     <string name="document_actions_more">작업 더 보기</string>

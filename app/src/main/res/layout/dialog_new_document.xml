@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/new_document_rows"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,4 +18,32 @@
             android:text="@string/landing_new_document"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorOnSurface" />
+
+    <!-- one format for all three rows, kept for the next time -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/new_document_format"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+        <Button
+                android:id="@+id/new_document_opendocument"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/new_format_opendocument" />
+
+        <Button
+                android:id="@+id/new_document_office"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/new_format_office" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 </LinearLayout>
