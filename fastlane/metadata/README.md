@@ -11,7 +11,7 @@ fastlane/metadata/android/<locale>/     shared by both apps
     full_description.txt                4000 characters, holds ${ads} and ${editing}
     video.txt                           a promo video
     changelogs/<version code>.txt       500 characters, one per release
-    images/icon.png                     en-US only, not uploaded
+    images/icon.png                     en-US only: F-Droid shows it, Play does not get it
 fastlane/metadata-pro/android/
     all/title.txt                       OpenDocument Reader Pro
     <locale>/editing.txt                what pro edits that lite does not
