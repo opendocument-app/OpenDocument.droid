@@ -248,7 +248,9 @@
     },
     {
       "name": "04-edit",
-      "aliases": ["04-edit-lite"],
+      "aliases": [
+        "04-edit-lite"
+      ],
       "background": "blue",
       "chips": [
         "odt"
@@ -457,16 +459,29 @@
       }
     }
   ],
+  "brand": {
+    "_comment": "the logo cards' and the feature graphic's name and logo, as in the iOS design",
+    "name": "OpenDocument Reader",
+    "logo": "../metadata/android/en-US/images/icon.png"
+  },
+  "banner": {
+    "_comment": "Play's feature graphic: home and the edit, which Lite's swaps for its own",
+    "screens": [
+      "01-recents",
+      "04-edit"
+    ],
+    "background": "blue"
+  },
   "video": {
     "_comment": [
       "The store's promo video, cut by scripts/promo_video.py from the clips",
-      "PromoVideoTests records: each beat's clip in the same frame and",
-      "background as the pictures, with its caption above it. The captions are",
+      "PromoVideoTests records: storeframe sets each beat's clip in the same frame",
+      "and background as the pictures, with its caption above it. The captions are",
       "the iOS app's, word for word. `seconds` is how long the beat runs; a clip",
-      "is sped up or slowed down to fit. The logo card opens the video for",
+      "is sped up or slowed down to fit. The brand's card opens the video for",
       "`start.seconds` and closes it for `end.seconds`. `pro_line` is on Lite's",
       "end card only: the free listing shows the same video, which is Pro's.",
-      "The keys are storeframe's (0.2.1), and the Pro line's look is iOS's."
+      "The cards, and the Pro line's look, are iOS's."
     ],
     "size": [
       1080,
@@ -554,6 +569,7 @@
     "end": {
       "seconds": 1.5,
       "background": "blue",
+      "drawing": "city",
       "pro_line": {
         "en-US": "More tools with Pro"
       },

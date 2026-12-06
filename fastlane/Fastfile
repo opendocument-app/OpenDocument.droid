@@ -1,4 +1,5 @@
 require "fileutils"
+require "tmpdir"
 
 default_platform(:android)
 
@@ -81,6 +82,22 @@ end
 def screenshots_narrowed?
   %w[ODR_SCREENSHOT_LANGUAGES ODR_SCREENSHOT_DEVICE]
     .any? { |name| !ENV[name].to_s.strip.empty? }
+end
+
+# The feature graphic per locale, pro's and lite's beside it, into FRAMED_DIR, where
+# store_screenshots.py looks for them.
+def draw_feature_graphics
+  banners = ["python3", "-m", "storeframe", "banners", FRAMES_DESIGN, "--platform", "android",
+             "--captured", SCREENSHOT_DIR, "--only", "featureGraphic"]
+  sh(*banners, "--out", FRAMED_DIR)
+
+  Dir.mktmpdir do |lite|
+    sh(*banners, "--swap", "04-edit=04-edit-lite", "--out", lite)
+    Dir.glob(File.join(lite, "*", "featureGraphic.png")).each do |path|
+      locale = File.basename(File.dirname(path))
+      FileUtils.cp(path, File.join(FRAMED_DIR, locale, "featureGraphic-lite.png"))
+    end
+  end
 end
 
 def require_version(version)
@@ -375,7 +392,11 @@ platform :android do
     # than a quarter hour of emulators - rerun this step alone (see README.md)
     # after an edit to fastlane/frames/frames.json.
     sh("python3", "-m", "storeframe", "frame", FRAMES_DESIGN, "--platform", "android",
-       "--captured", SCREENSHOT_DIR, "--out", FRAMED_DIR, "--feature-graphic")
+       "--captured", SCREENSHOT_DIR, "--out", FRAMED_DIR)
+
+    # Play's feature graphic shows the home screen and the edit, so lite's takes its own
+    # edit. Drawn from the phone's captures, after the framing, which empties the folders
+    draw_feature_graphics if device == "phone"
 
     # what came out is what the store would be given, so it is checked here rather
     # than at upload time on the other side of the run

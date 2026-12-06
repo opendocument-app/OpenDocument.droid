@@ -170,7 +170,7 @@ and its listing, and takes an optional `track:`. It reads the service account ke
 
 The release run takes the store screenshots from the build it ships. Nothing is committed.
 Six screens on a phone and a tablet in fifteen locales, plus a feature graphic per locale
-drawn from the first screenshot. The tablet set fills both tablet slots.
+and app, drawn from the home and edit screenshots. The tablet set fills both tablet slots.
 
 To take them by hand you need one emulator on adb running **Android 15 or newer**,
 [storeframe](https://github.com/andiwand/storeframe) for the frames and
@@ -186,8 +186,10 @@ ODR_SCREENSHOT_LANGUAGES=en-US,de-DE bundle exec fastlane android screenshots
 `ANDROID_SERIAL` picks the device when several are attached. Raw captures land in
 `fastlane/screenshots/`, the framed set and feature graphics in `fastlane/framed/`. Running
 `python3 -m storeframe frame fastlane/frames/frames.json --platform android --captured
-fastlane/screenshots --out fastlane/framed --feature-graphic` alone re-frames the captures,
-so a changed headline in `fastlane/frames/frames.json` costs seconds. Below API 35 the status bar has a white clock on
+fastlane/screenshots --out fastlane/framed` alone re-frames the captures, so a changed
+headline in `fastlane/frames/frames.json` costs seconds. The feature graphic shows the home
+screen and the edit, so Lite's is drawn apart, with `storeframe banners --only featureGraphic
+--swap 04-edit=04-edit-lite`, as `featureGraphic-lite.png`. Below API 35 the status bar has a white clock on
 a white bar, so `ScreenshotTests` refuses to run there.
 
 `hi-IN`, `ja-JP` and `zh-CN` are set in a system font. On Debian install `fonts-noto-core`

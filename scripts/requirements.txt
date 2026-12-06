@@ -3,5 +3,5 @@
 # by sampledoc (https://pypi.org/project/sampledoc/). Pinned, so a release run
 # frames and photographs the same pictures as the last one.
 #   python3 -m pip install -r scripts/requirements.txt
-storeframe==0.1.0
+storeframe==0.2.1
 sampledoc==0.2.0
