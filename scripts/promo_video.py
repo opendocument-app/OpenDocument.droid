@@ -83,8 +83,9 @@ def matte(frames: storeframe.Design, name: str, clip: tuple[int, int], size: tup
     return picture, box
 
 
-def logo_card(background, size, name: str, line: str | None) -> Image.Image:
-    """The logo and the app's name under it, and on Lite's end card a quiet line about Pro."""
+def logo_card(background, size, name: str, line: str | None, end: dict) -> Image.Image:
+    """The logo and the app's name under it, and on Lite's end card a quiet line about Pro, set
+    as storeframe sets it from `end`'s `pro_size`, `pro_weight` and `pro_opacity`."""
     card = gradient(size, *background).convert("RGBA")
     width, height = size
 
@@ -106,7 +107,9 @@ def logo_card(background, size, name: str, line: str | None) -> Image.Image:
 
     below = text(name, "Bold", 0.075, top + side + round(height * 0.04), (255, 255, 255, 255))
     if line:
-        text(line, "Light", 0.036, below + round(height * 0.025), (255, 255, 255, 190))
+        opacity = round(255 * end.get("pro_opacity", 1.0))
+        text(line, end.get("pro_weight", "Regular"), end.get("pro_size", 0.048),
+             below + round(height * 0.025), (255, 255, 255, opacity))
 
     return card.convert("RGB")
 
@@ -244,11 +247,11 @@ def main(argv=None) -> None:
         for cut in ("pro", "lite"):
             name = TITLES[cut].read_text(encoding="utf-8").strip().split(" - ")[0]
             cards = []
-            for which, card_line in (("intro", None), ("end", line if cut == "lite" else None)):
+            for which, card_line in (("start", None), ("end", line if cut == "lite" else None)):
                 settings = video[which]
                 background = frames["backgrounds"][settings["background"]]
                 card = work / f"{which}-{cut}.png"
-                logo_card(background, size, name, card_line).save(card)
+                logo_card(background, size, name, card_line, end).save(card)
                 cards.append(work / f"{which}-{cut}.mp4")
                 still(args.ffmpeg, card, settings["seconds"], cards[-1])
 

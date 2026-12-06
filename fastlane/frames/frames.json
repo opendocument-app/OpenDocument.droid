@@ -464,14 +464,15 @@
       "background as the pictures, with its caption above it. The captions are",
       "the iOS app's, word for word. `seconds` is how long the beat runs; a clip",
       "is sped up or slowed down to fit. The logo card opens the video for",
-      "`intro.seconds` and closes it for `end.seconds`. `pro_line` is on Lite's",
-      "end card only: the free listing shows the same video, which is Pro's."
+      "`start.seconds` and closes it for `end.seconds`. `pro_line` is on Lite's",
+      "end card only: the free listing shows the same video, which is Pro's.",
+      "The keys are storeframe's (0.2.1), and the Pro line's look is iOS's."
     ],
     "size": [
       1080,
       1920
     ],
-    "intro": {
+    "start": {
       "seconds": 1.2,
       "background": "blue"
     },
@@ -555,7 +556,10 @@
       "background": "blue",
       "pro_line": {
         "en-US": "More tools with Pro"
-      }
+      },
+      "pro_size": 0.032,
+      "pro_weight": "Light",
+      "pro_opacity": 0.75
     }
   }
 }
