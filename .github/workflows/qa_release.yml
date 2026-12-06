@@ -1,0 +1,63 @@
+# QA for the 4.27.0 release candidate, on a branch that is never merged.
+name: qa release
+on:
+  push:
+    branches: [ 'qa/**' ]
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [ 26, 29, 34 ]
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-java@v6.3.0
+      with:
+        distribution: 'zulu'
+        java-version: 21
+    - name: install the NDK
+      run: .github/scripts/install-ndk.sh
+    - uses: gradle/actions/setup-gradle@v6
+    - name: Enable KVM group perms
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: Reap the emulator's crash reporter
+      run: nohup setsid bash .github/scripts/reap-crashpad.sh > /dev/null 2>&1 &
+    - name: release builds, signed with a throwaway key
+      run: |
+        ./gradlew -Podr.version=4.27.0 assembleProRelease assembleLiteRelease assembleFossRelease
+        keytool -genkeypair -keystore qa.jks -storepass qaqaqa -keypass qaqaqa -alias qa -keyalg RSA -validity 30 -dname CN=qa
+        bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+        mkdir -p qa-apk qa-out
+        for f in pro lite foss; do
+          "$bt/zipalign" -f -p 4 app/build/outputs/apk/$f/release/app-$f-release-unsigned.apk a.apk
+          "$bt/apksigner" sign --ks qa.jks --ks-pass pass:qaqaqa --out qa-apk/rc-$f.apk a.apk
+        done
+    - name: corpus
+      run: |
+        python3 -m pip install sampledoc==0.2.0
+        mkdir corpus
+        python3 -m sampledoc -o corpus -l en --no-names
+        printf '# Notes\n\nSome **bold** and a list:\n\n- one\n- two\n' > corpus/sample-readme-en.md
+        cp app/src/main/ic_launcher-playstore.png corpus/sample-icon.png
+        zip -qj corpus/sample-bundle.zip corpus/sample-notes-en.txt corpus/sample-rows-en.csv
+        ls corpus
+    - name: open the corpus in every edition
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: ${{ matrix.api-level }}
+        arch: x86_64
+        target: google_apis
+        ram-size: 4096M
+        emulator-options: -no-snapshot-save -no-snapshot-load -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-metrics
+        disable-animations: true
+        script: bash .github/qa/run.sh
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: qa-${{ matrix.api-level }}
+        path: qa-out/
