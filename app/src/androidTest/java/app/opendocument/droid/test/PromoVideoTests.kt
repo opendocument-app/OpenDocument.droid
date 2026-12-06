@@ -396,7 +396,7 @@ class PromoVideoTests {
                     instrumentation.uiAutomation
                         .takeScreenshot()
                         ?.copy(Bitmap.Config.ARGB_8888, false)
-                        ?.let { Bitmap.createBitmap(it, corner[0], corner[1], page.width, height) }
+                        ?.let { crop(it, corner[0], corner[1], page.width, height) }
                 val now = picture
                 now != null && before != null && now.sameAs(before) && !blank(now)
             }
@@ -405,6 +405,25 @@ class PromoVideoTests {
             context,
             DocumentLoader.readableUri(uri),
             checkNotNull(picture),
+        )
+    }
+
+    /**
+     * [width] by [height] at [left], [top] in the window's pixels, out of [screen]: a screenshot is
+     * as big as the display, which need not be the window's size, as on the CI phone.
+     */
+    private fun crop(screen: Bitmap, left: Int, top: Int, width: Int, height: Int): Bitmap {
+        val window = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        val scale = screen.width.toFloat() / window.width()
+        val x = (left * scale).toInt().coerceIn(0, screen.width - 1)
+        val y = (top * scale).toInt().coerceIn(0, screen.height - 1)
+
+        return Bitmap.createBitmap(
+            screen,
+            x,
+            y,
+            (width * scale).toInt().coerceAtMost(screen.width - x),
+            (height * scale).toInt().coerceAtMost(screen.height - y),
         )
     }
 
