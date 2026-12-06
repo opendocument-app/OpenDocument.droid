@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -41,6 +42,7 @@ import java.io.FileOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.startsWith
@@ -157,6 +159,11 @@ class PromoVideoTests {
     private fun highlightAndBold() {
         val activity = requireNotNull(activity)
         val page = startEditing(activity)
+
+        // as the iOS app's focus zoom: the paragraph large enough to read, kept for the tools.
+        // before the beat, which shows what is done in it, not the hand getting there
+        pinchOpenOn(page, A_LINE)
+        pause(SETTLE_MS)
 
         record("02-edit") {
             pause(600)
@@ -561,6 +568,128 @@ class PromoVideoTests {
         return if (latch.await(JS_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) result.get() else null
     }
 
+    /**
+     * Zooms in on [element] as a person would: two fingers spread on it until its text is
+     * [FOCUS_WIDTH] of the page's width, again if the page took less, then one finger drags it to
+     * the left edge. The text, not the element: a paragraph's box is the whole column, which the
+     * page already fits. Not wider, so the line still shows whole once the tools center it.
+     */
+    private fun pinchOpenOn(page: PageView, element: String) {
+        repeat(PINCH_TRIES) {
+            val now = where(page, element)
+            val more = FOCUS_WIDTH * page.width / now.width
+            if (more < 1.05f) return@repeat
+            // the page starts pinching only once the fingers have moved apart by its slop
+            val end = ((PINCH_SPAN_PX + PINCH_SLOP_PX) * more).coerceAtMost(page.width * 0.95f)
+            gesture(PINCH_MS) { t ->
+                val half = (PINCH_SPAN_PX + (end - PINCH_SPAN_PX) * t) / 2
+                listOf(now.x - half to now.y, now.x + half to now.y)
+            }
+            pause(300)
+        }
+        // across, then down: the page holds a drag that is mostly one way to that axis alone. The
+        // line's start just inside the left edge, where selecting it would scroll it anyway
+        val across = where(page, element)
+        val toX = page.width * FOCUS_LEFT + across.width / 2
+        if (abs(toX - across.x) > DRAG_MIN_PX) {
+            gesture(DRAG_MS) { t -> listOf(across.x + (toX - across.x) * t to across.y) }
+            pause(200)
+        }
+        val down = where(page, element)
+        val toY = page.locationOnScreen().second + page.height * 0.4f
+        if (abs(toY - down.y) > DRAG_MIN_PX) {
+            gesture(DRAG_MS) { t -> listOf(down.x to down.y + (toY - down.y) * t) }
+        }
+    }
+
+    /** Where [element]'s text is on the screen, in pixels: its middle and its width. */
+    private data class Spot(val x: Float, val y: Float, val width: Float)
+
+    private fun where(page: PageView, element: String): Spot {
+        val numbers =
+            requireNotNull(
+                    javascript(
+                        page,
+                        "(function(){var t=document.createRange();t.selectNodeContents($element);" +
+                            "var r=t.getBoundingClientRect(),v=visualViewport,k=v.scale*devicePixelRatio;" +
+                            "return [(r.left+r.width/2-v.offsetLeft)*k,(r.top+r.height/2-v.offsetTop)*k," +
+                            "r.width*k].join(',')})()",
+                    )
+                )
+                .trim('"')
+                .split(',')
+                .map { it.toFloat() }
+        val (left, top) = page.locationOnScreen()
+        return Spot(left + numbers[0], top + numbers[1], numbers[2])
+    }
+
+    private fun View.locationOnScreen(): Pair<Int, Int> {
+        val at = IntArray(2)
+        instrumentation.runOnMainSync { getLocationOnScreen(at) }
+        return at[0] to at[1]
+    }
+
+    /** One or two fingers down, moved along [path] (eased, as a hand slows down), and lifted. */
+    private fun gesture(ms: Long, path: (Float) -> List<Pair<Float, Float>>) {
+        val count = path(0f).size
+        val properties =
+            Array(count) { id ->
+                MotionEvent.PointerProperties().apply {
+                    this.id = id
+                    toolType = MotionEvent.TOOL_TYPE_FINGER
+                }
+            }
+        val down = SystemClock.uptimeMillis()
+        // a finger goes down, and up, alone: the first and last events carry one pointer
+        fun send(action: Int, t: Float, time: Long, pointers: Int = count) {
+            val coords =
+                path(t)
+                    .take(pointers)
+                    .map { (x, y) ->
+                        MotionEvent.PointerCoords().apply {
+                            this.x = x
+                            this.y = y
+                            pressure = 1f
+                            size = 1f
+                        }
+                    }
+                    .toTypedArray()
+            val event =
+                MotionEvent.obtain(
+                    down,
+                    time,
+                    action,
+                    pointers,
+                    properties,
+                    coords,
+                    0,
+                    0,
+                    1f,
+                    1f,
+                    0,
+                    0,
+                    android.view.InputDevice.SOURCE_TOUCHSCREEN,
+                    0,
+                )
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+        val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+        send(MotionEvent.ACTION_DOWN, 0f, down, 1)
+        if (count == 2) send(MotionEvent.ACTION_POINTER_DOWN or second, 0f, down)
+        val steps = (ms / FRAME_STEP_MS).toInt()
+        for (step in 1..steps) {
+            SystemClock.sleep(FRAME_STEP_MS)
+            val t = step.toFloat() / steps
+            send(MotionEvent.ACTION_MOVE, 1 - (1 - t) * (1 - t), down + ms * step / steps)
+        }
+        // still a moment before lifting, so the page does not fling
+        SystemClock.sleep(80)
+        val up = SystemClock.uptimeMillis()
+        if (count == 2) send(MotionEvent.ACTION_POINTER_UP or second, 1f, up)
+        send(MotionEvent.ACTION_UP, 1f, up, 1)
+    }
+
     /** A beat's pause, with the main thread caught up so what follows sees the screen it shows. */
     private fun pause(ms: Long) {
         SystemClock.sleep(ms)
@@ -590,6 +719,17 @@ class PromoVideoTests {
             "(function(){var range=document.createRange();range.selectNodeContents($A_LINE);" +
                 "var selection=window.getSelection();selection.removeAllRanges();" +
                 "selection.addRange(range);})()"
+
+        /** The focus zoom: how wide the line's text ends up, and the gestures that get it there. */
+        private const val FOCUS_WIDTH = 0.72f
+        private const val FOCUS_LEFT = 0.03f
+        private const val PINCH_SPAN_PX = 200f
+        private const val PINCH_SLOP_PX = 65f
+        private const val PINCH_MS = 700L
+        private const val PINCH_TRIES = 2
+        private const val DRAG_MS = 450L
+        private const val DRAG_MIN_PX = 24f
+        private const val FRAME_STEP_MS = 16L
 
         /** How long a tap is held at the end of a beat's first part, and the opened page after. */
         private const val HELD_MS = 300L
