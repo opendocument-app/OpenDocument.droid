@@ -9,14 +9,16 @@ overwrites the console, so this tree is the source.
 fastlane/metadata/android/<locale>/     shared by both apps
     short_description.txt               80 characters
     full_description.txt                4000 characters, holds ${ads} and ${editing}
-    video.txt                           a promo video
+    video.txt                           empty: each app sets its own in all/
     changelogs/<version code>.txt       500 characters, one per release
     images/icon.png                     en-US only: F-Droid shows it, Play does not get it
 fastlane/metadata-pro/android/
     all/title.txt                       OpenDocument Reader Pro
+    all/video.txt                       pro's promo video, every locale
     <locale>/editing.txt                what pro edits that lite does not
 fastlane/metadata-lite/android/
     all/title.txt                       OpenDocument Reader - view ODT
+    all/video.txt                       lite's promo video, every locale
     <locale>/ads.txt                    the sentences ${ads} stands for
     <locale>/editing.txt                that the same edits come with pro
 ```
