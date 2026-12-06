@@ -43,6 +43,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.startsWith
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert
@@ -152,6 +153,12 @@ class PromoVideoTests {
         val activity = requireNotNull(activity)
         val page = startEditing(activity)
 
+        // close enough that the edit reads on a phone: the page at full width is 6 px type
+        instrumentation.runOnMainSync { page.zoomBy(ZOOM) }
+        pause(SETTLE_MS)
+        centreTheLine(page)
+        pause(500)
+
         record("02-edit") {
             pause(600)
             javascript(page, SELECT_A_LINE)
@@ -165,12 +172,17 @@ class PromoVideoTests {
 
     /** Aa: strikethrough, size and alignment, and Center chosen. */
     private fun moreTools() {
+        val page = requireNotNull(documentFragment(requireNotNull(activity)).pageView)
+
         record("03-tools") {
             pause(500)
             onView(withContentDescription(R.string.tool_group_text)).perform(press())
             pause(1500)
             onView(withContentDescription(R.string.tool_align_center)).perform(press())
-            pause(1600)
+            // the centred line moves to the middle of the page, out of the zoomed view: follow it
+            pause(400)
+            centreTheLine(page, PAN_STEPS)
+            pause(1000)
         }
     }
 
@@ -271,6 +283,8 @@ class PromoVideoTests {
      * `/data/local/tmp` and comes back through the shell's own `cat`.
      */
     private fun record(name: String, beat: () -> Unit) {
+        // system ui redraws its icons between beats, demo mode or not
+        ScreenshotTests.dressTheStatusBar()
         val remote = "/data/local/tmp/promo-$name.mp4"
         val (width, height) = recordingSize()
         val recording =
@@ -471,6 +485,36 @@ class PromoVideoTests {
             }
         }
 
+    /**
+     * Pans the zoomed page to [A_LINE], in [steps] frames: a pinch-zoomed page pans in the view,
+     * not in its script.
+     */
+    private fun centreTheLine(page: PageView, steps: Int = 1) {
+        val middle =
+            JSONArray(requireNotNull(javascript(page, LINE_MIDDLE)) { "no line to centre" })
+        var from = 0 to 0
+        var to = 0 to 0
+        instrumentation.runOnMainSync {
+            @Suppress("DEPRECATION") val scale = page.scale
+            from = page.scrollX to page.scrollY
+            to =
+                (middle.getDouble(0) * scale - page.width / 2).toInt().coerceAtLeast(0) to
+                    (middle.getDouble(1) * scale - page.height / 2).toInt().coerceAtLeast(0)
+        }
+        for (step in 1..steps) {
+            // eased, as a hand would move it
+            val t = step.toFloat() / steps
+            val eased = t * t * (3 - 2 * t)
+            instrumentation.runOnMainSync {
+                page.scrollTo(
+                    (from.first + (to.first - from.first) * eased).toInt(),
+                    (from.second + (to.second - from.second) * eased).toInt(),
+                )
+            }
+            SystemClock.sleep(PAN_FRAME_MS)
+        }
+    }
+
     private fun number(page: PageView, column: Int, row: Int): Double {
         val text =
             javascript(page, "odr.sheet.cellAt($column, $row).textContent.trim()")
@@ -516,16 +560,28 @@ class PromoVideoTests {
         private const val LANGUAGE = "en"
 
         /**
-         * The report's first line long enough to read as one, selected whole. The body's own first
-         * line is its title, which is a heading rather than a line somebody would mark.
+         * The report's first line long enough to read as one and short enough to fit the screen
+         * zoomed in. The title is a heading rather than a line somebody would mark.
          */
+        private const val A_LINE =
+            "[...document.querySelectorAll('x-p, p')]" +
+                ".find(l => l.textContent.trim().length > 40 && l.textContent.trim().length < 60)"
+
+        /** [A_LINE]'s words, not its page-wide block: their middle on the page, in css pixels. */
+        private const val LINE_MIDDLE =
+            "(function(){var range=document.createRange();range.selectNodeContents($A_LINE);" +
+                "var r=range.getBoundingClientRect();" +
+                "return [r.left+r.width/2+window.scrollX, r.top+r.height/2+window.scrollY];})()"
+
+        /** [A_LINE], selected whole. */
         private const val SELECT_A_LINE =
-            "(function(){var lines=document.querySelectorAll('x-p, p');" +
-                "for(var i=0;i<lines.length;i++){var line=lines[i];" +
-                "if(line.textContent.trim().length>40){var range=document.createRange();" +
-                "range.selectNodeContents(line);var selection=window.getSelection();" +
-                "selection.removeAllRanges();selection.addRange(range);return true;}}" +
-                "return false;})()"
+            "(function(){var range=document.createRange();range.selectNodeContents($A_LINE);" +
+                "var selection=window.getSelection();selection.removeAllRanges();" +
+                "selection.addRange(range);})()"
+
+        private const val ZOOM = 2f
+        private const val PAN_STEPS = 24
+        private const val PAN_FRAME_MS = 16L
 
         // Design's January, B41, and the totals of its column and its row: agreed with the iOS
         // app, so both films show the same sheet

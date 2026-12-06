@@ -715,6 +715,13 @@ class ScreenshotTests {
             SystemClock.sleep(RESTART_MS)
 
             shell("settings put global sysui_demo_allowed 1")
+            dressTheStatusBar()
+
+            SystemClock.sleep(SETTLE_MS)
+        }
+
+        /** Demo mode's status bar. Sent again, it puts back what system ui has since redrawn. */
+        fun dressTheStatusBar() {
             demo("enter")
             demo("clock -e hhmm 0941")
 
@@ -727,7 +734,8 @@ class ScreenshotTests {
             // 3G badge from the emulator's fake network in the corner of all 180 of them.
             // mobile first: the extras are one flat bundle, so the `level` that follows belongs to
             // whichever radio was named last, and wifi has to be the one that gets it
-            demo("network -e mobile hide -e wifi show -e level 4")
+            // fully, or the wifi carries the "!" of a network with no internet behind it
+            demo("network -e mobile hide -e wifi show -e level 4 -e fully true")
 
             // and everything the system puts up there of its own: the emulator arrives with a
             // notification or two, and they are in every picture until they are told not to be
@@ -736,8 +744,6 @@ class ScreenshotTests {
                 "status -e volume hide -e bluetooth hide -e location hide -e alarm hide " +
                     "-e sync hide -e tty hide -e eri hide -e mute hide -e speakerphone hide"
             )
-
-            SystemClock.sleep(SETTLE_MS)
         }
 
         private fun demo(command: String) {
