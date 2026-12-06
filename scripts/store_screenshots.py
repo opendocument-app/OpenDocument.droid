@@ -105,7 +105,11 @@ LEAST, MOST = 2, 8
 #
 # 1024x500 exactly, which is what play takes and not a size of our own: unlike a
 # screenshot it is not scaled to fit, it is refused.
+#
+# It shows the edit beside the home screen, so lite has one of its own, drawn with
+# lite's edit, the same way `LITE` swaps the screenshot.
 FEATURE = "featureGraphic"
+FEATURES = {"pro": FEATURE, "lite": f"{FEATURE}-lite"}
 FEATURE_CANVAS = (1024, 500)
 
 
@@ -148,7 +152,7 @@ def named(stem):
 def collect(directory):
     """What one capture run wrote.
 
-    Returns (screenshots by locale and device, feature graphics by locale,
+    Returns (screenshots by locale and device, feature graphics by locale and app,
     problems). The feature graphic is kept apart from the screenshots because
     that is how play keeps it: one picture per locale, in no gallery and of no
     form factor.
@@ -166,7 +170,8 @@ def collect(directory):
 
         pictures = {}
         for path in sorted(folder.glob("*.png")):
-            if path.stem == FEATURE:
+            app = next((app for app, stem in FEATURES.items() if stem == path.stem), None)
+            if app:
                 try:
                     width, height = size(path)
                 except (OSError, ValueError) as reason:
@@ -178,14 +183,15 @@ def collect(directory):
                     problems.append(f"{locale}: {path.name} is {width}x{height}, not {wanted}")
                     continue
 
-                features[locale] = path
+                features.setdefault(locale, {})[app] = path
                 continue
 
             device, screen = named(path.stem)
             if device is None:
                 problems.append(
                     f"{locale}: {path.name} is not one of "
-                    + ", ".join([f"{d}-{s}" for d in DIRECTORIES for s in CAPTURED] + [FEATURE])
+                    + ", ".join([f"{d}-{s}" for d in DIRECTORIES for s in CAPTURED]
+                                + list(FEATURES.values()))
                 )
                 continue
 
@@ -207,8 +213,9 @@ def collect(directory):
             if missing:
                 problems.append(f"{locale}: no {device} {', '.join(missing)}")
 
-        if locale not in features:
-            problems.append(f"{locale}: no {FEATURE}.png")
+        for app, stem in FEATURES.items():
+            if app not in features.get(locale, {}):
+                problems.append(f"{locale}: no {stem}.png")
 
         found[locale] = pictures
 
@@ -230,10 +237,10 @@ def stage(found, features, directory, app):
     """
     directory = Path(directory)
 
-    for locale, path in features.items():
+    for locale, paths in features.items():
         folder = directory / locale / "images"
         folder.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, folder / f"{FEATURE}.png")
+        shutil.copyfile(paths[app], folder / f"{FEATURE}.png")
 
     for locale, pictures in found.items():
         for device, screens in pictures.items():
@@ -320,7 +327,7 @@ def main(argv=None):
     else:
         pictures = sum(len(screens) for locale in found.values() for screens in locale.values())
         print(
-            f"{pictures} screenshots and {len(features)} feature graphics in all "
+            f"{pictures} screenshots and {len(features)} pairs of feature graphics in all "
             f"{len(found)} captured locales: {', '.join(found)}"
         )
 
