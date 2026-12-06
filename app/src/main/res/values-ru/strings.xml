@@ -216,7 +216,7 @@
     <string name="trial_start_title">7 дней Pro бесплатно</string>
     <string name="trial_start_body">Все инструменты редактирования и никакой рекламы в течение 7 дней. Без оплаты и без регистрации.</string>
     <string name="trial_start_after">Затем приложение останется бесплатным. Его разработку оплачивают реклама или покупка.</string>
-    <string name="trial_privacy">Ваши документы никогда не покидают устройство.</string>
+    <string name="trial_privacy">То, что вы читаете и редактируете, не отслеживается. Ваши документы никогда не покидают устройство.</string>
     <string name="trial_got_it">Понятно</string>
     <string name="trial_row">Пробный период Pro</string>
     <string name="trial_pass_line">Подпишитесь сейчас, чтобы сохранить Pro после пробного периода. Ваш год начнётся сегодня.</string>

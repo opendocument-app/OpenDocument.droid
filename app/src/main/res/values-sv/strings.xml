@@ -212,7 +212,7 @@
     <string name="trial_start_title">7 dagar Pro, gratis</string>
     <string name="trial_start_body">Alla redigeringsverktyg och inga annonser i 7 dagar. Ingen betalning, inget konto.</string>
     <string name="trial_start_after">Därefter är appen fortfarande gratis. Annonser eller ett köp betalar för utvecklingen.</string>
-    <string name="trial_privacy">Dina dokument lämnar aldrig enheten.</string>
+    <string name="trial_privacy">Det du läser och redigerar spåras inte. Dina dokument lämnar aldrig enheten.</string>
     <string name="trial_got_it">Uppfattat</string>
     <string name="trial_row">Pro-provperiod</string>
     <string name="trial_pass_line">Prenumerera nu för att behålla Pro efter provperioden. Ditt år börjar i dag.</string>

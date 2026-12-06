@@ -212,7 +212,7 @@
     <string name="trial_start_title">7 gün ücretsiz Pro</string>
     <string name="trial_start_body">7 gün boyunca tüm düzenleme araçları ve reklamsız kullanım. Ödeme yok, kayıt yok.</string>
     <string name="trial_start_after">Bundan sonra uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
-    <string name="trial_privacy">Belgeleriniz cihazınızdan asla çıkmaz.</string>
+    <string name="trial_privacy">Okuduğunuz ve düzenlediğiniz içerik izlenmez. Belgeleriniz cihazınızdan asla çıkmaz.</string>
     <string name="trial_got_it">Anladım</string>
     <string name="trial_row">Pro denemesi</string>
     <string name="trial_pass_line">Deneme süresinden sonra da Pro\'yu kullanmak için şimdi abone olun. Yılınız bugün başlar.</string>
