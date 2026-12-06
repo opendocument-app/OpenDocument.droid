@@ -3,6 +3,8 @@
     <!-- the app's name, and not translated: OpenDocument is the format's own name, and
          the play listing carries the same one untranslated in all fifteen storefronts -->
     <string name="app_title" translatable="false">OpenDocument Reader</string>
+    <!-- under the launcher icon, where the full name is cut short; the full one stays everywhere else -->
+    <string name="launcher_title" translatable="false">ODR</string>
 
     <string name="dialog_broken_file_title">Couldn\'t open this file</string>
     <string name="dialog_broken_file">The file may be damaged, or something went wrong on our side. If you think the file is fine, tell us at support@opendocument.app</string>

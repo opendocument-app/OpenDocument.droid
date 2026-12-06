@@ -78,7 +78,7 @@
             android:name="at.tomtasche.reader.ui.activity.MainActivity"
             android:enabled="true"
             android:exported="true"
-            android:label="@string/app_title"
+            android:label="@string/launcher_title"
             android:targetActivity="app.opendocument.droid.ui.activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

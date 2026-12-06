@@ -9,7 +9,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
-- The paid app is called OpenDocument Reader Pro on the phone, as on iPhone.
+- The paid app is called OpenDocument Reader Pro, as on iPhone. Under the launcher icon the apps
+  are ODR and ODR Pro, which fit there.
 
 ## 4.27.0
 
