@@ -3,10 +3,7 @@ package app.opendocument.droid.nonfree
 import android.app.Activity
 import android.widget.LinearLayout
 
-/**
- * The banner, in a build that links no ad sdk. [isPrivacyOptionsRequired] answering no is what
- * keeps the consent row off the landing screen.
- */
+/** The banner, in a build that links no ad sdk. */
 class AdManager {
 
     fun initialize(
@@ -36,8 +33,6 @@ class AdManager {
     fun onDocumentOpened() {}
 
     fun onDocumentClosed() {}
-
-    fun isPrivacyOptionsRequired(): Boolean = false
 
     fun showPrivacyOptions() {}
 

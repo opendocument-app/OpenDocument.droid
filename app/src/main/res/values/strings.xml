@@ -146,9 +146,9 @@
     <string name="tool_size_larger">Larger text</string>
     <!-- the color behind a cell of a spreadsheet -->
     <string name="tool_fill">Fill</string>
-    <string name="tool_align_left">Align left</string>
+    <string name="tool_align_left">Left</string>
     <string name="tool_align_center">Center</string>
-    <string name="tool_align_right">Align right</string>
+    <string name="tool_align_right">Right</string>
     <string name="tool_align_justify">Justify</string>
     <!-- each of the six edits below acts on the rows or the columns that the selection spans -->
     <string name="tool_insert_rows_above">Insert rows above</string>
@@ -191,6 +191,8 @@
     <string name="color_darkest">Very dark %1$s</string>
     <!-- a badge in front of the tools in the free app; the tools behind it are Pro's -->
     <string name="tool_pro_badge">Pro</string>
+    <!-- a pro tool, spoken: its name and the dot -->
+    <string name="tool_pro_label">%1$s, Pro</string>
     <!-- the free app's gate: which tools are Pro, and which tool stays free in that kind of
          document -->
     <string name="pro_offer_title">Pro feature</string>
@@ -269,6 +271,7 @@
     <string name="trial_ads_thanks">Thank you! Ads now support the app.</string>
     <!-- the landing screen's ad privacy row, tapped offline or where Google has no form to show -->
     <string name="privacy_options_unavailable">Ad privacy settings are not available right now. Try again later.</string>
+    <string name="privacy_options_none">There are no ad privacy choices to make where you are.</string>
     <!-- what the document says when an edit is not taken, by the reason the page gives -->
     <string name="edit_refused_new_line">A line break inside a paragraph cannot be saved. Press Enter for a new paragraph.</string>
     <string name="edit_refused_formula">That cell holds a formula and stays as it is.</string>

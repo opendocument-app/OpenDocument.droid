@@ -114,10 +114,10 @@
     <string name="tool_highlight">Resaltar</string>
     <string name="tool_font_size">Tamaño del texto</string>
     <string name="tool_fill">Relleno</string>
-    <string name="tool_align_left">Alinear a la izquierda</string>
-    <string name="tool_align_center">Centrar</string>
-    <string name="tool_align_right">Alinear a la derecha</string>
-    <string name="tool_align_justify">Justificar</string>
+    <string name="tool_align_left">Izquierda</string>
+    <string name="tool_align_center">Centro</string>
+    <string name="tool_align_right">Derecha</string>
+    <string name="tool_align_justify">Justificado</string>
     <string name="tool_color_of">Color de %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Resaltar</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s oscuro</string>
     <string name="color_darkest">%1$s muy oscuro</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Función Pro</string>
     <string name="pro_offer_formatting">La negrita, la cursiva, los colores, el tamaño del texto y crear o unir párrafos son funciones Pro. El resaltador es gratuito.</string>
     <string name="pro_offer_sheet">La negrita, la cursiva, los colores, el tamaño del texto, la alineación, las fórmulas y la inserción o eliminación de filas y columnas son funciones Pro. El relleno es gratuito.</string>
@@ -239,4 +240,5 @@
     <string name="trial_end_close">Cerrar</string>
     <string name="trial_ads_thanks">¡Gracias! Ahora los anuncios financian la aplicación.</string>
     <string name="privacy_options_unavailable">La privacidad de los anuncios no está disponible en este momento. Vuelva a intentarlo más tarde.</string>
+    <string name="privacy_options_none">Donde está no hay opciones de privacidad de los anuncios que elegir.</string>
 </resources>

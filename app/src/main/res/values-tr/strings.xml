@@ -114,10 +114,10 @@
     <string name="tool_highlight">Vurgula</string>
     <string name="tool_font_size">Metin boyutu</string>
     <string name="tool_fill">Dolgu</string>
-    <string name="tool_align_left">Sola hizala</string>
-    <string name="tool_align_center">Ortala</string>
-    <string name="tool_align_right">Sağa hizala</string>
-    <string name="tool_align_justify">İki yana yasla</string>
+    <string name="tool_align_left">Sola</string>
+    <string name="tool_align_center">Ortaya</string>
+    <string name="tool_align_right">Sağa</string>
+    <string name="tool_align_justify">İki yana</string>
     <string name="tool_color_of">%1$s rengi</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Vurgula</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">Koyu %1$s</string>
     <string name="color_darkest">Çok koyu %1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro özelliği</string>
     <string name="pro_offer_formatting">Kalın, italik, renkler, metin boyutu ve paragraf ekleme ya da birleştirme Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="pro_offer_sheet">Kalın, italik, renkler, metin boyutu, hizalama, formüller ve satır ya da sütun ekleme veya silme Pro özellikleridir. Dolgu ücretsizdir.</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">Kapat</string>
     <string name="trial_ads_thanks">Teşekkürler! Uygulama artık reklamlarla destekleniyor.</string>
     <string name="privacy_options_unavailable">Reklam gizlilik ayarları şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
+    <string name="privacy_options_none">Bulunduğunuz yerde seçilecek reklam gizliliği seçeneği yok.</string>
 </resources>

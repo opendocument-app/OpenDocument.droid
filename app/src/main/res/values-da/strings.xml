@@ -114,9 +114,9 @@
     <string name="tool_highlight">Fremhæv</string>
     <string name="tool_font_size">Tekststørrelse</string>
     <string name="tool_fill">Fyld</string>
-    <string name="tool_align_left">Venstrejuster</string>
-    <string name="tool_align_center">Centrer</string>
-    <string name="tool_align_right">Højrejuster</string>
+    <string name="tool_align_left">Venstre</string>
+    <string name="tool_align_center">Centreret</string>
+    <string name="tool_align_right">Højre</string>
     <string name="tool_align_justify">Lige margener</string>
     <string name="tool_color_of">Farve til %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s, mørk</string>
     <string name="color_darkest">%1$s, meget mørk</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro-funktion</string>
     <string name="pro_offer_formatting">Fed, kursiv, farver, tekststørrelse samt nye eller sammenlagte afsnit er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="pro_offer_sheet">Fed, kursiv, farver, tekststørrelse, justering, formler samt indsættelse og sletning af rækker og kolonner er Pro-funktioner. Fyld er gratis.</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">Luk</string>
     <string name="trial_ads_thanks">Tak! Reklamer støtter nu appen.</string>
     <string name="privacy_options_unavailable">Privatlivsindstillinger for reklamer er ikke tilgængelige lige nu. Prøv igen senere.</string>
+    <string name="privacy_options_none">Der er ingen privatlivsvalg for reklamer, hvor du er.</string>
 </resources>

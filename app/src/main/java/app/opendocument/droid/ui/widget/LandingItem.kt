@@ -13,8 +13,8 @@ sealed class LandingItem {
     /** Whether the item takes a whole row of the grid rather than one tile of it. */
     open val fullWidth: Boolean = true
 
-    /** The first tile. [proDot] in the free app; [locked] once only the purchase opens it. */
-    data class New(val proDot: Boolean, val locked: Boolean) : LandingItem() {
+    /** The first tile, [locked] once only the purchase opens it. No pro dot, as on ios. */
+    data class New(val locked: Boolean) : LandingItem() {
         override val id: String = "new"
         override val fullWidth: Boolean = false
     }

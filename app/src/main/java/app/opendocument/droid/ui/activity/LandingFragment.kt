@@ -147,14 +147,9 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         val items = ArrayList<LandingItem>()
 
         if (query.isEmpty()) {
-            // pro's, as the strip's tools are: marked during the trial, dimmed after it
-            val locked = !Features.advancedEditing
-            items.add(
-                LandingItem.New(
-                    proDot = locked || mainActivity.trialDaysLeft() != null,
-                    locked = locked,
-                )
-            )
+            // pro's, as the strip's tools are, but without their dot, as on ios: dimmed after the
+            // trial, and the purchase sheet opens instead
+            items.add(LandingItem.New(locked = !Features.advancedEditing))
         }
 
         for ((index, document) in documents.withIndex()) {

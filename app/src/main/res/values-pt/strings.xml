@@ -114,10 +114,10 @@
     <string name="tool_highlight">Realçar</string>
     <string name="tool_font_size">Tamanho do texto</string>
     <string name="tool_fill">Preenchimento</string>
-    <string name="tool_align_left">Alinhar à esquerda</string>
-    <string name="tool_align_center">Centralizar</string>
-    <string name="tool_align_right">Alinhar à direita</string>
-    <string name="tool_align_justify">Justificar</string>
+    <string name="tool_align_left">À esquerda</string>
+    <string name="tool_align_center">Centralizado</string>
+    <string name="tool_align_right">À direita</string>
+    <string name="tool_align_justify">Justificado</string>
     <string name="tool_color_of">Cor de %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Realçar</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s escuro</string>
     <string name="color_darkest">%1$s muito escuro</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Recurso Pro</string>
     <string name="pro_offer_formatting">Negrito, itálico, cores, tamanho do texto e parágrafos novos ou unidos são recursos Pro. O marca-texto é grátis.</string>
     <string name="pro_offer_sheet">Negrito, itálico, cores, tamanho do texto, alinhamento, fórmulas e inserir ou excluir linhas e colunas são recursos Pro. O preenchimento é grátis.</string>
@@ -239,4 +240,5 @@
     <string name="trial_end_close">Fechar</string>
     <string name="trial_ads_thanks">Obrigado! Agora os anúncios apoiam o app.</string>
     <string name="privacy_options_unavailable">As configurações de privacidade de anúncios não estão disponíveis no momento. Tente novamente mais tarde.</string>
+    <string name="privacy_options_none">Onde você está, não há escolhas de privacidade de anúncios a fazer.</string>
 </resources>

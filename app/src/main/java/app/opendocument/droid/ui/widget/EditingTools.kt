@@ -423,13 +423,12 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         stepper.findViewById<View>(R.id.editing_stepper_larger).setOnClickListener {
             ifOffered(SIZE_TOOL) { step(1) }
         }
-        markIfPro(stepper, SIZE_TOOL)
-
         for (id in STEPPER_PARTS) {
             stepper.findViewById<View>(id).let {
                 TooltipCompat.setTooltipText(it, it.contentDescription)
             }
         }
+        markIfPro(stepper, SIZE_TOOL)
 
         this.stepper = stepper
         row.addView(stepper)
@@ -633,8 +632,14 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         if (marked && name != null && name !in FREE_TOOLS) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
-            // the dot has to be spoken too
-            ViewCompat.setStateDescription(tool, context.getString(R.string.tool_pro_badge))
+            // the dot is spoken with the name, "Bold, Pro" as on ios; the stepper's parts are
+            // reached one by one
+            val spoken =
+                if (name == SIZE_TOOL) STEPPER_PARTS.map { tool.findViewById(it) } else listOf(tool)
+            for (part in spoken) {
+                part.contentDescription =
+                    context.getString(R.string.tool_pro_label, part.contentDescription)
+            }
         }
 
         // a tool that only offers pro is dimmed, so the free one is the one that stands out

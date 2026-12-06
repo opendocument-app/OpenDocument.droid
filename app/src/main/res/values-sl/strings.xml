@@ -114,9 +114,9 @@
     <string name="tool_highlight">Označevanje</string>
     <string name="tool_font_size">Velikost besedila</string>
     <string name="tool_fill">Polnilo</string>
-    <string name="tool_align_left">Poravnaj levo</string>
-    <string name="tool_align_center">Na sredino</string>
-    <string name="tool_align_right">Poravnaj desno</string>
+    <string name="tool_align_left">Levo</string>
+    <string name="tool_align_center">Sredinsko</string>
+    <string name="tool_align_right">Desno</string>
     <string name="tool_align_justify">Obojestransko</string>
     <string name="tool_color_of">Barva: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s, temna</string>
     <string name="color_darkest">%1$s, zelo temna</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Funkcija Pro</string>
     <string name="pro_offer_formatting">Krepko, ležeče, barve, velikost besedila ter novi ali združeni odstavki so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="pro_offer_sheet">Krepko, ležeče, barve, velikost besedila, poravnava, formule ter vstavljanje in brisanje vrstic in stolpcev so funkcije Pro. Polnilo je brezplačno.</string>
@@ -244,4 +245,5 @@
     <string name="trial_end_close">Zapri</string>
     <string name="trial_ads_thanks">Hvala! Aplikacijo zdaj podpirajo oglasi.</string>
     <string name="privacy_options_unavailable">Nastavitve zasebnosti oglasov trenutno niso na voljo. Poskusite znova pozneje.</string>
+    <string name="privacy_options_none">Kjer ste, ni nastavitev zasebnosti oglasov, med katerimi bi izbirali.</string>
 </resources>

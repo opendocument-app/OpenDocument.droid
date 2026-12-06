@@ -114,9 +114,9 @@
     <string name="tool_highlight">Hervorheben</string>
     <string name="tool_font_size">Textgröße</string>
     <string name="tool_fill">Füllfarbe</string>
-    <string name="tool_align_left">Linksbündig</string>
+    <string name="tool_align_left">Links</string>
     <string name="tool_align_center">Zentriert</string>
-    <string name="tool_align_right">Rechtsbündig</string>
+    <string name="tool_align_right">Rechts</string>
     <string name="tool_align_justify">Blocksatz</string>
     <string name="tool_color_of">Farbe für %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">Dunkles %1$s</string>
     <string name="color_darkest">Sehr dunkles %1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro-Funktion</string>
     <string name="pro_offer_formatting">Fett, kursiv, Farben, Textgröße sowie neue oder verbundene Absätze sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="pro_offer_sheet">Fett, kursiv, Farben, Textgröße, Ausrichtung, Formeln sowie das Einfügen oder Löschen von Zeilen und Spalten sind Pro-Funktionen. Die Füllfarbe ist kostenlos.</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">Schließen</string>
     <string name="trial_ads_thanks">Vielen Dank! Die App wird jetzt durch Werbung unterstützt.</string>
     <string name="privacy_options_unavailable">Die Datenschutzeinstellungen für Werbung sind gerade nicht verfügbar. Versuchen Sie es später erneut.</string>
+    <string name="privacy_options_none">An Ihrem Standort gibt es keine Datenschutzeinstellungen für Werbung.</string>
 </resources>

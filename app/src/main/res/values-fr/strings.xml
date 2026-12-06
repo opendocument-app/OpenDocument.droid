@@ -114,10 +114,10 @@
     <string name="tool_highlight">Surligner</string>
     <string name="tool_font_size">Taille du texte</string>
     <string name="tool_fill">Remplissage</string>
-    <string name="tool_align_left">Aligner à gauche</string>
-    <string name="tool_align_center">Centrer</string>
-    <string name="tool_align_right">Aligner à droite</string>
-    <string name="tool_align_justify">Justifier</string>
+    <string name="tool_align_left">À gauche</string>
+    <string name="tool_align_center">Centré</string>
+    <string name="tool_align_right">À droite</string>
+    <string name="tool_align_justify">Justifié</string>
     <string name="tool_color_of">Couleur : %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Surligner</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s foncé</string>
     <string name="color_darkest">%1$s très foncé</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Fonctionnalité Pro</string>
     <string name="pro_offer_formatting">Le gras, l\'italique, les couleurs, la taille du texte ainsi que la création ou la fusion de paragraphes sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="pro_offer_sheet">Le gras, l\'italique, les couleurs, la taille du texte, l\'alignement, les formules ainsi que l\'insertion ou la suppression de lignes et de colonnes sont des fonctionnalités Pro. Le remplissage est gratuit.</string>
@@ -239,4 +240,5 @@
     <string name="trial_end_close">Fermer</string>
     <string name="trial_ads_thanks">Merci ! La publicité soutient désormais l\'application.</string>
     <string name="privacy_options_unavailable">Les paramètres de confidentialité des publicités ne sont pas disponibles pour le moment. Réessayez plus tard.</string>
+    <string name="privacy_options_none">Là où vous êtes, il n’y a aucun choix de confidentialité des publicités à faire.</string>
 </resources>

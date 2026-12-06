@@ -114,10 +114,10 @@
     <string name="tool_highlight">Esiletõst</string>
     <string name="tool_font_size">Teksti suurus</string>
     <string name="tool_fill">Täide</string>
-    <string name="tool_align_left">Joonda vasakule</string>
+    <string name="tool_align_left">Vasakule</string>
     <string name="tool_align_center">Keskele</string>
-    <string name="tool_align_right">Joonda paremale</string>
-    <string name="tool_align_justify">Rööpjoonda</string>
+    <string name="tool_align_right">Paremale</string>
+    <string name="tool_align_justify">Rööpjoondus</string>
     <string name="tool_color_of">%1$s: värv</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Esiletõst</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s, tume</string>
     <string name="color_darkest">%1$s, väga tume</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro-funktsioon</string>
     <string name="pro_offer_formatting">Paks kiri, kaldkiri, värvid, teksti suurus ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="pro_offer_sheet">Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid ning ridade ja veergude lisamine või kustutamine on Pro-funktsioonid. Täide on tasuta.</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">Sulge</string>
     <string name="trial_ads_thanks">Aitäh! Nüüd toetavad rakendust reklaamid.</string>
     <string name="privacy_options_unavailable">Reklaamide privaatsusseaded pole praegu saadaval. Proovi hiljem uuesti.</string>
+    <string name="privacy_options_none">Teie asukohas pole reklaami privaatsusvalikuid, mida teha.</string>
 </resources>

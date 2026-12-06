@@ -114,9 +114,9 @@
     <string name="tool_highlight">Aibhsigh</string>
     <string name="tool_font_size">Méid an téacs</string>
     <string name="tool_fill">Líonadh</string>
-    <string name="tool_align_left">Ailínigh ar chlé</string>
-    <string name="tool_align_center">Láraigh</string>
-    <string name="tool_align_right">Ailínigh ar dheis</string>
+    <string name="tool_align_left">Clé</string>
+    <string name="tool_align_center">Lár</string>
+    <string name="tool_align_right">Deas</string>
     <string name="tool_align_justify">Comhfhadaigh</string>
     <string name="tool_color_of">Dath: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s dorcha</string>
     <string name="color_darkest">%1$s an-dorcha</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Gné Pro</string>
     <string name="pro_offer_formatting">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus míreanna nua nó cumaiscthe. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="pro_offer_sheet">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, agus rónna agus colúin a ionsá nó a scriosadh. Tá an líonadh saor in aisce.</string>
@@ -249,4 +250,5 @@
     <string name="trial_end_close">Dún</string>
     <string name="trial_ads_thanks">Go raibh maith agat! Tacaíonn fógraí leis an aip anois.</string>
     <string name="privacy_options_unavailable">Níl socruithe príobháideachta fógraí ar fáil faoi láthair. Bain triail eile as ar ball.</string>
+    <string name="privacy_options_none">Níl aon roghanna príobháideachta fógraí le déanamh san áit ina bhfuil tú.</string>
 </resources>
