@@ -284,6 +284,11 @@
         <item quantity="one">%d formula cell shows a result your edit made out of date. Saving computes it again where it can.</item>
         <item quantity="other">%d formula cells show results your edit made out of date. Saving computes them again where it can.</item>
     </plurals>
+    <!-- the same, in Lite: paragraph scope leaves totals to the save, and Pro computes them as you type -->
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d formula cell shows a result your edit made out of date. Saving computes it again where it can. Live totals are in Pro.</item>
+        <item quantity="other">%d formula cells show results your edit made out of date. Saving computes them again where it can. Live totals are in Pro.</item>
+    </plurals>
 
     <!--  iOS -->
     <string name="ok">OK</string>

@@ -202,6 +202,12 @@
         <item quantity="many">%d komórek z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
         <item quantity="other">%d komórki z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d komórka z formułą pokazuje wynik, który Twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="few">%d komórki z formułą pokazują wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="many">%d komórek z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="other">%d komórki z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+    </plurals>
     <string name="tool_group_text">Więcej narzędzi tekstowych</string>
     <string name="tool_group_table">Tabela</string>
     <string name="tool_group_back">Wróć do wszystkich narzędzi</string>

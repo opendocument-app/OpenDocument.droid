@@ -200,6 +200,10 @@
         <item quantity="one">%d formelcelle viser et resultat, som din ændring har gjort forældet. Når du gemmer, beregnes det igen, hvor det er muligt.</item>
         <item quantity="other">%d formelceller viser resultater, som din ændring har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d formelcelle viser et resultat, som din ændring har gjort forældet. Når du gemmer, beregnes det igen, hvor det er muligt. Med Pro opdateres totaler med det samme.</item>
+        <item quantity="other">%d formelceller viser resultater, som din ændring har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt. Med Pro opdateres totaler med det samme.</item>
+    </plurals>
     <string name="tool_group_text">Flere tekstværktøjer</string>
     <string name="tool_group_table">Tabel</string>
     <string name="tool_group_back">Tilbage til alle værktøjer</string>

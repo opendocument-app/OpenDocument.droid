@@ -202,6 +202,12 @@
         <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
         <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítá. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="few">%d buňky se vzorcem ukazují výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+    </plurals>
     <string name="tool_group_text">Další nástroje pro text</string>
     <string name="tool_group_table">Tabulka</string>
     <string name="tool_group_back">Zpět na všechny nástroje</string>

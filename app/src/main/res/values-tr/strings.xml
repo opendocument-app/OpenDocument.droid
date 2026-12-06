@@ -200,6 +200,10 @@
         <item quantity="one">%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetme, mümkün olan yerlerde onu yeniden hesaplar.</item>
         <item quantity="other">%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetme, mümkün olan yerlerde bunları yeniden hesaplar.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d formül hücresi, düzenlemenizin eskittiği bir sonuç gösteriyor. Kaydetme, mümkün olan yerlerde onu yeniden hesaplar. Pro\'da toplamlar anında güncellenir.</item>
+        <item quantity="other">%d formül hücresi, düzenlemenizin eskittiği sonuçlar gösteriyor. Kaydetme, mümkün olan yerlerde bunları yeniden hesaplar. Pro\'da toplamlar anında güncellenir.</item>
+    </plurals>
     <string name="tool_group_text">Diğer metin araçları</string>
     <string name="tool_group_table">Tablo</string>
     <string name="tool_group_back">Tüm araçlara dön</string>

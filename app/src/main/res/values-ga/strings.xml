@@ -203,6 +203,13 @@
         <item quantity="many">Taispeánann %d gcill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
         <item quantity="other">Taispeánann %d cill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">Taispeánann %d chill foirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="two">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="few">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="many">Taispeánann %d gcill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="other">Taispeánann %d cill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+    </plurals>
     <string name="tool_group_text">Tuilleadh uirlisí téacs</string>
     <string name="tool_group_table">Tábla</string>
     <string name="tool_group_back">Ar ais chuig na huirlisí uile</string>

@@ -199,6 +199,9 @@
     <plurals name="edit_cells_stale">
         <item quantity="other">%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="other">%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。Pro 中的合计会即时更新。</item>
+    </plurals>
     <string name="tool_group_text">更多文本工具</string>
     <string name="tool_group_table">表格</string>
     <string name="tool_group_back">返回所有工具</string>

@@ -202,6 +202,12 @@
         <item quantity="few">%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo.</item>
         <item quantity="other">%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d celica s formulo prikazuje rezultat, ki ga je vaše urejanje naredilo zastarelega. Ob shranjevanju se, kjer je mogoče, znova izračuna. S Pro se vsote posodobijo sproti.</item>
+        <item quantity="two">%d celici s formulo prikazujeta rezultata, ki ju je vaše urejanje naredilo zastarela. Ob shranjevanju se, kjer je mogoče, znova izračunata. S Pro se vsote posodobijo sproti.</item>
+        <item quantity="few">%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo. S Pro se vsote posodobijo sproti.</item>
+        <item quantity="other">%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo. S Pro se vsote posodobijo sproti.</item>
+    </plurals>
     <string name="tool_group_text">Več orodij za besedilo</string>
     <string name="tool_group_table">Tabela</string>
     <string name="tool_group_back">Nazaj na vsa orodja</string>

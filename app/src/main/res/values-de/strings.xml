@@ -200,6 +200,10 @@
         <item quantity="one">%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird es, wo möglich, neu berechnet.</item>
         <item quantity="other">%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie, wo möglich, neu berechnet.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird es, wo möglich, neu berechnet. Mit Pro werden Summen sofort aktualisiert.</item>
+        <item quantity="other">%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie, wo möglich, neu berechnet. Mit Pro werden Summen sofort aktualisiert.</item>
+    </plurals>
     <string name="tool_group_text">Weitere Textwerkzeuge</string>
     <string name="tool_group_table">Tabelle</string>
     <string name="tool_group_back">Zurück zu allen Werkzeugen</string>
