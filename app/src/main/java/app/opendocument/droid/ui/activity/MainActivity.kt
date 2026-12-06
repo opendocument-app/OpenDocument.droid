@@ -468,7 +468,7 @@ class MainActivity : AppCompatActivity() {
         analyticsManager.initialize(this)
 
         adManager = AdManager()
-        adManager.setEnabled(!IS_TESTING && adsAvailable)
+        adManager.setEnabled(adsAvailable && !Features.adsOff)
         adManager.setAdContainer(adContainer)
         // the landing screen is drawn long before the consent update comes back, and the privacy
         // options row only exists once it has
@@ -1554,16 +1554,5 @@ class MainActivity : AppCompatActivity() {
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"
         const val GOOGLE_REQUEST_CODE = 1993
         const val DOCUMENT_FRAGMENT_TAG = "document_fragment"
-
-        // taken from: https://stackoverflow.com/a/36829889/198996
-        private fun isTesting(): Boolean =
-            try {
-                Class.forName("app.opendocument.droid.test.MainActivityTests")
-                true
-            } catch (e: ClassNotFoundException) {
-                false
-            }
-
-        val IS_TESTING = isTesting()
     }
 }

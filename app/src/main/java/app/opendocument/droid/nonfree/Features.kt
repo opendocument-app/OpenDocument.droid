@@ -28,6 +28,12 @@ object Features {
     @Volatile internal var unlocked = false
 
     /**
+     * No banner and no consent form in this process. Only the instrumented tests' runner sets it,
+     * before the app starts, so that neither covers what a test looks at.
+     */
+    @Volatile internal var adsOff = false
+
+    /**
      * Whether asking for support stands out, in the reader and high on the landing screen: lite
      * sells the pass, and foss has nothing but the sponsors. Pro was bought already.
      */
