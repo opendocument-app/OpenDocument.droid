@@ -1,0 +1,7 @@
+La schermata iniziale mostra i tuoi documenti come anteprime, con i preferiti in cima e la ricerca.
+
+La lettura ad alta voce parte da dove sei, evidenzia ogni parola mentre viene letta e fa scorrere il testo.
+
+I documenti di testo appaiono a pagine separate. Puoi disattivarlo dal menu.
+
+I PDF grandi si aprono con molta meno memoria, non perdono più il testo cirillico e non uniscono più le parole.

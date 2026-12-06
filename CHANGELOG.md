@@ -7,7 +7,7 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
-## Unreleased
+## 4.27.0
 
 - The edit tools fit the screen: highlight, text color, bold, italic and underline, then Aa for
   strikethrough, text size and alignment. A wide screen shows every tool in one row.
@@ -23,8 +23,11 @@ section the body of the GitHub release, and refuses a version without one. `scri
   home, in the reader and on the edit tools. Afterwards you choose: subscribe, get the Pro
   app, or support the app with ads.
 - Text documents show as separate pages. "Show page borders" in the menu turns this off.
+- Large PDFs take much less memory to open.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.
 - Read aloud is only offered for files with text, not for images and archives.
+- On Android 8 to 14, the status bar's clock and icons are dark over the light theme. They
+  were white on white.
 - The empty grid past a sheet's content also shows in OpenDocument spreadsheets (.ods).
 - While typing, the page scrolls along with the cursor.
 - PDFs no longer miss Cyrillic text or show overlapping words with some fonts.
