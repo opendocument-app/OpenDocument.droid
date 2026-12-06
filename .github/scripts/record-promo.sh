@@ -5,6 +5,11 @@ set -u
 
 adb logcat -c || true
 
+# a stuck system app's dialog takes the window focus the first launch waits for:
+# "Pixel Launcher isn't responding" failed a run before its first clip. See
+# run-instrumented-tests.sh
+adb shell settings put global hide_error_dialogs 1 || true
+
 out=app/build/outputs/connected_android_test_additional_output
 rm -rf "$out"
 
