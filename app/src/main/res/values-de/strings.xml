@@ -212,7 +212,7 @@
     <string name="trial_start_title">7 Tage Pro, kostenlos</string>
     <string name="trial_start_body">Alle Bearbeitungswerkzeuge und keine Werbung für 7 Tage. Keine Zahlung, keine Anmeldung.</string>
     <string name="trial_start_after">Danach bleibt die App kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
-    <string name="trial_privacy">Die App verfolgt Sie nicht. Ihre Dokumente verlassen nie Ihr Gerät.</string>
+    <string name="trial_privacy">Ihre Dokumente verlassen nie Ihr Gerät.</string>
     <string name="trial_got_it">OK</string>
     <string name="trial_row">Pro-Testphase</string>
     <string name="trial_pass_line">Abonnieren Sie jetzt, um Pro nach der Testphase zu behalten. Ihr Jahr beginnt heute.</string>

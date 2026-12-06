@@ -214,7 +214,7 @@
     <string name="trial_start_title">7 jours de Pro offerts</string>
     <string name="trial_start_body">Tous les outils de modification et aucune publicité pendant 7 jours. Sans paiement, sans inscription.</string>
     <string name="trial_start_after">Ensuite, l\'application reste gratuite. La publicité ou un achat financent son développement.</string>
-    <string name="trial_privacy">L\'application ne vous piste pas. Vos documents ne quittent jamais votre appareil.</string>
+    <string name="trial_privacy">Vos documents ne quittent jamais votre appareil.</string>
     <string name="trial_got_it">J\'ai compris</string>
     <string name="trial_row">Essai Pro</string>
     <string name="trial_pass_line">Abonnez-vous maintenant pour garder Pro après l\'essai. Votre année commence aujourd\'hui.</string>

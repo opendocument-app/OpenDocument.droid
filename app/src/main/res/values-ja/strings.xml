@@ -210,7 +210,7 @@
     <string name="trial_start_title">Pro を 7 日間無料で</string>
     <string name="trial_start_body">7 日間、すべての編集ツールを広告なしで使えます。支払いも登録も不要です。</string>
     <string name="trial_start_after">その後もアプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
-    <string name="trial_privacy">このアプリがあなたを追跡することはありません。ドキュメントがデバイスの外に出ることもありません。</string>
+    <string name="trial_privacy">ドキュメントがデバイスの外に出ることはありません。</string>
     <string name="trial_got_it">OK</string>
     <string name="trial_row">Pro お試し</string>
     <string name="trial_pass_line">お試し期間後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。</string>
