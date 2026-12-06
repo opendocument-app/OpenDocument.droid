@@ -57,14 +57,15 @@ class SearchBar(private val bar: View, private val onEnded: () -> Unit) : PageVi
                 }
             }
         )
-        // enter goes to the next match, and the keyboard stays
+        // enter goes to the next match, and the keyboard stays. A hardware key's release is
+        // taken too, or the field would pass it on and move the focus away
         field.setOnEditorActionListener { _, action, event ->
-            val enter =
-                action == EditorInfo.IME_ACTION_SEARCH ||
-                    (event?.keyCode == KeyEvent.KEYCODE_ENTER &&
-                        event.action == KeyEvent.ACTION_DOWN)
-            if (enter) step(forward = true)
-            enter
+            when {
+                action == EditorInfo.IME_ACTION_SEARCH -> step(forward = true)
+                event?.keyCode != KeyEvent.KEYCODE_ENTER -> return@setOnEditorActionListener false
+                event.action == KeyEvent.ACTION_DOWN -> step(forward = true)
+            }
+            true
         }
     }
 
@@ -101,6 +102,11 @@ class SearchBar(private val bar: View, private val onEnded: () -> Unit) : PageVi
         report = null
 
         onEnded()
+    }
+
+    // the new page has no marks, and the count would be the old one's
+    override fun onPageReplaced() {
+        end()
     }
 
     override fun onSearchChanged(count: Int, current: Int, complete: Boolean) {

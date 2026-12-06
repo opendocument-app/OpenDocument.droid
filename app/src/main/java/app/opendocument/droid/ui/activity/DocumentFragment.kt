@@ -950,7 +950,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         actions.dismissMenu()
-        actions.visibility = if (visible && !searchBar.isOpen) View.VISIBLE else View.GONE
+        val searching = ::searchBar.isInitialized && searchBar.isOpen
+        actions.visibility = if (visible && !searching) View.VISIBLE else View.GONE
     }
 
     /**

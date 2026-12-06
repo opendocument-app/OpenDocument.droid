@@ -240,6 +240,33 @@ class MainActivityTests {
     }
 
     @Test
+    fun aReplacedPageEndsItsSearch() {
+        respondToOpenDocumentWith(requireTestFile("test.odt"))
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+
+        onView(withContentDescription(R.string.menu_search)).tapUntil {
+            holds { onView(withId(R.id.search_field)).check(matches(isDisplayed())) }
+        }
+        onView(withId(R.id.search_field)).perform(typeText("a"), closeSoftKeyboard())
+
+        // what another sheet's tab does: the page goes, and the count with it
+        val fragment = waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)!!
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val page = fragment.pageView!!
+            page.loadUrl(page.url!!)
+        }
+
+        Assert.assertTrue(
+            "a new page should end the search",
+            waitFor(10000) {
+                holds { onView(withId(R.id.search_bar)).check(matches(not(isDisplayed()))) }
+            },
+        )
+        waitForDocumentActions()
+    }
+
+    @Test
     fun unhandledLinksStayOutsideTheDocumentWebView() {
         respondToOpenDocumentWith(requireTestFile("test.odt"))
         openDocumentThroughPicker()
