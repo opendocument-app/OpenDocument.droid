@@ -626,6 +626,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** The dot of a pro tool in the free app, and the dimming once it only offers pro. */
     private fun markIfPro(tool: View, name: String?) {
+        // a group opens to free and pro tools alike, which carry their own marks, as on ios
+        if (name == GROUP_TOOL) {
+            return
+        }
+
         if (marked && name != null && name !in FREE_TOOLS) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
             // the dot has to be spoken too
