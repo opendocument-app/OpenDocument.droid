@@ -215,6 +215,18 @@
     <string name="trial_privacy">Uygulama sizi takip etmez. Belgeleriniz cihazınızdan asla çıkmaz.</string>
     <string name="trial_got_it">Anladım</string>
     <string name="trial_row">Pro denemesi</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d gün kaldı</item>
+        <item quantity="other">%d gün kaldı</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Pro denemesi: %d gün kaldı</item>
+        <item quantity="other">Pro denemesi: %d gün kaldı</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d gün</item>
+        <item quantity="other">Pro · %d gün</item>
+    </plurals>
     <string name="trial_pass_line">Deneme süresinden sonra da Pro\'yu kullanmak için şimdi abone olun. Yılınız bugün başlar.</string>
     <string name="trial_end_title">Pro deneme süreniz sona erdi</string>
     <string name="trial_end_body">Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>

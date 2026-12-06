@@ -221,6 +221,27 @@
     <string name="trial_privacy">Ní rianaíonn an aip thú. Ní fhágann do chuid cáipéisí do ghléas go deo.</string>
     <string name="trial_got_it">Tuigim</string>
     <string name="trial_row">Triail Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d lá fágtha</item>
+        <item quantity="two">%d lá fágtha</item>
+        <item quantity="few">%d lá fágtha</item>
+        <item quantity="many">%d lá fágtha</item>
+        <item quantity="other">%d lá fágtha</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Triail Pro: %d lá fágtha</item>
+        <item quantity="two">Triail Pro: %d lá fágtha</item>
+        <item quantity="few">Triail Pro: %d lá fágtha</item>
+        <item quantity="many">Triail Pro: %d lá fágtha</item>
+        <item quantity="other">Triail Pro: %d lá fágtha</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d lá</item>
+        <item quantity="two">Pro · %d lá</item>
+        <item quantity="few">Pro · %d lá</item>
+        <item quantity="many">Pro · %d lá</item>
+        <item quantity="other">Pro · %d lá</item>
+    </plurals>
     <string name="trial_pass_line">Liostáil anois chun Pro a choinneáil tar éis na trialach. Tosaíonn do bhliain inniu.</string>
     <string name="trial_end_title">Tá do thriail Pro thart</string>
     <string name="trial_end_body">Fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>

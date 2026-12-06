@@ -219,6 +219,24 @@
     <string name="trial_privacy">Aplikacija vam ne sledi. Vaši dokumenti nikoli ne zapustijo naprave.</string>
     <string name="trial_got_it">Razumem</string>
     <string name="trial_row">Preskus različice Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Še %d dan</item>
+        <item quantity="two">Še %d dneva</item>
+        <item quantity="few">Še %d dni</item>
+        <item quantity="other">Še %d dni</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Preskus različice Pro: še %d dan</item>
+        <item quantity="two">Preskus različice Pro: še %d dneva</item>
+        <item quantity="few">Preskus različice Pro: še %d dni</item>
+        <item quantity="other">Preskus različice Pro: še %d dni</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d dan</item>
+        <item quantity="two">Pro · %d dneva</item>
+        <item quantity="few">Pro · %d dni</item>
+        <item quantity="other">Pro · %d dni</item>
+    </plurals>
     <string name="trial_pass_line">Naročite se zdaj, da obdržite Pro po preskusu. Vaše leto se začne danes.</string>
     <string name="trial_end_title">Vaš preskus različice Pro je končan</string>
     <string name="trial_end_body">Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>

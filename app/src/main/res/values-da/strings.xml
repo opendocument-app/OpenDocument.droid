@@ -215,6 +215,18 @@
     <string name="trial_privacy">Appen sporer dig ikke. Dine dokumenter forlader aldrig din enhed.</string>
     <string name="trial_got_it">Forstået</string>
     <string name="trial_row">Pro-prøveperiode</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d dag tilbage</item>
+        <item quantity="other">%d dage tilbage</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Pro-prøveperiode: %d dag tilbage</item>
+        <item quantity="other">Pro-prøveperiode: %d dage tilbage</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d dag</item>
+        <item quantity="other">Pro · %d dage</item>
+    </plurals>
     <string name="trial_pass_line">Abonner nu for at beholde Pro efter prøveperioden. Dit år starter i dag.</string>
     <string name="trial_end_title">Din Pro-prøveperiode er slut</string>
     <string name="trial_end_body">Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.</string>

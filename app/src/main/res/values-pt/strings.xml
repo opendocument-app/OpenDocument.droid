@@ -217,6 +217,21 @@
     <string name="trial_privacy">O app não rastreia você. Seus documentos nunca saem do seu dispositivo.</string>
     <string name="trial_got_it">Entendi</string>
     <string name="trial_row">Teste do Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Falta %d dia</item>
+        <item quantity="many">Faltam %d dias</item>
+        <item quantity="other">Faltam %d dias</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Teste do Pro: falta %d dia</item>
+        <item quantity="many">Teste do Pro: faltam %d dias</item>
+        <item quantity="other">Teste do Pro: faltam %d dias</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d dia</item>
+        <item quantity="many">Pro · %d dias</item>
+        <item quantity="other">Pro · %d dias</item>
+    </plurals>
     <string name="trial_pass_line">Assine agora para continuar com o Pro após o teste. Seu ano começa hoje.</string>
     <string name="trial_end_title">Seu teste do Pro terminou</string>
     <string name="trial_end_body">O app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.</string>

@@ -219,6 +219,24 @@
     <string name="trial_privacy">Aplikacja cię nie śledzi. Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
     <string name="trial_got_it">Rozumiem</string>
     <string name="trial_row">Okres próbny Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Został %d dzień</item>
+        <item quantity="few">Zostały %d dni</item>
+        <item quantity="many">Zostało %d dni</item>
+        <item quantity="other">Zostało %d dnia</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Okres próbny Pro: został %d dzień</item>
+        <item quantity="few">Okres próbny Pro: zostały %d dni</item>
+        <item quantity="many">Okres próbny Pro: zostało %d dni</item>
+        <item quantity="other">Okres próbny Pro: zostało %d dnia</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d dzień</item>
+        <item quantity="few">Pro · %d dni</item>
+        <item quantity="many">Pro · %d dni</item>
+        <item quantity="other">Pro · %d dnia</item>
+    </plurals>
     <string name="trial_pass_line">Subskrybuj teraz, aby zachować Pro po okresie próbnym. Twój rok zaczyna się dzisiaj.</string>
     <string name="trial_end_title">Okres próbny Pro dobiegł końca</string>
     <string name="trial_end_body">Aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>

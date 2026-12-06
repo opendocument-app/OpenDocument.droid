@@ -219,6 +219,24 @@
     <string name="trial_privacy">Приложение не отслеживает вас. Ваши документы никогда не покидают устройство.</string>
     <string name="trial_got_it">Понятно</string>
     <string name="trial_row">Пробный период Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Остался %d день</item>
+        <item quantity="few">Осталось %d дня</item>
+        <item quantity="many">Осталось %d дней</item>
+        <item quantity="other">Осталось %d дня</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Пробный период Pro: остался %d день</item>
+        <item quantity="few">Пробный период Pro: осталось %d дня</item>
+        <item quantity="many">Пробный период Pro: осталось %d дней</item>
+        <item quantity="other">Пробный период Pro: осталось %d дня</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d день</item>
+        <item quantity="few">Pro · %d дня</item>
+        <item quantity="many">Pro · %d дней</item>
+        <item quantity="other">Pro · %d дня</item>
+    </plurals>
     <string name="trial_pass_line">Подпишитесь сейчас, чтобы сохранить Pro после пробного периода. Ваш год начнётся сегодня.</string>
     <string name="trial_end_title">Пробный период Pro закончился</string>
     <string name="trial_end_body">Приложение остаётся бесплатным. Его разработку оплачивают реклама или покупка.</string>
