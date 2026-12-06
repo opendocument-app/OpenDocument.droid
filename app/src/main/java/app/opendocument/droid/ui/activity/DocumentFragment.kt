@@ -833,7 +833,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     checked = PaginationSetting.isEnabled(context),
                 )
 
-        // lite's pass and foss's sponsors; pro has paid. during the trial it counts the days left
+        // lite's pass and foss's sponsors; pro has paid. during the trial it is one label that
+        // counts the days left, as on ios
         val mainActivity = requireActivity() as MainActivity
         val trialDays = mainActivity.trialDaysLeft()
         val support =
@@ -843,9 +844,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     DocumentActions.ACTION_SUPPORT,
                     if (trialDays != null) R.string.trial_row else R.string.menu_support,
                     R.drawable.ic_favorite,
-                    trialDays?.let {
-                        resources.getQuantityString(R.plurals.trial_days_left, it, it)
-                    },
+                    text =
+                        trialDays?.let {
+                            resources.getQuantityString(R.plurals.trial_counter, it, it)
+                        },
                 )
 
         val menu =
