@@ -494,7 +494,6 @@ class MainActivity : AppCompatActivity() {
 
         billingManager = BillingManager()
         billingManager.setEnabled(adsAvailable)
-        billingManager.setTrialOffered(!IS_TESTING)
         // the support row goes once play reports a purchase, and the open document is rendered
         // again with the editing scope the pass brings
         billingManager.setEntitlementListener { unlocked, purchased ->

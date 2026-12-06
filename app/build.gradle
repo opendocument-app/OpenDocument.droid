@@ -56,7 +56,7 @@ android {
         // likewise an applicationId, for the test apk. never published, so it is only
         // pinned here to keep it from drifting with the namespace.
         testApplicationId = "at.tomtasche.reader.test"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "app.opendocument.droid.test.TestRunner"
     }
 
     flavorDimensions = ["default"]

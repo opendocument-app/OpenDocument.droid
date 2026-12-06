@@ -21,9 +21,6 @@ class BillingManager {
 
     private val trial = ProTrial(System::currentTimeMillis)
 
-    /** Whether this build runs the trial at all. Off under instrumented tests. */
-    private var trialOffered = true
-
     /** Read at launch, its phase kept for the session like an ended pass. Null without a trial. */
     private var trialState: ProTrial.State? = null
 
@@ -56,7 +53,7 @@ class BillingManager {
             preferences.setPurchased(true)
         }
 
-        if (enabled && trialOffered) {
+        if (enabled) {
             val state = trial.atLaunch(preferences.trial(), Features.withAds, isPro(), isAdFree())
             preferences.setTrial(state.stored)
             trialState = state
@@ -296,10 +293,6 @@ class BillingManager {
 
     fun setEnabled(enabled: Boolean) {
         this.enabled = enabled
-    }
-
-    fun setTrialOffered(offered: Boolean) {
-        trialOffered = offered
     }
 
     private companion object {
