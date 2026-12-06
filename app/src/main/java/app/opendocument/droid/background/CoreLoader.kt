@@ -159,9 +159,6 @@ class CoreLoader(private val context: Context) {
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
         htmlConfig.textDocumentPagination = paging
-        // each page fades in from half opacity as it is laid out, which lazy layout does again
-        // moments after the first: the document opened under a grey veil, twice
-        htmlConfig.textDocumentPageAnimation = false
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)
