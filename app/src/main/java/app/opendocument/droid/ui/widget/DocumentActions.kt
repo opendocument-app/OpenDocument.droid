@@ -61,8 +61,6 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     private val standingButtons: LinearLayout
     private val moreButton: FloatingActionButton
 
-    private val basePaddingBottom: Int
-
     private var menu: Menu? = null
     private var sheet: BottomSheetDialog? = null
 
@@ -78,21 +76,9 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         standingButtons = findViewById(R.id.document_actions_standing)
         moreButton = findViewById(R.id.document_actions_more)
 
-        basePaddingBottom = buttons.paddingBottom
-
         moreButton.setOnClickListener { showMenu() }
 
         setActions(emptyList(), null)
-    }
-
-    /** Insets the buttons above the gesture bar. */
-    fun setBottomInset(inset: Int) {
-        buttons.setPadding(
-            buttons.paddingLeft,
-            buttons.paddingTop,
-            buttons.paddingRight,
-            basePaddingBottom + inset,
-        )
     }
 
     /** [standing] is ordered top-to-bottom. Without a [menu] there is no More. */
