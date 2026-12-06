@@ -46,7 +46,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import androidx.webkit.WebViewCompat
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReviewInvitation
@@ -476,14 +475,10 @@ class MainActivityTests {
     /**
      * A3 is the sum of A1 and A2, and the page computes it again as A1 changes: nothing in the app
      * recalculates. The same sheet and check as the iOS app's.
-     *
-     * Not below WebView 85: the core's formula engine loads through Emscripten glue that uses
-     * `??=`, so the API 26 to 30 images never run it.
      */
     @Test
     fun aFormulaCellComputesAsTheSheetChanges() {
         Assume.assumeTrue(Features.advancedEditing)
-        Assume.assumeTrue(webViewMajor() >= 85)
 
         Assert.assertTrue(
             "the sum should read 10: " + typeSevenIntoA1(),
@@ -560,13 +555,6 @@ class MainActivityTests {
                 "[odr.sheet.cellAt(0, 0).textContent, odr.sheet.cellAt(0, 2).textContent].join('|')",
             )
             .orEmpty()
-    }
-
-    private fun webViewMajor(): Int {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val version = WebViewCompat.getCurrentWebViewPackage(context)?.versionName
-
-        return version?.substringBefore('.')?.toIntOrNull() ?: 0
     }
 
     /** Shades apply through the real editor; recent colours survive reopening the picker. */
