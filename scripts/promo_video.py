@@ -130,7 +130,7 @@ def overlays(clip: tuple[int, int], locale: str, lite: bool, out: Path) -> dict:
     """storeframe's overlays for a recording this size, its cards, and where each screen is."""
     subprocess.run(
         [sys.executable, "-m", "storeframe", "video", str(FRAMES), "--out", str(out),
-         "--platform", "android", "--recording-size", f"{clip[0]}x{clip[1]}", "--locale", locale,
+         "--platform", "android", "--device", "none", "--recording-size", f"{clip[0]}x{clip[1]}", "--locale", locale,
          *(["--lite"] if lite else
            ["--app-name", PRO_TITLE.read_text(encoding="utf-8").strip()])],
         check=True, stdout=subprocess.DEVNULL,

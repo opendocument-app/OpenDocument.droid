@@ -462,7 +462,7 @@
   "brand": {
     "_comment": "the logo cards' and the feature graphic's name and logo, as in the iOS design",
     "name": "OpenDocument Reader",
-    "logo": "../metadata/android/en-US/images/icon.png"
+    "logo": "../../app/src/main/ic_launcher-playstore.png"
   },
   "banner": {
     "_comment": "Play's feature graphic: home and the edit, which Lite's swaps for its own",
@@ -475,13 +475,14 @@
   "video": {
     "_comment": [
       "The store's promo video, cut by scripts/promo_video.py from the clips",
-      "PromoVideoTests records: storeframe sets each beat's clip in the same frame",
-      "and background as the pictures, with its caption above it. The captions are",
-      "the iOS app's, word for word. `seconds` is how long the beat runs; a clip",
-      "is sped up or slowed down to fit. The brand's card opens the video for",
-      "`start.seconds` and closes it for `end.seconds`. `pro_line` is on Lite's",
-      "end card only: the free listing shows the same video, which is Pro's.",
-      "The cards, and the Pro line's look, are iOS's."
+      "PromoVideoTests records: as on iOS, each beat's footage fills the picture",
+      "under a caption band in the background of the screenshot `screen` names",
+      "(storeframe video --device none). The captions are the iOS app's, word",
+      "for word. `seconds` is how long the beat runs; a clip is sped up or slowed",
+      "down to fit. The brand's card opens the video for `start.seconds` and",
+      "closes it for `end.seconds`. `pro_line` is on Lite's end card only: the",
+      "free listing shows the same video, which is Pro's. The cards, and the Pro",
+      "line's look, are iOS's."
     ],
     "size": [
       1080,
@@ -494,80 +495,55 @@
     "beats": [
       {
         "name": "01-home",
+        "screen": "01-recents",
         "seconds": 2.8,
-        "background": "blue",
-        "chips": [
-          "odt",
-          "ods",
-          "odp"
-        ],
         "caption": {
           "en-US": "All your documents"
         }
       },
       {
         "name": "02-edit",
+        "screen": "04-edit",
         "seconds": 4.5,
-        "background": "orange",
-        "chips": [
-          "odt",
-          "docx"
-        ],
         "caption": {
           "en-US": "Mark what matters"
         }
       },
       {
         "name": "03-tools",
+        "screen": "04-edit",
         "seconds": 3.5,
-        "background": "green",
-        "chips": [
-          "odt",
-          "docx"
-        ],
         "caption": {
           "en-US": "Edit right on the page"
         }
       },
       {
         "name": "04-listen",
+        "screen": "02-text",
         "seconds": 4,
-        "background": "blue",
-        "chips": [
-          "odt",
-          "pdf"
-        ],
         "caption": {
           "en-US": "Have it read to you"
         }
       },
       {
         "name": "05-sheet",
+        "screen": "03-sheet",
         "seconds": 3.2,
-        "background": "green",
-        "chips": [
-          "ods",
-          "xlsx"
-        ],
         "caption": {
           "en-US": "Totals update as you type"
         }
       },
       {
         "name": "06-new",
+        "screen": "01-recents",
         "seconds": 4.5,
-        "background": "orange",
-        "chips": [
-          "odp",
-          "pptx"
-        ],
         "caption": {
           "en-US": "Start a new document"
         }
       }
     ],
     "end": {
-      "seconds": 1.5,
+      "seconds": 2,
       "background": "blue",
       "drawing": "city",
       "pro_line": {
