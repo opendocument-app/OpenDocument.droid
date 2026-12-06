@@ -7,6 +7,10 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
+## Unreleased
+
+- The paid app is called OpenDocument Reader Pro on the phone, as on iPhone.
+
 ## 4.27.0
 
 - The edit tools fit the screen: highlight, text color, bold, italic and underline, then Aa for
