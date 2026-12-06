@@ -13,18 +13,34 @@ section the body of the GitHub release, and refuses a version without one. `scri
   strikethrough, text size and alignment. A wide screen shows every tool in one row.
 - The ad banner sits under the edit tools, as on iPhone.
 - Home shows your documents as pictures, favorites first, with search. New creates a text
-  document, spreadsheet or presentation, and the gear holds the settings.
+  document, spreadsheet or presentation, and the gear holds the settings. In the free app,
+  New is a Pro feature once the trial is over.
 - After an update with news, What's new shows what changed. Settings shows it again.
 - The reader's menu is one sheet: file actions on top, then reading, then switches for the
   page's look.
 - Text-To-Speech is now Read aloud. It starts right away, and Play and Pause are one button.
-- The free app starts with 7 days of Pro: every editing tool and no ads.
+- The free app starts with 7 days of Pro: every editing tool and no ads. The days left show at
+  home, in the reader and on the edit tools. Afterwards you choose: subscribe, get the Pro
+  app, or support the app with ads.
 - Text documents show as separate pages. "Show page borders" in the menu turns this off.
 - Reading aloud starts where you are, highlights the words as they are spoken and scrolls along.
 - Read aloud is only offered for files with text, not for images and archives.
 - The empty grid past a sheet's content also shows in OpenDocument spreadsheets (.ods).
 - While typing, the page scrolls along with the cursor.
 - PDFs no longer miss Cyrillic text or show overlapping words with some fonts.
+- With a large system font, document text keeps its own size, so a PDF's words no longer run
+  together or off the edge.
+- A document ends above the gesture bar, so its last line can be scrolled clear of it.
+- In Pro, a spreadsheet's formulas compute as you type, on Android WebView 74 and newer too.
+  Where they cannot, in the free app and on older WebViews, a formula your edit made out of
+  date is marked, and saving computes it again. A formula that reads a removed sheet shows
+  #REF!.
+- The colour palette's names are translated.
+- In the free app, What's new waits for the ad consent form, and a launch that shows the form
+  shows nothing else.
+- The long-press menu at home says Share document, as the reader does.
+- PDFs with other data before their header, and JPEG images that start with a colour profile,
+  open.
 
 ## 4.26.0
 
