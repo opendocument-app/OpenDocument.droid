@@ -29,8 +29,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     /**
      * One action, identified by one of the ACTION_ ids the caller gets back when it is tapped.
-     * [value] sits at the end of its row, such as the trial's days left. [checked] makes the row a
-     * switch.
+     * [value] sits at the end of its row. [checked] makes the row a switch.
      */
     class Action(
         val id: Int,
@@ -38,7 +37,11 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         @param:DrawableRes val icon: Int,
         val value: String? = null,
         val checked: Boolean? = null,
-    )
+        /** Said instead of [label], where the words need a number. */
+        val text: String? = null,
+    ) {
+        fun label(context: Context): String = text ?: context.getString(label)
+    }
 
     /**
      * The reader menu, in its groups: what to do with the file along the top, then reading, then
@@ -106,7 +109,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
                 as FloatingActionButton
 
         button.setImageResource(action.icon)
-        button.contentDescription = context.getString(action.label)
+        button.contentDescription = action.label(context)
 
         // no label plate beside it, so the name is what a long press turns up
         TooltipCompat.setTooltipText(button, button.contentDescription)
@@ -134,7 +137,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         for (action in menu.file) {
             val item = inflater.inflate(R.layout.item_reader_menu_quick, file, false)
             item.findViewById<ImageView>(R.id.reader_menu_quick_icon).setImageResource(action.icon)
-            item.findViewById<TextView>(R.id.reader_menu_quick_label).setText(action.label)
+            item.findViewById<TextView>(R.id.reader_menu_quick_label).text = action.label(context)
             item.setOnClickListener { pick(action) }
             file.addView(item)
         }
@@ -164,7 +167,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     ): View {
         val row = inflater.inflate(R.layout.item_reader_menu_row, parent, false)
         row.findViewById<ImageView>(R.id.reader_menu_row_icon).setImageResource(action.icon)
-        row.findViewById<TextView>(R.id.reader_menu_row_label).setText(action.label)
+        row.findViewById<TextView>(R.id.reader_menu_row_label).text = action.label(context)
         row.findViewById<TextView>(R.id.reader_menu_row_value).apply {
             text = action.value
             visibility = if (action.value == null) View.GONE else View.VISIBLE
