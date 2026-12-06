@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Pro names itself, as on iOS, so it is told apart from the free app beside it -->
+    <string name="app_title" translatable="false">OpenDocument Reader Pro</string>
+
+</resources>
