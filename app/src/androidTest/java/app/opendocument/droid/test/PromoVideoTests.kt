@@ -18,6 +18,7 @@ import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -43,7 +44,6 @@ import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.startsWith
-import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert
@@ -121,7 +121,7 @@ class PromoVideoTests {
         highlightAndBold()
         moreTools()
         readAloud(folder.getValue("text"))
-        sheet(folder.getValue("sheet"), titles.getString("sheet"))
+        sheet(folder.getValue("sheet"))
         newPresentation()
     }
 
@@ -139,25 +139,24 @@ class PromoVideoTests {
         // the previews are drawn after the tiles are
         SystemClock.sleep(PREVIEWS_MS)
 
-        record("01-home") {
+        // in two parts, cut where the report opens: its page dims and lays out again meanwhile.
+        // The first ends with the tile held down, and lets go once the recording has stopped
+        val tile = onView(allOf(withId(R.id.landing_tile_name), withText(startsWith(report))))
+        record("01-home.1") {
             pause(800)
-            onView(allOf(withId(R.id.landing_tile_name), withText(startsWith(report))))
-                .perform(click())
-            awaitDrawn(activity)
-            pause(900)
+            tile.perform(holdDown())
+            pause(HELD_MS)
         }
+        tile.perform(letGo())
+        awaitDrawn(activity)
+        SystemClock.sleep(SETTLE_MS)
+        record("01-home.2") { pause(OPENED_MS) }
     }
 
     /** Edit mode on the open report: a line selected, highlighted, then set in bold. */
     private fun highlightAndBold() {
         val activity = requireNotNull(activity)
         val page = startEditing(activity)
-
-        // close enough that the edit reads on a phone: the page at full width is 6 px type
-        instrumentation.runOnMainSync { page.zoomBy(ZOOM) }
-        pause(SETTLE_MS)
-        centreTheLine(page)
-        pause(500)
 
         record("02-edit") {
             pause(600)
@@ -172,17 +171,12 @@ class PromoVideoTests {
 
     /** Aa: strikethrough, size and alignment, and Center chosen. */
     private fun moreTools() {
-        val page = requireNotNull(documentFragment(requireNotNull(activity)).pageView)
-
         record("03-tools") {
             pause(500)
             onView(withContentDescription(R.string.tool_group_text)).perform(press())
             pause(1500)
             onView(withContentDescription(R.string.tool_align_center)).perform(press())
-            // the centred line moves to the middle of the page, out of the zoomed view: follow it
-            pause(400)
-            centreTheLine(page, PAN_STEPS)
-            pause(1000)
+            pause(1600)
         }
     }
 
@@ -200,11 +194,7 @@ class PromoVideoTests {
     }
 
     /** Budget: a number typed over Design's January, and the totals following it. */
-    private fun sheet(budget: Uri, title: String) {
-        // the video's copy in place of the store's: the same values, its totals formulas
-        File(context.cacheDir, "screenshots/$title.ods")
-            .writeBytes(StoreDocuments.asset("screenshots/sample-sheet-totals-$LANGUAGE.ods"))
-
+    private fun sheet(budget: Uri) {
         val activity = launchWith(budget)
         val page = startEditing(activity)
 
@@ -258,27 +248,33 @@ class PromoVideoTests {
     private fun newPresentation() {
         val activity = launch()
 
-        record("06-new") {
+        // in two parts, as the home beat: cut where the new deck opens
+        val presentation = onView(withText(R.string.new_presentation)).inRoot(isDialog())
+        record("06-new.1") {
             pause(400)
             onView(allOf(withId(R.id.landing_tile_name), withText(R.string.landing_new_document)))
                 .perform(click())
             pause(700)
-            onView(withText(R.string.new_presentation)).inRoot(isDialog()).perform(click())
-            // an empty deck has no text to wait for, so the load is what is waited on
-            val fragment = documentFragment(activity)
-            Assert.assertTrue(
-                "the new presentation never loaded",
-                ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
-            )
-            pause(800)
+            presentation.perform(holdDown())
+            pause(HELD_MS)
         }
+        presentation.perform(letGo())
+        // an empty deck has no text to wait for, so the load is what is waited on
+        val fragment = documentFragment(activity)
+        Assert.assertTrue(
+            "the new presentation never loaded",
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+        )
+        SystemClock.sleep(SETTLE_MS)
+        record("06-new.2") { pause(OPENED_MS) }
     }
 
     // --- recording ----------------------------------------------------------
 
     /**
-     * Records [beat] into `promo/phone-<name>.mp4` of the run's output, which gradle copies off the
-     * device before it uninstalls anything - see [ScreenshotTests] on `additionalTestOutputDir`.
+     * Records [beat] into `promo/phone-<name>.mp4` of the run's output - `<name>.1`, `.2` for a
+     * beat in parts, which gradle copies off the device before it uninstalls anything - see
+     * [ScreenshotTests] on `additionalTestOutputDir`.
      *
      * `screenrecord` runs as the shell, which cannot write where the test can, so the clip goes to
      * `/data/local/tmp` and comes back through the shell's own `cat`.
@@ -494,6 +490,36 @@ class PromoVideoTests {
         return checkNotNull(fragment)
     }
 
+    /** Shows the tappable view pressed, as a finger on it would, without letting go. */
+    private fun holdDown(): ViewAction =
+        onTappable("hold it down") { tappable ->
+            tappable.drawableHotspotChanged(tappable.width / 2f, tappable.height / 2f)
+            tappable.isPressed = true
+        }
+
+    /** Lets go of what [holdDown] held: the tap. */
+    private fun letGo(): ViewAction =
+        onTappable("let go") { tappable ->
+            tappable.isPressed = false
+            tappable.performClick()
+        }
+
+    private fun onTappable(description: String, act: (View) -> Unit): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> = isDisplayed()
+
+            override fun getDescription() = description
+
+            override fun perform(uiController: UiController, view: View) {
+                // a tile's name or a list row's text is not what takes the tap, its row is
+                var tappable: View = view
+                while (!tappable.isClickable) {
+                    tappable = tappable.parent as? View ?: error("nothing tappable holds $view")
+                }
+                act(tappable)
+            }
+        }
+
     /** A button's tap without a touch: a slow emulator turns a touch into a long press. */
     private fun press(): ViewAction =
         object : ViewAction {
@@ -506,36 +532,6 @@ class PromoVideoTests {
                 uiController.loopMainThreadUntilIdle()
             }
         }
-
-    /**
-     * Pans the zoomed page to [A_LINE], in [steps] frames: a pinch-zoomed page pans in the view,
-     * not in its script.
-     */
-    private fun centreTheLine(page: PageView, steps: Int = 1) {
-        val middle =
-            JSONArray(requireNotNull(javascript(page, LINE_MIDDLE)) { "no line to centre" })
-        var from = 0 to 0
-        var to = 0 to 0
-        instrumentation.runOnMainSync {
-            @Suppress("DEPRECATION") val scale = page.scale
-            from = page.scrollX to page.scrollY
-            to =
-                (middle.getDouble(0) * scale - page.width / 2).toInt().coerceAtLeast(0) to
-                    (middle.getDouble(1) * scale - page.height / 2).toInt().coerceAtLeast(0)
-        }
-        for (step in 1..steps) {
-            // eased, as a hand would move it
-            val t = step.toFloat() / steps
-            val eased = t * t * (3 - 2 * t)
-            instrumentation.runOnMainSync {
-                page.scrollTo(
-                    (from.first + (to.first - from.first) * eased).toInt(),
-                    (from.second + (to.second - from.second) * eased).toInt(),
-                )
-            }
-            SystemClock.sleep(PAN_FRAME_MS)
-        }
-    }
 
     private fun number(page: PageView, column: Int, row: Int): Double {
         val text =
@@ -582,18 +578,12 @@ class PromoVideoTests {
         private const val LANGUAGE = "en"
 
         /**
-         * The report's first line long enough to read as one and short enough to fit the screen
-         * zoomed in. The title is a heading rather than a line somebody would mark.
+         * The report's first line long enough to read as one, and not so long that it wraps. The
+         * title is a heading rather than a line somebody would mark.
          */
         private const val A_LINE =
             "[...document.querySelectorAll('x-p, p')]" +
                 ".find(l => l.textContent.trim().length > 40 && l.textContent.trim().length < 60)"
-
-        /** [A_LINE]'s words, not its page-wide block: their middle on the page, in css pixels. */
-        private const val LINE_MIDDLE =
-            "(function(){var range=document.createRange();range.selectNodeContents($A_LINE);" +
-                "var r=range.getBoundingClientRect();" +
-                "return [r.left+r.width/2+window.scrollX, r.top+r.height/2+window.scrollY];})()"
 
         /** [A_LINE], selected whole. */
         private const val SELECT_A_LINE =
@@ -601,12 +591,12 @@ class PromoVideoTests {
                 "var selection=window.getSelection();selection.removeAllRanges();" +
                 "selection.addRange(range);})()"
 
-        private const val ZOOM = 2f
-        private const val PAN_STEPS = 24
-        private const val PAN_FRAME_MS = 16L
+        /** How long a tap is held at the end of a beat's first part, and the opened page after. */
+        private const val HELD_MS = 300L
+        private const val OPENED_MS = 600L
 
-        // Design's January, B41, and the totals of its column and its row: agreed with the iOS
-        // app, so both films show the same sheet
+        // Design's January, B41, and the totals of its column and its row, which sampledoc
+        // writes as formulas: agreed with the iOS app, so both films show the same sheet
         private const val TYPED_ROW = 40
         private const val TYPED_COLUMN = 1
         private const val TOTAL_ROW = 41
