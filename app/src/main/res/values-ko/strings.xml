@@ -114,9 +114,9 @@
     <string name="tool_highlight">강조 표시</string>
     <string name="tool_font_size">글자 크기</string>
     <string name="tool_fill">채우기</string>
-    <string name="tool_align_left">왼쪽 맞춤</string>
-    <string name="tool_align_center">가운데 맞춤</string>
-    <string name="tool_align_right">오른쪽 맞춤</string>
+    <string name="tool_align_left">왼쪽</string>
+    <string name="tool_align_center">가운데</string>
+    <string name="tool_align_right">오른쪽</string>
     <string name="tool_align_justify">양쪽 맞춤</string>
     <string name="tool_color_of">%1$s 색상</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">어두운 %1$s</string>
     <string name="color_darkest">아주 어두운 %1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro 기능</string>
     <string name="pro_offer_formatting">굵게, 기울임꼴, 색상, 글자 크기, 단락 추가 및 병합은 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="pro_offer_sheet">굵게, 기울임꼴, 색상, 글자 크기, 맞춤, 수식, 행 및 열 삽입과 삭제는 Pro 기능입니다. 채우기는 무료입니다.</string>
@@ -229,4 +230,5 @@
     <string name="trial_end_close">닫기</string>
     <string name="trial_ads_thanks">감사합니다! 이제 광고로 앱을 후원합니다.</string>
     <string name="privacy_options_unavailable">지금은 광고 개인정보 설정을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="privacy_options_none">현재 위치에서는 선택할 광고 개인정보 보호 옵션이 없습니다.</string>
 </resources>

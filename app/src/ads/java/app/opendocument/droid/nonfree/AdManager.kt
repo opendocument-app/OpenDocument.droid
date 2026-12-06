@@ -65,6 +65,9 @@ class AdManager {
     /** Ends the house ad's turn, see [onDocumentOpened]. */
     private val houseTurns = Handler(Looper.getMainLooper())
 
+    /** Asks for the privacy options form again while it loads; apart from the banner's retries. */
+    private val formRetries = Handler(Looper.getMainLooper())
+
     private val houseTurn = HouseAdTurn(SystemClock::elapsedRealtime)
 
     /**
@@ -268,7 +271,7 @@ class AdManager {
     }
 
     /**
-     * The update on its own, no form and no banner, which is all [isPrivacyOptionsRequired] needs.
+     * The update on its own, no form and no banner, so a tap on ad privacy settings has its answer.
      * Ad removal leads here, since [showGoogleAds] never runs once ads are gone.
      */
     fun updateConsentInfo() {
@@ -382,38 +385,17 @@ class AdManager {
         activity.runOnUiThread { showAdaptiveBanner() }
     }
 
-    /**
-     * Not gated on [enabled]: buying ad removal clears that, withdrawal outlives it. Before an
-     * update in this launch, which the trial does not ask for, a decision stored on the device
-     * answers.
-     */
-    fun isPrivacyOptionsRequired(): Boolean {
-        val consentInformation = this.consentInformation ?: return hasStoredDecision()
-
-        return consentInformation.privacyOptionsRequirementStatus ==
-            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-    }
-
-    /** A consent string the form left on the device, where the gdpr applies. Read locally. */
-    private fun hasStoredDecision(): Boolean {
-        if (!::activity.isInitialized) {
-            return false
-        }
-
-        val preferences = AppPreferences.of(activity)
-
-        val tcf =
-            preferences.getInt(IABTCF_GDPR_APPLIES, 0) == 1 &&
-                !preferences.getString(IABTCF_TC_STRING, null).isNullOrEmpty()
-        val gpp = !preferences.getString(IABGPP_STRING, null).isNullOrEmpty()
-
-        return tcf || gpp
-    }
-
     /** Only from user input - the sdk preloads the form for exactly this. */
     fun showPrivacyOptions() {
-        if (consentInformation != null) {
-            showPrivacyOptionsForm()
+        // a second tap while the form loads takes over the first one's retries
+        formRetries.removeCallbacksAndMessages(null)
+
+        consentInformation?.let {
+            if (it.privacyOptionsRequirementStatus == PRIVACY_OPTIONS_REQUIRED) {
+                showPrivacyOptionsForm()
+            } else {
+                showNoPrivacyOptions()
+            }
 
             return
         }
@@ -432,12 +414,11 @@ class AdManager {
 
                     if (
                         UserMessagingPlatform.getConsentInformation(activity)
-                            .privacyOptionsRequirementStatus ==
-                            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+                            .privacyOptionsRequirementStatus == PRIVACY_OPTIONS_REQUIRED
                     ) {
                         showPrivacyOptionsForm()
                     } else {
-                        showPrivacyOptionsUnavailable()
+                        showNoPrivacyOptions()
                     }
                 },
                 { requestConsentError ->
@@ -450,7 +431,18 @@ class AdManager {
             )
     }
 
-    /** Says so, rather than a tap that does nothing: offline, or no form to show. */
+    /** Google answered, and has no form for where the phone is: the row stays, as on ios. */
+    private fun showNoPrivacyOptions() {
+        SnackbarHelper.show(
+            activity,
+            R.string.privacy_options_none,
+            null,
+            isIndefinite = false,
+            isError = false,
+        )
+    }
+
+    /** Says so, rather than a tap that does nothing: offline, or the form failed. */
     private fun showPrivacyOptionsUnavailable() {
         SnackbarHelper.show(
             activity,
@@ -461,8 +453,23 @@ class AdManager {
         )
     }
 
-    private fun showPrivacyOptionsForm() {
+    private fun showPrivacyOptionsForm(attempt: Int = 0) {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
+            // a tap right after the update finds the form still loading, which the sdk refuses
+            // as an invalid operation: the tap was meant for it, so ask again for a few seconds
+            if (
+                formError?.errorCode == FormError.ErrorCode.INVALID_OPERATION &&
+                    attempt < FORM_LOADING_ATTEMPTS &&
+                    !isActivityGone()
+            ) {
+                formRetries.postDelayed(
+                    { showPrivacyOptionsForm(attempt + 1) },
+                    FORM_LOADING_DELAY_MS,
+                )
+
+                return@showPrivacyOptionsForm
+            }
+
             // the answer may have changed, and what waited for the form can come now
             if (!isActivityGone()) {
                 activity.runOnUiThread { onConsentSettled?.invoke() }
@@ -765,19 +772,18 @@ class AdManager {
     }
 
     private companion object {
+        val PRIVACY_OPTIONS_REQUIRED = ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
         const val AD_UNIT_ID = "ca-app-pub-8161473686436957/5931994762"
 
         const val TEST_DEVICE_ID = "46C05048B04145D0724C1ADA7FC17619"
 
+        // half a second apart, five seconds in all, for the privacy options form to load
+        const val FORM_LOADING_ATTEMPTS = 10
+        const val FORM_LOADING_DELAY_MS = 500L
+
         const val PREF_HOUSE_AD_INDEX = "house_ad_index"
         const val PREF_DOCUMENTS_ON_ADS = "house_ad_documents"
-
-        // what the consent form stores under the iab's tcf keys
-        const val IABTCF_GDPR_APPLIES = "IABTCF_gdprApplies"
-        const val IABTCF_TC_STRING = "IABTCF_TCString"
-
-        // and under the iab's gpp keys, for the us states
-        const val IABGPP_STRING = "IABGPP_HDR_GppString"
 
         // 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a
         // burst of failed requests itself.

@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.IdlingRegistry
@@ -71,6 +72,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.not
@@ -308,12 +310,11 @@ class MainActivityTests {
 
         // the highlighter, which every edition offers and a narrow screen shows without
         // scrolling the strip
-        onView(withContentDescription(R.string.tool_mark_highlight)).check(matches(isDisplayed()))
+        onView(withTool(R.string.tool_mark_highlight)).check(matches(isDisplayed()))
 
         if (!Features.advancedEditing) {
             // the pen is pro's, and says so rather than arming itself
-            onView(withContentDescription(R.string.tool_mark_draw))
-                .perform(scrollTo(), tapWithoutTouch())
+            onView(withTool(R.string.tool_mark_draw)).perform(scrollTo(), tapWithoutTouch())
 
             awaitViewWithText(R.string.pro_offer_title)
             onView(withText(R.string.pro_offer_title)).check(matches(isDisplayed()))
@@ -348,7 +349,7 @@ class MainActivityTests {
         )
 
         // the highlighter, because it is the one tool every edition offers
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
+        onView(withTool(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "the selection should be marked",
@@ -362,7 +363,7 @@ class MainActivityTests {
         )
 
         // nothing is selected now: the same press arms it instead
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
+        onView(withTool(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "pressing it over nothing should arm it",
@@ -375,7 +376,7 @@ class MainActivityTests {
             pageAnswers(pageView, "odr.annotation.list().length === 1"),
         )
 
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
+        onView(withTool(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "and pressing it again should put it away",
@@ -448,7 +449,7 @@ class MainActivityTests {
             pageAnswers(pageView, "odr.sheet.pin({column: 0, row: 0})"),
         )
 
-        onView(withContentDescription(R.string.tool_fill)).perform(tapWithoutTouch())
+        onView(withTool(R.string.tool_fill)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "the cell should be filled",
@@ -463,9 +464,12 @@ class MainActivityTests {
         onView(withText(R.string.pro_offer_title)).check(doesNotExist())
 
         if (!Features.advancedEditing) {
-            // bold is pro's, and says so in a sheet's words
-            onView(withContentDescription(R.string.tool_bold))
-                .perform(scrollTo(), tapWithoutTouch())
+            // bold is pro's, and says so: its dot is spoken, and a tap shows a sheet's words
+            val bold =
+                InstrumentationRegistry.getInstrumentation()
+                    .targetContext
+                    .getString(R.string.tool_bold)
+            onView(withContentDescription("$bold, Pro")).perform(scrollTo(), tapWithoutTouch())
 
             awaitViewWithText(R.string.pro_offer_sheet)
             onView(withText(R.string.pro_offer_sheet)).check(matches(isDisplayed()))
@@ -587,14 +591,14 @@ class MainActivityTests {
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         Assert.assertTrue(awaitEditingTools())
         Assert.assertTrue(pageAnswers(page, "odr.sheet.pin({column: 0, row: 0})"))
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
+        onView(withTool(R.string.tool_fill)).perform(openPalette())
         tapSwatch("#6A1B9A")
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#6a1b9a') >= 0")
             }
         )
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
+        onView(withTool(R.string.tool_fill)).perform(openPalette())
         onView(withText(R.string.color_recent)).inRoot(isDialog()).check(matches(isDisplayed()))
         onView(
                 allOf(
@@ -611,7 +615,7 @@ class MainActivityTests {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#000000') >= 0")
             },
         )
-        onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
+        onView(withTool(R.string.tool_fill)).perform(openPalette())
         onView(withText(R.string.color_no_fill)).inRoot(isDialog()).perform(tapWithoutTouch())
         val cleared =
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -623,8 +627,7 @@ class MainActivityTests {
         )
 
         if (Features.advancedEditing) {
-            onView(withContentDescription(R.string.tool_text_color))
-                .perform(scrollTo(), openPalette())
+            onView(withTool(R.string.tool_text_color)).perform(scrollTo(), openPalette())
             tapSwatch("#EF6C00")
             Assert.assertTrue(
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -664,7 +667,7 @@ class MainActivityTests {
             """
                 .trimIndent(),
         )
-        onView(withContentDescription(R.string.tool_text_color)).perform(scrollTo(), openPalette())
+        onView(withTool(R.string.tool_text_color)).perform(scrollTo(), openPalette())
         tapSwatch("#CE93D8")
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -751,11 +754,10 @@ class MainActivityTests {
         )
 
         // a phone opens the table's tools from their button; a wide screen shows them already
-        onView(withContentDescription(R.string.tool_group_table))
+        onView(withTool(R.string.tool_group_table))
             .withFailureHandler { _, _ -> }
             .perform(scrollTo(), tapWithoutTouch())
-        onView(withContentDescription(R.string.tool_insert_rows_above))
-            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_rows_above)).perform(scrollTo(), tapWithoutTouch())
 
         if (!Features.advancedEditing) {
             awaitViewWithText(R.string.pro_offer_sheet)
@@ -1388,6 +1390,16 @@ class MainActivityTests {
                 uiController.loopMainThreadUntilIdle()
             }
         }
+
+    /** An edit tool by its name, spoken alone or, with the free app's dot, as "Bold, Pro". */
+    private fun withTool(@StringRes label: Int): Matcher<View> {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = context.getString(label)
+        return anyOf(
+            withContentDescription(name),
+            withContentDescription(context.getString(R.string.tool_pro_label, name)),
+        )
+    }
 
     /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =

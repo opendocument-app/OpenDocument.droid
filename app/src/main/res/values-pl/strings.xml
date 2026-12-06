@@ -114,9 +114,9 @@
     <string name="tool_highlight">Wyróżnienie</string>
     <string name="tool_font_size">Rozmiar tekstu</string>
     <string name="tool_fill">Wypełnienie</string>
-    <string name="tool_align_left">Wyrównaj do lewej</string>
-    <string name="tool_align_center">Wyśrodkuj</string>
-    <string name="tool_align_right">Wyrównaj do prawej</string>
+    <string name="tool_align_left">Do lewej</string>
+    <string name="tool_align_center">Do środka</string>
+    <string name="tool_align_right">Do prawej</string>
     <string name="tool_align_justify">Wyjustuj</string>
     <string name="tool_color_of">Kolor: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s, ciemny</string>
     <string name="color_darkest">%1$s, bardzo ciemny</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Funkcja Pro</string>
     <string name="pro_offer_formatting">Pogrubienie, kursywa, kolory, rozmiar tekstu oraz nowe lub połączone akapity to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="pro_offer_sheet">Pogrubienie, kursywa, kolory, rozmiar tekstu, wyrównanie, formuły oraz wstawianie i usuwanie wierszy i kolumn to funkcje Pro. Wypełnienie jest bezpłatne.</string>
@@ -244,4 +245,5 @@
     <string name="trial_end_close">Zamknij</string>
     <string name="trial_ads_thanks">Dziękujemy! Teraz reklamy wspierają aplikację.</string>
     <string name="privacy_options_unavailable">Ustawienia prywatności reklam są teraz niedostępne. Spróbuj ponownie później.</string>
+    <string name="privacy_options_none">Tam, gdzie jesteś, nie ma ustawień prywatności reklam do wyboru.</string>
 </resources>

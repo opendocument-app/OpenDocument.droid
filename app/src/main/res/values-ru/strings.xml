@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s, тёмный</string>
     <string name="color_darkest">%1$s, очень тёмный</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Функция Pro</string>
     <string name="pro_offer_formatting">Полужирный, курсив, цвета, размер текста, а также создание и объединение абзацев — функции Pro. Выделение цветом доступно бесплатно.</string>
     <string name="pro_offer_sheet">Полужирный, курсив, цвета, размер текста, выравнивание, формулы, а также вставка и удаление строк и столбцов — функции Pro. Заливка доступна бесплатно.</string>
@@ -244,4 +245,5 @@
     <string name="trial_end_close">Закрыть</string>
     <string name="trial_ads_thanks">Спасибо! Теперь приложение поддерживает реклама.</string>
     <string name="privacy_options_unavailable">Настройки конфиденциальности рекламы сейчас недоступны. Повторите попытку позже.</string>
+    <string name="privacy_options_none">В вашем регионе нет настроек конфиденциальности рекламы.</string>
 </resources>

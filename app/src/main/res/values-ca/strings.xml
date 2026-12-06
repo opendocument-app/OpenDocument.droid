@@ -114,10 +114,10 @@
     <string name="tool_highlight">Ressalta</string>
     <string name="tool_font_size">Mida del text</string>
     <string name="tool_fill">Emplenament</string>
-    <string name="tool_align_left">Alinea a l\'esquerra</string>
-    <string name="tool_align_center">Centra</string>
-    <string name="tool_align_right">Alinea a la dreta</string>
-    <string name="tool_align_justify">Justifica</string>
+    <string name="tool_align_left">Esquerra</string>
+    <string name="tool_align_center">Centre</string>
+    <string name="tool_align_right">Dreta</string>
+    <string name="tool_align_justify">Justificat</string>
     <string name="tool_color_of">Color de %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Ressalta</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">%1$s fosc</string>
     <string name="color_darkest">%1$s molt fosc</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Funció Pro</string>
     <string name="pro_offer_formatting">La negreta, la cursiva, els colors, la mida del text i els paràgrafs nous o units són funcions Pro. El ressaltador és gratuït.</string>
     <string name="pro_offer_sheet">La negreta, la cursiva, els colors, la mida del text, l\'alineació, les fórmules i inserir o suprimir files i columnes són funcions Pro. L\'emplenament és gratuït.</string>
@@ -239,4 +240,5 @@
     <string name="trial_end_close">Tanca</string>
     <string name="trial_ads_thanks">Gràcies! Ara els anuncis donen suport a l\'aplicació.</string>
     <string name="privacy_options_unavailable">La configuració de privadesa dels anuncis no està disponible ara mateix. Torneu-ho a provar més tard.</string>
+    <string name="privacy_options_none">On sou no hi ha opcions de privadesa dels anuncis per triar.</string>
 </resources>

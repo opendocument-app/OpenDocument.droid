@@ -9,6 +9,10 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- TalkBack says "Bold, Pro" for a Pro tool in the free app, as VoiceOver does on iPhone.
+- The alignment buttons are called Left, Center, Right and Justify, as on iPhone.
+- Ad privacy settings is always in the free app's settings, also during the trial and with the pass.
+  Where Google has no choices to offer, a tap says so.
 - New has one switch for OpenDocument or Office, above its three rows, and keeps the last choice.
   Each row shows the ending it makes.
 - The paid app is called OpenDocument Reader Pro, as on iPhone. Under the launcher icon the apps

@@ -114,10 +114,10 @@
     <string name="tool_highlight">हाइलाइट</string>
     <string name="tool_font_size">टेक्स्ट का आकार</string>
     <string name="tool_fill">रंग भरें</string>
-    <string name="tool_align_left">बाईं ओर करें</string>
-    <string name="tool_align_center">बीच में करें</string>
-    <string name="tool_align_right">दाईं ओर करें</string>
-    <string name="tool_align_justify">दोनों ओर बराबर करें</string>
+    <string name="tool_align_left">बाएँ</string>
+    <string name="tool_align_center">बीच में</string>
+    <string name="tool_align_right">दाएँ</string>
+    <string name="tool_align_justify">दोनों ओर</string>
     <string name="tool_color_of">%1$s का रंग</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">हाइलाइट</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">गहरा %1$s</string>
     <string name="color_darkest">बहुत गहरा %1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro सुविधा</string>
     <string name="pro_offer_formatting">बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, और नए या जोड़े गए अनुच्छेद Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="pro_offer_sheet">बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, अलाइनमेंट, सूत्र, और पंक्तियाँ व कॉलम डालना या हटाना Pro सुविधाएँ हैं। रंग भरना मुफ़्त है।</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">बंद करें</string>
     <string name="trial_ads_thanks">धन्यवाद! अब विज्ञापनों से ऐप को मदद मिलती है।</string>
     <string name="privacy_options_unavailable">विज्ञापन गोपनीयता सेटिंग अभी उपलब्ध नहीं है। बाद में फिर से कोशिश करें।</string>
+    <string name="privacy_options_none">आप जहाँ हैं, वहाँ विज्ञापन की गोपनीयता के लिए चुनने को कुछ नहीं है।</string>
 </resources>

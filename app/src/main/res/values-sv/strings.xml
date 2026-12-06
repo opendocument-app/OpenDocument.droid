@@ -114,9 +114,9 @@
     <string name="tool_highlight">Överstrykning</string>
     <string name="tool_font_size">Textstorlek</string>
     <string name="tool_fill">Fyllning</string>
-    <string name="tool_align_left">Vänsterjustera</string>
-    <string name="tool_align_center">Centrera</string>
-    <string name="tool_align_right">Högerjustera</string>
+    <string name="tool_align_left">Vänster</string>
+    <string name="tool_align_center">Centrerat</string>
+    <string name="tool_align_right">Höger</string>
     <string name="tool_align_justify">Marginaljustera</string>
     <string name="tool_color_of">Färg för %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -145,6 +145,7 @@
     <string name="color_dark">Mörk %1$s</string>
     <string name="color_darkest">Mycket mörk %1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro-funktion</string>
     <string name="pro_offer_formatting">Fet, kursiv, färger, textstorlek och nya eller sammanfogade stycken är Pro-funktioner. Överstrykningspennan är gratis.</string>
     <string name="pro_offer_sheet">Fet, kursiv, färger, textstorlek, justering, formler och att infoga eller ta bort rader och kolumner är Pro-funktioner. Fyllningen är gratis.</string>
@@ -234,4 +235,5 @@
     <string name="trial_end_close">Stäng</string>
     <string name="trial_ads_thanks">Tack! Nu stöder annonser appen.</string>
     <string name="privacy_options_unavailable">Integritetsinställningar för annonser är inte tillgängliga just nu. Försök igen senare.</string>
+    <string name="privacy_options_none">Där du är finns det inga integritetsval för annonser att göra.</string>
 </resources>

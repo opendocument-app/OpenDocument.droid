@@ -79,8 +79,8 @@ class SettingsFragment : Fragment() {
             report(if (enabled) "catch_all_enabled" else "catch_all_disabled")
         }
 
-        // the way back into the consent form, which the ump sdk requires an app to offer for as
-        // long as it holds a decision that can be withdrawn
+        // the way back into the consent form, which the ump sdk requires while a decision can be
+        // withdrawn; shown in the app with ads at all times, as on ios
         if (mainActivity.offersPrivacyOptions()) {
             addHeader(R.string.settings_privacy)
             addRow(getString(R.string.menu_privacy_options)) {

@@ -145,6 +145,7 @@
     <string name="color_dark">濃い%1$s</string>
     <string name="color_darkest">ごく濃い%1$s</string>
     <string name="tool_pro_badge">Pro</string>
+    <string name="tool_pro_label">%1$s、Pro</string>
     <string name="pro_offer_title">Pro の機能</string>
     <string name="pro_offer_formatting">太字、斜体、色、文字サイズ、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="pro_offer_sheet">太字、斜体、色、文字サイズ、配置、数式、行や列の挿入・削除は Pro の機能です。塗りつぶしは無料で使えます。</string>
@@ -229,4 +230,5 @@
     <string name="trial_end_close">閉じる</string>
     <string name="trial_ads_thanks">ありがとうございます！ 今後は広告がアプリを支えます。</string>
     <string name="privacy_options_unavailable">現在、広告のプライバシー設定を利用できません。しばらくしてからもう一度お試しください。</string>
+    <string name="privacy_options_none">お住まいの地域では、広告のプライバシーについて選ぶ項目はありません。</string>
 </resources>

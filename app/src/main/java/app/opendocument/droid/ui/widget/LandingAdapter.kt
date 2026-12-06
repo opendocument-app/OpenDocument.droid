@@ -96,11 +96,14 @@ class LandingAdapter(private val listener: Listener) :
         holder.star.visibility = View.GONE
         holder.name.setText(R.string.landing_new_document)
         holder.time.visibility = View.GONE
+        // the dot is spoken as the tools' are, "New document, Pro"; without it the name is the
+        // label, and a recycled tile may still carry a document's
         holder.itemView.contentDescription =
             if (item.proDot) {
-                context.getString(R.string.landing_new_document) +
-                    ", " +
-                    context.getString(R.string.tool_pro_badge)
+                context.getString(
+                    R.string.tool_pro_label,
+                    context.getString(R.string.landing_new_document),
+                )
             } else {
                 null
             }

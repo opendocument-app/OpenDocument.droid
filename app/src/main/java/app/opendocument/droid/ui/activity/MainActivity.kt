@@ -1025,12 +1025,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Whether the consent decision can still be withdrawn, which is when the ump sdk requires an
-     * app to offer a way back into the form. Asked the same way as [offersSupport], and it stays
-     * true after an ad removal: withdrawal outlives the ads.
+     * Ad privacy settings: in the app with ads, always, trial and pass included, as on ios. Never
+     * in the others. A tap brings the form, or says there is none to show where the phone is.
      */
-    fun offersPrivacyOptions(): Boolean =
-        ::adManager.isInitialized && adManager.isPrivacyOptionsRequired()
+    fun offersPrivacyOptions(): Boolean = Features.withAds && ::adManager.isInitialized
 
     /** Only from a tap - the sdk preloads the form for exactly this. */
     fun showPrivacyOptions() {
