@@ -216,7 +216,7 @@
     <string name="trial_start_title">7 dni wersji Pro za darmo</string>
     <string name="trial_start_body">Wszystkie narzędzia edycji i brak reklam przez 7 dni. Bez płatności i bez rejestracji.</string>
     <string name="trial_start_after">Potem aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
-    <string name="trial_privacy">Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
+    <string name="trial_privacy">To, co czytasz i edytujesz, nie jest śledzone. Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
     <string name="trial_got_it">Rozumiem</string>
     <string name="trial_row">Okres próbny Pro</string>
     <plurals name="trial_days_left">

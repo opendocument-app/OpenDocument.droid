@@ -214,7 +214,7 @@
     <string name="trial_start_title">7 dies de Pro, gratis</string>
     <string name="trial_start_body">Totes les eines d\'edició i sense anuncis durant 7 dies. Sense pagament ni registre.</string>
     <string name="trial_start_after">Després, l\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>
-    <string name="trial_privacy">Els vostres documents no surten mai del dispositiu.</string>
+    <string name="trial_privacy">No es fa cap seguiment del que llegiu i editeu. Els vostres documents no surten mai del dispositiu.</string>
     <string name="trial_got_it">Entesos</string>
     <string name="trial_row">Prova de Pro</string>
     <plurals name="trial_days_left">

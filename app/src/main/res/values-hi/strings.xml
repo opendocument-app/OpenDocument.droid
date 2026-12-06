@@ -212,7 +212,7 @@
     <string name="trial_start_title">7 दिन Pro, मुफ़्त</string>
     <string name="trial_start_body">7 दिनों तक संपादन के सभी टूल और कोई विज्ञापन नहीं। न कोई भुगतान, न साइन-अप।</string>
     <string name="trial_start_after">उसके बाद भी ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
-    <string name="trial_privacy">आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
+    <string name="trial_privacy">आप जो पढ़ते और संपादित करते हैं, वह ट्रैक नहीं किया जाता। आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
     <string name="trial_got_it">समझ गए</string>
     <string name="trial_row">Pro ट्रायल</string>
     <plurals name="trial_days_left">

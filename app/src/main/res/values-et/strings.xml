@@ -212,7 +212,7 @@
     <string name="trial_start_title">7 päeva Pro\'t tasuta</string>
     <string name="trial_start_body">Kõik muutmistööriistad ja reklaamivaba kasutus 7 päeva jooksul. Ei mingit makset ega registreerumist.</string>
     <string name="trial_start_after">Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.</string>
-    <string name="trial_privacy">Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
+    <string name="trial_privacy">Seda, mida loed ja muudad, ei jälgita. Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
     <string name="trial_got_it">Selge</string>
     <string name="trial_row">Pro-prooviperiood</string>
     <plurals name="trial_days_left">

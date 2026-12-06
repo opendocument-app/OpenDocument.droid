@@ -210,7 +210,7 @@
     <string name="trial_start_title">Pro 7일 무료 체험</string>
     <string name="trial_start_body">7일 동안 모든 편집 도구를 광고 없이 사용할 수 있습니다. 결제도, 가입도 필요 없습니다.</string>
     <string name="trial_start_after">체험이 끝나도 앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
-    <string name="trial_privacy">문서는 기기 밖으로 나가지 않습니다.</string>
+    <string name="trial_privacy">읽고 편집하는 내용은 추적되지 않습니다. 문서는 기기 밖으로 나가지 않습니다.</string>
     <string name="trial_got_it">확인</string>
     <string name="trial_row">Pro 체험</string>
     <plurals name="trial_days_left">

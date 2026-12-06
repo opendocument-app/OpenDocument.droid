@@ -236,7 +236,7 @@
     <string name="trial_start_title">7 days of Pro, free</string>
     <string name="trial_start_body">All editing tools and no ads for 7 days. No payment, no sign-up.</string>
     <string name="trial_start_after">After that the app stays free. Ads or a purchase pay for its development.</string>
-    <string name="trial_privacy">Your documents never leave your device.</string>
+    <string name="trial_privacy">What you read and edit is not tracked. Your documents never leave your device.</string>
     <string name="trial_got_it">Got it</string>
     <!-- the "Support the app" row on the landing screen during the trial, with the days left at its end -->
     <string name="trial_row">Pro trial</string>
