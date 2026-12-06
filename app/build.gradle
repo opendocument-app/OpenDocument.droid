@@ -192,3 +192,8 @@ dependencies {
     debugImplementation libs.espresso.idling.resource
     implementation libs.androidx.annotation
 }
+
+// LocalizationTest reads the translations from disk, so a change to them alone must run it again
+tasks.withType(Test).configureEach {
+    inputs.dir('src/main/res').withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('translations')
+}

@@ -217,6 +217,21 @@
     <string name="trial_privacy">Els vostres documents no surten mai del dispositiu.</string>
     <string name="trial_got_it">Entesos</string>
     <string name="trial_row">Prova de Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Queda %d dia</item>
+        <item quantity="many">Queden %d dies</item>
+        <item quantity="other">Queden %d dies</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Prova de Pro: queda %d dia</item>
+        <item quantity="many">Prova de Pro: queden %d dies</item>
+        <item quantity="other">Prova de Pro: queden %d dies</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d dia</item>
+        <item quantity="many">Pro · %d dies</item>
+        <item quantity="other">Pro · %d dies</item>
+    </plurals>
     <string name="trial_pass_line">Subscriviu-vos ara per conservar Pro després de la prova. El vostre any comença avui.</string>
     <string name="trial_end_title">La prova de Pro ha acabat</string>
     <string name="trial_end_body">L\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>

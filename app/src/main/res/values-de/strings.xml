@@ -215,6 +215,18 @@
     <string name="trial_privacy">Ihre Dokumente verlassen nie Ihr Gerät.</string>
     <string name="trial_got_it">OK</string>
     <string name="trial_row">Pro-Testphase</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Noch %d Tag</item>
+        <item quantity="other">Noch %d Tage</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Pro-Testphase: noch %d Tag</item>
+        <item quantity="other">Pro-Testphase: noch %d Tage</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d Tag</item>
+        <item quantity="other">Pro · %d Tage</item>
+    </plurals>
     <string name="trial_pass_line">Abonnieren Sie jetzt, um Pro nach der Testphase zu behalten. Ihr Jahr beginnt heute.</string>
     <string name="trial_end_title">Ihre Pro-Testphase ist abgelaufen</string>
     <string name="trial_end_body">Die App bleibt kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>

@@ -219,6 +219,24 @@
     <string name="trial_privacy">Vaše dokumenty nikdy neopustí vaše zařízení.</string>
     <string name="trial_got_it">Rozumím</string>
     <string name="trial_row">Zkušební verze Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Zbývá %d den</item>
+        <item quantity="few">Zbývají %d dny</item>
+        <item quantity="many">Zbývá %d dní</item>
+        <item quantity="other">Zbývá %d dní</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Zkušební verze Pro: zbývá %d den</item>
+        <item quantity="few">Zkušební verze Pro: zbývají %d dny</item>
+        <item quantity="many">Zkušební verze Pro: zbývá %d dní</item>
+        <item quantity="other">Zkušební verze Pro: zbývá %d dní</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d den</item>
+        <item quantity="few">Pro · %d dny</item>
+        <item quantity="many">Pro · %d dní</item>
+        <item quantity="other">Pro · %d dní</item>
+    </plurals>
     <string name="trial_pass_line">Předplaťte si teď a funkce Pro vám po zkušební době zůstanou. Roční předplatné začne běžet dnes.</string>
     <string name="trial_end_title">Zkušební verze Pro skončila</string>
     <string name="trial_end_body">Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.</string>

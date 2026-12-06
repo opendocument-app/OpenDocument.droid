@@ -215,6 +215,18 @@
     <string name="trial_privacy">आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
     <string name="trial_got_it">समझ गए</string>
     <string name="trial_row">Pro ट्रायल</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">%d दिन बाकी</item>
+        <item quantity="other">%d दिन बाकी</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Pro ट्रायल: %d दिन बाकी</item>
+        <item quantity="other">Pro ट्रायल: %d दिन बाकी</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d दिन</item>
+        <item quantity="other">Pro · %d दिन</item>
+    </plurals>
     <string name="trial_pass_line">ट्रायल के बाद भी Pro रखने के लिए अभी सदस्यता लें। आपका साल आज से शुरू होता है।</string>
     <string name="trial_end_title">आपका Pro ट्रायल खत्म हो गया है</string>
     <string name="trial_end_body">ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>

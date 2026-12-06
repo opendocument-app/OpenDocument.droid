@@ -217,6 +217,21 @@
     <string name="trial_privacy">Sus documentos nunca salen de su dispositivo.</string>
     <string name="trial_got_it">Entendido</string>
     <string name="trial_row">Prueba de Pro</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Queda %d día</item>
+        <item quantity="many">Quedan %d días</item>
+        <item quantity="other">Quedan %d días</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Prueba de Pro: queda %d día</item>
+        <item quantity="many">Prueba de Pro: quedan %d días</item>
+        <item quantity="other">Prueba de Pro: quedan %d días</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d día</item>
+        <item quantity="many">Pro · %d días</item>
+        <item quantity="other">Pro · %d días</item>
+    </plurals>
     <string name="trial_pass_line">Suscríbase ahora para mantener Pro después de la prueba. Su año empieza hoy.</string>
     <string name="trial_end_title">Su prueba de Pro ha terminado</string>
     <string name="trial_end_body">La aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>

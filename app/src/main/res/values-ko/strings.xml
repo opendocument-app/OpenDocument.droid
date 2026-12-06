@@ -213,6 +213,15 @@
     <string name="trial_privacy">문서는 기기 밖으로 나가지 않습니다.</string>
     <string name="trial_got_it">확인</string>
     <string name="trial_row">Pro 체험</string>
+    <plurals name="trial_days_left">
+        <item quantity="other">%d일 남음</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="other">Pro 체험: %d일 남음</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="other">Pro · %d일</item>
+    </plurals>
     <string name="trial_pass_line">체험이 끝난 후에도 Pro를 계속 사용하려면 지금 구독하세요. 구독 기간 1년은 오늘부터 시작됩니다.</string>
     <string name="trial_end_title">Pro 체험이 종료되었습니다</string>
     <string name="trial_end_body">앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>

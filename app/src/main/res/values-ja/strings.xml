@@ -213,6 +213,15 @@
     <string name="trial_privacy">ドキュメントがデバイスの外に出ることはありません。</string>
     <string name="trial_got_it">OK</string>
     <string name="trial_row">Pro お試し</string>
+    <plurals name="trial_days_left">
+        <item quantity="other">残り %d 日</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="other">Pro お試し：残り %d 日</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="other">Pro · %d 日</item>
+    </plurals>
     <string name="trial_pass_line">お試し期間後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。</string>
     <string name="trial_end_title">Pro のお試し期間が終了しました</string>
     <string name="trial_end_body">アプリは無料のままです。開発は広告またはご購入によって支えられています。</string>

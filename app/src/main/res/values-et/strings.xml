@@ -215,6 +215,18 @@
     <string name="trial_privacy">Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
     <string name="trial_got_it">Selge</string>
     <string name="trial_row">Pro-prooviperiood</string>
+    <plurals name="trial_days_left">
+        <item quantity="one">Jäänud %d päev</item>
+        <item quantity="other">Jäänud %d päeva</item>
+    </plurals>
+    <plurals name="trial_counter">
+        <item quantity="one">Pro-prooviperiood: jäänud %d päev</item>
+        <item quantity="other">Pro-prooviperiood: jäänud %d päeva</item>
+    </plurals>
+    <plurals name="tool_pro_badge_trial">
+        <item quantity="one">Pro · %d päev</item>
+        <item quantity="other">Pro · %d päeva</item>
+    </plurals>
     <string name="trial_pass_line">Telli kohe, et Pro jääks sulle ka pärast prooviperioodi. Sinu aasta algab täna.</string>
     <string name="trial_end_title">Sinu Pro-prooviperiood on läbi</string>
     <string name="trial_end_body">Rakendus jääb tasuta. Selle arendust rahastavad reklaamid või ost.</string>
