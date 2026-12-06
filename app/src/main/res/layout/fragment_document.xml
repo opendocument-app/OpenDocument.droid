@@ -18,10 +18,13 @@
                 android:visibility="gone"
                 app:tabMode="scrollable" />
 
+        <!-- the page ends above the search bar, so the selected match is never behind it -->
         <FrameLayout
                 android:id="@+id/page_container"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        <include layout="@layout/document_search_bar" />
     </LinearLayout>
 
     <!--

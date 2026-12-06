@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Nalaganje …</string>
     <string name="dialog_generic_loading_message">Počakajte, to lahko traja nekaj minut.</string>
     <string name="menu_search">Išči po dokumentu</string>
+    <string name="search_count">%1$d od %2$d</string>
+    <string name="search_no_match">Ni zadetkov</string>
+    <string name="search_previous">Prejšnji zadetek</string>
+    <string name="search_next">Naslednji zadetek</string>
+    <string name="search_close">Zapri iskanje</string>
     <string name="menu_open_with">Odpri z</string>
     <string name="menu_share">Deli</string>
     <string name="landing_share">Deli dokument</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Natisni</string>
     <string name="menu_tts">Preberi naglas</string>
     <string name="crouton_error_open_app">Izbrane aplikacije ni bilo mogoče odpreti.</string>
-    <string name="action_find_previous">Nazaj</string>
-    <string name="action_find_next">Naprej</string>
-    <string name="action_find_on_page">Najdi na strani</string>
     <string name="action_tts_play">Predvajaj</string>
     <string name="action_tts_pause">Premor</string>
     <string name="action_tts_next">Naprej</string>

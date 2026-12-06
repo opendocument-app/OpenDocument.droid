@@ -23,6 +23,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
 import androidx.core.net.toUri
@@ -51,6 +52,7 @@ import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenFileIdling
+import app.opendocument.droid.ui.SearchBar
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.EditingTools
@@ -76,6 +78,16 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     var pageView: PageView? = null
         private set
+
+    private lateinit var searchBar: SearchBar
+
+    /** Back closes the search bar first, as its × does. */
+    private val searchBack =
+        object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                endSearch()
+            }
+        }
 
     private lateinit var actions: DocumentActions
     private lateinit var editingTools: EditingTools
@@ -186,6 +198,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     ): View? = inflater.inflate(R.layout.fragment_document, container, false)
 
     private fun initializePageView() {
+        // the search was the old page's
+        if (::searchBar.isInitialized) {
+            searchBar.end()
+        }
+
         pageView?.let {
             pageContainer.removeAllViews()
             it.destroy()
@@ -233,6 +250,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         actions.listener = DocumentActions.Listener { action ->
             mainActivity.onDocumentAction(action)
         }
+
+        searchBar =
+            SearchBar(view.findViewById(R.id.search_bar)) {
+                searchBack.isEnabled = false
+                mainActivity.onSearchEnded()
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, searchBack)
 
         // the activity's, so it sits above the banner - see main.xml
         editingTools = mainActivity.findViewById(R.id.editing_tools)
@@ -919,14 +943,33 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
     }
 
-    /** Takes the buttons away while the document has the screen to itself. */
+    /** Takes the buttons away while the document has the screen to itself, or is searched. */
     fun setActionsVisible(visible: Boolean) {
         if (!::actions.isInitialized) {
             return
         }
 
         actions.dismissMenu()
-        actions.visibility = if (visible) View.VISIBLE else View.GONE
+        val searching = ::searchBar.isInitialized && searchBar.isOpen
+        actions.visibility = if (visible && !searching) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Search turns into the bar along the bottom, with the keyboard; Edit and the menu go until it
+     * closes. False without a page to search.
+     */
+    fun startSearch(): Boolean {
+        val pageView = this.pageView ?: return false
+
+        searchBar.start(pageView)
+        searchBack.isEnabled = true
+        setActionsVisible(false)
+
+        return true
+    }
+
+    fun endSearch() {
+        searchBar.end()
     }
 
     /**

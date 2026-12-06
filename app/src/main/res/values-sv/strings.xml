@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Läser in…</string>
     <string name="dialog_generic_loading_message">Vänta, det här kan ta några minuter.</string>
     <string name="menu_search">Sök i dokumentet</string>
+    <string name="search_count">%1$d av %2$d</string>
+    <string name="search_no_match">Ingen träff</string>
+    <string name="search_previous">Föregående träff</string>
+    <string name="search_next">Nästa träff</string>
+    <string name="search_close">Stäng sökningen</string>
     <string name="menu_open_with">Öppna med</string>
     <string name="menu_share">Dela</string>
     <string name="landing_share">Dela dokumentet</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Skriv ut</string>
     <string name="menu_tts">Läs upp</string>
     <string name="crouton_error_open_app">Det gick inte att öppna den valda appen.</string>
-    <string name="action_find_previous">Föregående</string>
-    <string name="action_find_next">Nästa</string>
-    <string name="action_find_on_page">Sök på sidan</string>
     <string name="action_tts_play">Spela upp</string>
     <string name="action_tts_pause">Pausa</string>
     <string name="action_tts_next">Nästa</string>

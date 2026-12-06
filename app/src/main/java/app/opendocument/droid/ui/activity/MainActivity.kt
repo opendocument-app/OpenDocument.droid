@@ -51,7 +51,6 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.nonfree.InAppReview
 import app.opendocument.droid.nonfree.PlayServices
 import app.opendocument.droid.ui.EditActionModeCallback
-import app.opendocument.droid.ui.FindActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
@@ -619,9 +618,9 @@ class MainActivity : AppCompatActivity() {
             }
 
             DocumentActions.ACTION_SEARCH -> {
-                val findActionModeCallback = FindActionModeCallback(this)
-                documentFragment?.pageView?.let { findActionModeCallback.setWebView(it) }
-                currentActionMode = startSupportActionMode(findActionModeCallback)
+                if (documentFragment?.startSearch() != true) {
+                    return
+                }
 
                 analyticsManager.report("menu_search")
                 analyticsManager.report(AnalyticsConstants.EVENT_SEARCH)
@@ -786,6 +785,11 @@ class MainActivity : AppCompatActivity() {
      * AppCompat modes.
      */
     private var actionModes = 0
+
+    /** The search bar closed: Edit and the menu come back, unless something else holds them. */
+    fun onSearchEnded() {
+        updateDocumentActionsVisible()
+    }
 
     private fun updateDocumentActionsVisible() {
         documentFragment?.setActionsVisible(actionModes == 0 && !fullscreen)

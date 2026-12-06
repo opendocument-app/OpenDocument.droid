@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">लोड हो रहा है…</string>
     <string name="dialog_generic_loading_message">कृपया प्रतीक्षा करें, इसमें कुछ मिनट लग सकते हैं।</string>
     <string name="menu_search">दस्तावेज़ में खोजें</string>
+    <string name="search_count">%2$d में से %1$d</string>
+    <string name="search_no_match">कोई मिलान नहीं</string>
+    <string name="search_previous">पिछला मिलान</string>
+    <string name="search_next">अगला मिलान</string>
+    <string name="search_close">खोज बंद करें</string>
     <string name="menu_open_with">इससे खोलें</string>
     <string name="menu_share">शेयर करें</string>
     <string name="landing_share">दस्तावेज़ साझा करें</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">प्रिंट करें</string>
     <string name="menu_tts">पढ़कर सुनाएँ</string>
     <string name="crouton_error_open_app">चुना गया ऐप नहीं खुल सका।</string>
-    <string name="action_find_previous">पिछला</string>
-    <string name="action_find_next">अगला</string>
-    <string name="action_find_on_page">पृष्ठ में खोजें</string>
     <string name="action_tts_play">चलाएँ</string>
     <string name="action_tts_pause">रोकें</string>
     <string name="action_tts_next">अगला</string>

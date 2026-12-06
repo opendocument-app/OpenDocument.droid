@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Chargement en cours…</string>
     <string name="dialog_generic_loading_message">Veuillez patienter. Cette action peut prendre quelques minutes.</string>
     <string name="menu_search">Rechercher</string>
+    <string name="search_count">%1$d sur %2$d</string>
+    <string name="search_no_match">Aucun résultat</string>
+    <string name="search_previous">Résultat précédent</string>
+    <string name="search_next">Résultat suivant</string>
+    <string name="search_close">Fermer la recherche</string>
     <string name="menu_open_with">Ouvrir avec</string>
     <string name="menu_share">Partager</string>
     <string name="landing_share">Partager le document</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Imprimer</string>
     <string name="menu_tts">Lire à voix haute</string>
     <string name="crouton_error_open_app">Impossible d\'ouvrir l\'application sélectionnée.</string>
-    <string name="action_find_previous">Précédent</string>
-    <string name="action_find_next">Suivant</string>
-    <string name="action_find_on_page">Rechercher dans la page</string>
     <string name="action_tts_play">Lecture</string>
     <string name="action_tts_pause">Pause</string>
     <string name="action_tts_next">Suivant</string>

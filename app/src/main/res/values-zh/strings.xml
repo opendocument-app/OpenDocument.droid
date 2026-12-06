@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">正在加载…</string>
     <string name="dialog_generic_loading_message">请稍候，可能需要几分钟。</string>
     <string name="menu_search">在文档中搜索</string>
+    <string name="search_count">第 %1$d 个，共 %2$d 个</string>
+    <string name="search_no_match">无匹配项</string>
+    <string name="search_previous">上一个匹配项</string>
+    <string name="search_next">下一个匹配项</string>
+    <string name="search_close">关闭搜索</string>
     <string name="menu_open_with">打开方式</string>
     <string name="menu_share">分享</string>
     <string name="landing_share">分享文档</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">打印</string>
     <string name="menu_tts">朗读</string>
     <string name="crouton_error_open_app">无法打开所选应用。</string>
-    <string name="action_find_previous">上一处</string>
-    <string name="action_find_next">下一处</string>
-    <string name="action_find_on_page">在本页中查找</string>
     <string name="action_tts_play">播放</string>
     <string name="action_tts_pause">暂停</string>
     <string name="action_tts_next">下一个</string>
