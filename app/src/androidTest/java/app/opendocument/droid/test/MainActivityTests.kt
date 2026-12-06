@@ -415,7 +415,7 @@ class MainActivityTests {
 
         Assert.assertTrue(
             "the sheet should turn editable",
-            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.editing.isEnabled()") },
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, EDITABLE_AND_LOADED) },
         )
         onView(withText(R.string.pro_offer_title)).check(doesNotExist())
     }
@@ -439,7 +439,7 @@ class MainActivityTests {
 
         Assert.assertTrue(
             "the sheet should turn editable",
-            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.editing.isEnabled()") },
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, EDITABLE_AND_LOADED) },
         )
         Assert.assertTrue("the formatting strip should come up", awaitEditingTools())
         Assert.assertTrue(
@@ -483,9 +483,7 @@ class MainActivityTests {
         val fragment =
             requireNotNull(waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000))
         val page = requireNotNull(fragment.pageView)
-        Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, "odr.editing.isEnabled()") }
-        )
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         Assert.assertTrue(awaitEditingTools())
         Assert.assertTrue(pageAnswers(page, "odr.sheet.pin({column: 0, row: 0})"))
         onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
@@ -549,9 +547,7 @@ class MainActivityTests {
         val fragment =
             requireNotNull(waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000))
         val page = requireNotNull(fragment.pageView)
-        Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, "odr.editing.isEnabled()") }
-        )
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         Assert.assertTrue(awaitEditingTools())
         evaluateJavascript(
             page,
@@ -645,7 +641,7 @@ class MainActivityTests {
 
         Assert.assertTrue(
             "the sheet should turn editable",
-            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.editing.isEnabled()") },
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, EDITABLE_AND_LOADED) },
         )
         Assert.assertTrue("the formatting strip should come up", awaitEditingTools())
         Assert.assertTrue(
@@ -1525,6 +1521,13 @@ class MainActivityTests {
         // a cold CI emulator needs more than the 10s this used to wait. more than 30s does not
         // help: what still failed at 60s was the core server failing to bind its port
         private const val EDIT_MODE_TIMEOUT_MS = 30000L
+
+        /**
+         * Editing turns on before the page has run all its scripts. A tool tapped in between was
+         * refused as "not supported": api 30 logged the page's last script after the tap.
+         */
+        private const val EDITABLE_AND_LOADED =
+            "document.readyState === 'complete' && odr.editing.isEnabled()"
 
         // one round trip to the webview, not the state the test waits for: the poll owns that
         private const val JS_ANSWER_TIMEOUT_MS = 10000L
