@@ -474,16 +474,25 @@ class MainActivityTests {
 
     /**
      * A3 is the sum of A1 and A2, and the page computes it again as A1 changes: nothing in the app
-     * recalculates. The same sheet and check as the iOS app's.
+     * recalculates. The same sheet and check as the iOS app's. A WebView below Chrome 74 gets no
+     * formula module from the core, and there the sum is marked stale as in paragraph scope.
      */
     @Test
     fun aFormulaCellComputesAsTheSheetChanges() {
         Assume.assumeTrue(Features.advancedEditing)
 
-        Assert.assertTrue(
-            "the sum should read 10: " + typeSevenIntoA1(),
-            waitFor(EDIT_MODE_TIMEOUT_MS) { sumReads(page(), "10") },
-        )
+        val shown = typeSevenIntoA1()
+        if (pageAnswers(page(), "odr.editing.hasModule()")) {
+            Assert.assertTrue(
+                "the sum should read 10: $shown",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { sumReads(page(), "10") },
+            )
+        } else {
+            Assert.assertTrue(
+                "without the module, the sum should still read 5, marked stale: $shown",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { sumIsStale(page()) },
+            )
+        }
     }
 
     /**
@@ -503,13 +512,7 @@ class MainActivityTests {
         )
         Assert.assertTrue(
             "the sum should still read 5, marked stale: $shown",
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                sumReads(page(), "5") &&
-                    pageAnswers(
-                        page(),
-                        "odr.sheet.cellAt(0, 2).classList.contains('odr-sheet-stale')",
-                    )
-            },
+            waitFor(EDIT_MODE_TIMEOUT_MS) { sumIsStale(page()) },
         )
 
         // and says so, pointing to pro
@@ -528,6 +531,10 @@ class MainActivityTests {
 
     private fun sumReads(page: PageView, value: String) =
         pageAnswers(page, "odr.sheet.cellAt(0, 2).textContent.trim() === '$value'")
+
+    private fun sumIsStale(page: PageView) =
+        sumReads(page, "5") &&
+            pageAnswers(page, "odr.sheet.cellAt(0, 2).classList.contains('odr-sheet-stale')")
 
     /** Opens the formula sheet for editing and types 7 into A1; answers what A1 and A3 show. */
     private fun typeSevenIntoA1(): String {
