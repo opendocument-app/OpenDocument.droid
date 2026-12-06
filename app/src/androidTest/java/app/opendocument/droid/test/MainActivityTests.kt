@@ -20,6 +20,7 @@ import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
+import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -151,17 +152,14 @@ class MainActivityTests {
             instrumentation.waitForIdleSync()
         }
 
+        fun showsMatch(expected: String) = holds {
+            onView(withId(R.id.matches)).check(matches(withText(expected)))
+        }
+
         fun awaitMatchCount(expected: String) {
             Assert.assertTrue(
                 "search did not select match $expected",
-                waitFor(10000) {
-                    try {
-                        onView(withId(R.id.matches)).check(matches(withText(expected)))
-                        true
-                    } catch (e: AssertionError) {
-                        false
-                    }
-                },
+                waitFor(10000) { showsMatch(expected) },
             )
         }
 
@@ -171,7 +169,9 @@ class MainActivityTests {
             openDocumentThroughPicker()
             waitForDocumentActions()
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
-            onView(withContentDescription(R.string.menu_search)).perform(clickThroughLongPress())
+            onView(withContentDescription(R.string.menu_search)).tapUntil {
+                holds { onView(withId(R.id.edit)).check(matches(isDisplayed())) }
+            }
             // Type into the existing Editable: replaceText replaces the buffer and drops the
             // TextWatcher span that the find bar uses to start a search.
             onView(withId(R.id.edit)).perform(typeText("simple"), closeSoftKeyboard())
@@ -181,14 +181,12 @@ class MainActivityTests {
             fun checkNavigation() {
                 onView(withId(R.id.document_actions)).check(matches(not(isDisplayed())))
                 awaitMatchCount("1/7")
-                onView(withId(R.id.find_next))
-                    .check(matches(isDisplayed()))
-                    .perform(clickThroughLongPress())
-                awaitMatchCount("2/7")
-                onView(withId(R.id.find_prev))
-                    .check(matches(isDisplayed()))
-                    .perform(clickThroughLongPress())
-                awaitMatchCount("1/7")
+                onView(withId(R.id.find_next)).check(matches(isDisplayed())).tapUntil {
+                    showsMatch("2/7")
+                }
+                onView(withId(R.id.find_prev)).check(matches(isDisplayed())).tapUntil {
+                    showsMatch("1/7")
+                }
             }
 
             checkNavigation()
@@ -197,9 +195,9 @@ class MainActivityTests {
             rotateTo(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
             checkNavigation()
 
-            onView(withId(androidx.appcompat.R.id.action_mode_close_button))
-                .perform(clickThroughLongPress())
-            onView(withId(R.id.find_next)).check(doesNotExist())
+            onView(withId(androidx.appcompat.R.id.action_mode_close_button)).tapUntil {
+                holds { onView(withId(R.id.find_next)).check(doesNotExist()) }
+            }
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
             waitForDocumentActions()
         } finally {
@@ -273,7 +271,7 @@ class MainActivityTests {
 
         // and pressing it edits the document, which is the whole of why it stands on its own:
         // the listener on the standing button reaches MainActivity and the page turns editable
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
 
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = waitForDocumentFragment(activity, 10000)
@@ -301,7 +299,7 @@ class MainActivityTests {
 
         // every edition marks up a pdf; what lite does not sell is the tool, and one of them
         // is free so that the mode is worth opening
-        onView(withContentDescription(R.string.menu_annotate)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_annotate)).perform(tapWithoutTouch())
 
         // the strip is waited for rather than asserted on the next line: a slow device lays it
         // out after the click returns, and api 26 read it as missing
@@ -313,7 +311,8 @@ class MainActivityTests {
 
         if (!Features.advancedEditing) {
             // the pen is pro's, and says so rather than arming itself
-            onView(withContentDescription(R.string.tool_mark_draw)).perform(scrollTo(), click())
+            onView(withContentDescription(R.string.tool_mark_draw))
+                .perform(scrollTo(), tapWithoutTouch())
 
             awaitViewWithText(R.string.pro_offer_title)
             onView(withText(R.string.pro_offer_title)).check(matches(isDisplayed()))
@@ -348,7 +347,7 @@ class MainActivityTests {
         )
 
         // the highlighter, because it is the one tool every edition offers
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(click())
+        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "the selection should be marked",
@@ -362,7 +361,7 @@ class MainActivityTests {
         )
 
         // nothing is selected now: the same press arms it instead
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(click())
+        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "pressing it over nothing should arm it",
@@ -375,7 +374,7 @@ class MainActivityTests {
             pageAnswers(pageView, "odr.annotation.list().length === 1"),
         )
 
-        onView(withContentDescription(R.string.tool_mark_highlight)).perform(click())
+        onView(withContentDescription(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "and pressing it again should put it away",
@@ -409,7 +408,7 @@ class MainActivityTests {
         openDocumentThroughPicker()
         waitForDocumentActions()
 
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
 
         val activity = mainActivityActivityTestRule.activity
         val pageView = requireNotNull(waitForDocumentFragment(activity, 10000)?.pageView)
@@ -432,7 +431,7 @@ class MainActivityTests {
         openDocumentThroughPicker()
         waitForDocumentActions()
 
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
 
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = requireNotNull(waitForDocumentFragment(activity, 10000))
@@ -464,7 +463,8 @@ class MainActivityTests {
 
         if (!Features.advancedEditing) {
             // bold is pro's, and says so in a sheet's words
-            onView(withContentDescription(R.string.tool_bold)).perform(scrollTo(), click())
+            onView(withContentDescription(R.string.tool_bold))
+                .perform(scrollTo(), tapWithoutTouch())
 
             awaitViewWithText(R.string.pro_offer_sheet)
             onView(withText(R.string.pro_offer_sheet)).check(matches(isDisplayed()))
@@ -479,7 +479,7 @@ class MainActivityTests {
         respondToOpenDocumentWith(requireTestFile("spreadsheet-test.ods"))
         openDocumentThroughPicker()
         waitForDocumentActions()
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
         val fragment =
             requireNotNull(waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000))
         val page = requireNotNull(fragment.pageView)
@@ -489,9 +489,7 @@ class MainActivityTests {
         Assert.assertTrue(awaitEditingTools())
         Assert.assertTrue(pageAnswers(page, "odr.sheet.pin({column: 0, row: 0})"))
         onView(withContentDescription(R.string.tool_fill)).perform(openPalette())
-        onView(withContentDescription(containsString("#6A1B9A")))
-            .inRoot(isDialog())
-            .perform(scrollTo(), tapWithoutTouch())
+        tapSwatch("#6A1B9A")
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#6a1b9a') >= 0")
@@ -507,9 +505,7 @@ class MainActivityTests {
             )
             .inRoot(isDialog())
             .check(matches(isDisplayed()))
-        onView(withContentDescription(containsString("#000000")))
-            .inRoot(isDialog())
-            .perform(scrollTo(), tapWithoutTouch())
+        tapSwatch("#000000")
         Assert.assertTrue(
             "the black swatch did not apply pure black",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -530,9 +526,7 @@ class MainActivityTests {
         if (Features.advancedEditing) {
             onView(withContentDescription(R.string.tool_text_color))
                 .perform(scrollTo(), openPalette())
-            onView(withContentDescription(containsString("#EF6C00")))
-                .inRoot(isDialog())
-                .perform(scrollTo(), tapWithoutTouch())
+            tapSwatch("#EF6C00")
             Assert.assertTrue(
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
                     pageAnswers(
@@ -551,7 +545,7 @@ class MainActivityTests {
         respondToOpenDocumentWith(requireTestFile("test.odt"))
         openDocumentThroughPicker()
         waitForDocumentActions()
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
         val fragment =
             requireNotNull(waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000))
         val page = requireNotNull(fragment.pageView)
@@ -574,9 +568,7 @@ class MainActivityTests {
                 .trimIndent(),
         )
         onView(withContentDescription(R.string.tool_text_color)).perform(scrollTo(), openPalette())
-        onView(withContentDescription(containsString("#CE93D8")))
-            .inRoot(isDialog())
-            .perform(scrollTo(), tapWithoutTouch())
+        tapSwatch("#CE93D8")
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#ce93d8') >= 0")
@@ -645,7 +637,7 @@ class MainActivityTests {
         openDocumentThroughPicker()
         waitForDocumentActions()
 
-        onView(withContentDescription(R.string.menu_edit)).perform(clickThroughLongPress())
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
 
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = requireNotNull(waitForDocumentFragment(activity, 10000))
@@ -664,8 +656,9 @@ class MainActivityTests {
         // a phone opens the table's tools from their button; a wide screen shows them already
         onView(withContentDescription(R.string.tool_group_table))
             .withFailureHandler { _, _ -> }
-            .perform(scrollTo(), click())
-        onView(withContentDescription(R.string.tool_insert_rows_above)).perform(scrollTo(), click())
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withContentDescription(R.string.tool_insert_rows_above))
+            .perform(scrollTo(), tapWithoutTouch())
 
         if (!Features.advancedEditing) {
             awaitViewWithText(R.string.pro_offer_sheet)
@@ -1317,24 +1310,45 @@ class MainActivityTests {
         }
 
     /**
-     * A click that taps again when a slow emulator stretches it into a long press, which api 26
-     * does. On a [DocumentActions] button or an action bar item that long press only raises the
-     * tooltip, so nothing is undone before the second tap.
+     * A real tap, repeated only while [done] stays false. A slow emulator stretches a tap into a
+     * long press, and Espresso's own verdict on that can disagree with the view's: retrying on it
+     * tapped twice where the view had already taken the first.
      */
-    private fun clickThroughLongPress(): ViewAction =
-        click(
-            object : ViewAction {
-                override fun getConstraints(): Matcher<View> = isEnabled()
+    private fun ViewInteraction.tapUntil(done: () -> Boolean) {
+        repeat(3) {
+            perform(click())
+            if (waitFor(TAP_TIMEOUT_MS, done)) return
+        }
+        Assert.fail("three taps did not take")
+    }
 
-                override fun getDescription() = "leave the tooltip of a long press"
-
-                override fun perform(uiController: UiController, view: View) = Unit
-            }
-        )
+    /** Whether an Espresso check passes now, for polling one. */
+    private fun holds(check: () -> Unit): Boolean =
+        try {
+            check()
+            true
+        } catch (e: RuntimeException) {
+            false
+        } catch (e: AssertionError) {
+            false
+        }
 
     /**
-     * Runs a tool's tap without a touch. A slow emulator stretches a touch into a long press, and
-     * the long press of a colour tool opens its palette instead.
+     * Taps a palette's swatch once the dialog has laid it out: right after the long press, api 29
+     * still found it not displayed.
+     */
+    private fun tapSwatch(hex: String) {
+        val swatch = onView(withContentDescription(containsString(hex))).inRoot(isDialog())
+        Assert.assertTrue(
+            "the palette should show $hex",
+            waitFor(DIALOG_TIMEOUT_MS) { holds { swatch.perform(scrollTo()) } },
+        )
+        swatch.perform(tapWithoutTouch())
+    }
+
+    /**
+     * Runs a button's tap without a touch. A slow emulator stretches a touch into a long press,
+     * which raises a tooltip, opens a colour tool's palette, or arms nothing.
      */
     private fun tapWithoutTouch(): ViewAction =
         object : ViewAction {
@@ -1532,6 +1546,9 @@ class MainActivityTests {
         private const val POSITION_TOLERANCE = 0.15f
 
         private const val DIALOG_TIMEOUT_MS = 10000L
+
+        /** How long a tap's result may take to show before the tap counts as lost. */
+        private const val TAP_TIMEOUT_MS = 5000L
 
         private val testFiles = mutableMapOf<String, File>()
 

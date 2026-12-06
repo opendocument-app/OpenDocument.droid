@@ -159,6 +159,20 @@ jobs:
         disable-animations: false
         script: echo "Generated AVD snapshot for caching."
 
+    # resolve and build before the emulator, with retries: a cache restored from a failed
+    # update can remember a plugin as missing (#770), and refreshing every dependency in all
+    # five jobs at once got "Plugin com.android.application was not found" from the repositories
+    # about one run in three. the test step then has nothing left to fetch
+    - name: Build the apps and their tests
+      run: |
+        for attempt in 1 2 3; do
+          refresh=""
+          [ "$attempt" = 1 ] || refresh="--refresh-dependencies"
+          ./gradlew $refresh assembleDebug assembleAndroidTest && exit 0
+          sleep $((attempt * 30))
+        done
+        exit 1
+
     - name: Run tests
       uses: reactivecircus/android-emulator-runner@v2
       with:
