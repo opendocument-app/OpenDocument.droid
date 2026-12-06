@@ -201,6 +201,11 @@
         <item quantity="many">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot.</item>
         <item quantity="other">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d cel·la amb fórmula mostra un resultat que la vostra edició ha deixat desfasat. En desar, es torna a calcular on es pot. Amb Pro, els totals s\'actualitzen en directe.</item>
+        <item quantity="many">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot. Amb Pro, els totals s\'actualitzen en directe.</item>
+        <item quantity="other">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot. Amb Pro, els totals s\'actualitzen en directe.</item>
+    </plurals>
     <string name="tool_group_text">Més eines de text</string>
     <string name="tool_group_table">Taula</string>
     <string name="tool_group_back">Torna a totes les eines</string>

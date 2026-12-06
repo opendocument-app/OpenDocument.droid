@@ -201,6 +201,11 @@
         <item quantity="many">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível.</item>
         <item quantity="other">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d célula com fórmula mostra um resultado que a sua edição deixou desatualizado. Ao salvar, ele é recalculado onde for possível. Com o Pro, os totais são atualizados na hora.</item>
+        <item quantity="many">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível. Com o Pro, os totais são atualizados na hora.</item>
+        <item quantity="other">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível. Com o Pro, os totais são atualizados na hora.</item>
+    </plurals>
     <string name="tool_group_text">Mais ferramentas de texto</string>
     <string name="tool_group_table">Tabela</string>
     <string name="tool_group_back">Voltar a todas as ferramentas</string>

@@ -200,6 +200,10 @@
         <item quantity="one">%d valemiga lahter näitab tulemust, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse see võimaluse korral uuesti.</item>
         <item quantity="other">%d valemiga lahtrit näitavad tulemusi, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse need võimaluse korral uuesti.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d valemiga lahter näitab tulemust, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse see võimaluse korral uuesti. Pro-ga uuenevad summad kohe.</item>
+        <item quantity="other">%d valemiga lahtrit näitavad tulemusi, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse need võimaluse korral uuesti. Pro-ga uuenevad summad kohe.</item>
+    </plurals>
     <string name="tool_group_text">Rohkem tekstitööriistu</string>
     <string name="tool_group_table">Tabel</string>
     <string name="tool_group_back">Tagasi kõigi tööriistade juurde</string>

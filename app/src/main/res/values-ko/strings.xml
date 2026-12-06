@@ -199,6 +199,9 @@
     <plurals name="edit_cells_stale">
         <item quantity="other">수식 셀 %d개에 편집으로 인해 오래된 결과가 표시됩니다. 저장하면 가능한 경우 다시 계산됩니다.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="other">수식 셀 %d개에 편집으로 인해 오래된 결과가 표시됩니다. 저장하면 가능한 경우 다시 계산됩니다. Pro에서는 합계가 바로 업데이트됩니다.</item>
+    </plurals>
     <string name="tool_group_text">텍스트 도구 더 보기</string>
     <string name="tool_group_table">표</string>
     <string name="tool_group_back">전체 도구로 돌아가기</string>

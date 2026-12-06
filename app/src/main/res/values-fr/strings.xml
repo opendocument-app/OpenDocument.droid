@@ -201,6 +201,11 @@
         <item quantity="many">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible.</item>
         <item quantity="other">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d cellule de formule affiche un résultat que votre modification a rendu obsolète. L\'enregistrement le recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</item>
+        <item quantity="many">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</item>
+        <item quantity="other">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</item>
+    </plurals>
     <string name="tool_group_text">Plus d\'outils de texte</string>
     <string name="tool_group_table">Tableau</string>
     <string name="tool_group_back">Retour à tous les outils</string>

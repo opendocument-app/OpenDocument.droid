@@ -521,9 +521,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     return
                 }
 
+                // in paragraph scope only a save computes them, and pro computes them as you type
+                val said =
+                    if (Features.advancedEditing) R.plurals.edit_cells_stale
+                    else R.plurals.edit_cells_stale_lite
                 SnackbarHelper.show(
                     requireActivity(),
-                    resources.getQuantityString(R.plurals.edit_cells_stale, count, count),
+                    resources.getQuantityString(said, count, count),
                     null,
                     isIndefinite = false,
                     isError = false,

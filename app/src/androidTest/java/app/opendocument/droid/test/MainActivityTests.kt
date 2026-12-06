@@ -511,6 +511,14 @@ class MainActivityTests {
                     )
             },
         )
+
+        // and says so, pointing to pro
+        val said =
+            InstrumentationRegistry.getInstrumentation()
+                .targetContext
+                .resources
+                .getQuantityString(R.plurals.edit_cells_stale_lite, 1, 1)
+        onView(withText(said)).check(matches(isDisplayed()))
     }
 
     private fun page(): PageView =

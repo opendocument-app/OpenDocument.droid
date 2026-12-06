@@ -200,6 +200,10 @@
         <item quantity="one">%d formelcell visar ett resultat som din ändring har gjort inaktuellt. När du sparar beräknas det om där det går.</item>
         <item quantity="other">%d formelceller visar resultat som din ändring har gjort inaktuella. När du sparar beräknas de om där det går.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d formelcell visar ett resultat som din ändring har gjort inaktuellt. När du sparar beräknas det om där det går. Med Pro uppdateras summor direkt.</item>
+        <item quantity="other">%d formelceller visar resultat som din ändring har gjort inaktuella. När du sparar beräknas de om där det går. Med Pro uppdateras summor direkt.</item>
+    </plurals>
     <string name="tool_group_text">Fler textverktyg</string>
     <string name="tool_group_table">Tabell</string>
     <string name="tool_group_back">Tillbaka till alla verktyg</string>

@@ -201,6 +201,11 @@
         <item quantity="many">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile.</item>
         <item quantity="other">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile.</item>
     </plurals>
+    <plurals name="edit_cells_stale_lite">
+        <item quantity="one">%d cella con formula mostra un risultato che la tua modifica ha reso obsoleto. Al salvataggio viene ricalcolato dove possibile. Con Pro i totali si aggiornano subito.</item>
+        <item quantity="many">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile. Con Pro i totali si aggiornano subito.</item>
+        <item quantity="other">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile. Con Pro i totali si aggiornano subito.</item>
+    </plurals>
     <string name="tool_group_text">Altri strumenti di testo</string>
     <string name="tool_group_table">Tabella</string>
     <string name="tool_group_back">Torna a tutti gli strumenti</string>
