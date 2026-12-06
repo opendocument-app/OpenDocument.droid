@@ -3,6 +3,7 @@ package app.opendocument.droid.test
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -26,6 +27,8 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
+import app.opendocument.droid.background.DocumentLoader
+import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -109,6 +112,9 @@ class PromoVideoTests {
         val titles = words.getJSONObject("files")
         val folder = StoreDocuments.layOut(LANGUAGE, titles)
         StoreDocuments.fill(folder)
+        for (uri in folder.values.take(FIRST_SCREEN)) {
+            takePreview(uri)
+        }
 
         home(titles.getString("text"))
         highlightAndBold()
@@ -337,6 +343,54 @@ class PromoVideoTests {
         return activity
     }
 
+    /**
+     * Opens [uri] and keeps a picture of its first screen for the home grid, as the app does for a
+     * document a user opened. The app takes none of a test's uri, which it holds no grant for.
+     */
+    private fun takePreview(uri: Uri) {
+        val activity = launch()
+        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        val fragment = documentFragment(activity)
+        Assert.assertTrue(
+            "$uri never loaded",
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+        )
+        SystemClock.sleep(SETTLE_MS)
+        val page = fragment.pageView ?: return
+
+        // the app's own crop, 3:4 from the top of the page, as DocumentFragment takes it
+        val corner = IntArray(2).also { page.getLocationOnScreen(it) }
+        val height = minOf(page.height, page.width * 4 / 3)
+        // the page can still be white, or under a fading scrim, when its load has finished: a
+        // picture counts once two in a row agree and show something
+        var picture: Bitmap? = null
+        ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
+            val before = picture
+            picture =
+                instrumentation.uiAutomation
+                    .takeScreenshot()
+                    ?.copy(Bitmap.Config.ARGB_8888, false)
+                    ?.let { Bitmap.createBitmap(it, corner[0], corner[1], page.width, height) }
+            val now = picture
+            now != null && before != null && now.sameAs(before) && !blank(now)
+        }
+        DocumentThumbnails.storeTaken(
+            context,
+            DocumentLoader.readableUri(uri),
+            requireNotNull(picture) { "no screenshot of $uri" },
+        )
+    }
+
+    /** Whether [picture] is one colour throughout, sampled on a grid. */
+    private fun blank(picture: Bitmap): Boolean {
+        val first = picture.getPixel(0, 0)
+        return (1 until 16).all { x ->
+            (1 until 16).all { y ->
+                picture.getPixel(x * picture.width / 16, y * picture.height / 16) == first
+            }
+        }
+    }
+
     private fun finish() {
         val running = activity ?: return
         activity = null
@@ -469,6 +523,9 @@ class PromoVideoTests {
         private const val TYPED_COLUMN = 6
         private const val TOTAL_COLUMN = 7
         private const val TYPED = 350.0
+
+        /** The documents the phone's home grid shows before it is scrolled. */
+        private const val FIRST_SCREEN = 14
 
         private const val RECORD_WIDTH = 720
         private const val BIT_RATE = 8_000_000
