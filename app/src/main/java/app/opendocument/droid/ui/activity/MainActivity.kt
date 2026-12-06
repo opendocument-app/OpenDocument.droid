@@ -57,7 +57,8 @@ import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.widget.DocumentActions
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.chip.Chip
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 
 class MainActivity : AppCompatActivity() {
 
@@ -1322,8 +1323,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The kinds New makes, each in the OpenDocument format or, from its chip, the Office one. Pro's
-     * in the free app: the trial opens it, and after it the purchase sheet does instead.
+     * The kinds New makes, in the format its switch is set to, which it keeps. Pro's in the free
+     * app: the trial opens it, and after it the purchase sheet does instead.
      */
     fun offerNewDocument() {
         if (!Features.advancedEditing) {
@@ -1335,26 +1336,39 @@ class MainActivity : AppCompatActivity() {
         val sheet = BottomSheetDialog(this)
         val content = layoutInflater.inflate(R.layout.dialog_new_document, null) as ViewGroup
 
+        var office = NewDocument.office(this)
+        val endings = mutableListOf<Pair<TextView, NewDocument.Kind>>()
+
         for (kind in NewDocument.KINDS) {
             val row = layoutInflater.inflate(R.layout.item_new_document, content, false)
             row.findViewById<ImageView>(R.id.new_document_icon).setImageResource(kind.icon)
             row.findViewById<TextView>(R.id.new_document_label).setText(kind.label)
+            endings += row.findViewById<TextView>(R.id.new_document_ending) to kind
             row.setOnClickListener {
                 sheet.dismiss()
-                createDocument(kind.openDocument, kind.label)
-            }
-
-            val office = row.findViewById<Chip>(R.id.new_document_office)
-            office.text = NewDocument.extensionOf(kind.office)
-            office.contentDescription =
-                getString(R.string.new_office_format, getString(kind.label), office.text)
-            office.setOnClickListener {
-                sheet.dismiss()
-                createDocument(kind.office, kind.label)
+                createDocument(kind.type(office), kind.label)
             }
 
             content.addView(row)
         }
+
+        fun showEndings() {
+            for ((ending, kind) in endings) ending.text = NewDocument.endingOf(kind.type(office))
+        }
+        showEndings()
+
+        val format = content.findViewById<MaterialButtonToggleGroup>(R.id.new_document_format)
+        format.addOnButtonCheckedListener { _, id, checked ->
+            // the tick says which one is set, not only the shade
+            format
+                .findViewById<MaterialButton>(id)
+                .setIconResource(if (checked) R.drawable.ic_check else 0)
+            if (!checked) return@addOnButtonCheckedListener
+            office = id == R.id.new_document_office
+            NewDocument.setOffice(this, office)
+            showEndings()
+        }
+        format.check(if (office) R.id.new_document_office else R.id.new_document_opendocument)
 
         sheet.setContentView(content)
         sheet.show()

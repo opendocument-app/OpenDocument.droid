@@ -84,7 +84,6 @@
     <string name="new_text_document">Текстовый документ</string>
     <string name="new_spreadsheet">Таблица</string>
     <string name="new_presentation">Презентация</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">Не удалось создать документ.</string>
     <string name="landing_open_hint">Не можете найти файл? Нажмите ☰ в окне выбора файлов или откройте его из файлового менеджера.</string>
     <string name="document_actions_more">Ещё действия</string>

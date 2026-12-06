@@ -84,7 +84,6 @@
     <string name="new_text_document">Textový dokument</string>
     <string name="new_spreadsheet">Tabulka</string>
     <string name="new_presentation">Prezentace</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">Dokument se nepodařilo vytvořit.</string>
     <string name="landing_open_hint">Nemůžete soubor najít? Ve výběru souborů klepněte na ☰, nebo jej otevřete ze správce souborů.</string>
     <string name="document_actions_more">Další akce</string>

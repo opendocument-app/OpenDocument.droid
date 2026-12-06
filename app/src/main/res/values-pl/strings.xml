@@ -84,7 +84,6 @@
     <string name="new_text_document">Dokument tekstowy</string>
     <string name="new_spreadsheet">Arkusz kalkulacyjny</string>
     <string name="new_presentation">Prezentacja</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">Nie udało się utworzyć dokumentu.</string>
     <string name="landing_open_hint">Nie możesz znaleźć pliku? Naciśnij ☰ w oknie wyboru plików lub otwórz plik w menedżerze plików.</string>
     <string name="document_actions_more">Więcej opcji</string>

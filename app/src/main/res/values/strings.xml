@@ -88,12 +88,13 @@
     <!-- read out after a favorite's name -->
     <string name="landing_favorite_state">Favorite</string>
     <string name="landing_remove">Remove from list</string>
-    <!-- what New makes; the Office format is a small chip at the end of each row -->
+    <!-- what New makes, in the format its switch is set to -->
     <string name="new_text_document">Text document</string>
     <string name="new_spreadsheet">Spreadsheet</string>
     <string name="new_presentation">Presentation</string>
-    <!-- read out for the chip: "Text document, DOCX" -->
-    <string name="new_office_format">%1$s, %2$s</string>
+    <!-- the two formats on New's switch -->
+    <string name="new_format_opendocument" translatable="false">OpenDocument</string>
+    <string name="new_format_office" translatable="false">Office</string>
     <string name="new_failed">The document could not be made.</string>
     <!-- the settings screen behind the home screen's gear, and its groups -->
     <string name="landing_section_settings">Settings</string>

@@ -9,6 +9,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- New has one switch for OpenDocument or Office, above its three rows, and keeps the last choice.
+  Each row shows the ending it makes.
 - The paid app is called OpenDocument Reader Pro, as on iPhone. Under the launcher icon the apps
   are ODR and ODR Pro, which fit there.
 

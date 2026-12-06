@@ -12,13 +12,25 @@ import java.io.File
 /** The empty documents New offers, made by the core in the open document's cache. */
 object NewDocument {
 
+    private const val PREF_OFFICE = "new_document_office"
+
     /** A kind of document, in the OpenDocument format and in the Office one. */
     class Kind(
         @param:StringRes val label: Int,
         @param:DrawableRes val icon: Int,
         val openDocument: FileType,
         val office: FileType,
-    )
+    ) {
+        fun type(office: Boolean) = if (office) this.office else openDocument
+    }
+
+    /** The format New's switch was left at, for all three kinds; OpenDocument until then. */
+    fun office(context: Context): Boolean =
+        AppPreferences.of(context).getBoolean(PREF_OFFICE, false)
+
+    fun setOffice(context: Context, office: Boolean) {
+        AppPreferences.of(context).edit().putBoolean(PREF_OFFICE, office).apply()
+    }
 
     /** Those the core can make in both formats. */
     val KINDS: List<Kind> by lazy {
@@ -45,8 +57,8 @@ object NewDocument {
             .filter { creatable(it.openDocument) && creatable(it.office) }
     }
 
-    /** The file's extension in capitals, which the Office chip shows. */
-    fun extensionOf(type: FileType): String = Odr.fileExtensionByFileType(type).uppercase()
+    /** The ending a row shows, such as ".odt". */
+    fun endingOf(type: FileType): String = "." + Odr.fileExtensionByFileType(type)
 
     /**
      * An empty document of [type], named [name] and the type's extension, and the uri it is opened

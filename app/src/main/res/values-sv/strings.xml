@@ -84,7 +84,6 @@
     <string name="new_text_document">Textdokument</string>
     <string name="new_spreadsheet">Kalkylblad</string>
     <string name="new_presentation">Presentation</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">Dokumentet kunde inte skapas.</string>
     <string name="landing_open_hint">Hittar du inte filen? Tryck på ☰ i filväljaren, eller öppna den från filhanteraren.</string>
     <string name="document_actions_more">Fler åtgärder</string>

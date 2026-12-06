@@ -84,7 +84,6 @@
     <string name="new_text_document">文本文档</string>
     <string name="new_spreadsheet">电子表格</string>
     <string name="new_presentation">演示文稿</string>
-    <string name="new_office_format">%1$s，%2$s</string>
     <string name="new_failed">无法创建文档。</string>
     <string name="landing_open_hint">找不到文件？请在文件选择器中点按 ☰，或从文件管理器中打开。</string>
     <string name="document_actions_more">更多操作</string>

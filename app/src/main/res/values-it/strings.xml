@@ -84,7 +84,6 @@
     <string name="new_text_document">Documento di testo</string>
     <string name="new_spreadsheet">Foglio di calcolo</string>
     <string name="new_presentation">Presentazione</string>
-    <string name="new_office_format">%1$s, %2$s</string>
     <string name="new_failed">Impossibile creare il documento.</string>
     <string name="landing_open_hint">Non trovi il tuo file? Tocca ☰ nel selettore di file oppure aprilo dal tuo file manager.</string>
     <string name="document_actions_more">Altre azioni</string>
