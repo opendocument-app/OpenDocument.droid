@@ -118,6 +118,17 @@ def seconds_of(ffprobe: str, clip: Path) -> float:
     return float(out.stdout.strip())
 
 
+def first_change(ffprobe: str, clip: Path) -> float:
+    """When the clip's picture first changes: screenrecord writes a frame only on a change."""
+    out = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pts_time",
+         "-read_intervals", "%+#2", "-of", "csv=p=0", str(clip)],
+        check=True, capture_output=True, text=True,
+    )
+    times = [float(t) for t in out.stdout.split()]
+    return times[1] if len(times) > 1 else 0.0
+
+
 def size_of(ffprobe: str, clip: Path) -> tuple[int, int]:
     out = subprocess.run(
         [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -128,12 +139,18 @@ def size_of(ffprobe: str, clip: Path) -> tuple[int, int]:
     return int(width), int(height)
 
 
+# how much of the still opening a beat keeps
+LEAD = 0.3
 ENCODE = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30"]
 
 
 def segment(ffmpeg, ffprobe, clip: Path, picture: Path, box, seconds: float, size, out: Path):
-    """One beat: the clip fitted to its length, scaled into the screen, under the frame."""
-    took = seconds_of(ffprobe, clip)
+    """One beat: the clip fitted to its length, scaled into the screen, under the frame.
+
+    The still screen before the first change is cut to a moment: it is the recorder starting.
+    """
+    start = max(0.0, first_change(ffprobe, clip) - LEAD)
+    took = seconds_of(ffprobe, clip) - start
     stretch = seconds / took
     left, top, right, bottom = box
     graph = (
@@ -143,11 +160,13 @@ def segment(ffmpeg, ffprobe, clip: Path, picture: Path, box, seconds: float, siz
         f"[screen][1:v]overlay=0:0:format=auto,format=yuv420p[v]"
     )
     subprocess.run(
-        [ffmpeg, "-y", "-v", "error", "-i", str(clip), "-loop", "1", "-i", str(picture),
+        # seeking the input, unlike trim, keeps the still frame the cut lands in
+        [ffmpeg, "-y", "-v", "error", "-ss", f"{start:.3f}", "-i", str(clip),
+         "-loop", "1", "-i", str(picture),
          "-filter_complex", graph, "-map", "[v]", "-t", f"{seconds:.3f}", *ENCODE, str(out)],
         check=True,
     )
-    if not 0.5 <= stretch <= 2.0:
+    if not 0.7 <= stretch <= 1.4:
         print(f"note: {clip.name} took {took:.1f}s for a {seconds:g}s beat", file=sys.stderr)
 
 

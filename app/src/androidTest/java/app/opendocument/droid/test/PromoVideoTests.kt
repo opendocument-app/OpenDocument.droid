@@ -215,6 +215,7 @@ class PromoVideoTests {
         )
         pause(500)
         val before = number(page, TYPED_COLUMN, TOTAL_ROW) to number(page, TOTAL_COLUMN, TYPED_ROW)
+        val added = TYPED.toDouble() - number(page, TYPED_COLUMN, TYPED_ROW)
 
         record("05-sheet") {
             pause(700)
@@ -240,8 +241,8 @@ class PromoVideoTests {
                 "document.querySelector('.odr-sheet-editor').dispatchEvent(" +
                     "new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))",
             )
-            // 1740 over 740: the clip ends a moment after the totals took it, not on a guess
-            val after = before.first + 1000 to before.second + 1000
+            // the clip ends a moment after the totals took it, not on a guess
+            val after = before.first + added to before.second + added
             Assert.assertTrue(
                 "the totals never took the typed $TYPED",
                 ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
@@ -380,7 +381,7 @@ class PromoVideoTests {
             ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
         )
         SystemClock.sleep(SETTLE_MS)
-        val page = fragment.pageView ?: return
+        val page = requireNotNull(fragment.pageView) { "$uri produced no page" }
 
         // the app's own crop, 3:4 from the top of the page, as DocumentFragment takes it
         val corner = IntArray(2).also { page.getLocationOnScreen(it) }
@@ -388,20 +389,22 @@ class PromoVideoTests {
         // the page can still be white, or under a fading scrim, when its load has finished: a
         // picture counts once two in a row agree and show something
         var picture: Bitmap? = null
-        ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
-            val before = picture
-            picture =
-                instrumentation.uiAutomation
-                    .takeScreenshot()
-                    ?.copy(Bitmap.Config.ARGB_8888, false)
-                    ?.let { Bitmap.createBitmap(it, corner[0], corner[1], page.width, height) }
-            val now = picture
-            now != null && before != null && now.sameAs(before) && !blank(now)
-        }
+        val settled =
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
+                val before = picture
+                picture =
+                    instrumentation.uiAutomation
+                        .takeScreenshot()
+                        ?.copy(Bitmap.Config.ARGB_8888, false)
+                        ?.let { Bitmap.createBitmap(it, corner[0], corner[1], page.width, height) }
+                val now = picture
+                now != null && before != null && now.sameAs(before) && !blank(now)
+            }
+        Assert.assertTrue("$uri never showed a settled page", settled)
         DocumentThumbnails.storeTaken(
             context,
             DocumentLoader.readableUri(uri),
-            requireNotNull(picture) { "no screenshot of $uri" },
+            checkNotNull(picture),
         )
     }
 

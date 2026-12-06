@@ -473,7 +473,7 @@
     "beats": [
       {
         "name": "01-home",
-        "seconds": 3,
+        "seconds": 2.8,
         "background": "blue",
         "chips": [
           "odt",
@@ -486,7 +486,7 @@
       },
       {
         "name": "02-edit",
-        "seconds": 5,
+        "seconds": 4.5,
         "background": "orange",
         "chips": [
           "odt",
@@ -498,7 +498,7 @@
       },
       {
         "name": "03-tools",
-        "seconds": 4,
+        "seconds": 3.5,
         "background": "green",
         "chips": [
           "odt",
@@ -522,7 +522,7 @@
       },
       {
         "name": "05-sheet",
-        "seconds": 3,
+        "seconds": 3.2,
         "background": "green",
         "chips": [
           "ods",
@@ -534,7 +534,7 @@
       },
       {
         "name": "06-new",
-        "seconds": 2.5,
+        "seconds": 3.5,
         "background": "orange",
         "chips": [
           "odp",
