@@ -1,0 +1,7 @@
+Domovská obrazovka zobrazuje vaše dokumenty jako náhledy, oblíbené jsou na prvním místě a nechybí vyhledávání.
+
+Předčítání nahlas začíná tam, kde právě jste, zvýrazňuje každé čtené slovo a samo posouvá text.
+
+Textové dokumenty se zobrazují po jednotlivých stránkách. Vypnout to můžete v nabídce.
+
+Velké soubory PDF potřebují k otevření mnohem méně paměti, už neztrácejí text v azbuce a neslévají slova dohromady.

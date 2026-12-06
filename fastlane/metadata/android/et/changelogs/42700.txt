@@ -1,0 +1,7 @@
+Avalehel näed oma dokumente piltidena, lemmikud eespool, ning saad neist otsida.
+
+Ettelugemine algab sealt, kus parasjagu oled, tõstab esile iga loetava sõna ja kerib teksti kaasa.
+
+Tekstidokumendid kuvatakse eraldi lehekülgedena. Selle saab menüüs välja lülitada.
+
+Suured PDF-id vajavad avamiseks palju vähem mälu, kirillitsas tekst ei jää enam puudu ja sõnad ei sulandu enam kokku.

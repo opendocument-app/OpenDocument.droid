@@ -1,0 +1,7 @@
+Ana ekran artık belgelerinizi görsellerle, favoriler en başta olacak şekilde gösteriyor ve arama da sunuyor.
+
+Sesli okuma bulunduğunuz yerden başlıyor, okunan her kelimeyi vurguluyor ve okudukça sayfayı kaydırıyor.
+
+Metin belgeleri ayrı sayfalar halinde görünüyor. Bunu menüden kapatabilirsiniz.
+
+Büyük PDF'ler çok daha az bellekle açılıyor; Kiril metinler artık kaybolmuyor ve kelimeler birbirine yapışmıyor.

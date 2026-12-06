@@ -1,0 +1,7 @@
+La pantalla de inicio muestra tus documentos en miniatura, con los favoritos primero y un buscador.
+
+La lectura en voz alta empieza donde estás, resalta cada palabra mientras se lee y desplaza el texto a la vez.
+
+Los documentos de texto se muestran en páginas separadas. Puedes desactivarlo en el menú.
+
+Los PDF grandes se abren con mucha menos memoria y ya no omiten el texto cirílico ni juntan palabras.

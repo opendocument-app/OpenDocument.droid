@@ -1,0 +1,7 @@
+Die Startseite zeigt Ihre Dokumente als Vorschaubilder, die Favoriten zuerst, und bietet eine Suche.
+
+Das Vorlesen beginnt dort, wo Sie gerade sind, hebt jedes gesprochene Wort hervor und scrollt mit.
+
+Textdokumente werden als einzelne Seiten angezeigt. Das lässt sich im Menü ausschalten.
+
+Große PDFs brauchen beim Öffnen viel weniger Speicher. Kyrillischer Text fehlt nicht mehr, und Wörter kleben nicht mehr aneinander.

@@ -1,0 +1,7 @@
+Home shows your documents as pictures, with favorites first and a search.
+
+Read aloud starts where you are, highlights each word as it is spoken and scrolls along.
+
+Text documents show as separate pages. You can turn this off in the menu.
+
+Large PDFs open with much less memory, and no longer miss Cyrillic text or run words together.

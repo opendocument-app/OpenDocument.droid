@@ -1,0 +1,7 @@
+L'accueil affiche vos documents en aperçus, avec les favoris en premier et une recherche.
+
+La lecture à voix haute démarre là où vous en êtes, surligne chaque mot prononcé et fait défiler le texte.
+
+Les documents texte s'affichent en pages séparées. Vous pouvez désactiver cette option dans le menu.
+
+Les PDF volumineux s'ouvrent en consommant bien moins de mémoire, sans plus perdre le texte cyrillique ni coller les mots entre eux.

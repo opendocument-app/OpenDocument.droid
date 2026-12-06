@@ -1,0 +1,7 @@
+Startsidan visar dina dokument som bilder, med favoriterna först och en sökfunktion.
+
+Uppläsningen börjar där du är, markerar varje ord medan det läses upp och rullar med.
+
+Textdokument visas som separata sidor. Det kan du stänga av i menyn.
+
+Stora PDF-filer öppnas med mycket mindre minnesåtgång och tappar inte längre kyrillisk text eller skriver ihop ord.

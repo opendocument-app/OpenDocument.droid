@@ -1,0 +1,7 @@
+Ekran główny pokazuje dokumenty jako miniatury, ulubione na początku, i ma wyszukiwarkę.
+
+Czytanie na głos zaczyna się tam, gdzie jesteś, podświetla każde wypowiadane słowo i przewija tekst.
+
+Dokumenty tekstowe są wyświetlane jako osobne strony. Można to wyłączyć w menu.
+
+Duże pliki PDF otwierają się przy znacznie mniejszym zużyciu pamięci, nie pomijają już tekstu w cyrylicy i nie sklejają słów.
