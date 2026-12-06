@@ -463,13 +463,18 @@
       "PromoVideoTests records: each beat's clip in the same frame and",
       "background as the pictures, with its caption above it. The captions are",
       "the iOS app's, word for word. `seconds` is how long the beat runs; a clip",
-      "is sped up or slowed down to fit. `pro_line` closes Lite's cut only: the",
-      "free listing shows the same video, and some of these tools need Pro."
+      "is sped up or slowed down to fit. The logo card opens the video for",
+      "`intro.seconds` and closes it for `end.seconds`. `pro_line` is on Lite's",
+      "end card only: the free listing shows the same video, which is Pro's."
     ],
     "size": [
       1080,
       1920
     ],
+    "intro": {
+      "seconds": 1.2,
+      "background": "blue"
+    },
     "beats": [
       {
         "name": "01-home",
@@ -493,7 +498,7 @@
           "docx"
         ],
         "caption": {
-          "en-US": "Highlight and fix"
+          "en-US": "Mark what matters"
         }
       },
       {
@@ -505,7 +510,7 @@
           "docx"
         ],
         "caption": {
-          "en-US": "Every tool in reach"
+          "en-US": "Edit right on the page"
         }
       },
       {
@@ -517,7 +522,7 @@
           "pdf"
         ],
         "caption": {
-          "en-US": "Listen to any document"
+          "en-US": "Have it read to you"
         }
       },
       {
@@ -529,19 +534,19 @@
           "xlsx"
         ],
         "caption": {
-          "en-US": "Spreadsheets too"
+          "en-US": "Totals update as you type"
         }
       },
       {
         "name": "06-new",
-        "seconds": 3.5,
+        "seconds": 4.5,
         "background": "orange",
         "chips": [
           "odp",
           "pptx"
         ],
         "caption": {
-          "en-US": "Start something new"
+          "en-US": "Start a new document"
         }
       }
     ],
@@ -549,7 +554,7 @@
       "seconds": 1.5,
       "background": "blue",
       "pro_line": {
-        "en-US": "Some tools need Pro."
+        "en-US": "More tools with Pro"
       }
     }
   }

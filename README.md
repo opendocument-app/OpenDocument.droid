@@ -199,7 +199,7 @@ The `promo_video` workflow, started by hand, makes the store's promo video. `Pro
 records six short clips of the Pro build with `adb screenrecord`, on the same dressed phone and
 documents as the screenshots, and `scripts/promo_video.py` frames and cuts them. The run's
 `promo-video` artifact holds two cuts, H.264 at 1080x1920: Pro's, and Lite's, whose end card adds
-that some tools need Pro. Nothing is committed and nothing is uploaded; the videos go to YouTube
+a line about Pro. Nothing is committed and nothing is uploaded; the videos go to YouTube
 by hand. The beats, their lengths and their captions are the `video` section of
 `fastlane/frames/frames.json`; the captions match the iOS app's word for word.
 

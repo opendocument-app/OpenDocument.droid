@@ -3,11 +3,11 @@
 
 Each clip is set in the device and background the store pictures use, drawn by
 storeframe from `fastlane/frames/frames.json`, with the beat's caption above it.
-The beats, their lengths and captions are the `video` section of that file. An
-end card with the logo and the app's name closes it.
+The beats, their lengths and captions are the `video` section of that file. A
+card with the logo and the app's name opens it and closes it.
 
-Two cuts of the same footage: Pro's, and Lite's, whose end card adds a line
-saying some tools need Pro, since the free listing shows the same video.
+Two cuts of the same footage: Pro's, and Lite's, whose end card adds a quiet line
+about Pro, since the free listing shows the same video.
 
     python3 scripts/promo_video.py --clips <dir with phone-01-home.mp4 ...> --out <dir>
 
@@ -83,8 +83,8 @@ def matte(frames: storeframe.Design, name: str, clip: tuple[int, int], size: tup
     return picture, box
 
 
-def end_card(background, size, name: str, line: str | None) -> Image.Image:
-    """The logo, the app's name under it, and for Lite the line about Pro."""
+def logo_card(background, size, name: str, line: str | None) -> Image.Image:
+    """The logo and the app's name under it, and on Lite's end card a quiet line about Pro."""
     card = gradient(size, *background).convert("RGBA")
     width, height = size
 
@@ -94,18 +94,19 @@ def end_card(background, size, name: str, line: str | None) -> Image.Image:
     top = round(height * 0.34)
     card.alpha_composite(icon, ((width - side) // 2, top))
 
-    pen = ImageDraw.Draw(card)
+    # blending, so the line's lighter white is drawn over the background, not punched into it
+    pen = ImageDraw.Draw(card, "RGBA")
 
-    def text(words, weight, scale, y):
+    def text(words, weight, scale, y, fill):
         font = ImageFont.truetype(str(FONT), round(width * scale))
         font.set_variation_by_name(weight)
         left, _, right, bottom = pen.textbbox((0, 0), words, font=font)
-        pen.text(((width - (right - left)) / 2, y), words, font=font, fill="white")
+        pen.text(((width - (right - left)) / 2, y), words, font=font, fill=fill)
         return y + bottom
 
-    below = text(name, "Bold", 0.075, top + side + round(height * 0.04))
+    below = text(name, "Bold", 0.075, top + side + round(height * 0.04), (255, 255, 255, 255))
     if line:
-        text(line, "Regular", 0.048, below + round(height * 0.03))
+        text(line, "Light", 0.036, below + round(height * 0.025), (255, 255, 255, 190))
 
     return card.convert("RGB")
 
@@ -144,30 +145,45 @@ LEAD = 0.3
 ENCODE = ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30"]
 
 
-def segment(ffmpeg, ffprobe, clip: Path, picture: Path, box, seconds: float, size, out: Path):
-    """One beat: the clip fitted to its length, scaled into the screen, under the frame.
+def clips_of(folder: Path, name: str) -> list[Path]:
+    """A beat's recording: `phone-<name>.mp4`, or its parts `phone-<name>.1.mp4`, `.2` and on,
+    recorded apart so that what happens between them, such as a document opening, is cut."""
+    whole = folder / f"phone-{name}.mp4"
+    if whole.is_file():
+        return [whole]
+    parts = sorted(folder.glob(f"phone-{name}.*.mp4"), key=lambda p: int(p.suffixes[-2][1:]))
+    if not parts:
+        raise SystemExit(f"no clip for {name} in {folder}")
+    return parts
 
-    The still screen before the first change is cut to a moment: it is the recorder starting.
+
+def segment(ffmpeg, ffprobe, clips: list[Path], picture: Path, box, seconds: float, size, out: Path):
+    """One beat: its clips end to end, fitted to its length, scaled into the screen, under the
+    frame.
+
+    The first clip's still screen before its first change is cut to a moment: it is the
+    recorder starting. A later part is a page held still, and is kept whole.
     """
-    start = max(0.0, first_change(ffprobe, clip) - LEAD)
-    took = seconds_of(ffprobe, clip) - start
+    starts = [max(0.0, first_change(ffprobe, clips[0]) - LEAD)] + [0.0] * (len(clips) - 1)
+    took = sum(seconds_of(ffprobe, clip) - start for clip, start in zip(clips, starts))
     stretch = seconds / took
     left, top, right, bottom = box
+    inputs = "".join(f"[{i}:v]" for i in range(len(clips)))
     graph = (
-        f"[0:v]setpts={stretch:.5f}*PTS,fps=30,"
+        f"{inputs}concat=n={len(clips)}:v=1:a=0,setpts={stretch:.5f}*PTS,fps=30,"
         f"scale={right - left}:{bottom - top}:flags=lanczos,"
         f"pad={size[0]}:{size[1]}:{left}:{top}:black[screen];"
-        f"[screen][1:v]overlay=0:0:format=auto,format=yuv420p[v]"
+        f"[screen][{len(clips)}:v]overlay=0:0:format=auto,format=yuv420p[v]"
     )
+    # seeking each input, unlike trim, keeps the still frame the cut lands in
+    seeks = [arg for clip, start in zip(clips, starts) for arg in ("-ss", f"{start:.3f}", "-i", str(clip))]
     subprocess.run(
-        # seeking the input, unlike trim, keeps the still frame the cut lands in
-        [ffmpeg, "-y", "-v", "error", "-ss", f"{start:.3f}", "-i", str(clip),
-         "-loop", "1", "-i", str(picture),
+        [ffmpeg, "-y", "-v", "error", *seeks, "-loop", "1", "-i", str(picture),
          "-filter_complex", graph, "-map", "[v]", "-t", f"{seconds:.3f}", *ENCODE, str(out)],
         check=True,
     )
     if not 0.7 <= stretch <= 1.4:
-        print(f"note: {clip.name} took {took:.1f}s for a {seconds:g}s beat", file=sys.stderr)
+        print(f"note: {clips[0].name} took {took:.1f}s for a {seconds:g}s beat", file=sys.stderr)
 
 
 def still(ffmpeg, picture: Path, seconds: float, out: Path):
@@ -215,28 +231,29 @@ def main(argv=None) -> None:
         work = Path(temp)
         parts = []
         for beat in video["beats"]:
-            clip = args.clips / f"phone-{beat['name']}.mp4"
-            if not clip.is_file():
-                raise SystemExit(f"no clip for {beat['name']}: {clip}")
-            picture, box = matte(gallery, beat["name"], size_of(args.ffprobe, clip), size)
+            clips = clips_of(args.clips, beat["name"])
+            picture, box = matte(gallery, beat["name"], size_of(args.ffprobe, clips[0]), size)
             framed = work / f"{beat['name']}.png"
             picture.save(framed)
             part = work / f"{beat['name']}.mp4"
-            segment(args.ffmpeg, args.ffprobe, clip, framed, box, beat["seconds"], size, part)
+            segment(args.ffmpeg, args.ffprobe, clips, framed, box, beat["seconds"], size, part)
             parts.append(part)
 
         end = video["end"]
-        background = frames["backgrounds"][end["background"]]
         line = end["pro_line"].get(args.locale) or end["pro_line"][frames.get("fallback_locale", "en-US")]
         for cut in ("pro", "lite"):
             name = TITLES[cut].read_text(encoding="utf-8").strip().split(" - ")[0]
-            card = work / f"end-{cut}.png"
-            end_card(background, size, name, line if cut == "lite" else None).save(card)
-            closing = work / f"end-{cut}.mp4"
-            still(args.ffmpeg, card, end["seconds"], closing)
+            cards = []
+            for which, card_line in (("intro", None), ("end", line if cut == "lite" else None)):
+                settings = video[which]
+                background = frames["backgrounds"][settings["background"]]
+                card = work / f"{which}-{cut}.png"
+                logo_card(background, size, name, card_line).save(card)
+                cards.append(work / f"{which}-{cut}.mp4")
+                still(args.ffmpeg, card, settings["seconds"], cards[-1])
 
             out = args.out / f"promo-{cut}-{args.locale}.mp4"
-            join(args.ffmpeg, [*parts, closing], out, work)
+            join(args.ffmpeg, [cards[0], *parts, cards[1]], out, work)
             print(f"wrote {out} ({seconds_of(args.ffprobe, out):.1f}s)")
 
 

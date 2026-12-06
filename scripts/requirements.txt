@@ -4,4 +4,4 @@
 # frames and photographs the same pictures as the last one.
 #   python3 -m pip install -r scripts/requirements.txt
 storeframe==0.1.0
-sampledoc==0.1.0
+sampledoc==0.2.0
