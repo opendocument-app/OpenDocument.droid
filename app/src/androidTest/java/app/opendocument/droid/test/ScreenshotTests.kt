@@ -135,13 +135,13 @@ class ScreenshotTests {
             argument("device") != null,
         )
 
-        // The app sets the system bar icons to suit the theme from api 35 on, and only there
-        // (values-v35/themes.xml). Below it, a light-themed screen gets white icons on a white
-        // bar: the clock and the battery are in every picture and none of them can be seen.
-        // Which is a thing to be told rather than to notice in the store.
+        // The store pictures show the app as android 15 and newer draw it: edge to edge, under
+        // the system bars. Below that the bars sit beside the app, and a picture taken there
+        // would show a layout no current phone has. Which is a thing to be told rather than to
+        // notice in the store.
         Assert.assertTrue(
             "the store screenshots want android 15 or newer, not api ${Build.VERSION.SDK_INT}: " +
-                "the status bar icons do not follow the light theme below it",
+                "the app is not drawn edge to edge below it",
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM,
         )
 

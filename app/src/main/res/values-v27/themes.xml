@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- From Android 8.1 the navigation buttons can be dark, so the bar is transparent too. -->
+    <style name="MainTheme" parent="Base.MainTheme">
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">@bool/window_light_system_bars</item>
+    </style>
+
+</resources>

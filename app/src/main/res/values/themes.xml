@@ -45,9 +45,14 @@
         <item name="colorErrorContainer">@color/md_error_container</item>
         <item name="colorOnErrorContainer">@color/md_on_error_container</item>
 
-        <!-- edge-to-edge: the bars are drawn behind, insets are padded onto main_root -->
+        <!--
+            The bars are transparent over the app's own surface: drawn behind it from Android 15,
+            over the window background before. Either way the icons follow the theme in effect.
+            Android 8.0 cannot darken the navigation buttons, so its bar stays black (values-v27).
+        -->
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/window_light_system_bars</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
     </style>
 
     <style name="MainTheme" parent="Base.MainTheme" />
