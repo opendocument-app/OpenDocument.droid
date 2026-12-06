@@ -187,40 +187,40 @@ class PromoVideoTests {
         }
     }
 
-    /** Budget: a number typed into the empty cell, and the row's total following it. */
+    /** Budget: a number typed over Design's January, and the totals following it. */
     private fun sheet(budget: Uri, title: String) {
-        // the video's copy in place of the store's: its totals are formulas, one month is empty
+        // the video's copy in place of the store's: the same values, its totals formulas
         File(context.cacheDir, "screenshots/$title.ods")
             .writeBytes(StoreDocuments.asset("screenshots/sample-sheet-totals-$LANGUAGE.ods"))
 
         val activity = launchWith(budget)
         val page = startEditing(activity)
 
-        // the empty month and the total beside it, in view
+        // the typed cell and the month's total under it, in view
         javascript(
             page,
-            "odr.sheet.cellAt($TOTAL_COLUMN, $TYPED_ROW).scrollIntoView({block: 'nearest', inline: 'end'})",
+            "odr.sheet.cellAt($TYPED_COLUMN, $TOTAL_ROW).scrollIntoView({block: 'end'})",
         )
         pause(500)
-        val before = total(page)
+        val before = number(page, TYPED_COLUMN, TOTAL_ROW) to number(page, TOTAL_COLUMN, TYPED_ROW)
 
         record("05-sheet") {
             pause(700)
             javascript(page, "odr.editing.editAt($TYPED_COLUMN, $TYPED_ROW)")
             Assert.assertTrue(
-                "the empty cell never opened its editor",
+                "the cell never opened its editor",
                 ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
                     answers(page, "document.querySelector('.odr-sheet-editor') !== null")
                 },
             )
             // a digit at a time, as somebody typing
-            for (typed in listOf("3", "35", "350")) {
+            for (typed in TYPED.indices.map { TYPED.substring(0, it + 1) }) {
                 javascript(
                     page,
                     "(function(){var e=document.querySelector('.odr-sheet-editor');" +
                         "e.value='$typed';e.dispatchEvent(new Event('input',{bubbles:true}));})()",
                 )
-                pause(280)
+                pause(250)
             }
             pause(300)
             javascript(
@@ -228,15 +228,17 @@ class PromoVideoTests {
                 "document.querySelector('.odr-sheet-editor').dispatchEvent(" +
                     "new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))",
             )
-            pause(1700)
+            // 1740 over 740: the clip ends a moment after the totals took it, not on a guess
+            val after = before.first + 1000 to before.second + 1000
+            Assert.assertTrue(
+                "the totals never took the typed $TYPED",
+                ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
+                    number(page, TYPED_COLUMN, TOTAL_ROW) to
+                        number(page, TOTAL_COLUMN, TYPED_ROW) == after
+                },
+            )
+            pause(1200)
         }
-
-        Assert.assertEquals(
-            "the total should take the typed 350",
-            before + TYPED,
-            total(page),
-            0.001,
-        )
     }
 
     /** New document, then Presentation, which opens ready to edit. */
@@ -280,6 +282,14 @@ class PromoVideoTests {
 
         try {
             beat()
+            // screenrecord writes a frame only when the next one comes, and a still screen sends
+            // none: redrawn, the window pushes the beat's last picture into the clip
+            repeat(3) {
+                activity?.let { shown ->
+                    instrumentation.runOnMainSync { shown.window.decorView.invalidate() }
+                }
+                pause(FRAME_MS)
+            }
         } finally {
             ScreenshotTests.shell("pkill -INT screenrecord")
             // the pipe ends when screenrecord has finished the file
@@ -461,15 +471,14 @@ class PromoVideoTests {
             }
         }
 
-    /** The typed row's total. */
-    private fun total(page: PageView): Double {
+    private fun number(page: PageView, column: Int, row: Int): Double {
         val text =
-            javascript(page, "odr.sheet.cellAt($TOTAL_COLUMN, $TYPED_ROW).textContent.trim()")
+            javascript(page, "odr.sheet.cellAt($column, $row).textContent.trim()")
                 ?.replace("\"", "")
                 .orEmpty()
 
         return requireNotNull(text.replace(",", "").toDoubleOrNull()) {
-            "the total reads '$text', not a number"
+            "cell $column,$row reads '$text', not a number"
         }
     }
 
@@ -518,11 +527,13 @@ class PromoVideoTests {
                 "selection.removeAllRanges();selection.addRange(range);return true;}}" +
                 "return false;})()"
 
-        // make-screenshot-documents.py empties Jun of Travel, and the total is the next column
-        private const val TYPED_ROW = 2
-        private const val TYPED_COLUMN = 6
+        // Design's January, B41, and the totals of its column and its row: agreed with the iOS
+        // app, so both films show the same sheet
+        private const val TYPED_ROW = 40
+        private const val TYPED_COLUMN = 1
+        private const val TOTAL_ROW = 41
         private const val TOTAL_COLUMN = 7
-        private const val TYPED = 350.0
+        private const val TYPED = "1740"
 
         /** The documents the phone's home grid shows before it is scrolled. */
         private const val FIRST_SCREEN = 14
@@ -530,6 +541,7 @@ class PromoVideoTests {
         private const val RECORD_WIDTH = 720
         private const val BIT_RATE = 8_000_000
         private const val START_MS = 700L
+        private const val FRAME_MS = 100L
         private const val MIN_CLIP_BYTES = 10_000L
 
         private const val PREVIEWS_MS = 3000L

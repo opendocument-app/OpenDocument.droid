@@ -50,52 +50,56 @@ def pinned() -> str:
     raise SystemExit(f"{REQUIREMENTS.name} pins no sampledoc==<version>")
 
 
-# The promo video types a number into the sheet and shows the total follow, which
-# sampledoc's sheet cannot: its totals are numbers. So the video opens a copy
-# whose totals are formulas, with one month left empty to type into. The store
-# pictures keep opening the sheet as sampledoc wrote it.
-EMPTIED_ROW = 2  # Travel, below the head row
-EMPTIED_COLUMN = 6  # Jun, left of the total
+# The promo video types a number into the sheet and shows the totals follow, which
+# sampledoc's sheet cannot: its totals are numbers. So the video opens a copy whose
+# totals are formulas over the same values, agreed with the iOS app so both films
+# show one sheet; it belongs in sampledoc. The store pictures keep sampledoc's sheet.
 CELL = re.compile(r"<table:table-cell\b[^>]*?(?:/>|>.*?</table:table-cell>)", re.S)
 ROW = re.compile(r"<table:table-row\b.*?</table:table-row>", re.S)
-VALUE = re.compile(r'office:value="([^"]+)"')
+COLUMNS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def write_totals(sheet: Path) -> Path:
-    """Writes `sample-sheet-totals-<language>.ods` beside `sample-sheet-<language>.ods`."""
+    """Writes `sample-sheet-totals-<language>.ods` beside `sample-sheet-<language>.ods`.
+
+    The first sheet's last column and last row are its totals: each becomes the SUM of
+    its row's months, or of its column's items, cached as the number it already shows.
+    """
     with zipfile.ZipFile(sheet) as source:
         parts = {name: source.read(name) for name in source.namelist()}
 
     content = parts["content.xml"].decode("utf-8")
-    table_start = content.index("<table:table ")
-    table_end = content.index("</table:table>", table_start)
-    table = content[table_start:table_end]
+    start = content.index("<table:table ")
+    end = content.index("</table:table>", start)
+    rows = ROW.findall(content, start, end)
 
-    counted = itertools.count()
-
-    def with_total(found: re.Match) -> str:
-        row, number = found.group(0), next(counted)
+    def summed(number: int, row: str) -> str:
         cells = CELL.findall(row)
-        if number == 0 or len(cells) < 3:
-            return row
 
-        figures = cells[1:-1]
-        if number == EMPTIED_ROW:
-            figures[EMPTIED_COLUMN - 1] = "<table:table-cell/>"
-        total = f"{sum(float(v) for f in figures for v in VALUE.findall(f)):g}"
-        last = chr(ord("A") + len(cells) - 2)
-        formula = (
-            f'<table:table-cell table:formula="of:=SUM([.B{number + 1}:.{last}{number + 1}])"'
-            f' office:value-type="float" office:value="{total}"><text:p>{total}</text:p>'
-            "</table:table-cell>"
-        )
-        opening = row[: row.index(">") + 1]
-        return opening + "".join([cells[0], *figures, formula]) + "</table:table-row>"
+        counted = itertools.count()
 
-    table = ROW.sub(with_total, table)
+        def with_formula(found: re.Match) -> str:
+            at, cell = next(counted), found.group(0)
+            if at == len(cells) - 1:
+                formula = f"of:=SUM([.B{number}:.{COLUMNS[at - 1]}{number}])"
+            elif number == len(rows) and at > 0:
+                formula = f"of:=SUM([.{COLUMNS[at]}2:.{COLUMNS[at]}{number - 1}])"
+            else:
+                return cell
+            attribute = f'<table:table-cell table:formula="{formula}" '
+            return cell.replace("<table:table-cell ", attribute, 1)
 
-    content = content[:table_start] + table + content[table_end:]
-    parts["content.xml"] = content.encode("utf-8")
+        return CELL.sub(with_formula, row)
+
+    numbered = itertools.count(1)
+
+    def with_totals(found: re.Match) -> str:
+        number = next(numbered)
+        # the head row names the months and holds no total
+        return found.group(0) if number == 1 else summed(number, found.group(0))
+
+    table = ROW.sub(with_totals, content[start:end])
+    parts["content.xml"] = (content[:start] + table + content[end:]).encode("utf-8")
 
     target = sheet.with_name(sheet.name.replace("sample-sheet-", "sample-sheet-totals-"))
     with zipfile.ZipFile(target, "w") as out:
