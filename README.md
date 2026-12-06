@@ -193,6 +193,27 @@ a white bar, so `ScreenshotTests` refuses to run there.
 `hi-IN`, `ja-JP` and `zh-CN` are set in a system font. On Debian install `fonts-noto-core`
 and `fonts-noto-cjk`, or the framing stops and says so.
 
+### Promo video
+
+The `promo_video` workflow, started by hand, makes the store's promo video. `PromoVideoTests`
+records six short clips of the Pro build with `adb screenrecord`, on the same dressed phone and
+documents as the screenshots, and `scripts/promo_video.py` frames and cuts them. The run's
+`promo-video` artifact holds two cuts, H.264 at 1080x1920: Pro's, and Lite's, whose end card adds
+that some tools need Pro. Nothing is committed and nothing is uploaded; the videos go to YouTube
+by hand. The beats, their lengths and their captions are the `video` section of
+`fastlane/frames/frames.json`; the captions match the iOS app's word for word.
+
+By hand, with one emulator on Android 15 or newer and ffmpeg installed:
+
+```sh
+python3 scripts/make-screenshot-documents.py --language en
+./gradlew connectedProDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=app.opendocument.droid.test.PromoVideoTests \
+    -Pandroid.testInstrumentationRunnerArguments.promo=true
+python3 scripts/promo_video.py --out promo/video --clips \
+    "$(dirname "$(find app/build/outputs/connected_android_test_additional_output -name phone-01-home.mp4)")"
+```
+
 ## License
 
 Mozilla Public License 2.0, in `LICENSE`. MPL is copyleft per file. Two parts came from

@@ -46,6 +46,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import androidx.webkit.WebViewCompat
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReviewInvitation
@@ -77,6 +78,7 @@ import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert
+import org.junit.Assume
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -471,6 +473,102 @@ class MainActivityTests {
         }
     }
 
+    /**
+     * A3 is the sum of A1 and A2, and the page computes it again as A1 changes: nothing in the app
+     * recalculates. The same sheet and check as the iOS app's.
+     *
+     * Not below WebView 85: the core's formula engine loads through Emscripten glue that uses
+     * `??=`, so the API 26 to 30 images never run it.
+     */
+    @Test
+    fun aFormulaCellComputesAsTheSheetChanges() {
+        Assume.assumeTrue(Features.advancedEditing)
+        Assume.assumeTrue(webViewMajor() >= 85)
+
+        Assert.assertTrue(
+            "the sum should read 10: " + typeSevenIntoA1(),
+            waitFor(EDIT_MODE_TIMEOUT_MS) { sumReads(page(), "10") },
+        )
+    }
+
+    /**
+     * Paragraph scope, which Lite edits in, computes no formula in the page: the core marks the sum
+     * stale and recomputes it when the file is saved.
+     */
+    @Test
+    fun paragraphScopeLeavesASumMarkedStale() {
+        Assume.assumeFalse(Features.advancedEditing)
+
+        val shown = typeSevenIntoA1()
+        Assert.assertTrue(
+            "A1 should take the 7: $shown",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page(), "odr.sheet.cellAt(0, 0).textContent.trim() === '7'")
+            },
+        )
+        Assert.assertTrue(
+            "the sum should still read 5, marked stale: $shown",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                sumReads(page(), "5") &&
+                    pageAnswers(
+                        page(),
+                        "odr.sheet.cellAt(0, 2).classList.contains('odr-sheet-stale')",
+                    )
+            },
+        )
+    }
+
+    private fun page(): PageView =
+        requireNotNull(
+            waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)?.pageView
+        )
+
+    private fun sumReads(page: PageView, value: String) =
+        pageAnswers(page, "odr.sheet.cellAt(0, 2).textContent.trim() === '$value'")
+
+    /** Opens the formula sheet for editing and types 7 into A1; answers what A1 and A3 show. */
+    private fun typeSevenIntoA1(): String {
+        respondToOpenDocumentWith(requireTestFile("test-formula.ods"))
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
+
+        val page = page()
+        Assert.assertTrue(
+            "the sheet should turn editable",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.readyState === 'complete' && odr.editing.isEnabled()")
+            },
+        )
+
+        evaluateJavascript(page, "odr.editing.editAt(0, 0)")
+        Assert.assertTrue(
+            "the cell should open its editor",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.querySelector('.odr-sheet-editor') !== null")
+            },
+        )
+        evaluateJavascript(
+            page,
+            "(function(){var e=document.querySelector('.odr-sheet-editor');e.value='7';" +
+                "e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));})()",
+        )
+
+        SystemClock.sleep(500)
+        return evaluateJavascript(
+                page,
+                "[odr.sheet.cellAt(0, 0).textContent, odr.sheet.cellAt(0, 2).textContent].join('|')",
+            )
+            .orEmpty()
+    }
+
+    private fun webViewMajor(): Int {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val version = WebViewCompat.getCurrentWebViewPackage(context)?.versionName
+
+        return version?.substringBefore('.')?.toIntOrNull() ?: 0
+    }
+
     /** Shades apply through the real editor; recent colours survive reopening the picker. */
     @Test
     fun aSheetFillCanUseAShadeAndClearIt() {
@@ -539,7 +637,7 @@ class MainActivityTests {
     /** Opening a native colour dialog must retain the WebView's text selection. */
     @Test
     fun textSelectionTakesANewColorShade() {
-        org.junit.Assume.assumeTrue(Features.advancedEditing)
+        Assume.assumeTrue(Features.advancedEditing)
         respondToOpenDocumentWith(requireTestFile("test.odt"))
         openDocumentThroughPicker()
         waitForDocumentActions()
@@ -1577,6 +1675,7 @@ class MainActivityTests {
                     "corrupt.odt",
                     "encrypted.doc",
                     "spreadsheet-test.ods",
+                    "test-formula.ods",
                 )) {
                 val targetFile = File(testDocumentsDir, filename)
                 copy(testAssetManager.open(filename), targetFile)
