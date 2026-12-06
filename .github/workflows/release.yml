@@ -249,10 +249,9 @@ jobs:
     - name: Reap the emulator's crash reporter
       run: nohup setsid bash .github/scripts/reap-crashpad.sh > /dev/null 2>&1 &
 
-    # api 36, and not the floor the test matrix covers: the app only tells the
-    # system bars to follow a light theme from api 35 on (values-v35/themes.xml),
-    # and below that every picture has a white clock on a white bar. ScreenshotTests
-    # refuses to run there rather than photograph it.
+    # api 36, and not the floor the test matrix covers: the store pictures show the
+    # app as android 15 and newer draw it, edge to edge under the system bars.
+    # ScreenshotTests refuses to run below that rather than photograph it.
     - name: photograph the ${{ matrix.device }} in every locale
       uses: reactivecircus/android-emulator-runner@v2
       env:
