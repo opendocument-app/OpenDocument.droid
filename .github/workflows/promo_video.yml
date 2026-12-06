@@ -1,0 +1,121 @@
+name: promo_video
+
+# The store's promo video: PromoVideoTests records the app on the dressed phone the
+# store pictures are taken on, and scripts/promo_video.py frames and cuts the clips
+# into Pro's and Lite's cut. Started by hand: it uploads nothing anywhere, and the
+# videos are a run artifact, uploaded to YouTube by hand. Nothing it makes is committed.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - name: checkout
+      uses: actions/checkout@v7
+
+    - name: setup java
+      uses: actions/setup-java@v6.3.0
+      with:
+        distribution: 'zulu'
+        java-version: 21
+
+    # the image may not have the pinned NDK, and AGP needs it to strip native libraries
+    - name: install the NDK
+      run: .github/scripts/install-ndk.sh
+
+    - name: Gradle cache
+      uses: gradle/actions/setup-gradle@v6
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    # storeframe draws the frames, sampledoc writes the documents, ffmpeg cuts
+    - name: python and ffmpeg
+      run: |
+        python3 -m pip install --quiet -r scripts/requirements.txt
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ffmpeg
+
+    # English only for now; the test reads the English documents
+    - name: write the documents
+      run: python3 scripts/make-screenshot-documents.py --language en
+
+    # before the emulator, as in build_test.yml: the recording step then has nothing to fetch
+    - name: build the app and its tests
+      run: |
+        for attempt in 1 2 3; do
+          refresh=""
+          [ "$attempt" = 1 ] || refresh="--refresh-dependencies"
+          ./gradlew $refresh assembleProDebug assembleProDebugAndroidTest && exit 0
+          sleep $((attempt * 30))
+        done
+        exit 1
+
+    - name: pick the phone
+      id: profile
+      run: echo "profile=$(.github/scripts/pick-avd-profile.sh phone)" >> "$GITHUB_OUTPUT"
+
+    - name: Enable KVM group perms
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    # detached, for the reason build_test.yml gives
+    - name: Reap the emulator's crash reporter
+      run: nohup setsid bash .github/scripts/reap-crashpad.sh > /dev/null 2>&1 &
+
+    # api 36, as the store pictures: the status bar follows the light theme from 35 on
+    - name: record the clips
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 36
+        arch: x86_64
+        target: google_apis
+        profile: ${{ steps.profile.outputs.profile }}
+        force-avd-creation: false
+        ram-size: 4096M
+        emulator-options: -no-snapshot-save -no-snapshot-load -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-metrics
+        # unlike the pictures, the video shows the app moving: its tools slide and its sheets rise
+        disable-animations: false
+        script: bash .github/scripts/record-promo.sh
+
+    - name: cut the video
+      run: python3 scripts/promo_video.py --clips promo/clips --out promo/video
+
+    - name: archive the video
+      uses: actions/upload-artifact@v7
+      with:
+        name: promo-video
+        path: promo/video/*.mp4
+        if-no-files-found: error
+        compression-level: 0
+
+    # what it was cut from, also when something failed
+    - name: archive the clips
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: promo-clips
+        path: promo/clips
+        if-no-files-found: warn
+        compression-level: 0
+
+    - name: archive the logs
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: promo-logs
+        path: logcat.txt
+        if-no-files-found: warn

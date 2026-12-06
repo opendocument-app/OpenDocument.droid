@@ -1,0 +1,532 @@
+package app.opendocument.droid.test
+
+import android.app.Instrumentation
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.view.View
+import android.view.WindowManager
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.IdlingRegistry
+import androidx.test.espresso.IdlingResource
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
+import androidx.test.filters.SdkSuppress
+import androidx.test.platform.app.InstrumentationRegistry
+import app.opendocument.droid.R
+import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.OpenFileIdling
+import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.activity.MainActivity
+import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.PageView
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import org.hamcrest.Matcher
+import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.startsWith
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert
+import org.junit.Assume
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The clips the store's promo video is cut from, one per beat, recorded with `screenrecord`.
+ *
+ * The same dressed device and sample folder as [ScreenshotTests], in English. Each clip is a few
+ * seconds of the app being used; `scripts/promo_video.py` frames them as the store pictures are
+ * framed and cuts the video. The beats and their captions are in `fastlane/frames/frames.json`.
+ *
+ * Skipped unless a run asks for it, as `.github/workflows/promo_video.yml` does:
+ * ```
+ * ./gradlew connectedProDebugAndroidTest \
+ *     -Pandroid.testInstrumentationRunnerArguments.class=app.opendocument.droid.test.PromoVideoTests \
+ *     -Pandroid.testInstrumentationRunnerArguments.promo=true
+ * ```
+ */
+@LargeTest
+@RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+class PromoVideoTests {
+
+    private var activity: MainActivity? = null
+
+    private var idlingResource: IdlingResource? = null
+
+    private var dressed = false
+
+    @Before
+    fun setUp() {
+        val idlingResource = OpenFileIdling.idlingResource
+        this.idlingResource = idlingResource
+        IdlingRegistry.getInstance().register(idlingResource)
+    }
+
+    @After
+    fun tearDown() {
+        finish()
+
+        if (dressed) {
+            ScreenshotTests.undressTheDevice()
+        }
+
+        idlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
+    }
+
+    @Test
+    fun recordsThePromoClips() {
+        Assume.assumeTrue(
+            "not a promo run - see the class comment",
+            InstrumentationRegistry.getArguments().getString("promo") == "true",
+        )
+        // the clips show pro's tools at work; lite's cut differs only in its last frame
+        Assert.assertTrue("record the promo with the pro build", Features.advancedEditing)
+
+        dressed = true
+        ScreenshotTests.dressTheDevice()
+
+        val details = JSONObject(asset("screenshots/screenshot-names.json").decodeToString())
+        val words = details.getJSONObject("languages").getJSONObject(LANGUAGE)
+        val titles = words.getJSONObject("files")
+        val folder = StoreDocuments.layOut(LANGUAGE, titles)
+        StoreDocuments.fill(folder)
+
+        // the home grid shows a preview of a document once it has been opened, and the report
+        // opens without a loading dialog once it has been opened before
+        for (uri in folder.values.take(FIRST_SCREEN)) {
+            open(uri)
+        }
+
+        home(titles.getString("text"))
+        highlightAndBold()
+        moreTools()
+        readAloud(folder.getValue("text"))
+        sheet(folder.getValue("sheet"), titles.getString("sheet"))
+        newPresentation()
+    }
+
+    // --- the beats ----------------------------------------------------------
+
+    /** The grid of previews, and a tap that opens the report. */
+    private fun home(report: String) {
+        val activity = launch()
+        Assert.assertTrue(
+            "the landing screen never listed the documents",
+            waitFor(LOAD_TIMEOUT_MS) {
+                (activity.findViewById<android.view.ViewGroup>(R.id.landing_list)?.childCount
+                    ?: 0) > 4
+            },
+        )
+        // the previews are drawn after the tiles are
+        SystemClock.sleep(PREVIEWS_MS)
+
+        record("01-home") {
+            pause(800)
+            onView(allOf(withId(R.id.landing_tile_name), withText(startsWith(report))))
+                .perform(click())
+            awaitDrawn(activity)
+            pause(900)
+        }
+    }
+
+    /** Edit mode on the open report: a line selected, highlighted, then set in bold. */
+    private fun highlightAndBold() {
+        val activity = requireNotNull(activity)
+        val page = startEditing(activity)
+
+        record("02-edit") {
+            pause(600)
+            javascript(page, SELECT_A_LINE)
+            pause(900)
+            onView(withContentDescription(R.string.tool_highlight)).perform(press())
+            pause(1100)
+            onView(withContentDescription(R.string.tool_bold)).perform(press())
+            pause(1300)
+        }
+    }
+
+    /** Aa: strikethrough, size and alignment, and Center chosen. */
+    private fun moreTools() {
+        record("03-tools") {
+            pause(500)
+            onView(withContentDescription(R.string.tool_group_text)).perform(press())
+            pause(1500)
+            onView(withContentDescription(R.string.tool_align_center)).perform(press())
+            pause(1600)
+        }
+    }
+
+    /** Read aloud, the spoken word moving down the page. */
+    private fun readAloud(report: Uri) {
+        val activity = launchWith(report)
+
+        record("04-listen") {
+            pause(400)
+            instrumentation.runOnMainSync {
+                activity.onDocumentAction(DocumentActions.ACTION_TTS)
+            }
+            pause(4200)
+        }
+    }
+
+    /** Budget: a number typed into the empty cell, and the row's total following it. */
+    private fun sheet(budget: Uri, title: String) {
+        // the video's copy, written just before it opens: the app's cache housekeeping has
+        // taken the folder's files by now. Its totals are formulas and one month is empty
+        val file = File(context.cacheDir, "screenshots/$title.ods")
+        file.parentFile?.mkdirs()
+        FileOutputStream(file).use {
+            it.write(asset("screenshots/sample-sheet-totals-$LANGUAGE.ods"))
+        }
+
+        val activity = launchWith(budget)
+        val page = startEditing(activity)
+
+        // the empty month and the total beside it, in view
+        javascript(
+            page,
+            "odr.sheet.cellAt($TOTAL_COLUMN, $TYPED_ROW).scrollIntoView({block: 'nearest', inline: 'end'})",
+        )
+        pause(500)
+        val before = cellNumber(page, TOTAL_COLUMN)
+
+        record("05-sheet") {
+            pause(700)
+            javascript(page, "odr.editing.editAt($TYPED_COLUMN, $TYPED_ROW)")
+            Assert.assertTrue(
+                "the empty cell never opened its editor",
+                waitFor(EDIT_TIMEOUT_MS) {
+                    answers(page, "document.querySelector('.odr-sheet-editor') !== null")
+                },
+            )
+            // a digit at a time, as somebody typing
+            for (typed in listOf("3", "35", "350")) {
+                javascript(
+                    page,
+                    "(function(){var e=document.querySelector('.odr-sheet-editor');" +
+                        "e.value='$typed';e.dispatchEvent(new Event('input',{bubbles:true}));})()",
+                )
+                pause(280)
+            }
+            pause(300)
+            javascript(
+                page,
+                "document.querySelector('.odr-sheet-editor').dispatchEvent(" +
+                    "new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))",
+            )
+            pause(1700)
+        }
+
+        Assert.assertEquals(
+            "the total should take the typed 350",
+            before + TYPED,
+            cellNumber(page, TOTAL_COLUMN),
+            0.001,
+        )
+    }
+
+    /** New document, then Presentation, which opens ready to edit. */
+    private fun newPresentation() {
+        val activity = launch()
+
+        record("06-new") {
+            pause(400)
+            onView(allOf(withId(R.id.landing_tile_name), withText(R.string.landing_new_document)))
+                .perform(click())
+            pause(700)
+            onView(withText(R.string.new_presentation)).inRoot(isDialog()).perform(click())
+            // an empty deck has no text to wait for, so the load is what is waited on
+            val fragment = documentFragment(activity)
+            Assert.assertTrue(
+                "the new presentation never loaded",
+                waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+            )
+            pause(800)
+        }
+    }
+
+    // --- recording ----------------------------------------------------------
+
+    /**
+     * Records [beat] into `promo/phone-<name>.mp4` of the run's output, which gradle copies off the
+     * device before it uninstalls anything - see [ScreenshotTests] on `additionalTestOutputDir`.
+     *
+     * `screenrecord` runs as the shell, which cannot write where the test can, so the clip goes to
+     * `/data/local/tmp` and comes back through the shell's own `cat`.
+     */
+    private fun record(name: String, beat: () -> Unit) {
+        val remote = "/data/local/tmp/promo-$name.mp4"
+        val (width, height) = recordingSize()
+        val recording =
+            instrumentation.uiAutomation.executeShellCommand(
+                "screenrecord --size ${width}x$height --bit-rate $BIT_RATE $remote"
+            )
+        // screenrecord takes a moment to put its first frame down
+        pause(START_MS)
+
+        try {
+            beat()
+        } finally {
+            shell("pkill -INT screenrecord")
+            // the pipe ends when screenrecord has finished the file
+            ParcelFileDescriptor.AutoCloseInputStream(recording).use { it.readBytes() }
+        }
+
+        val folder = File(writable(), "promo")
+        folder.mkdirs()
+        val clip = File(folder, "phone-$name.mp4")
+        val copy = instrumentation.uiAutomation.executeShellCommand("cat $remote")
+        ParcelFileDescriptor.AutoCloseInputStream(copy).use { input ->
+            FileOutputStream(clip).use { input.copyTo(it) }
+        }
+        shell("rm $remote")
+
+        Assert.assertTrue("nothing was recorded for $name", clip.length() > MIN_CLIP_BYTES)
+    }
+
+    /** 720 wide, the screen's own shape: the framed screen is narrower than that in the video. */
+    private fun recordingSize(): Pair<Int, Int> {
+        val bounds = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        val height = Math.round(RECORD_WIDTH.toFloat() * bounds.height() / bounds.width() / 2) * 2
+
+        return RECORD_WIDTH to height
+    }
+
+    private fun writable(): File =
+        File(
+            requireNotNull(
+                InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
+            ) {
+                "gradle passed no additionalTestOutputDir - run this through connectedProDebugAndroidTest"
+            }
+        )
+
+    // --- driving the app ----------------------------------------------------
+
+    private fun launch(): MainActivity {
+        finish()
+
+        val intent =
+            android.content
+                .Intent(context, MainActivity::class.java)
+                .addFlags(
+                    android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                        android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                )
+        val launched = instrumentation.startActivitySync(intent) as MainActivity
+        activity = launched
+
+        Assert.assertTrue(
+            "the activity never took window focus",
+            waitFor(FOCUS_TIMEOUT_MS) { launched.hasWindowFocus() },
+        )
+
+        return launched
+    }
+
+    private fun launchWith(uri: Uri): MainActivity {
+        val activity = launch()
+        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        awaitDrawn(activity)
+        SystemClock.sleep(SETTLE_MS)
+
+        return activity
+    }
+
+    /**
+     * Opens [uri] and waits for the load, not for text: a pdf or a deck draws no text the page
+     * could be asked for, and its preview is taken all the same.
+     */
+    private fun open(uri: Uri) {
+        val activity = launch()
+        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        val fragment = documentFragment(activity)
+        waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() }
+        SystemClock.sleep(SETTLE_MS)
+    }
+
+    private fun finish() {
+        val running = activity ?: return
+        activity = null
+
+        instrumentation.runOnMainSync { running.finish() }
+        instrumentation.waitForIdleSync()
+        waitFor(FOCUS_TIMEOUT_MS) { running.isDestroyed }
+    }
+
+    private fun startEditing(activity: MainActivity): PageView {
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+
+        val page = requireNotNull(documentFragment(activity).pageView)
+        Assert.assertTrue(
+            "the page never became editable",
+            waitFor(EDIT_TIMEOUT_MS) {
+                answers(page, "document.readyState === 'complete' && odr.editing.isEnabled()")
+            },
+        )
+        SystemClock.sleep(SETTLE_MS)
+
+        return page
+    }
+
+    private fun awaitDrawn(activity: MainActivity) {
+        val fragment = documentFragment(activity)
+        Assert.assertTrue(
+            "the document never finished loading",
+            waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+        )
+        val page = requireNotNull(fragment.pageView) { "the document produced no page" }
+        Assert.assertTrue(
+            "the page never drew anything",
+            waitFor(LOAD_TIMEOUT_MS) {
+                answers(
+                    page,
+                    "document.readyState === 'complete' && document.body.innerText.trim().length > 0",
+                )
+            },
+        )
+    }
+
+    private fun documentFragment(activity: MainActivity): DocumentFragment {
+        var fragment: DocumentFragment? = null
+        Assert.assertTrue(
+            "no document fragment came up",
+            waitFor(LOAD_TIMEOUT_MS) {
+                fragment =
+                    activity.supportFragmentManager.findFragmentByTag("document_fragment")
+                        as DocumentFragment?
+                fragment != null
+            },
+        )
+
+        return checkNotNull(fragment)
+    }
+
+    /** A button's tap without a touch: a slow emulator turns a touch into a long press. */
+    private fun press(): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> = isEnabled()
+
+            override fun getDescription() = "press the button"
+
+            override fun perform(uiController: UiController, view: View) {
+                view.performClick()
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
+
+    private fun cellNumber(page: PageView, column: Int): Double {
+        val text =
+            javascript(page, "odr.sheet.cellAt($column, $TYPED_ROW).textContent.trim()")
+                ?.replace("\"", "")
+                .orEmpty()
+
+        return requireNotNull(text.replace(",", "").toDoubleOrNull()) {
+            "the total reads '$text', not a number"
+        }
+    }
+
+    private fun answers(page: PageView, expression: String): Boolean =
+        javascript(page, "!!(window.odr && $expression)")?.replace("\"", "") == "true"
+
+    private fun javascript(page: PageView, script: String): String? {
+        val result = AtomicReference<String>()
+        val latch = CountDownLatch(1)
+
+        instrumentation.runOnMainSync {
+            page.evaluateJavascript(script) { value ->
+                result.set(value)
+                latch.countDown()
+            }
+        }
+
+        return if (latch.await(JS_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) result.get() else null
+    }
+
+    /** A beat's pause, with the main thread caught up so what follows sees the screen it shows. */
+    private fun pause(ms: Long) {
+        SystemClock.sleep(ms)
+        instrumentation.waitForIdleSync()
+    }
+
+    private fun shell(command: String) {
+        val pipe = instrumentation.uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(pipe).use { it.readBytes() }
+    }
+
+    private fun asset(name: String): ByteArray =
+        instrumentation.context.assets.open(name).use { it.readBytes() }
+
+    private val instrumentation: Instrumentation
+        get() = InstrumentationRegistry.getInstrumentation()
+
+    private val context: Context
+        get() = instrumentation.targetContext
+
+    companion object {
+        /** English first; the captions are in frames.json for when the rest follow. */
+        private const val LANGUAGE = "en"
+
+        /**
+         * The report's first line long enough to read as one, selected whole. The body's own first
+         * line is its title, which is a heading rather than a line somebody would mark.
+         */
+        private const val SELECT_A_LINE =
+            "(function(){var lines=document.querySelectorAll('x-p, p');" +
+                "for(var i=0;i<lines.length;i++){var line=lines[i];" +
+                "if(line.textContent.trim().length>40){var range=document.createRange();" +
+                "range.selectNodeContents(line);var selection=window.getSelection();" +
+                "selection.removeAllRanges();selection.addRange(range);return true;}}" +
+                "return false;})()"
+
+        // make-screenshot-documents.py empties Jun of Travel, and the total is the next column
+        private const val TYPED_ROW = 2
+        private const val TYPED_COLUMN = 6
+        private const val TOTAL_COLUMN = 7
+        private const val TYPED = 350.0
+
+        /** The documents a phone's home grid shows before it is scrolled, and a few more. */
+        private const val FIRST_SCREEN = 18
+
+        private const val RECORD_WIDTH = 720
+        private const val BIT_RATE = 8_000_000
+        private const val START_MS = 700L
+        private const val MIN_CLIP_BYTES = 10_000L
+
+        private const val PREVIEWS_MS = 3000L
+        private const val SETTLE_MS = 1500L
+        private const val LOAD_TIMEOUT_MS = 60000L
+        private const val EDIT_TIMEOUT_MS = 30000L
+        private const val FOCUS_TIMEOUT_MS = 10000L
+        private const val JS_ANSWER_TIMEOUT_MS = 10000L
+        private const val POLL_MS = 200L
+
+        private fun waitFor(timeoutMs: Long, until: () -> Boolean): Boolean {
+            val startMs = SystemClock.elapsedRealtime()
+            while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
+                if (until()) {
+                    return true
+                }
+                SystemClock.sleep(POLL_MS)
+            }
+
+            return until()
+        }
+    }
+}

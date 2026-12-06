@@ -456,5 +456,101 @@
         ]
       }
     }
-  ]
+  ],
+  "video": {
+    "_comment": [
+      "The store's promo video, cut by scripts/promo_video.py from the clips",
+      "PromoVideoTests records: each beat's clip in the same frame and",
+      "background as the pictures, with its caption above it. The captions are",
+      "the iOS app's, word for word. `seconds` is how long the beat runs; a clip",
+      "is sped up or slowed down to fit. `pro_line` closes Lite's cut only: the",
+      "free listing shows the same video, and some of these tools need Pro."
+    ],
+    "size": [
+      1080,
+      1920
+    ],
+    "beats": [
+      {
+        "name": "01-home",
+        "seconds": 3,
+        "background": "blue",
+        "chips": [
+          "odt",
+          "ods",
+          "odp"
+        ],
+        "caption": {
+          "en-US": "All your documents"
+        }
+      },
+      {
+        "name": "02-edit",
+        "seconds": 5,
+        "background": "orange",
+        "chips": [
+          "odt",
+          "docx"
+        ],
+        "caption": {
+          "en-US": "Highlight and fix"
+        }
+      },
+      {
+        "name": "03-tools",
+        "seconds": 4,
+        "background": "green",
+        "chips": [
+          "odt",
+          "docx"
+        ],
+        "caption": {
+          "en-US": "Every tool in reach"
+        }
+      },
+      {
+        "name": "04-listen",
+        "seconds": 4,
+        "background": "blue",
+        "chips": [
+          "odt",
+          "pdf"
+        ],
+        "caption": {
+          "en-US": "Listen to any document"
+        }
+      },
+      {
+        "name": "05-sheet",
+        "seconds": 3,
+        "background": "green",
+        "chips": [
+          "ods",
+          "xlsx"
+        ],
+        "caption": {
+          "en-US": "Spreadsheets too"
+        }
+      },
+      {
+        "name": "06-new",
+        "seconds": 2.5,
+        "background": "orange",
+        "chips": [
+          "odp",
+          "pptx"
+        ],
+        "caption": {
+          "en-US": "Start something new"
+        }
+      }
+    ],
+    "end": {
+      "seconds": 1.5,
+      "background": "blue",
+      "pro_line": {
+        "en-US": "Some tools need Pro."
+      }
+    }
+  }
 }

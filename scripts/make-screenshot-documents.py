@@ -25,8 +25,10 @@ builds. The packages are reproducible, so a rerun writes the same documents.
 """
 
 import argparse
+import itertools
 import json
 import re
+import zipfile
 from pathlib import Path
 
 import store_screenshots as store
@@ -46,6 +48,62 @@ def pinned() -> str:
             return found.group(1)
 
     raise SystemExit(f"{REQUIREMENTS.name} pins no sampledoc==<version>")
+
+
+# The promo video types a number into the sheet and shows the total follow, which
+# sampledoc's sheet cannot: its totals are numbers. So the video opens a copy
+# whose totals are formulas, with one month left empty to type into. The store
+# pictures keep opening the sheet as sampledoc wrote it.
+EMPTIED_ROW = 2  # Travel, below the head row
+EMPTIED_COLUMN = 6  # Jun, left of the total
+CELL = re.compile(r"<table:table-cell\b[^>]*?(?:/>|>.*?</table:table-cell>)", re.S)
+ROW = re.compile(r"<table:table-row\b.*?</table:table-row>", re.S)
+VALUE = re.compile(r'office:value="([^"]+)"')
+
+
+def write_totals(sheet: Path) -> Path:
+    """Writes `sample-sheet-totals-<language>.ods` beside `sample-sheet-<language>.ods`."""
+    with zipfile.ZipFile(sheet) as source:
+        parts = {name: source.read(name) for name in source.namelist()}
+
+    content = parts["content.xml"].decode("utf-8")
+    table_start = content.index("<table:table ")
+    table_end = content.index("</table:table>", table_start)
+    table = content[table_start:table_end]
+
+    counted = itertools.count()
+
+    def with_total(found: re.Match) -> str:
+        row, number = found.group(0), next(counted)
+        cells = CELL.findall(row)
+        if number == 0 or len(cells) < 3:
+            return row
+
+        figures = cells[1:-1]
+        if number == EMPTIED_ROW:
+            figures[EMPTIED_COLUMN - 1] = "<table:table-cell/>"
+        total = f"{sum(float(v) for f in figures for v in VALUE.findall(f)):g}"
+        last = chr(ord("A") + len(cells) - 2)
+        formula = (
+            f'<table:table-cell table:formula="of:=SUM([.B{number + 1}:.{last}{number + 1}])"'
+            f' office:value-type="float" office:value="{total}"><text:p>{total}</text:p>'
+            "</table:table-cell>"
+        )
+        opening = row[: row.index(">") + 1]
+        return opening + "".join([cells[0], *figures, formula]) + "</table:table-row>"
+
+    table = ROW.sub(with_total, table)
+
+    content = content[:table_start] + table + content[table_end:]
+    parts["content.xml"] = content.encode("utf-8")
+
+    target = sheet.with_name(sheet.name.replace("sample-sheet-", "sample-sheet-totals-"))
+    with zipfile.ZipFile(target, "w") as out:
+        # the mimetype first and stored, as odf asks, and no dates: a rerun writes the same bytes
+        out.writestr(zipfile.ZipInfo("mimetype"), parts.pop("mimetype"), zipfile.ZIP_STORED)
+        for name, data in parts.items():
+            out.writestr(zipfile.ZipInfo(name), data, zipfile.ZIP_DEFLATED)
+    return target
 
 
 def main(argv=None) -> None:
@@ -85,6 +143,9 @@ def main(argv=None) -> None:
         )
 
     written = sampledoc.generate(SAMPLES, languages=args.language or spoken)
+    for sheet in sorted(SAMPLES.glob("sample-sheet-*.ods")):
+        if not sheet.name.startswith("sample-sheet-totals-"):
+            write_totals(sheet)
 
     details = sampledoc.manifest(store.LOCALES)
     details["languages"] = {language: details["languages"][language] for language in spoken}
