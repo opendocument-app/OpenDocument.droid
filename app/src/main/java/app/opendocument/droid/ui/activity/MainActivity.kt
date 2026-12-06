@@ -68,10 +68,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adContainer: LinearLayout
     private var documentFragment: DocumentFragment? = null
 
-    // how far the gesture bar reaches into the window, kept so a DocumentFragment created after
-    // the insets arrived still gets it - see applyWindowInsets
-    private var bottomInset = 0
-
     private val landingFragment: LandingFragment?
         get() =
             supportFragmentManager.findFragmentByTag(LandingFragment.FRAGMENT_TAG)
@@ -349,8 +345,8 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Insets the content and the bar an action mode raises above system bars and cutouts. The
-     * document draws under the gesture bar; controls stay above it. The keyboard insets the
-     * document container.
+     * document ends above the gesture bar, so its last line can be scrolled clear of it at any
+     * zoom: the page has no room of its own to give. The keyboard insets the document too.
      */
     private fun applyWindowInsets() {
         // the action mode's bar is the parent's, beside the content view
@@ -367,10 +363,7 @@ class MainActivity : AppCompatActivity() {
             view.setPadding(bars.left, bars.top, bars.right, 0)
 
             landingContainer.setPadding(0, 0, 0, maxOf(bars.bottom, ime.bottom))
-            documentContainer.setPadding(0, 0, 0, ime.bottom)
-
-            bottomInset = bars.bottom
-            documentFragment?.setBottomInset(bars.bottom)
+            documentContainer.setPadding(0, 0, 0, maxOf(bars.bottom, ime.bottom))
 
             WindowInsetsCompat.CONSUMED
         }
@@ -591,9 +584,6 @@ class MainActivity : AppCompatActivity() {
                             .replace(R.id.document_container, it, DOCUMENT_FRAGMENT_TAG)
                             .commitNow()
                     }
-
-            // the insets arrived long before this fragment existed, and nothing asks for them again
-            documentFragment.setBottomInset(bottomInset)
 
             this.documentFragment = documentFragment
         }

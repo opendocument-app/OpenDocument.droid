@@ -79,7 +79,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private lateinit var actions: DocumentActions
     private lateinit var editingTools: EditingTools
-    private var bottomInset = 0
 
     /** Whether lite offered pro during this edit - see [showRefusal]. */
     private var proOfferedThisEdit = false
@@ -231,7 +230,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         crashManager = mainActivity.crashManager
 
         actions = view.findViewById(R.id.document_actions)
-        actions.setBottomInset(bottomInset)
         actions.listener = DocumentActions.Listener { action ->
             mainActivity.onDocumentAction(action)
         }
@@ -913,18 +911,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             ),
             menu,
         )
-    }
-
-    /**
-     * Stores the bottom inset until the action buttons exist. The document itself draws under the
-     * gesture bar.
-     */
-    fun setBottomInset(inset: Int) {
-        bottomInset = inset
-
-        if (::actions.isInitialized) {
-            actions.setBottomInset(inset)
-        }
     }
 
     /** Takes the buttons away while the document has the screen to itself. */
