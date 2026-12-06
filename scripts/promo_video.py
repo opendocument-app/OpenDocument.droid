@@ -26,6 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAMES = ROOT / "fastlane" / "frames" / "frames.json"
+# Pro's cards carry its store title; Lite's keep the design's brand name
+PRO_TITLE = ROOT / "fastlane" / "metadata-pro" / "android" / "all" / "title.txt"
 
 
 def seconds_of(ffprobe: str, clip: Path) -> float:
@@ -129,7 +131,8 @@ def overlays(clip: tuple[int, int], locale: str, lite: bool, out: Path) -> dict:
     subprocess.run(
         [sys.executable, "-m", "storeframe", "video", str(FRAMES), "--out", str(out),
          "--platform", "android", "--recording-size", f"{clip[0]}x{clip[1]}", "--locale", locale,
-         *(["--lite"] if lite else [])],
+         *(["--lite"] if lite else
+           ["--app-name", PRO_TITLE.read_text(encoding="utf-8").strip()])],
         check=True, stdout=subprocess.DEVNULL,
     )
     return json.loads((out / "video.json").read_text(encoding="utf-8"))
