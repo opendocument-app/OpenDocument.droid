@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Indlæser…</string>
     <string name="dialog_generic_loading_message">Vent venligst, det kan tage et par minutter.</string>
     <string name="menu_search">Søg i dokument</string>
+    <string name="search_count">%1$d af %2$d</string>
+    <string name="search_no_match">Intet match</string>
+    <string name="search_previous">Forrige match</string>
+    <string name="search_next">Næste match</string>
+    <string name="search_close">Luk søgning</string>
     <string name="menu_open_with">Åbn med</string>
     <string name="menu_share">Del</string>
     <string name="landing_share">Del dokument</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Udskriv</string>
     <string name="menu_tts">Læs op</string>
     <string name="crouton_error_open_app">Kunne ikke åbne den valgte app.</string>
-    <string name="action_find_previous">Forrige</string>
-    <string name="action_find_next">Næste</string>
-    <string name="action_find_on_page">Find på siden</string>
     <string name="action_tts_play">Afspil</string>
     <string name="action_tts_pause">Pause</string>
     <string name="action_tts_next">Næste</string>

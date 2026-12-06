@@ -17,6 +17,7 @@ import android.webkit.WebResourceRequest
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.UiController
@@ -156,7 +157,7 @@ class MainActivityTests {
         }
 
         fun showsMatch(expected: String) = holds {
-            onView(withId(R.id.matches)).check(matches(withText(expected)))
+            onView(withId(R.id.search_count)).check(matches(withText(expected)))
         }
 
         fun awaitMatchCount(expected: String) {
@@ -173,22 +174,20 @@ class MainActivityTests {
             waitForDocumentActions()
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
             onView(withContentDescription(R.string.menu_search)).tapUntil {
-                holds { onView(withId(R.id.edit)).check(matches(isDisplayed())) }
+                holds { onView(withId(R.id.search_field)).check(matches(isDisplayed())) }
             }
-            // Type into the existing Editable: replaceText replaces the buffer and drops the
-            // TextWatcher span that the find bar uses to start a search.
-            onView(withId(R.id.edit)).perform(typeText("simple"), closeSoftKeyboard())
+            onView(withId(R.id.search_field)).perform(typeText("simple"), closeSoftKeyboard())
 
             // The fixture has seven occurrences. Actual taps must reach both controls while
             // floating edit/actions stay hidden, including after rotating an active search.
             fun checkNavigation() {
                 onView(withId(R.id.document_actions)).check(matches(not(isDisplayed())))
-                awaitMatchCount("1/7")
-                onView(withId(R.id.find_next)).check(matches(isDisplayed())).tapUntil {
-                    showsMatch("2/7")
+                awaitMatchCount("1 of 7")
+                onView(withId(R.id.search_next)).check(matches(isDisplayed())).tapUntil {
+                    showsMatch("2 of 7")
                 }
-                onView(withId(R.id.find_prev)).check(matches(isDisplayed())).tapUntil {
-                    showsMatch("1/7")
+                onView(withId(R.id.search_previous)).check(matches(isDisplayed())).tapUntil {
+                    showsMatch("1 of 7")
                 }
             }
 
@@ -198,14 +197,46 @@ class MainActivityTests {
             rotateTo(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
             checkNavigation()
 
-            onView(withId(androidx.appcompat.R.id.action_mode_close_button)).tapUntil {
-                holds { onView(withId(R.id.find_next)).check(doesNotExist()) }
+            onView(withId(R.id.search_close)).tapUntil {
+                holds { onView(withId(R.id.search_bar)).check(matches(not(isDisplayed()))) }
             }
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
             waitForDocumentActions()
         } finally {
             instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
         }
+    }
+
+    /** The bar says when nothing matches, and Back ends the search as its × does. */
+    @Test
+    fun searchSaysNoMatchAndBackEndsIt() {
+        respondToOpenDocumentWith(requireTestFile("test.odt"))
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+
+        onView(withContentDescription(R.string.menu_search)).tapUntil {
+            holds { onView(withId(R.id.search_field)).check(matches(isDisplayed())) }
+        }
+        onView(withId(R.id.search_field)).perform(typeText("qqxqq"), closeSoftKeyboard())
+        Assert.assertTrue(
+            "the bar should say there is no match",
+            waitFor(10000) {
+                holds {
+                    onView(withId(R.id.search_count))
+                        .check(matches(withText(R.string.search_no_match)))
+                }
+            },
+        )
+        onView(withId(R.id.search_next)).check(matches(not(isEnabled())))
+
+        pressBack()
+        Assert.assertTrue(
+            "back should end the search",
+            waitFor(10000) {
+                holds { onView(withId(R.id.search_bar)).check(matches(not(isDisplayed()))) }
+            },
+        )
+        waitForDocumentActions()
     }
 
     @Test

@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Laadimine…</string>
     <string name="dialog_generic_loading_message">Palun oota, see võib võtta mõne minuti.</string>
     <string name="menu_search">Otsi dokumendist</string>
+    <string name="search_count">%1$d/%2$d</string>
+    <string name="search_no_match">Vasteid pole</string>
+    <string name="search_previous">Eelmine vaste</string>
+    <string name="search_next">Järgmine vaste</string>
+    <string name="search_close">Sulge otsing</string>
     <string name="menu_open_with">Ava rakendusega</string>
     <string name="menu_share">Jaga</string>
     <string name="landing_share">Jaga dokumenti</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Prindi</string>
     <string name="menu_tts">Loe ette</string>
     <string name="crouton_error_open_app">Valitud rakendust ei õnnestunud avada.</string>
-    <string name="action_find_previous">Eelmine</string>
-    <string name="action_find_next">Järgmine</string>
-    <string name="action_find_on_page">Otsi lehelt</string>
     <string name="action_tts_play">Esita</string>
     <string name="action_tts_pause">Peata</string>
     <string name="action_tts_next">Järgmine</string>

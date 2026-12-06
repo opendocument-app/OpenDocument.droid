@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Načítání…</string>
     <string name="dialog_generic_loading_message">Čekejte prosím, může to trvat několik minut.</string>
     <string name="menu_search">Vyhledat v dokumentu</string>
+    <string name="search_count">%1$d z %2$d</string>
+    <string name="search_no_match">Žádná shoda</string>
+    <string name="search_previous">Předchozí shoda</string>
+    <string name="search_next">Další shoda</string>
+    <string name="search_close">Zavřít hledání</string>
     <string name="menu_open_with">Otevřít v aplikaci</string>
     <string name="menu_share">Sdílet</string>
     <string name="landing_share">Sdílet dokument</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Tisk</string>
     <string name="menu_tts">Předčítat</string>
     <string name="crouton_error_open_app">Vybranou aplikaci se nepodařilo otevřít.</string>
-    <string name="action_find_previous">Předchozí</string>
-    <string name="action_find_next">Další</string>
-    <string name="action_find_on_page">Najít na stránce</string>
     <string name="action_tts_play">Přehrát</string>
     <string name="action_tts_pause">Pozastavit</string>
     <string name="action_tts_next">Další</string>

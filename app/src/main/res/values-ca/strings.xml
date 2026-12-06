@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">S\'està carregant…</string>
     <string name="dialog_generic_loading_message">Espereu, això pot trigar uns quants minuts.</string>
     <string name="menu_search">Cerca al document</string>
+    <string name="search_count">%1$d de %2$d</string>
+    <string name="search_no_match">Cap coincidència</string>
+    <string name="search_previous">Coincidència anterior</string>
+    <string name="search_next">Coincidència següent</string>
+    <string name="search_close">Tanca la cerca</string>
     <string name="menu_open_with">Obre amb</string>
     <string name="menu_share">Comparteix</string>
     <string name="landing_share">Comparteix el document</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Imprimeix</string>
     <string name="menu_tts">Llegeix en veu alta</string>
     <string name="crouton_error_open_app">No s\'ha pogut obrir l\'aplicació seleccionada.</string>
-    <string name="action_find_previous">Anterior</string>
-    <string name="action_find_next">Següent</string>
-    <string name="action_find_on_page">Cerca a la pàgina</string>
     <string name="action_tts_play">Reprodueix</string>
     <string name="action_tts_pause">Pausa</string>
     <string name="action_tts_next">Següent</string>

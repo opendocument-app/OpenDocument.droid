@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Wczytywanie…</string>
     <string name="dialog_generic_loading_message">Poczekaj, może to potrwać kilka minut.</string>
     <string name="menu_search">Szukaj w dokumencie</string>
+    <string name="search_count">%1$d z %2$d</string>
+    <string name="search_no_match">Brak wyników</string>
+    <string name="search_previous">Poprzedni wynik</string>
+    <string name="search_next">Następny wynik</string>
+    <string name="search_close">Zamknij wyszukiwanie</string>
     <string name="menu_open_with">Otwórz za pomocą</string>
     <string name="menu_share">Udostępnij</string>
     <string name="landing_share">Udostępnij dokument</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Drukuj</string>
     <string name="menu_tts">Czytaj na głos</string>
     <string name="crouton_error_open_app">Nie można otworzyć wybranej aplikacji.</string>
-    <string name="action_find_previous">Poprzedni</string>
-    <string name="action_find_next">Następny</string>
-    <string name="action_find_on_page">Znajdź na stronie</string>
     <string name="action_tts_play">Odtwórz</string>
     <string name="action_tts_pause">Pauza</string>
     <string name="action_tts_next">Następny</string>

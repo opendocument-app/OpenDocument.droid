@@ -19,6 +19,11 @@
     <string name="dialog_loading_title">Cargando…</string>
     <string name="dialog_generic_loading_message">Por favor, espere. Esto puede tardar unos minutos.</string>
     <string name="menu_search">Buscar</string>
+    <string name="search_count">%1$d de %2$d</string>
+    <string name="search_no_match">Sin coincidencias</string>
+    <string name="search_previous">Coincidencia anterior</string>
+    <string name="search_next">Coincidencia siguiente</string>
+    <string name="search_close">Cerrar búsqueda</string>
     <string name="menu_open_with">Abrir con</string>
     <string name="menu_share">Compartir</string>
     <string name="landing_share">Compartir</string>
@@ -46,9 +51,6 @@
     <string name="menu_cloud_print">Imprimir</string>
     <string name="menu_tts">Leer en voz alta</string>
     <string name="crouton_error_open_app">No se ha podido abrir la aplicación seleccionada.</string>
-    <string name="action_find_previous">Anterior</string>
-    <string name="action_find_next">Siguiente</string>
-    <string name="action_find_on_page">Buscar en la página</string>
     <string name="action_tts_play">Reproducir</string>
     <string name="action_tts_pause">Pausa</string>
     <string name="action_tts_next">Siguiente</string>

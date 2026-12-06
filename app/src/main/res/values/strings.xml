@@ -27,6 +27,12 @@
     <string name="dialog_loading_title">Loading…</string>
     <string name="dialog_generic_loading_message">Please wait, this could take a few minutes.</string>
     <string name="menu_search">Search in document</string>
+    <!-- the search bar in a document: its count, and the spoken names of its buttons -->
+    <string name="search_count">%1$d of %2$d</string>
+    <string name="search_no_match">No match</string>
+    <string name="search_previous">Previous match</string>
+    <string name="search_next">Next match</string>
+    <string name="search_close">Close search</string>
     <string name="menu_open_with">Open with</string>
     <string name="menu_share">Share</string>
     <string name="landing_share">Share document</string>
@@ -57,9 +63,6 @@
     <string name="menu_cloud_print">Print</string>
     <string name="menu_tts">Read aloud</string>
     <string name="crouton_error_open_app">Couldn\'t open selected app.</string>
-    <string name="action_find_previous">Previous</string>
-    <string name="action_find_next">Next</string>
-    <string name="action_find_on_page">Find on page</string>
     <string name="action_tts_play">Play</string>
     <string name="action_tts_pause">Pause</string>
     <string name="action_tts_next">Next</string>

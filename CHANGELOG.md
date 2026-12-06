@@ -9,6 +9,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- Search in a document opens where its button is: a bar along the bottom that rides on the keyboard,
+  with the count ("2 of 3", or "No match"), up, down and close. Enter goes to the next match.
 - TalkBack says "Bold, Pro" for a Pro tool in the free app, as VoiceOver does on iPhone.
 - The alignment buttons are called Left, Center, Right and Justify, as on iPhone.
 - Ad privacy settings is always in the free app's settings, also during the trial and with the pass.

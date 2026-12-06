@@ -269,16 +269,18 @@ class ScreenshotTests {
         instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_SEARCH) }
 
         Assert.assertTrue(
-            "the find bar never came up",
-            waitFor(FIND_TIMEOUT_MS) { activity.findViewById<EditText>(R.id.edit) != null },
+            "the search bar never came up",
+            waitFor(FIND_TIMEOUT_MS) {
+                activity.findViewById<EditText>(R.id.search_field)?.isShown == true
+            },
         )
 
-        // replaceText rather than typeText: the find bar searches on every keystroke, and typing
-        // a word letter by letter is a dozen searches of the whole document for nothing
-        onView(withId(R.id.edit)).perform(replaceText(query), closeSoftKeyboard())
+        // replaceText rather than typeText: the bar searches on every keystroke, and typing a word
+        // letter by letter is a dozen searches of the whole document for nothing
+        onView(withId(R.id.search_field)).perform(replaceText(query), closeSoftKeyboard())
 
         // and then the next-match button, as somebody searching would
-        onView(withId(R.id.find_next)).perform(click())
+        onView(withId(R.id.search_next)).perform(click())
 
         // the page marks the hits a beat after the field says the word
         settle()
