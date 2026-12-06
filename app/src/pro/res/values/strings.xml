@@ -3,5 +3,6 @@
 
     <!-- Pro names itself, as on iOS, so it is told apart from the free app beside it -->
     <string name="app_title" translatable="false">OpenDocument Reader Pro</string>
+    <string name="launcher_title" translatable="false">ODR Pro</string>
 
 </resources>
