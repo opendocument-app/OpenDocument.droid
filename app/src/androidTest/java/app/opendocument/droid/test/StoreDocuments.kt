@@ -73,7 +73,7 @@ internal object StoreDocuments {
         }
     }
 
-    private fun asset(name: String): ByteArray =
+    fun asset(name: String): ByteArray =
         InstrumentationRegistry.getInstrumentation().context.assets.open(name).use {
             it.readBytes()
         }

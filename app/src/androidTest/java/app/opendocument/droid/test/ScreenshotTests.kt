@@ -647,7 +647,7 @@ class ScreenshotTests {
         private const val ROTATE_MS = 2500L
         private const val ROTATE_TIMEOUT_MS = 30000L
 
-        private fun waitFor(timeoutMs: Long, until: () -> Boolean): Boolean {
+        fun waitFor(timeoutMs: Long, until: () -> Boolean): Boolean {
             val startMs = SystemClock.elapsedRealtime()
             while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
                 if (until()) {
@@ -673,7 +673,7 @@ class ScreenshotTests {
          * broadcast` answers `Broadcast completed` once its receiver has run, so waiting for it is
          * also what puts them in order.
          */
-        private fun shell(command: String) {
+        fun shell(command: String) {
             val pipe =
                 InstrumentationRegistry.getInstrumentation()
                     .uiAutomation

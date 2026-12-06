@@ -45,21 +45,17 @@ def design(frames: dict, locale: str) -> storeframe.Design:
     video = frames["video"]
     data = {key: value for key, value in frames.items() if key not in ("screens", "video")}
     data["weights"] = ["Bold"]
+    fallback = frames.get("fallback_locale", "en-US")
     data["screens"] = [
         {
             "name": beat["name"],
             "background": beat["background"],
             "chips": beat.get("chips", []),
-            "headline": {locale: [caption(beat, locale, video)]},
+            "headline": {locale: [beat["caption"].get(locale) or beat["caption"][fallback]]},
         }
         for beat in video["beats"]
     ]
     return storeframe.Design.from_dict(data, root=FRAMES.parent)
-
-
-def caption(beat: dict, locale: str, video: dict) -> str:
-    captions = beat["caption"]
-    return captions.get(locale) or captions[video.get("fallback_locale", "en-US")]
 
 
 def matte(frames: storeframe.Design, name: str, clip: tuple[int, int], size: tuple[int, int]):
@@ -212,7 +208,7 @@ def main(argv=None) -> None:
 
         end = video["end"]
         background = frames["backgrounds"][end["background"]]
-        line = end["pro_line"].get(args.locale) or end["pro_line"]["en-US"]
+        line = end["pro_line"].get(args.locale) or end["pro_line"][frames.get("fallback_locale", "en-US")]
         for cut in ("pro", "lite"):
             name = TITLES[cut].read_text(encoding="utf-8").strip().split(" - ")[0]
             card = work / f"end-{cut}.png"

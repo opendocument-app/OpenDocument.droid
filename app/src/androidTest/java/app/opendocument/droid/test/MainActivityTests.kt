@@ -46,6 +46,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import androidx.webkit.WebViewCompat
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReviewInvitation
@@ -77,6 +78,7 @@ import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert
+import org.junit.Assume
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -480,8 +482,8 @@ class MainActivityTests {
      */
     @Test
     fun aFormulaCellComputesAsTheSheetChanges() {
-        org.junit.Assume.assumeTrue(Features.advancedEditing)
-        org.junit.Assume.assumeTrue(webViewMajor() >= 85)
+        Assume.assumeTrue(Features.advancedEditing)
+        Assume.assumeTrue(webViewMajor() >= 85)
 
         Assert.assertTrue(
             "the sum should read 10: " + typeSevenIntoA1(),
@@ -495,7 +497,7 @@ class MainActivityTests {
      */
     @Test
     fun paragraphScopeLeavesASumMarkedStale() {
-        org.junit.Assume.assumeFalse(Features.advancedEditing)
+        Assume.assumeFalse(Features.advancedEditing)
 
         val shown = typeSevenIntoA1()
         Assert.assertTrue(
@@ -562,7 +564,7 @@ class MainActivityTests {
 
     private fun webViewMajor(): Int {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val version = androidx.webkit.WebViewCompat.getCurrentWebViewPackage(context)?.versionName
+        val version = WebViewCompat.getCurrentWebViewPackage(context)?.versionName
 
         return version?.substringBefore('.')?.toIntOrNull() ?: 0
     }
@@ -637,7 +639,7 @@ class MainActivityTests {
     /** Opening a native colour dialog must retain the WebView's text selection. */
     @Test
     fun textSelectionTakesANewColorShade() {
-        org.junit.Assume.assumeTrue(Features.advancedEditing)
+        Assume.assumeTrue(Features.advancedEditing)
         respondToOpenDocumentWith(requireTestFile("test.odt"))
         openDocumentThroughPicker()
         waitForDocumentActions()

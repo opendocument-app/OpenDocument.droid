@@ -2,11 +2,13 @@ package app.opendocument.droid.test
 
 import android.app.Instrumentation
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.IdlingRegistry
@@ -101,17 +103,12 @@ class PromoVideoTests {
         dressed = true
         ScreenshotTests.dressTheDevice()
 
-        val details = JSONObject(asset("screenshots/screenshot-names.json").decodeToString())
+        val details =
+            JSONObject(StoreDocuments.asset("screenshots/screenshot-names.json").decodeToString())
         val words = details.getJSONObject("languages").getJSONObject(LANGUAGE)
         val titles = words.getJSONObject("files")
         val folder = StoreDocuments.layOut(LANGUAGE, titles)
         StoreDocuments.fill(folder)
-
-        // the home grid shows a preview of a document once it has been opened, and the report
-        // opens without a loading dialog once it has been opened before
-        for (uri in folder.values.take(FIRST_SCREEN)) {
-            open(uri)
-        }
 
         home(titles.getString("text"))
         highlightAndBold()
@@ -128,9 +125,8 @@ class PromoVideoTests {
         val activity = launch()
         Assert.assertTrue(
             "the landing screen never listed the documents",
-            waitFor(LOAD_TIMEOUT_MS) {
-                (activity.findViewById<android.view.ViewGroup>(R.id.landing_list)?.childCount
-                    ?: 0) > 4
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
+                (activity.findViewById<ViewGroup>(R.id.landing_list)?.childCount ?: 0) > 4
             },
         )
         // the previews are drawn after the tiles are
@@ -187,13 +183,9 @@ class PromoVideoTests {
 
     /** Budget: a number typed into the empty cell, and the row's total following it. */
     private fun sheet(budget: Uri, title: String) {
-        // the video's copy, written just before it opens: the app's cache housekeeping has
-        // taken the folder's files by now. Its totals are formulas and one month is empty
-        val file = File(context.cacheDir, "screenshots/$title.ods")
-        file.parentFile?.mkdirs()
-        FileOutputStream(file).use {
-            it.write(asset("screenshots/sample-sheet-totals-$LANGUAGE.ods"))
-        }
+        // the video's copy in place of the store's: its totals are formulas, one month is empty
+        File(context.cacheDir, "screenshots/$title.ods")
+            .writeBytes(StoreDocuments.asset("screenshots/sample-sheet-totals-$LANGUAGE.ods"))
 
         val activity = launchWith(budget)
         val page = startEditing(activity)
@@ -204,14 +196,14 @@ class PromoVideoTests {
             "odr.sheet.cellAt($TOTAL_COLUMN, $TYPED_ROW).scrollIntoView({block: 'nearest', inline: 'end'})",
         )
         pause(500)
-        val before = cellNumber(page, TOTAL_COLUMN)
+        val before = total(page)
 
         record("05-sheet") {
             pause(700)
             javascript(page, "odr.editing.editAt($TYPED_COLUMN, $TYPED_ROW)")
             Assert.assertTrue(
                 "the empty cell never opened its editor",
-                waitFor(EDIT_TIMEOUT_MS) {
+                ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
                     answers(page, "document.querySelector('.odr-sheet-editor') !== null")
                 },
             )
@@ -236,7 +228,7 @@ class PromoVideoTests {
         Assert.assertEquals(
             "the total should take the typed 350",
             before + TYPED,
-            cellNumber(page, TOTAL_COLUMN),
+            total(page),
             0.001,
         )
     }
@@ -255,7 +247,7 @@ class PromoVideoTests {
             val fragment = documentFragment(activity)
             Assert.assertTrue(
                 "the new presentation never loaded",
-                waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+                ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
             )
             pause(800)
         }
@@ -283,7 +275,7 @@ class PromoVideoTests {
         try {
             beat()
         } finally {
-            shell("pkill -INT screenrecord")
+            ScreenshotTests.shell("pkill -INT screenrecord")
             // the pipe ends when screenrecord has finished the file
             ParcelFileDescriptor.AutoCloseInputStream(recording).use { it.readBytes() }
         }
@@ -295,7 +287,7 @@ class PromoVideoTests {
         ParcelFileDescriptor.AutoCloseInputStream(copy).use { input ->
             FileOutputStream(clip).use { input.copyTo(it) }
         }
-        shell("rm $remote")
+        ScreenshotTests.shell("rm $remote")
 
         Assert.assertTrue("nothing was recorded for $name", clip.length() > MIN_CLIP_BYTES)
     }
@@ -323,18 +315,14 @@ class PromoVideoTests {
         finish()
 
         val intent =
-            android.content
-                .Intent(context, MainActivity::class.java)
-                .addFlags(
-                    android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
-                        android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
-                )
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val launched = instrumentation.startActivitySync(intent) as MainActivity
         activity = launched
 
         Assert.assertTrue(
             "the activity never took window focus",
-            waitFor(FOCUS_TIMEOUT_MS) { launched.hasWindowFocus() },
+            ScreenshotTests.waitFor(FOCUS_TIMEOUT_MS) { launched.hasWindowFocus() },
         )
 
         return launched
@@ -349,25 +337,13 @@ class PromoVideoTests {
         return activity
     }
 
-    /**
-     * Opens [uri] and waits for the load, not for text: a pdf or a deck draws no text the page
-     * could be asked for, and its preview is taken all the same.
-     */
-    private fun open(uri: Uri) {
-        val activity = launch()
-        instrumentation.runOnMainSync { activity.loadUri(uri) }
-        val fragment = documentFragment(activity)
-        waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() }
-        SystemClock.sleep(SETTLE_MS)
-    }
-
     private fun finish() {
         val running = activity ?: return
         activity = null
 
         instrumentation.runOnMainSync { running.finish() }
         instrumentation.waitForIdleSync()
-        waitFor(FOCUS_TIMEOUT_MS) { running.isDestroyed }
+        ScreenshotTests.waitFor(FOCUS_TIMEOUT_MS) { running.isDestroyed }
     }
 
     private fun startEditing(activity: MainActivity): PageView {
@@ -376,7 +352,7 @@ class PromoVideoTests {
         val page = requireNotNull(documentFragment(activity).pageView)
         Assert.assertTrue(
             "the page never became editable",
-            waitFor(EDIT_TIMEOUT_MS) {
+            ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
                 answers(page, "document.readyState === 'complete' && odr.editing.isEnabled()")
             },
         )
@@ -389,12 +365,12 @@ class PromoVideoTests {
         val fragment = documentFragment(activity)
         Assert.assertTrue(
             "the document never finished loading",
-            waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
         )
         val page = requireNotNull(fragment.pageView) { "the document produced no page" }
         Assert.assertTrue(
             "the page never drew anything",
-            waitFor(LOAD_TIMEOUT_MS) {
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
                 answers(
                     page,
                     "document.readyState === 'complete' && document.body.innerText.trim().length > 0",
@@ -407,7 +383,7 @@ class PromoVideoTests {
         var fragment: DocumentFragment? = null
         Assert.assertTrue(
             "no document fragment came up",
-            waitFor(LOAD_TIMEOUT_MS) {
+            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
                 fragment =
                     activity.supportFragmentManager.findFragmentByTag("document_fragment")
                         as DocumentFragment?
@@ -431,9 +407,10 @@ class PromoVideoTests {
             }
         }
 
-    private fun cellNumber(page: PageView, column: Int): Double {
+    /** The typed row's total. */
+    private fun total(page: PageView): Double {
         val text =
-            javascript(page, "odr.sheet.cellAt($column, $TYPED_ROW).textContent.trim()")
+            javascript(page, "odr.sheet.cellAt($TOTAL_COLUMN, $TYPED_ROW).textContent.trim()")
                 ?.replace("\"", "")
                 .orEmpty()
 
@@ -465,14 +442,6 @@ class PromoVideoTests {
         instrumentation.waitForIdleSync()
     }
 
-    private fun shell(command: String) {
-        val pipe = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(pipe).use { it.readBytes() }
-    }
-
-    private fun asset(name: String): ByteArray =
-        instrumentation.context.assets.open(name).use { it.readBytes() }
-
     private val instrumentation: Instrumentation
         get() = InstrumentationRegistry.getInstrumentation()
 
@@ -501,9 +470,6 @@ class PromoVideoTests {
         private const val TOTAL_COLUMN = 7
         private const val TYPED = 350.0
 
-        /** The documents a phone's home grid shows before it is scrolled, and a few more. */
-        private const val FIRST_SCREEN = 18
-
         private const val RECORD_WIDTH = 720
         private const val BIT_RATE = 8_000_000
         private const val START_MS = 700L
@@ -515,18 +481,5 @@ class PromoVideoTests {
         private const val EDIT_TIMEOUT_MS = 30000L
         private const val FOCUS_TIMEOUT_MS = 10000L
         private const val JS_ANSWER_TIMEOUT_MS = 10000L
-        private const val POLL_MS = 200L
-
-        private fun waitFor(timeoutMs: Long, until: () -> Boolean): Boolean {
-            val startMs = SystemClock.elapsedRealtime()
-            while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
-                if (until()) {
-                    return true
-                }
-                SystemClock.sleep(POLL_MS)
-            }
-
-            return until()
-        }
     }
 }
