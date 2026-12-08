@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Bi nam pustili napitnino?</string>
     <string name="whats_new_tip_body">Ta aplikacija je brezplačna in nima oglasov. Njen razvoj plačujejo napitnine.</string>
     <string name="whats_new_tip_note">Napitnina je neobvezna in se plača enkrat, prek GitHub Sponsors. Potrebujete račun GitHub.</string>
+    <string name="whats_new_star">Dodajte zvezdico na GitHubu</string>
+    <string name="github_ask_title">Vam je aplikacija všeč?</string>
+    <string name="github_ask_body">Zvezdica na GitHubu pomaga drugim, da jo najdejo. Kaj ne deluje? Prijavite težavo na GitHubu.</string>
+    <string name="github_ask_star">Dodaj zvezdico na GitHubu</string>
+    <string name="github_ask_issue">Prijavi težavo</string>
     <string name="pro_offer_new_document">Novi dokumenti so funkcija Pro. Odpiranje in branje ostaneta brezplačna.</string>
     <string name="pro_offer_markup">Podčrtovanje, prečrtovanje in risanje po PDF-ju so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="not_now">Ne zdaj</string>

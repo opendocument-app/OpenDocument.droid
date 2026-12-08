@@ -94,6 +94,11 @@ class WhatsNewActivity : AppCompatActivity() {
         next = findViewById(R.id.whats_new_next)
 
         addAmounts()
+        // the free way to help, beside the tip
+        findViewById<View>(R.id.whats_new_star).setOnClickListener {
+            open(Uri.parse(REPOSITORY))
+            done()
+        }
         repeat(pageCount) {
             dots.addView(
                 ImageView(this).apply {
@@ -209,6 +214,8 @@ class WhatsNewActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_FROM_SETTINGS = "from_settings"
         private const val STATE_PAGE = "page"
+
+        private const val REPOSITORY = "https://github.com/opendocument-app/OpenDocument.droid"
 
         private const val SPONSOR_TIER =
             "https://github.com/sponsors/opendocument-app/sponsorships?tier_id="

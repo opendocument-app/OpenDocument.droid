@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">An bhfágfaidh tú síntiús?</string>
     <string name="whats_new_tip_body">Tá an aip seo saor in aisce agus níl fógraí ann. Íocann síntiúis as a forbairt.</string>
     <string name="whats_new_tip_note">Níl síntiús éigeantach, agus íoctar uair amháin é ar GitHub Sponsors. Teastaíonn cuntas GitHub uait.</string>
+    <string name="whats_new_star">Tabhair réalta di ar GitHub</string>
+    <string name="github_ask_title">An dtaitníonn an aip leat?</string>
+    <string name="github_ask_body">Cuidíonn réalta ar GitHub le daoine eile í a aimsiú. An bhfuil rud éigin nach n-oibríonn? Cuir tuairisc chugainn faoi ar GitHub.</string>
+    <string name="github_ask_star">Réalta ar GitHub</string>
+    <string name="github_ask_issue">Tuairiscigh fadhb</string>
     <string name="pro_offer_new_document">Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.</string>
     <string name="pro_offer_markup">Is gnéithe Pro iad líne faoi, líne tríd agus líníocht ar PDF. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="not_now">Ní anois</string>

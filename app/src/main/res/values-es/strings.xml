@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">¿Nos deja una propina?</string>
     <string name="whats_new_tip_body">Esta aplicación es gratuita y no tiene anuncios. Las propinas financian su desarrollo.</string>
     <string name="whats_new_tip_note">La propina es opcional y se paga una sola vez en GitHub Sponsors. Necesita una cuenta de GitHub.</string>
+    <string name="whats_new_star">Dele una estrella en GitHub</string>
+    <string name="github_ask_title">¿Le gusta la aplicación?</string>
+    <string name="github_ask_body">Una estrella en GitHub ayuda a que otros la encuentren. ¿Algo no funciona? Cuéntenoslo en una incidencia.</string>
+    <string name="github_ask_star">Dar una estrella en GitHub</string>
+    <string name="github_ask_issue">Informar de un problema</string>
     <string name="pro_offer_new_document">Crear documentos nuevos es una función Pro. Abrir y leer documentos sigue siendo gratuito.</string>
     <string name="pro_offer_markup">Subrayar, tachar y dibujar en un PDF son funciones Pro. El resaltador es gratuito.</string>
     <string name="not_now">Ahora no</string>

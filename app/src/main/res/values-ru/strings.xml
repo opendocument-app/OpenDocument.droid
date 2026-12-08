@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Оставить чаевые?</string>
     <string name="whats_new_tip_body">Это приложение бесплатное и без рекламы. Чаевые идут на его разработку.</string>
     <string name="whats_new_tip_note">Чаевые необязательны и оплачиваются один раз на GitHub Sponsors. Нужен аккаунт GitHub.</string>
+    <string name="whats_new_star">Поставить звезду на GitHub</string>
+    <string name="github_ask_title">Нравится приложение?</string>
+    <string name="github_ask_body">Звезда на GitHub помогает другим его найти. Что-то не работает? Расскажите нам об этом на GitHub.</string>
+    <string name="github_ask_star">Поставить звезду на GitHub</string>
+    <string name="github_ask_issue">Сообщить о проблеме</string>
     <string name="pro_offer_new_document">Создание документов — функция Pro. Открывать и читать документы можно бесплатно.</string>
     <string name="pro_offer_markup">Подчёркивание, зачёркивание и рисование в PDF — функции Pro. Выделение доступно бесплатно.</string>
     <string name="not_now">Не сейчас</string>

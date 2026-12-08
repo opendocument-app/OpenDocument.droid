@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Kas jätad jootraha?</string>
     <string name="whats_new_tip_body">See rakendus on tasuta ja reklaamivaba. Jootraha rahastab selle arendust.</string>
     <string name="whats_new_tip_note">Jootraha on vabatahtlik ja makstakse üks kord GitHub Sponsorsis. Selleks on vaja GitHubi kontot.</string>
+    <string name="whats_new_star">Anna sellele GitHubis täht</string>
+    <string name="github_ask_title">Kas rakendus meeldib sulle?</string>
+    <string name="github_ask_body">Täht GitHubis aitab teistel seda leida. Midagi ei tööta? Anna meile sellest probleemiteates teada.</string>
+    <string name="github_ask_star">Anna GitHubis täht</string>
+    <string name="github_ask_issue">Teata probleemist</string>
     <string name="pro_offer_new_document">Uued dokumendid on Pro-funktsioon. Avamine ja lugemine jäävad tasuta.</string>
     <string name="pro_offer_markup">Allajoonimine, läbikriipsutus ja PDF-ile joonistamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="not_now">Mitte praegu</string>

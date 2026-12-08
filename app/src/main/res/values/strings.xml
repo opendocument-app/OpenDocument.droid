@@ -209,6 +209,13 @@
     <string name="whats_new_tip_title">Leave a tip?</string>
     <string name="whats_new_tip_body">This app is free and has no ads. Tips pay for its development.</string>
     <string name="whats_new_tip_note">A tip is optional and paid once, on GitHub Sponsors. You need a GitHub account.</string>
+    <!-- under the tip, the free way to help -->
+    <string name="whats_new_star">Star it on GitHub</string>
+    <!-- asked now and then in the app without Play, where there is no store to rate it in -->
+    <string name="github_ask_title">Enjoying the app?</string>
+    <string name="github_ask_body">A star on GitHub helps others find it. Something not working? Tell us in an issue.</string>
+    <string name="github_ask_star">Star on GitHub</string>
+    <string name="github_ask_issue">Report a problem</string>
     <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
     <string name="pro_offer_markup">Underline, strikethrough and drawing on a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>

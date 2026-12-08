@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">要打赏一下吗？</string>
     <string name="whats_new_tip_body">本应用免费且没有广告。打赏将资助应用的开发。</string>
     <string name="whats_new_tip_note">打赏完全自愿，在 GitHub Sponsors 上一次性支付。您需要一个 GitHub 账号。</string>
+    <string name="whats_new_star">在 GitHub 上加星标</string>
+    <string name="github_ask_title">喜欢本应用吗？</string>
+    <string name="github_ask_body">在 GitHub 上加星标，可以帮助更多人发现本应用。遇到问题？请在 GitHub 上提交问题告诉我们。</string>
+    <string name="github_ask_star">在 GitHub 上加星标</string>
+    <string name="github_ask_issue">报告问题</string>
     <string name="pro_offer_new_document">新建文档是 Pro 功能。打开和阅读仍可免费使用。</string>
     <string name="pro_offer_markup">在 PDF 上添加下划线、删除线和绘图都是 Pro 功能。突出显示可免费使用。</string>
     <string name="not_now">以后再说</string>

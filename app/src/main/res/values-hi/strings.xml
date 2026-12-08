@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">टिप देना चाहेंगे?</string>
     <string name="whats_new_tip_body">यह ऐप मुफ़्त है और इसमें कोई विज्ञापन नहीं है। टिप से इसके विकास का खर्च निकलता है।</string>
     <string name="whats_new_tip_note">टिप देना ज़रूरी नहीं है, और इसका भुगतान एक बार GitHub Sponsors पर होता है। इसके लिए GitHub खाता चाहिए।</string>
+    <string name="whats_new_star">GitHub पर स्टार दें</string>
+    <string name="github_ask_title">क्या आपको ऐप पसंद आ रहा है?</string>
+    <string name="github_ask_body">GitHub पर एक स्टार से दूसरे लोगों को यह ऐप ढूँढने में मदद मिलती है। कुछ ठीक से काम नहीं कर रहा? समस्या की रिपोर्ट करके हमें बताएँ।</string>
+    <string name="github_ask_star">GitHub पर स्टार दें</string>
+    <string name="github_ask_issue">समस्या की रिपोर्ट करें</string>
     <string name="pro_offer_new_document">नए दस्तावेज़ बनाना Pro सुविधा है। दस्तावेज़ खोलना और पढ़ना मुफ़्त रहता है।</string>
     <string name="pro_offer_markup">PDF पर रेखांकन, काटने की रेखा और ड्रॉइंग Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="not_now">अभी नहीं</string>

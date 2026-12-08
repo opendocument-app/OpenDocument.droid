@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">チップを贈りませんか？</string>
     <string name="whats_new_tip_body">このアプリは無料で、広告もありません。いただいたチップは開発費に充てられます。</string>
     <string name="whats_new_tip_note">チップは任意で、GitHub Sponsors での 1 回きりのお支払いです。GitHub アカウントが必要です。</string>
+    <string name="whats_new_star">GitHub でスターを付ける</string>
+    <string name="github_ask_title">このアプリを気に入っていただけましたか？</string>
+    <string name="github_ask_body">GitHub でスターを付けていただくと、ほかの人がこのアプリを見つけやすくなります。うまく動かないことがありますか？ GitHub の Issue でお知らせください。</string>
+    <string name="github_ask_star">GitHub でスターを付ける</string>
+    <string name="github_ask_issue">問題を報告</string>
     <string name="pro_offer_new_document">新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。</string>
     <string name="pro_offer_markup">PDF への下線、取り消し線、描画は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="not_now">今はしない</string>

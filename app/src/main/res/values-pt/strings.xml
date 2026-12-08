@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Deixar uma gorjeta?</string>
     <string name="whats_new_tip_body">Este app é grátis e não tem anúncios. As gorjetas financiam o desenvolvimento dele.</string>
     <string name="whats_new_tip_note">A gorjeta é opcional e paga uma única vez, no GitHub Sponsors. Você precisa de uma conta no GitHub.</string>
+    <string name="whats_new_star">Dê uma estrela no GitHub</string>
+    <string name="github_ask_title">Está gostando do app?</string>
+    <string name="github_ask_body">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo. Algo não funciona? Conte para nós no GitHub.</string>
+    <string name="github_ask_star">Dar estrela no GitHub</string>
+    <string name="github_ask_issue">Relatar um problema</string>
     <string name="pro_offer_new_document">Novos documentos são um recurso Pro. Abrir e ler continuam grátis.</string>
     <string name="pro_offer_markup">Sublinhar, tachar e desenhar em um PDF são recursos Pro. O marca-texto é grátis.</string>
     <string name="not_now">Agora não</string>

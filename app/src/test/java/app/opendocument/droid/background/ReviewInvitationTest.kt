@@ -93,6 +93,23 @@ class ReviewInvitationTest {
         assertTrue(earned(documentOpens = 40))
     }
 
+    @Test
+    fun aLimitEndsTheAsks() {
+        val due = { askCount: Int ->
+            ReviewInvitation.isEarned(
+                documentOpens = 9,
+                askedAfterOpens = 6,
+                askedAtMillis = ASKED_AT,
+                nowMillis = LATER,
+                askCount = askCount,
+                askLimit = 2,
+            )
+        }
+
+        assertTrue(due(1))
+        assertFalse(due(2))
+    }
+
     private fun earned(
         documentOpens: Int = 0,
         askedAfterOpens: Int = 0,

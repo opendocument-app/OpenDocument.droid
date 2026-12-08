@@ -13,6 +13,9 @@ import com.google.android.play.core.review.ReviewManagerFactory
  */
 object InAppReview {
 
+    /** None: play's own quota limits the sheet. */
+    val askLimit: Int? = null
+
     /** [onAsked] runs when the sheet is handed to play - see `ReviewInvitation.recordAsk`. */
     fun request(activity: Activity, analyticsManager: AnalyticsManager, onAsked: () -> Unit) {
         analyticsManager.report("in_app_review_eligible")

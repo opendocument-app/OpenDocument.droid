@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Vil du give et bidrag?</string>
     <string name="whats_new_tip_body">Appen er gratis og uden reklamer. Bidrag betaler for udviklingen.</string>
     <string name="whats_new_tip_note">Et bidrag er frivilligt og betales én gang på GitHub Sponsors. Du skal have en GitHub-konto.</string>
+    <string name="whats_new_star">Giv den en stjerne på GitHub</string>
+    <string name="github_ask_title">Kan du lide appen?</string>
+    <string name="github_ask_body">En stjerne på GitHub hjælper andre med at finde den. Virker noget ikke? Fortæl os det i en fejlrapport.</string>
+    <string name="github_ask_star">Giv en stjerne på GitHub</string>
+    <string name="github_ask_issue">Rapportér et problem</string>
     <string name="pro_offer_new_document">Nye dokumenter er en Pro-funktion. Det er fortsat gratis at åbne og læse dokumenter.</string>
     <string name="pro_offer_markup">Understregning, gennemstregning og tegning på en PDF er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="not_now">Ikke nu</string>

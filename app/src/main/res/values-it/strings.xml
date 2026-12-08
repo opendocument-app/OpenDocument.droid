@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Vuoi lasciare una mancia?</string>
     <string name="whats_new_tip_body">Questa app è gratuita e senza pubblicità. Le mance ne finanziano lo sviluppo.</string>
     <string name="whats_new_tip_note">La mancia è facoltativa e si paga una sola volta, su GitHub Sponsors. Ti serve un account GitHub.</string>
+    <string name="whats_new_star">Aggiungi una stella su GitHub</string>
+    <string name="github_ask_title">Ti piace l\'app?</string>
+    <string name="github_ask_body">Una stella su GitHub aiuta altre persone a trovarla. Qualcosa non funziona? Faccelo sapere con una segnalazione.</string>
+    <string name="github_ask_star">Metti una stella su GitHub</string>
+    <string name="github_ask_issue">Segnala un problema</string>
     <string name="pro_offer_new_document">I nuovi documenti sono una funzione Pro. Aprire e leggere restano gratuiti.</string>
     <string name="pro_offer_markup">Sottolineatura, barratura e disegno su un PDF sono funzioni Pro. L\'evidenziatore è gratuito.</string>
     <string name="not_now">Non ora</string>

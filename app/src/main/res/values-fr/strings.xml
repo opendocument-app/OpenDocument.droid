@@ -162,6 +162,11 @@
     <string name="whats_new_tip_title">Laisser un pourboire ?</string>
     <string name="whats_new_tip_body">Cette application est gratuite et sans publicité. Les pourboires financent son développement.</string>
     <string name="whats_new_tip_note">Le pourboire est facultatif et se paie en une seule fois, sur GitHub Sponsors. Un compte GitHub est nécessaire.</string>
+    <string name="whats_new_star">Ajouter une étoile sur GitHub</string>
+    <string name="github_ask_title">L\'application vous plaît ?</string>
+    <string name="github_ask_body">Une étoile sur GitHub aide d\'autres personnes à la trouver. Quelque chose ne fonctionne pas ? Ouvrez un ticket pour nous le signaler.</string>
+    <string name="github_ask_star">Mettre une étoile sur GitHub</string>
+    <string name="github_ask_issue">Signaler un problème</string>
     <string name="pro_offer_new_document">La création de documents est une fonctionnalité Pro. L\'ouverture et la lecture restent gratuites.</string>
     <string name="pro_offer_markup">Souligner, barrer et dessiner sur un PDF sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="not_now">Pas maintenant</string>
