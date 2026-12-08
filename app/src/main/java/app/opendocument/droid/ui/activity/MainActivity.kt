@@ -937,6 +937,9 @@ class MainActivity : AppCompatActivity() {
                 trialScreenPending() ||
                 (::adManager.isInitialized &&
                     (adManager.isConsentPending || adManager.askedThisLaunch)) ||
+                // the document's own bar, such as a sheet cut short or the offer to reopen it,
+                // came first and matters more; the hint waits for the next document
+                SnackbarHelper.isShowing() ||
                 !WhatsNew.isHintDue(this)
         ) {
             return
@@ -959,7 +962,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Coming back from the pages is not the user opening the app, see [askForReviewIfEarned]. */
     fun showWhatsNew(onRequest: Boolean) {
-        leftForOwnActivity = true
+        // over a document onStart does not read the flag, and it would skip a later ask
+        leftForOwnActivity = documentFragment == null
         startActivity(WhatsNewActivity.intent(this, onRequest))
     }
 
