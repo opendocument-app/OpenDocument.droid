@@ -92,7 +92,7 @@ class SettingsFragment : Fragment() {
         addHeader(R.string.settings_about)
         addRow(getString(R.string.whats_new)) {
             report("settings_whats_new")
-            mainActivity.showWhatsNew(fromSettings = true)
+            mainActivity.showWhatsNew(onRequest = true)
         }
         val trialDays = mainActivity.trialDaysLeft()
         when {

@@ -153,6 +153,8 @@
     <string name="whats_new_next">Següent</string>
     <string name="whats_new_done">Fet</string>
     <string name="whats_new_page">Pàgina %1$d de %2$d</string>
+    <string name="whats_new_hint">S\'ha actualitzat l\'aplicació</string>
+    <string name="whats_new_hint_see">Mostra les novetats</string>
     <string name="whats_new_tools_title">Eines d\'edició que caben a la pantalla</string>
     <string name="whats_new_tools_body">La negreta, la cursiva i el subratllat ja no es desplacen fora de la pantalla. Aa obre el ratllat, la mida del text i l\'alineació.</string>
     <string name="whats_new_new_title">Documents nous</string>

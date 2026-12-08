@@ -153,6 +153,8 @@
     <string name="whats_new_next">İleri</string>
     <string name="whats_new_done">Bitti</string>
     <string name="whats_new_page">Sayfa %1$d / %2$d</string>
+    <string name="whats_new_hint">Uygulama güncellendi</string>
+    <string name="whats_new_hint_see">Yenilikleri gör</string>
     <string name="whats_new_tools_title">Ekrana sığan düzenleme araçları</string>
     <string name="whats_new_tools_body">Kalın, italik ve altı çizili artık kaydırınca gözden kaybolmuyor. Aa; üstü çizili, metin boyutu ve hizalama araçlarını açar.</string>
     <string name="whats_new_new_title">Yeni belgeler</string>

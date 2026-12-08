@@ -33,7 +33,8 @@ import com.google.android.material.color.MaterialColors
 /**
  * The pages after an update: one change each, Next in the same place on every page, and Done on the
  * last. No close and no skip; back goes a page back, and on the first page leaves the app. Foss
- * ends on a tip page. From Settings the same pages come with a back arrow.
+ * ends on a tip page. Asked for, from Settings or the hint over a document, the same pages come
+ * with a back arrow.
  */
 class WhatsNewActivity : AppCompatActivity() {
 
@@ -43,7 +44,7 @@ class WhatsNewActivity : AppCompatActivity() {
         @param:LayoutRes val art: Int,
     )
 
-    private val fromSettings by lazy { intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false) }
+    private val onRequest by lazy { intent.getBooleanExtra(EXTRA_ON_REQUEST, false) }
 
     // foss has no store billing, and its support row already opens the sponsors
     private val pageCount = CHANGES.size + if (Features.onPlay) 0 else 1
@@ -78,7 +79,7 @@ class WhatsNewActivity : AppCompatActivity() {
             insets
         }
 
-        if (fromSettings) {
+        if (onRequest) {
             findViewById<View>(R.id.whats_new_label).visibility = View.GONE
             findViewById<MaterialToolbar>(R.id.whats_new_toolbar).apply {
                 visibility = View.VISIBLE
@@ -117,7 +118,7 @@ class WhatsNewActivity : AppCompatActivity() {
                 override fun handleOnBackPressed() {
                     when {
                         page > 0 -> show(page - 1)
-                        fromSettings -> finish()
+                        onRequest -> finish()
                         // not seen: the pages come back at the next launch from the icon
                         else -> finishAffinity()
                     }
@@ -207,7 +208,7 @@ class WhatsNewActivity : AppCompatActivity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val EXTRA_FROM_SETTINGS = "from_settings"
+        private const val EXTRA_ON_REQUEST = "on_request"
         private const val STATE_PAGE = "page"
 
         private const val SPONSOR_TIER =
@@ -236,8 +237,7 @@ class WhatsNewActivity : AppCompatActivity() {
                 ),
             )
 
-        fun intent(context: Context, fromSettings: Boolean): Intent =
-            Intent(context, WhatsNewActivity::class.java)
-                .putExtra(EXTRA_FROM_SETTINGS, fromSettings)
+        fun intent(context: Context, onRequest: Boolean): Intent =
+            Intent(context, WhatsNewActivity::class.java).putExtra(EXTRA_ON_REQUEST, onRequest)
     }
 }

@@ -153,6 +153,8 @@
     <string name="whats_new_next">Próximo</string>
     <string name="whats_new_done">Concluído</string>
     <string name="whats_new_page">Página %1$d de %2$d</string>
+    <string name="whats_new_hint">O app foi atualizado</string>
+    <string name="whats_new_hint_see">Ver novidades</string>
     <string name="whats_new_tools_title">Ferramentas de edição que cabem na tela</string>
     <string name="whats_new_tools_body">Negrito, itálico e sublinhado não somem mais ao rolar. Aa abre tachado, tamanho do texto e alinhamento.</string>
     <string name="whats_new_new_title">Novos documentos</string>

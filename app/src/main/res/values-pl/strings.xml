@@ -153,6 +153,8 @@
     <string name="whats_new_next">Dalej</string>
     <string name="whats_new_done">Gotowe</string>
     <string name="whats_new_page">Strona %1$d z %2$d</string>
+    <string name="whats_new_hint">Aplikacja została zaktualizowana</string>
+    <string name="whats_new_hint_see">Zobacz, co nowego</string>
     <string name="whats_new_tools_title">Narzędzia edycji dopasowane do ekranu</string>
     <string name="whats_new_tools_body">Pogrubienie, kursywa i podkreślenie nie znikają już przy przewijaniu. Aa otwiera przekreślenie, rozmiar tekstu i wyrównanie.</string>
     <string name="whats_new_new_title">Nowe dokumenty</string>

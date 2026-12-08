@@ -153,6 +153,8 @@
     <string name="whats_new_next">다음</string>
     <string name="whats_new_done">완료</string>
     <string name="whats_new_page">%2$d페이지 중 %1$d페이지</string>
+    <string name="whats_new_hint">앱이 업데이트되었습니다</string>
+    <string name="whats_new_hint_see">새로운 기능 보기</string>
     <string name="whats_new_tools_title">화면에 맞는 편집 도구</string>
     <string name="whats_new_tools_body">이제 굵게, 기울임꼴, 밑줄이 스크롤되어 사라지지 않습니다. Aa를 누르면 취소선, 글자 크기, 맞춤이 열립니다.</string>
     <string name="whats_new_new_title">새 문서</string>

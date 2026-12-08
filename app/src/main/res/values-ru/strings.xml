@@ -153,6 +153,8 @@
     <string name="whats_new_next">Далее</string>
     <string name="whats_new_done">Готово</string>
     <string name="whats_new_page">Страница %1$d из %2$d</string>
+    <string name="whats_new_hint">Приложение обновлено</string>
+    <string name="whats_new_hint_see">Что нового</string>
     <string name="whats_new_tools_title">Инструменты редактирования помещаются на экране</string>
     <string name="whats_new_tools_body">Кнопки «Полужирный», «Курсив» и «Подчёркнутый» больше не уходят за край экрана. Кнопка Aa открывает зачёркивание, размер текста и выравнивание.</string>
     <string name="whats_new_new_title">Новые документы</string>

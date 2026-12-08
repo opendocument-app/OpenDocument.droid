@@ -11,6 +11,7 @@ object WhatsNew {
     const val NUMBER = 1
 
     private const val PREF_SEEN = "whats_new_seen"
+    private const val PREF_HINTED = "whats_new_hinted"
 
     /**
      * Whether the pages are due. A new install has nothing to catch up on: it stores [NUMBER] and
@@ -23,6 +24,17 @@ object WhatsNew {
         }
 
         return preferences.getInt(PREF_SEEN, 0) < NUMBER
+    }
+
+    /**
+     * Whether the hint over a document opened from another app is due: once per [NUMBER]. The pages
+     * stay due after it, for a launch from the icon.
+     */
+    fun isHintDue(context: Context): Boolean =
+        isDue(context) && AppPreferences.of(context).getInt(PREF_HINTED, 0) < NUMBER
+
+    fun markHinted(context: Context) {
+        AppPreferences.of(context).edit().putInt(PREF_HINTED, NUMBER).apply()
     }
 
     fun markSeen(context: Context) {

@@ -153,6 +153,8 @@
     <string name="whats_new_next">Nästa</string>
     <string name="whats_new_done">Klar</string>
     <string name="whats_new_page">Sida %1$d av %2$d</string>
+    <string name="whats_new_hint">Appen har uppdaterats</string>
+    <string name="whats_new_hint_see">Se nyheterna</string>
     <string name="whats_new_tools_title">Redigeringsverktyg som får plats på skärmen</string>
     <string name="whats_new_tools_body">Fet, kursiv och understruken rullar inte längre bort. Aa öppnar genomstrykning, textstorlek och justering.</string>
     <string name="whats_new_new_title">Nya dokument</string>

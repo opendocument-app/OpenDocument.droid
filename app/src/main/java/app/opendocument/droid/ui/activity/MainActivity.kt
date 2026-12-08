@@ -923,13 +923,44 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        showWhatsNew(fromSettings = false)
+        showWhatsNew(onRequest = false)
+    }
+
+    /**
+     * Most documents arrive from other apps, and the pages wait for a launch from the icon that may
+     * never come. A bar over the document points at them instead, once per release.
+     */
+    private fun hintWhatsNewIfDue() {
+        if (
+            !documentOpenedExternally ||
+                documentFragment?.isEditing() == true ||
+                trialScreenPending() ||
+                (::adManager.isInitialized &&
+                    (adManager.isConsentPending || adManager.askedThisLaunch)) ||
+                !WhatsNew.isHintDue(this)
+        ) {
+            return
+        }
+
+        WhatsNew.markHinted(this)
+        analyticsManager.report("whats_new_hint")
+        SnackbarHelper.show(
+            this,
+            R.string.whats_new_hint,
+            R.string.whats_new_hint_see,
+            {
+                analyticsManager.report("whats_new_hint_open")
+                showWhatsNew(onRequest = true)
+            },
+            false,
+            false,
+        )
     }
 
     /** Coming back from the pages is not the user opening the app, see [askForReviewIfEarned]. */
-    fun showWhatsNew(fromSettings: Boolean) {
+    fun showWhatsNew(onRequest: Boolean) {
         leftForOwnActivity = true
-        startActivity(WhatsNewActivity.intent(this, fromSettings))
+        startActivity(WhatsNewActivity.intent(this, onRequest))
     }
 
     private fun showTrialIntro() {
@@ -1289,6 +1320,8 @@ class MainActivity : AppCompatActivity() {
 
         // a launch straight into a document gets the trial's screens once it is up
         showTrialScreenIfDue()
+
+        hintWhatsNewIfDue()
 
         if (
             !documentOpenedExternally ||

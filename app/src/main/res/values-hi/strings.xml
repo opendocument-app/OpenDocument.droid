@@ -153,6 +153,8 @@
     <string name="whats_new_next">अगला</string>
     <string name="whats_new_done">हो गया</string>
     <string name="whats_new_page">पृष्ठ %1$d / %2$d</string>
+    <string name="whats_new_hint">ऐप अपडेट हो गया है</string>
+    <string name="whats_new_hint_see">देखें क्या नया है</string>
     <string name="whats_new_tools_title">स्क्रीन में समाने वाले संपादन टूल</string>
     <string name="whats_new_tools_body">बोल्ड, इटैलिक और रेखांकित अब स्क्रॉल होकर ओझल नहीं होते। Aa से स्ट्राइकथ्रू, टेक्स्ट का आकार और अलाइनमेंट खुलते हैं।</string>
     <string name="whats_new_new_title">नए दस्तावेज़</string>

@@ -153,6 +153,8 @@
     <string name="whats_new_next">Weiter</string>
     <string name="whats_new_done">Fertig</string>
     <string name="whats_new_page">Seite %1$d von %2$d</string>
+    <string name="whats_new_hint">Die App wurde aktualisiert</string>
+    <string name="whats_new_hint_see">Neuigkeiten ansehen</string>
     <string name="whats_new_tools_title">Bearbeitungswerkzeuge, die auf den Bildschirm passen</string>
     <string name="whats_new_tools_body">Fett, Kursiv und Unterstrichen verschwinden nicht mehr beim Scrollen. Aa öffnet Durchgestrichen, Textgröße und Ausrichtung.</string>
     <string name="whats_new_new_title">Neue Dokumente</string>

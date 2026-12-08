@@ -153,6 +153,8 @@
     <string name="whats_new_next">下一步</string>
     <string name="whats_new_done">完成</string>
     <string name="whats_new_page">第 %1$d 页，共 %2$d 页</string>
+    <string name="whats_new_hint">本应用已更新</string>
+    <string name="whats_new_hint_see">查看新功能</string>
     <string name="whats_new_tools_title">编辑工具完整显示在屏幕上</string>
     <string name="whats_new_tools_body">粗体、斜体和下划线不会再被滚出屏幕。点按 Aa 可使用删除线、文字大小和对齐。</string>
     <string name="whats_new_new_title">新建文档</string>

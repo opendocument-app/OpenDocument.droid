@@ -153,6 +153,8 @@
     <string name="whats_new_next">Avanti</string>
     <string name="whats_new_done">Fine</string>
     <string name="whats_new_page">Pagina %1$d di %2$d</string>
+    <string name="whats_new_hint">L\'app è stata aggiornata</string>
+    <string name="whats_new_hint_see">Scopri le novità</string>
     <string name="whats_new_tools_title">Strumenti di modifica che stanno nello schermo</string>
     <string name="whats_new_tools_body">Grassetto, corsivo e sottolineato non escono più dallo schermo scorrendo. Aa apre barrato, dimensione del testo e allineamento.</string>
     <string name="whats_new_new_title">Nuovi documenti</string>
