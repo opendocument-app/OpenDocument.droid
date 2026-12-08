@@ -155,6 +155,8 @@
     <string name="whats_new_next">Edasi</string>
     <string name="whats_new_done">Valmis</string>
     <string name="whats_new_page">Leht %1$d/%2$d</string>
+    <string name="whats_new_hint">Rakendust uuendati</string>
+    <string name="whats_new_hint_see">Vaata, mis on uut</string>
     <string name="whats_new_tools_title">Muutmistööriistad mahuvad ekraanile</string>
     <string name="whats_new_tools_body">Paks kiri, kaldkiri ja allajoonimine ei kao enam kerides vaateväljast. Aa avab läbikriipsutuse, teksti suuruse ja joonduse.</string>
     <string name="whats_new_new_title">Uued dokumendid</string>

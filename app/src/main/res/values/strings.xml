@@ -207,6 +207,9 @@
     <string name="whats_new_done">Done</string>
     <!-- read out for the dots under a page -->
     <string name="whats_new_page">Page %1$d of %2$d</string>
+    <!-- after an update, over a document opened from another app; the button opens the What's new pages -->
+    <string name="whats_new_hint">The app was updated</string>
+    <string name="whats_new_hint_see">See what\'s new</string>
     <string name="whats_new_tools_title">Edit tools that fit the screen</string>
     <string name="whats_new_tools_body">Bold, italic and underline no longer scroll away. Aa opens strikethrough, text size and alignment.</string>
     <string name="whats_new_new_title">New documents</string>

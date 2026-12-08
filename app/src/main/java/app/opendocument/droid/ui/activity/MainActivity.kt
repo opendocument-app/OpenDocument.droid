@@ -927,13 +927,48 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        showWhatsNew(fromSettings = false)
+        showWhatsNew(onRequest = false)
+    }
+
+    /**
+     * Most documents arrive from other apps, and the pages wait for a launch from the icon that may
+     * never come. A bar over the document points at them instead, once per release.
+     */
+    private fun hintWhatsNewIfDue() {
+        if (
+            !documentOpenedExternally ||
+                documentFragment?.isEditing() == true ||
+                trialScreenPending() ||
+                (::adManager.isInitialized &&
+                    (adManager.isConsentPending || adManager.askedThisLaunch)) ||
+                // the document's own bar, such as a sheet cut short or the offer to reopen it,
+                // came first and matters more; the hint waits for the next document
+                SnackbarHelper.isShowing() ||
+                !WhatsNew.isHintDue(this)
+        ) {
+            return
+        }
+
+        WhatsNew.markHinted(this)
+        analyticsManager.report("whats_new_hint")
+        SnackbarHelper.show(
+            this,
+            R.string.whats_new_hint,
+            R.string.whats_new_hint_see,
+            {
+                analyticsManager.report("whats_new_hint_open")
+                showWhatsNew(onRequest = true)
+            },
+            false,
+            false,
+        )
     }
 
     /** Coming back from the pages is not the user opening the app, see [askForReviewIfEarned]. */
-    fun showWhatsNew(fromSettings: Boolean) {
-        leftForOwnActivity = true
-        startActivity(WhatsNewActivity.intent(this, fromSettings))
+    fun showWhatsNew(onRequest: Boolean) {
+        // over a document onStart does not read the flag, and it would skip a later ask
+        leftForOwnActivity = documentFragment == null
+        startActivity(WhatsNewActivity.intent(this, onRequest))
     }
 
     private fun showTrialIntro() {
@@ -1291,6 +1326,8 @@ class MainActivity : AppCompatActivity() {
 
         // a launch straight into a document gets the trial's screens once it is up
         showTrialScreenIfDue()
+
+        hintWhatsNewIfDue()
 
         if (
             !documentOpenedExternally ||

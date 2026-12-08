@@ -155,6 +155,8 @@
     <string name="whats_new_next">次へ</string>
     <string name="whats_new_done">完了</string>
     <string name="whats_new_page">%2$d ページ中 %1$d ページ目</string>
+    <string name="whats_new_hint">アプリがアップデートされました</string>
+    <string name="whats_new_hint_see">新機能を見る</string>
     <string name="whats_new_tools_title">画面に収まる編集ツール</string>
     <string name="whats_new_tools_body">太字、斜体、下線がスクロールで隠れなくなりました。Aa から取り消し線、文字サイズ、配置を使えます。</string>
     <string name="whats_new_new_title">ドキュメントの新規作成</string>

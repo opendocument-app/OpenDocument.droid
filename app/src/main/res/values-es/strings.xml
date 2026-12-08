@@ -155,6 +155,8 @@
     <string name="whats_new_next">Siguiente</string>
     <string name="whats_new_done">Listo</string>
     <string name="whats_new_page">Página %1$d de %2$d</string>
+    <string name="whats_new_hint">La aplicación se ha actualizado</string>
+    <string name="whats_new_hint_see">Ver novedades</string>
     <string name="whats_new_tools_title">Herramientas de edición que caben en la pantalla</string>
     <string name="whats_new_tools_body">La negrita, la cursiva y el subrayado ya no se desplazan fuera de la vista. Aa abre el tachado, el tamaño del texto y la alineación.</string>
     <string name="whats_new_new_title">Documentos nuevos</string>

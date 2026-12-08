@@ -8,7 +8,7 @@
         android:background="?attr/colorSurface"
         android:orientation="vertical">
 
-    <!-- from Settings only: the way back -->
+    <!-- asked for, from Settings or the hint over a document: the way back -->
     <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/whats_new_toolbar"
             android:layout_width="match_parent"

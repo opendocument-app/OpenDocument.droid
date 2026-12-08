@@ -110,6 +110,11 @@ Declare no storage permission. Open one read-only file through SAF.
 `PersistedUriPermissions` retains grants for recents and pending loads. Do not release
 one immediately after `loadUri`, which only queues the read.
 
+## What's new
+
+The pages open by themselves only on a launch from the icon. A document opened from another
+app gets a snackbar pointing at them instead, once per `WhatsNew.NUMBER`.
+
 ## Review invitations
 
 Count fresh document opens, excluding reloads and app launches. Ask on the landing screen

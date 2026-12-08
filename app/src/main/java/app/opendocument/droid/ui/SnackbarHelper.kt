@@ -17,6 +17,9 @@ object SnackbarHelper {
      */
     private var current: Snackbar? = null
 
+    /** Whether a bar is up or about to be. Read on the main thread. */
+    fun isShowing(): Boolean = current?.isShownOrQueued == true
+
     /** Takes down whatever is up, if anything. Safe to call when nothing is. */
     fun dismiss(activity: Activity) {
         activity.runOnUiThread {

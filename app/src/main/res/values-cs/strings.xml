@@ -155,6 +155,8 @@
     <string name="whats_new_next">Další</string>
     <string name="whats_new_done">Hotovo</string>
     <string name="whats_new_page">Stránka %1$d z %2$d</string>
+    <string name="whats_new_hint">Aplikace byla aktualizována</string>
+    <string name="whats_new_hint_see">Zobrazit novinky</string>
     <string name="whats_new_tools_title">Nástroje pro úpravy, které se vejdou na obrazovku</string>
     <string name="whats_new_tools_body">Tučné písmo, kurzíva a podtržení už neodjedou mimo obrazovku. Pod Aa najdete přeškrtnutí, velikost textu a zarovnání.</string>
     <string name="whats_new_new_title">Nové dokumenty</string>

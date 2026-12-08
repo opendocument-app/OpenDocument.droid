@@ -155,6 +155,8 @@
     <string name="whats_new_next">Ar aghaidh</string>
     <string name="whats_new_done">Déanta</string>
     <string name="whats_new_page">Leathanach %1$d as %2$d</string>
+    <string name="whats_new_hint">Nuashonraíodh an aip</string>
+    <string name="whats_new_hint_see">Féach cad atá nua</string>
     <string name="whats_new_tools_title">Uirlisí eagarthóireachta a oireann don scáileán</string>
     <string name="whats_new_tools_body">Ní imíonn trom, iodálach ná líne faoi as radharc a thuilleadh nuair a scrollaíonn tú. Osclaíonn Aa líne tríd, méid an téacs agus ailíniú.</string>
     <string name="whats_new_new_title">Cáipéisí nua</string>
