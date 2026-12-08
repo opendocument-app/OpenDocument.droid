@@ -34,12 +34,14 @@ object InAppReview {
                 ReviewInvitation.stopAsking(activity)
                 open(activity, REPOSITORY)
             }
-            .setNeutralButton(R.string.github_ask_issue) { _, _ ->
+            // stacked, as the labels are too long for one row, this reads star, problem, not now;
+            // side by side, not now stands apart on the left
+            .setNegativeButton(R.string.github_ask_issue) { _, _ ->
                 analyticsManager.report("github_ask_issue")
                 ReviewInvitation.stopAsking(activity)
                 open(activity, "$REPOSITORY/issues")
             }
-            .setNegativeButton(R.string.not_now, null)
+            .setNeutralButton(R.string.not_now, null)
             .show()
     }
 
