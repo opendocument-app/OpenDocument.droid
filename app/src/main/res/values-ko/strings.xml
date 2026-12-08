@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">후원해 주시겠어요?</string>
     <string name="whats_new_tip_body">이 앱은 무료이며 광고가 없습니다. 보내 주신 후원금은 앱 개발에 쓰입니다.</string>
     <string name="whats_new_tip_note">후원은 선택 사항이며 GitHub Sponsors에서 한 번만 결제됩니다. GitHub 계정이 필요합니다.</string>
+    <string name="whats_new_star">GitHub에서 별표 주기</string>
+    <string name="github_ask_title">앱이 마음에 드시나요?</string>
+    <string name="github_ask_body">GitHub에서 별표를 주시면 다른 사람들이 이 앱을 찾는 데 도움이 됩니다. 제대로 작동하지 않는 부분이 있나요? GitHub 이슈로 알려 주세요.</string>
+    <string name="github_ask_star">GitHub에서 별표 주기</string>
+    <string name="github_ask_issue">문제 신고</string>
     <string name="pro_offer_new_document">새 문서 만들기는 Pro 기능입니다. 문서 열기와 읽기는 계속 무료입니다.</string>
     <string name="pro_offer_markup">PDF의 밑줄, 취소선, 그리기는 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="not_now">나중에</string>

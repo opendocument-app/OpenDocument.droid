@@ -84,6 +84,15 @@
                     android:text="@string/whats_new_tip_note"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                    android:id="@+id/whats_new_star"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/whats_new_star"
+                    app:icon="@drawable/ic_star" />
         </LinearLayout>
 
         <LinearLayout

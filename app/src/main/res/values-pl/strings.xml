@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">Zostawisz napiwek?</string>
     <string name="whats_new_tip_body">Ta aplikacja jest bezpłatna i nie ma reklam. Napiwki finansują jej rozwój.</string>
     <string name="whats_new_tip_note">Napiwek jest dobrowolny i płacisz go jednorazowo w GitHub Sponsors. Potrzebujesz konta GitHub.</string>
+    <string name="whats_new_star">Daj gwiazdkę na GitHubie</string>
+    <string name="github_ask_title">Podoba ci się aplikacja?</string>
+    <string name="github_ask_body">Gwiazdka na GitHubie pomaga innym ją znaleźć. Coś nie działa? Napisz nam o tym w zgłoszeniu.</string>
+    <string name="github_ask_star">Daj gwiazdkę na GitHubie</string>
+    <string name="github_ask_issue">Zgłoś problem</string>
     <string name="pro_offer_new_document">Tworzenie nowych dokumentów to funkcja Pro. Otwieranie i czytanie pozostają bezpłatne.</string>
     <string name="pro_offer_markup">Podkreślenie, przekreślenie i rysowanie w pliku PDF to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="not_now">Nie teraz</string>

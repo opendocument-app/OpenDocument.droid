@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">Voleu deixar una propina?</string>
     <string name="whats_new_tip_body">Aquesta aplicació és gratuïta i no té anuncis. Les propines en financen el desenvolupament.</string>
     <string name="whats_new_tip_note">La propina és opcional i es paga una sola vegada, a GitHub Sponsors. Necessiteu un compte de GitHub.</string>
+    <string name="whats_new_star">Dona-li una estrella a GitHub</string>
+    <string name="github_ask_title">Us agrada l\'aplicació?</string>
+    <string name="github_ask_body">Una estrella a GitHub ajuda altres persones a trobar-la. Hi ha alguna cosa que no funciona? Expliqueu-nos-ho en una incidència.</string>
+    <string name="github_ask_star">Dona una estrella a GitHub</string>
+    <string name="github_ask_issue">Informa d\'un problema</string>
     <string name="pro_offer_new_document">Els documents nous són una funció Pro. Obrir i llegir continua sent gratuït.</string>
     <string name="pro_offer_markup">Subratllar, ratllar i dibuixar en un PDF són funcions Pro. El ressaltador és gratuït.</string>
     <string name="not_now">Ara no</string>

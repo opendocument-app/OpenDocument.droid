@@ -1,6 +1,7 @@
 package app.opendocument.droid.background
 
 import android.content.Context
+import app.opendocument.droid.nonfree.InAppReview
 
 /**
  * Schedules review invitations from cumulative document opens, independent of the capped recent
@@ -12,14 +13,15 @@ object ReviewInvitation {
     private const val DOCUMENTS_BEFORE_ASK = 3
 
     /**
-     * The rail between asks. There is no last ask: play's own quota decides whether the sheet
-     * shows, and an ask it swallows still counts here.
+     * The rail between asks. On play there is no last ask: play's own quota decides whether the
+     * sheet shows, and an ask it swallows still counts here. Elsewhere [InAppReview.askLimit] is.
      */
     private const val DAYS_BETWEEN_ASKS = 14
 
     private const val KEY_DOCUMENT_OPENS = "usage_document_opens"
     private const val KEY_ASKED_AT = "usage_review_asked_at"
     private const val KEY_ASKED_AFTER = "usage_review_asked_after"
+    private const val KEY_ASK_COUNT = "usage_review_ask_count"
 
     fun recordDocumentOpen(context: Context) {
         val preferences = AppPreferences.of(context)
@@ -39,6 +41,8 @@ object ReviewInvitation {
             askedAfterOpens = preferences.getInt(KEY_ASKED_AFTER, 0),
             askedAtMillis = preferences.getLong(KEY_ASKED_AT, 0),
             nowMillis = System.currentTimeMillis(),
+            askCount = preferences.getInt(KEY_ASK_COUNT, 0),
+            askLimit = InAppReview.askLimit,
         )
     }
 
@@ -48,7 +52,13 @@ object ReviewInvitation {
         askedAfterOpens: Int,
         askedAtMillis: Long,
         nowMillis: Long,
+        askCount: Int = 0,
+        askLimit: Int? = null,
     ): Boolean {
+        if (askLimit != null && askCount >= askLimit) {
+            return false
+        }
+
         if (documentOpens - askedAfterOpens < DOCUMENTS_BEFORE_ASK) {
             return false
         }
@@ -73,7 +83,13 @@ object ReviewInvitation {
             .edit()
             .putLong(KEY_ASKED_AT, System.currentTimeMillis())
             .putInt(KEY_ASKED_AFTER, preferences.getInt(KEY_DOCUMENT_OPENS, 0))
+            .putInt(KEY_ASK_COUNT, preferences.getInt(KEY_ASK_COUNT, 0) + 1)
             .apply()
+    }
+
+    /** The user took the offer, so there is nothing left to ask where asks are limited. */
+    fun stopAsking(context: Context) {
+        AppPreferences.of(context).edit().putInt(KEY_ASK_COUNT, Int.MAX_VALUE).apply()
     }
 
     /** Read back only by the instrumented test. */

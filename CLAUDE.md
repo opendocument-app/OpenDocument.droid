@@ -116,6 +116,8 @@ Count fresh document opens, excluding reloads and app launches. Ask on the landi
 or when a document is closed, never while opening it or after a failed load. Ask after every
 3 additional documents, at least two weeks apart, with no limit on the number of asks.
 Record an ask when handed to Play, even if Play's quota prevents display.
+Foss has no store to rate in: it asks for a GitHub star or issue in its own dialog, at most
+twice, and never again once either is taken. It does not ask as an externally opened document is left.
 
 ## Tests and screenshots
 

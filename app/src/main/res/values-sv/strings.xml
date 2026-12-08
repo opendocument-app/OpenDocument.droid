@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">Vill du ge dricks?</string>
     <string name="whats_new_tip_body">Appen är gratis och har inga annonser. Dricks betalar för utvecklingen.</string>
     <string name="whats_new_tip_note">Dricksen är frivillig och betalas en gång, via GitHub Sponsors. Du behöver ett GitHub-konto.</string>
+    <string name="whats_new_star">Ge en stjärna på GitHub</string>
+    <string name="github_ask_title">Gillar du appen?</string>
+    <string name="github_ask_body">En stjärna på GitHub hjälper andra att hitta den. Fungerar något inte? Berätta i ett ärende på GitHub.</string>
+    <string name="github_ask_star">Stjärnmärk på GitHub</string>
+    <string name="github_ask_issue">Rapportera ett problem</string>
     <string name="pro_offer_new_document">Nya dokument är en Pro-funktion. Att öppna och läsa är fortfarande gratis.</string>
     <string name="pro_offer_markup">Understrykning, genomstrykning och att rita på en PDF är Pro-funktioner. Överstrykningspennan är gratis.</string>
     <string name="not_now">Inte nu</string>

@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">Trinkgeld geben?</string>
     <string name="whats_new_tip_body">Diese App ist kostenlos und werbefrei. Trinkgelder finanzieren ihre Entwicklung.</string>
     <string name="whats_new_tip_note">Ein Trinkgeld ist freiwillig und wird einmalig über GitHub Sponsors bezahlt. Sie benötigen ein GitHub-Konto.</string>
+    <string name="whats_new_star">Auf GitHub einen Stern geben</string>
+    <string name="github_ask_title">Gefällt Ihnen die App?</string>
+    <string name="github_ask_body">Ein Stern auf GitHub hilft anderen, die App zu finden. Funktioniert etwas nicht? Melden Sie es uns auf GitHub.</string>
+    <string name="github_ask_star">Stern auf GitHub geben</string>
+    <string name="github_ask_issue">Problem melden</string>
     <string name="pro_offer_new_document">Neue Dokumente sind eine Pro-Funktion. Öffnen und Lesen bleiben kostenlos.</string>
     <string name="pro_offer_markup">Unterstreichen, Durchstreichen und Zeichnen in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="not_now">Nicht jetzt</string>

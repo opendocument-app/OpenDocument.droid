@@ -164,6 +164,11 @@
     <string name="whats_new_tip_title">Bahşiş bırakmak ister misiniz?</string>
     <string name="whats_new_tip_body">Bu uygulama ücretsizdir ve reklam içermez. Geliştirme masrafını bahşişler karşılar.</string>
     <string name="whats_new_tip_note">Bahşiş isteğe bağlıdır ve GitHub Sponsors üzerinden tek seferlik ödenir. Bir GitHub hesabınız olması gerekir.</string>
+    <string name="whats_new_star">GitHub\'da yıldız verin</string>
+    <string name="github_ask_title">Uygulamayı beğendiniz mi?</string>
+    <string name="github_ask_body">GitHub\'da vereceğiniz bir yıldız, başkalarının uygulamayı bulmasına yardımcı olur. Çalışmayan bir şey mi var? Bir sorun kaydı açarak bize bildirin.</string>
+    <string name="github_ask_star">GitHub\'da yıldız ver</string>
+    <string name="github_ask_issue">Sorun bildir</string>
     <string name="pro_offer_new_document">Yeni belge oluşturma bir Pro özelliğidir. Açma ve okuma ücretsiz kalır.</string>
     <string name="pro_offer_markup">PDF üzerinde altını çizme, üstünü çizme ve çizim yapma Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="not_now">Şimdi değil</string>
