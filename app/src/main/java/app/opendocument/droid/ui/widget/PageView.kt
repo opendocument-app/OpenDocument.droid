@@ -115,10 +115,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      */
     var turnsPages = false
 
-    /**
-     * Each page edge to edge on black, without the column's gaps and shadows: a slide as an
-     * audience sees it. The core's print rule for its pages, which it applies only on paper.
-     */
+    /** The page on black, as an audience sees a slide. The core already drops its borders. */
     var bareSlides = false
         set(value) {
             field = value
@@ -1050,10 +1047,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         private const val SCROLL_RESTORE_HOLD_MS = 3000L
 
-        private const val BARE_SLIDES_CSS =
-            "html,body{background:#000!important}" +
-                ".odr-pages{padding:0!important;gap:0!important}" +
-                ".odr-page-outer{margin:0!important;box-shadow:none!important}"
+        private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
 
