@@ -464,7 +464,7 @@ class MainActivityTests {
                 pageAnswers(
                     pageView,
                     "document.body.dataset.odrPageLayout === 'single' && (function(){" +
-                        "var r = document.querySelector('[data-odr-page]').getBoundingClientRect();" +
+                        "var r = document.querySelector('.odr-page').getBoundingClientRect();" +
                         "return Math.abs(r.left) < 1 && Math.abs(r.width - innerWidth) < 1})()",
                 )
             },

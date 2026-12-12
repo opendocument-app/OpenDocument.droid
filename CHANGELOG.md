@@ -15,8 +15,6 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - Present shows a presentation as a slide show: full screen and landscape, one slide at a time.
   Tap the right or left side, swipe, or press the volume keys for the next or previous slide.
   Back ends it at the slide you are on.
-- In a slide show and in page by page, the page fills the screen, without the gaps and shadows
-  around it.
 - Double-tap a document to zoom in where you tapped, and double-tap again to fit it back to the
   screen.
 - A password-protected document shows Edit dimmed instead of no Edit at all. A tap says that
