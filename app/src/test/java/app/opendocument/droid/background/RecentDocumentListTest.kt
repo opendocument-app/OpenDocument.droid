@@ -1,6 +1,8 @@
 package app.opendocument.droid.background
 
+import app.opendocument.core.FileType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -204,6 +206,55 @@ class RecentDocumentListTest {
 
         assertEquals(RecentDocumentList.MAX_ENTRIES, update.entries.size)
         assertEquals(1, update.evicted.size)
+    }
+
+    @Test
+    fun openKeepsWhatWasKnownAboutTheDocument() {
+        val position = ReadingPosition(1, 4, 0.5f)
+        val current =
+            listOf(
+                entry("b"),
+                RecentDocumentList.Entry("a", "a", 1, FileType.OPENDOCUMENT_TEXT, true, position),
+            )
+
+        val update = RecentDocumentList.open(current, "a renamed", "a", 2)
+
+        val opened = update.entries[0]
+        assertEquals("a", opened.uri)
+        assertEquals("a renamed", opened.filename)
+        assertEquals(2, opened.lastOpenedAt)
+        assertEquals(FileType.OPENDOCUMENT_TEXT, opened.fileType)
+        assertTrue(opened.favorite)
+        assertEquals(position, opened.position)
+    }
+
+    @Test
+    fun openStartsANewDocumentWithoutAPosition() {
+        val update = RecentDocumentList.open(listOf(entry("a")), "b", "b", 1)
+
+        assertNull(update.entries[0].position)
+    }
+
+    @Test
+    fun withPositionChangesOnlyThatDocumentAndKeepsTheOrder() {
+        val position = ReadingPosition(0, null, 0.25f)
+        val current = listOf(entry("a"), entry("b"))
+
+        val updated = RecentDocumentList.withPosition(current, "b", position)
+
+        assertEquals(listOf("a", "b"), updated.map { it.uri })
+        assertNull(updated[0].position)
+        assertEquals(position, updated[1].position)
+    }
+
+    @Test
+    fun withPositionDoesNotReviveARemovedDocument() {
+        val current = listOf(entry("a"))
+
+        assertEquals(
+            current,
+            RecentDocumentList.withPosition(current, "gone", ReadingPosition(0, null, 0.5f)),
+        )
     }
 
     private fun entry(uri: String) = RecentDocumentList.Entry("name of $uri", uri, 0)

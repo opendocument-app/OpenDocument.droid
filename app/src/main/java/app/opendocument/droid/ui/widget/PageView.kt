@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -24,6 +25,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
+import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -171,7 +173,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
 
-                    if (destroyed || isAwaitingNewPage || (loadedUrl != null && url != loadedUrl)) {
+                    if (destroyed || isAwaitingNewPage || (loadedUrl != null && !isLoaded(url))) {
                         return
                     }
 
@@ -194,7 +196,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     buggyWebViewHandler.postDelayed(
                         {
                             // Retry only this URL; callbacks from a replaced page may arrive late.
-                            if (!wasCommitCalled && url == loadedUrl) {
+                            if (!wasCommitCalled && isLoaded(url)) {
                                 crashManager.log(RuntimeException("commit was not called"))
 
                                 loadUrl(url)
@@ -207,6 +209,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
                     super.onScaleChanged(view, oldScale, newScale)
 
+                    onScaleChangedAfterRestore()
+
                     val anchor = zoomAnchor ?: return
                     zoomAnchor = null
                     scrollTo(
@@ -216,7 +220,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 }
 
                 override fun onPageCommitVisible(view: WebView, url: String) {
-                    if (url == loadedUrl) {
+                    if (isLoaded(url)) {
                         wasCommitCalled = true
                     }
                 }
@@ -284,6 +288,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // a touch ends holding the restored scroll: the reader moves on from there
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            restoredFraction = null
+        }
+
         // Chromium double-taps only pages wider than the screen; ours fit it.
         doubleTapDetector.onTouchEvent(event)
 
@@ -400,6 +409,20 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     private var scrollFractionToRestore: Float? = null
 
+    /** Whether the page is still on its way to where [restoreScrollFraction] put it. */
+    val isRestoringScroll: Boolean
+        get() = scrollFractionToRestore != null
+
+    /**
+     * The url of the page on screen, without the page the core's script keeps in its hash, and
+     * which page that is - see [ReadingPosition.pageOf].
+     */
+    val shownPart: String?
+        get() = url?.substringBefore('#')
+
+    val shownPage: Int?
+        get() = url?.let { ReadingPosition.pageOf(it.substringAfter('#', "")) }
+
     /** The height the last attempt at restoring measured, to see whether it is still growing. */
     private var lastScrollableHeight = -1
 
@@ -414,6 +437,28 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         scrollRestoreHandler.removeCallbacksAndMessages(null)
         scrollFractionToRestore = fraction.takeIf { it > 0f }
         lastScrollableHeight = -1
+        restoredFraction = null
+    }
+
+    /**
+     * What the last restore scrolled to, held for [SCROLL_RESTORE_HOLD_MS] or until the reader
+     * touches the page: a new page view fits its scale only after the page is laid out, and the
+     * scroll does not survive that.
+     */
+    private var restoredFraction: Float? = null
+    private var restoredUntil = 0L
+
+    private fun onScaleChangedAfterRestore() {
+        val fraction = restoredFraction ?: return
+        if (SystemClock.uptimeMillis() > restoredUntil) {
+            restoredFraction = null
+            return
+        }
+
+        scrollRestoreHandler.removeCallbacksAndMessages(null)
+        scrollFractionToRestore = fraction
+        lastScrollableHeight = -1
+        restorePendingScroll(0)
     }
 
     /**
@@ -444,6 +489,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         if (scrollable > 0) {
             scrollTo(scrollX, (fraction * scrollable).toInt())
+
+            if (restoredFraction == null) {
+                restoredUntil = SystemClock.uptimeMillis() + SCROLL_RESTORE_HOLD_MS
+            }
+            restoredFraction = fraction
         }
     }
 
@@ -545,6 +595,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             loadedUrl = url
             isAwaitingNewPage = false
 
+            // what was restored belongs to the page being replaced
+            restoredFraction = null
+
             readAloudListener?.onPageReplaced()
             searchListener?.onPageReplaced()
         }
@@ -580,7 +633,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // and only the page being shown. A request made for a document already closed can still be
         // answered here, long after the page moved on, and the document on screen is not the one
         // that failed
-        if (loadedUrl != null && url.toString() != loadedUrl) {
+        if (loadedUrl != null && !isLoaded(url.toString())) {
             return
         }
 
@@ -591,6 +644,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         documentFragment.onPageFailed()
     }
+
+    /** Whether [url] is the page [loadUrl] was last given, whichever page of it the hash names. */
+    private fun isLoaded(url: String): Boolean =
+        url.substringBefore('#') == loadedUrl?.substringBefore('#')
 
     /** Whether [url] belongs to the active core server. */
     private fun isOwnContent(url: String): Boolean = CoreLoader.isHostedUri(Uri.parse(url))
@@ -990,6 +1047,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val SCROLL_RESTORE_ATTEMPTS = 20
 
         private const val SCROLL_RESTORE_INTERVAL_MS = 100L
+
+        private const val SCROLL_RESTORE_HOLD_MS = 3000L
 
         private const val BARE_SLIDES_CSS =
             "html,body{background:#000!important}" +
