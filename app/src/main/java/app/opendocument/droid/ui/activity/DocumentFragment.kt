@@ -489,7 +489,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** Drops the page's edits by rendering the cached copy again. */
     fun discardEdits() {
-        if (!isAdded || state.lastDocument == null) {
+        if (!isAdded || state.lastDocument == null || isReplaced(requireLastRequest())) {
             return
         }
 
@@ -772,7 +772,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * now says, or the editing scope that the pass brings.
      */
     fun renderAgain() {
-        if (!isAdded) {
+        if (!isAdded || isReplaced(requireLastRequest())) {
             return
         }
 
@@ -842,6 +842,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             change()
 
+            if (isReplaced(requireLastRequest())) {
+                return@evaluateJavascript
+            }
+
             positionToRestore =
                 ReadingPosition(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull(), 0f)
 
@@ -857,16 +861,24 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         file: IdentifiedFile,
         restorePosition: Boolean = false,
     ) {
-        // another document is loading: rendering this one would take the new one off the server,
-        // which serves one render at a time
-        val lastRequestedUri = state.lastRequestedUri
-        if (lastRequestedUri != null && lastRequestedUri != request.uri) {
+        if (isReplaced(request)) {
             return
         }
 
         beforeLoad()
 
         documentLoader.reload(request, file, restorePosition)
+    }
+
+    /**
+     * Whether another document was asked for since [request]. Rendering [request] would take that
+     * one off the server, which serves one render at a time, and the position and fresh open set up
+     * for a render would go to it.
+     */
+    private fun isReplaced(request: DocumentRequest): Boolean {
+        val lastRequestedUri = state.lastRequestedUri
+
+        return lastRequestedUri != null && lastRequestedUri != request.uri
     }
 
     /** Where the reader is in the document on screen, or null while it is not on screen. */
@@ -1167,8 +1179,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         file: IdentifiedFile?,
         replay: () -> Unit,
     ): Boolean {
-        val lastRequestedUri = state.lastRequestedUri
-        if (lastRequestedUri != null && lastRequestedUri != request.uri) {
+        if (isReplaced(request)) {
             crashManager.log("dropping result of abandoned load: " + request.uri)
 
             return false
