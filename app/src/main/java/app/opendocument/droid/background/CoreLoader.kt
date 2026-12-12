@@ -55,10 +55,6 @@ class CoreLoader(private val context: Context) {
     var locale: String? = null
         private set
 
-    /** Whether [host] last laid the pages out one at a time - see `HtmlConfig.pageLayout`. */
-    var singlePage: Boolean = false
-        private set
-
     /** Whether what [host] last opened has text to read aloud, which an image has not. */
     var hasText: Boolean = false
         private set
@@ -97,14 +93,18 @@ class CoreLoader(private val context: Context) {
                 "not a cached file: " + file.cacheUri
             }
 
+        // presenting asks for one page at a time, and so does the setting for a pdf
+        val singlePage =
+            request.singlePage ||
+                (PageByPageSetting.isEnabled(context) && PageByPageSetting.affects(file.mimeType))
+
         val views =
             host(
                 prefix = "odr" + renderCount++,
                 inputPath = cachedFile.path,
                 password = request.password,
                 paging = PaginationSetting.isEnabled(context),
-                singlePage = request.singlePage,
-                pdfPageByPage = PageByPageSetting.isEnabled(context),
+                singlePage = singlePage,
                 askEditing = true,
                 filename = file.filename,
             )
@@ -125,9 +125,8 @@ class CoreLoader(private val context: Context) {
     }
 
     /**
-     * Publishes [inputPath] under [prefix]. [singlePage] shows one page at a time, and so does
-     * [pdfPageByPage] for a pdf; [askEditing] enables editor support; [filename] is the document's
-     * own name.
+     * Publishes [inputPath] under [prefix]. [singlePage] shows one page at a time; [askEditing]
+     * enables editor support; [filename] is the document's own name.
      */
     fun host(
         prefix: String,
@@ -135,7 +134,6 @@ class CoreLoader(private val context: Context) {
         password: String? = null,
         paging: Boolean = false,
         singlePage: Boolean = false,
-        pdfPageByPage: Boolean = false,
         askEditing: Boolean = false,
         filename: String? = null,
     ): List<HostedView> {
@@ -170,10 +168,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
         htmlConfig.textDocumentPagination = paging
-        this.singlePage =
-            singlePage || (pdfPageByPage && fileType == FileType.PORTABLE_DOCUMENT_FORMAT)
-        htmlConfig.pageLayout =
-            if (this.singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
+        htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)
