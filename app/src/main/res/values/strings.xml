@@ -55,6 +55,7 @@
     <string name="house_ad_cta_go_pro">Go Pro</string>
     <string name="house_ad_cta_get_pro">Get Pro</string>
     <string name="menu_fullscreen">Fullscreen mode</string>
+    <string name="menu_present">Present</string>
     <string name="menu_night_mode">Night mode</string>
     <string name="menu_documents_light">Keep documents light</string>
     <string name="menu_pdfs_light">Keep PDFs light</string>

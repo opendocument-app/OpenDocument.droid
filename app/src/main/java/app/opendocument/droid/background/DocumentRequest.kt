@@ -7,8 +7,9 @@ import android.os.Parcelable
 /**
  * What the user asked for: a document to open, and how.
  *
- * [password] and [editable] are answered after the fact - by the password dialog and by entering
- * edit mode - and the request is re-issued, which is why they are the only mutable fields.
+ * [password], [editable] and [singlePage] are answered after the fact - by the password dialog, by
+ * entering edit mode, by presenting - and the request is re-issued, which is why they are the only
+ * mutable fields.
  */
 class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
 
@@ -16,6 +17,9 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     var editable: Boolean = false
 
     var password: String? = null
+
+    /** Whether the pages show one at a time: `HtmlConfig.pageLayout`, decided while translating. */
+    var singlePage: Boolean = false
 
     @Suppress("DEPRECATION") // the typed readParcelable overload only exists since API 33
     private constructor(
@@ -26,6 +30,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     ) {
         editable = ParcelUtil.readBoolean(parcel)
         password = parcel.readString()
+        singlePage = ParcelUtil.readBoolean(parcel)
     }
 
     override fun describeContents(): Int = 0
@@ -35,6 +40,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         ParcelUtil.writeBoolean(parcel, persistentUri)
         ParcelUtil.writeBoolean(parcel, editable)
         parcel.writeString(password)
+        ParcelUtil.writeBoolean(parcel, singlePage)
     }
 
     companion object {

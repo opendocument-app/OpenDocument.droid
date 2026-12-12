@@ -43,6 +43,7 @@
     <string name="house_ad_cta_go_pro">升级 Pro</string>
     <string name="house_ad_cta_get_pro">获取 Pro</string>
     <string name="menu_fullscreen">全屏模式</string>
+    <string name="menu_present">演示</string>
     <string name="menu_night_mode">夜间模式</string>
     <string name="menu_documents_light">文档保持浅色</string>
     <string name="menu_pdfs_light">PDF 保持浅色</string>

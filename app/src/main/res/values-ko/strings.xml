@@ -43,6 +43,7 @@
     <string name="house_ad_cta_go_pro">Pro로 전환</string>
     <string name="house_ad_cta_get_pro">Pro 구매</string>
     <string name="menu_fullscreen">전체 화면 모드</string>
+    <string name="menu_present">프레젠테이션</string>
     <string name="menu_night_mode">야간 모드</string>
     <string name="menu_documents_light">문서 밝게 유지</string>
     <string name="menu_pdfs_light">PDF 밝게 유지</string>

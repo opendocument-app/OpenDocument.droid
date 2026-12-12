@@ -3,6 +3,7 @@ package app.opendocument.droid.ui.activity
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
@@ -10,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -80,6 +82,9 @@ class MainActivity : AppCompatActivity() {
 
     private var fullscreen = false
 
+    /** A presentation shown one slide at a time, over the whole screen - see [present]. */
+    private var presenting = false
+
     /** A new document goes into the edit mode once it is up. */
     private var editWhenShown = false
 
@@ -90,6 +95,12 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 if (settingsFragment != null && documentFragment == null) {
                     supportFragmentManager.popBackStack()
+
+                    return
+                }
+
+                if (presenting) {
+                    leavePresenting()
 
                     return
                 }
@@ -297,6 +308,11 @@ class MainActivity : AppCompatActivity() {
                 savedInstanceState.getBoolean(SAVED_KEY_OPENED_EXTERNALLY, false)
             leftForOwnActivity =
                 savedInstanceState.getBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, false)
+
+            // posted: the restored fragment has no page view before onStart
+            if (savedInstanceState.getBoolean(SAVED_KEY_PRESENTING, false)) {
+                handler.post { present() }
+            }
         }
 
         val documentFragment = this.documentFragment
@@ -408,6 +424,7 @@ class MainActivity : AppCompatActivity() {
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
         outState.putBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, leftForOwnActivity)
+        outState.putBoolean(SAVED_KEY_PRESENTING, presenting)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -554,6 +571,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
         adManager.onDocumentClosed()
+        // a document opened from another app comes in as a column, over a slide show
+        leavePresenting(render = false)
         // the new document is rendered with the trial's phase as it stands now
         if (documentFragment?.isEditing() != true) {
             recheckTrial()
@@ -676,6 +695,13 @@ class MainActivity : AppCompatActivity() {
                 updateDocumentActionsVisible()
             }
 
+            DocumentActions.ACTION_PRESENT -> {
+                analyticsManager.report("menu_present")
+
+                // presenting translates the document again, which the page's edits do not survive
+                confirmLeavingEdits { present() }
+            }
+
             DocumentActions.ACTION_NIGHT_MODE -> {
                 val night = !NightModeSetting.isNight(this)
 
@@ -792,7 +818,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateDocumentActionsVisible() {
-        documentFragment?.setActionsVisible(actionModes == 0 && !fullscreen)
+        documentFragment?.setActionsVisible(actionModes == 0 && !fullscreen && !presenting)
     }
 
     // the appcompat ones, which is what startSupportActionMode() raises: find, tts and edit
@@ -1246,6 +1272,65 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * The slides one at a time, landscape, with no bars and no buttons. Back leaves; a swipe from
+     * an edge brings the bars back for a moment.
+     */
+    private fun present() {
+        val documentFragment = this.documentFragment ?: return
+
+        leaveFullscreen()
+
+        presenting = true
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insetsController.hide(WindowInsetsCompat.Type.systemBars())
+
+        updateDocumentActionsVisible()
+
+        documentFragment.setPresenting(true)
+    }
+
+    /** [render] is false for a document about to be closed or replaced. */
+    private fun leavePresenting(render: Boolean = true) {
+        if (!presenting) {
+            return
+        }
+
+        presenting = false
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+
+        WindowCompat.getInsetsController(window, window.decorView)
+            .show(WindowInsetsCompat.Type.systemBars())
+
+        updateDocumentActionsVisible()
+
+        documentFragment?.setPresenting(false, render)
+    }
+
+    /** The volume keys turn the slides, as a presenter's remote does. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val by =
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_DOWN -> 1
+                KeyEvent.KEYCODE_VOLUME_UP -> -1
+                else -> 0
+            }
+        val pageView = documentFragment?.pageView
+        if (by == 0 || !presenting || pageView == null) {
+            return super.dispatchKeyEvent(event)
+        }
+
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            pageView.turnPage(by)
+        }
+
+        return true
+    }
+
     private fun leaveFullscreen() {
         if (!fullscreen) {
             return
@@ -1454,6 +1539,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeDocument(keepMessage: Boolean = false) {
         adManager.onDocumentClosed()
+        leavePresenting(render = false)
         editWhenShown = false
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving
@@ -1590,6 +1676,7 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val SAVED_KEY_LAST_CACHE_URI = "LAST_CACHE_URI"
         const val SAVED_KEY_OPENED_EXTERNALLY = "OPENED_EXTERNALLY"
+        const val SAVED_KEY_PRESENTING = "PRESENTING"
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"
         const val GOOGLE_REQUEST_CODE = 1993
         const val DOCUMENT_FRAGMENT_TAG = "document_fragment"
