@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -75,6 +77,17 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private var isBridgeAttached = false
     private var destroyed = false
 
+    /** The point a double-tap zoomed in on, in unscaled page pixels and in view pixels. */
+    private var zoomAnchor: ZoomAnchor? = null
+
+    private val doubleTapDetector =
+        GestureDetector(
+            context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean = toggleZoom(e.x, e.y)
+            },
+        )
+
     init {
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
@@ -132,6 +145,17 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                             }
                         },
                         2500,
+                    )
+                }
+
+                override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
+                    super.onScaleChanged(view, oldScale, newScale)
+
+                    val anchor = zoomAnchor ?: return
+                    zoomAnchor = null
+                    scrollTo(
+                        (anchor.pageX * newScale - anchor.viewX).toInt(),
+                        (anchor.pageY * newScale - anchor.viewY).toInt(),
                     )
                 }
 
@@ -201,6 +225,40 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         setDownloadListener { url, _, _, _, _ -> openExternal(Uri.parse(url)) }
     }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        // Chromium double-taps only pages wider than the screen; ours fit it.
+        doubleTapDetector.onTouchEvent(event)
+
+        return super.onTouchEvent(event)
+    }
+
+    /**
+     * Zooms in on ([x], [y]), keeping it under the finger, or out to the fitted page when zoomed
+     * in. Off while editing, where a double-tap belongs to the text or the pen.
+     */
+    @Suppress("DEPRECATION")
+    private fun toggleZoom(x: Float, y: Float): Boolean {
+        if (isEditing) {
+            return false
+        }
+
+        if (canZoomOut()) {
+            zoomAnchor = null
+            zoomBy(MIN_ZOOM_FACTOR)
+        } else if (canZoomIn()) {
+            // the anchor waits for a scale change, which a page at its limit never reports
+            zoomAnchor = ZoomAnchor((scrollX + x) / scale, (scrollY + y) / scale, x, y)
+            zoomBy(DOUBLE_TAP_ZOOM)
+        } else {
+            return false
+        }
+
+        return true
+    }
+
+    private class ZoomAnchor(val pageX: Float, val pageY: Float, val viewX: Float, val viewY: Float)
 
     private fun openExternal(uri: Uri): Boolean {
         if (uri.scheme in setOf("file", "content", "javascript")) {
@@ -750,6 +808,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val SCROLL_RESTORE_ATTEMPTS = 20
 
         private const val SCROLL_RESTORE_INTERVAL_MS = 100L
+
+        private const val DOUBLE_TAP_ZOOM = 2.5f
+
+        /** Near the least `zoomBy` takes (more than 0.01); the page's minimum scale stops it. */
+        private const val MIN_ZOOM_FACTOR = 0.02f
 
         /** How long a print waits for every part. */
         private const val CHUNK_LOAD_TIMEOUT_MS = 30000L

@@ -9,6 +9,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- Double-tap a document to zoom in where you tapped, and double-tap again to fit it back to the
+  screen.
 - Search in a document opens where its button is: a bar along the bottom that rides on the keyboard,
   with the count ("2 of 3", or "No match"), up, down and close. Enter goes to the next match.
 - TalkBack says "Bold, Pro" for a Pro tool in the free app, as VoiceOver does on iPhone.
