@@ -248,9 +248,9 @@
         <item quantity="one">Pro · %d दिन</item>
         <item quantity="other">Pro · %d दिन</item>
     </plurals>
-    <string name="trial_pass_line">मुफ़्त दिनों के बाद भी Pro रखने के लिए अभी सदस्यता लें। आपका साल आज से शुरू होता है।</string>
+    <string name="trial_pass_line">अगर आप मुफ़्त दिनों के बाद भी Pro रखना चाहते हैं, तो अभी सदस्यता ले सकते हैं। आपका साल आज से शुरू होता है।</string>
     <string name="trial_end_title">Pro के मुफ़्त दिन पूरे हो गए हैं</string>
-    <string name="trial_end_body">ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
+    <string name="trial_end_body">आपसे कोई शुल्क नहीं लिया जाता। ऐप मुफ़्त रहता है, और विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
     <string name="trial_choose_ads">विज्ञापनों से हमारा समर्थन करें</string>
     <string name="trial_ads_note">मुफ़्त। बस एक छोटा बैनर, कभी फ़ुल स्क्रीन नहीं। विज्ञापन Google और उसके पार्टनर दिखाते हैं, जो इसके बाद आपसे सहमति माँग सकते हैं।</string>
     <string name="trial_end_close">बंद करें</string>

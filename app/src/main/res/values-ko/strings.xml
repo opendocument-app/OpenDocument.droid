@@ -243,9 +243,9 @@
     <plurals name="tool_pro_badge_trial">
         <item quantity="other">Pro · %d일</item>
     </plurals>
-    <string name="trial_pass_line">무료 이용 기간이 끝난 후에도 Pro를 계속 사용하려면 지금 구독하세요. 구독 기간 1년은 오늘부터 시작됩니다.</string>
+    <string name="trial_pass_line">무료 이용 기간이 끝난 후에도 Pro를 계속 사용하고 싶다면 지금 구독할 수 있습니다. 구독 기간 1년은 오늘부터 시작됩니다.</string>
     <string name="trial_end_title">Pro 무료 이용 기간이 끝났습니다</string>
-    <string name="trial_end_body">앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
+    <string name="trial_end_body">요금은 전혀 청구되지 않습니다. 앱은 계속 무료이며, 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
     <string name="trial_choose_ads">광고로 후원하기</string>
     <string name="trial_ads_note">무료입니다. 작은 배너 하나만 표시되며 전체 화면 광고는 없습니다. 광고는 Google과 파트너사에서 제공하며, 다음 화면에서 동의를 요청할 수 있습니다.</string>
     <string name="trial_end_close">닫기</string>

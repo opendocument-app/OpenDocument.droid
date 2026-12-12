@@ -248,9 +248,9 @@
         <item quantity="one">Pro · %d dag</item>
         <item quantity="other">Pro · %d dage</item>
     </plurals>
-    <string name="trial_pass_line">Abonner nu for at beholde Pro efter de gratis dage. Dit år starter i dag.</string>
+    <string name="trial_pass_line">Hvis du vil beholde Pro efter de gratis dage, kan du abonnere nu. Dit år starter i dag.</string>
     <string name="trial_end_title">Dine gratis Pro-dage er slut</string>
-    <string name="trial_end_body">Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.</string>
+    <string name="trial_end_body">Du bliver ikke opkrævet noget. Appen forbliver gratis, og reklamer eller et køb betaler for udviklingen.</string>
     <string name="trial_choose_ads">Støt os med reklamer</string>
     <string name="trial_ads_note">Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.</string>
     <string name="trial_end_close">Luk</string>

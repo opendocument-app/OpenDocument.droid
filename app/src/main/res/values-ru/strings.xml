@@ -258,9 +258,9 @@
         <item quantity="many">Pro · %d дней</item>
         <item quantity="other">Pro · %d дня</item>
     </plurals>
-    <string name="trial_pass_line">Подпишитесь сейчас, чтобы сохранить Pro, когда закончатся бесплатные дни. Ваш год начнётся сегодня.</string>
+    <string name="trial_pass_line">Если хотите сохранить Pro, когда закончатся бесплатные дни, можно подписаться сейчас. Ваш год начнётся сегодня.</string>
     <string name="trial_end_title">Бесплатные дни Pro закончились</string>
-    <string name="trial_end_body">Приложение остаётся бесплатным. Его разработку оплачивают реклама или покупка.</string>
+    <string name="trial_end_body">С вас ничего не списывается. Приложение остаётся бесплатным, а его разработку оплачивают реклама или покупка.</string>
     <string name="trial_choose_ads">Поддержать рекламой</string>
     <string name="trial_ads_note">Бесплатно. Один небольшой баннер, никогда не на весь экран. Рекламу показывают Google и его партнёры, которые могут затем запросить ваше согласие.</string>
     <string name="trial_end_close">Закрыть</string>

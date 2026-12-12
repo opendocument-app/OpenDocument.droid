@@ -286,10 +286,10 @@
         <item quantity="other">Pro · %d days</item>
     </plurals>
     <!-- the purchase sheet during the trial, above pass_why -->
-    <string name="trial_pass_line">Subscribe now to keep Pro after the free days. Your year starts today.</string>
+    <string name="trial_pass_line">If you want to keep Pro after the free days, you can subscribe now. Your year starts today.</string>
     <!-- the purchase sheet once the trial is over. It stays until one of its buttons is picked -->
     <string name="trial_end_title">Your free Pro days are over</string>
-    <string name="trial_end_body">The app stays free. Ads or a purchase pay for its development.</string>
+    <string name="trial_end_body">Nothing is charged. The app stays free, and ads or a purchase pay for its development.</string>
     <string name="trial_choose_ads">Support us with ads</string>
     <string name="trial_ads_note">Free. One small banner, never full screen. Ads come from Google and its partners, who may ask for your consent next.</string>
     <!-- in place of trial_choose_ads, for an old ad removal: the app has no ads to offer them -->

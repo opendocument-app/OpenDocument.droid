@@ -258,9 +258,9 @@
         <item quantity="few">Pro · %d dni</item>
         <item quantity="other">Pro · %d dni</item>
     </plurals>
-    <string name="trial_pass_line">Naročite se zdaj, da obdržite Pro tudi po brezplačnih dneh. Vaše leto se začne danes.</string>
+    <string name="trial_pass_line">Če želite obdržati Pro tudi po brezplačnih dneh, se lahko naročite zdaj. Vaše leto se začne danes.</string>
     <string name="trial_end_title">Brezplačni dnevi s Pro so se iztekli</string>
-    <string name="trial_end_body">Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
+    <string name="trial_end_body">Nič se vam ne zaračuna. Aplikacija ostane brezplačna, njen razvoj pa plačujejo oglasi ali nakup.</string>
     <string name="trial_choose_ads">Podprite nas z oglasi</string>
     <string name="trial_ads_note">Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.</string>
     <string name="trial_end_close">Zapri</string>

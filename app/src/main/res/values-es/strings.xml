@@ -253,9 +253,9 @@
         <item quantity="many">Pro · %d días</item>
         <item quantity="other">Pro · %d días</item>
     </plurals>
-    <string name="trial_pass_line">Suscríbase ahora para mantener Pro cuando acaben los días gratis. Su año empieza hoy.</string>
+    <string name="trial_pass_line">Si quiere mantener Pro cuando acaben los días gratis, puede suscribirse ahora. Su año empieza hoy.</string>
     <string name="trial_end_title">Sus días de Pro gratis han terminado</string>
-    <string name="trial_end_body">La aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>
+    <string name="trial_end_body">No se le cobra nada. La aplicación sigue siendo gratuita, y los anuncios o una compra financian su desarrollo.</string>
     <string name="trial_choose_ads">Apóyenos con anuncios</string>
     <string name="trial_ads_note">Gratis. Un pequeño banner, nunca a pantalla completa. Los anuncios proceden de Google y sus socios, que pueden pedirle su consentimiento a continuación.</string>
     <string name="trial_end_close">Cerrar</string>

@@ -248,9 +248,9 @@
         <item quantity="one">Pro · %d päev</item>
         <item quantity="other">Pro · %d päeva</item>
     </plurals>
-    <string name="trial_pass_line">Telli kohe, et Pro jääks sulle ka pärast tasuta päevi. Sinu aasta algab täna.</string>
+    <string name="trial_pass_line">Kui soovid, et Pro jääks sulle ka pärast tasuta päevi, võid selle kohe tellida. Sinu aasta algab täna.</string>
     <string name="trial_end_title">Sinu tasuta Pro-päevad on läbi</string>
-    <string name="trial_end_body">Rakendus jääb tasuta. Selle arendust rahastavad reklaamid või ost.</string>
+    <string name="trial_end_body">Sinult ei võeta mingit tasu. Rakendus jääb tasuta ning selle arendust rahastavad reklaamid või ost.</string>
     <string name="trial_choose_ads">Toeta meid reklaamidega</string>
     <string name="trial_ads_note">Tasuta. Üks väike bänner, mitte kunagi täisekraanil. Reklaamid tulevad Google\'ilt ja selle partneritelt, kes võivad järgmisena küsida sinu nõusolekut.</string>
     <string name="trial_end_close">Sulge</string>

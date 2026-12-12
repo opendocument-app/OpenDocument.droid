@@ -253,9 +253,9 @@
         <item quantity="many">Pro · %d dies</item>
         <item quantity="other">Pro · %d dies</item>
     </plurals>
-    <string name="trial_pass_line">Subscriviu-vos ara per conservar Pro quan s\'acabin els dies gratis. El vostre any comença avui.</string>
+    <string name="trial_pass_line">Si voleu conservar Pro quan s\'acabin els dies gratis, us podeu subscriure ara. El vostre any comença avui.</string>
     <string name="trial_end_title">Els dies de Pro gratis s\'han acabat</string>
-    <string name="trial_end_body">L\'aplicació continua sent gratuïta. Els anuncis o una compra en financen el desenvolupament.</string>
+    <string name="trial_end_body">No se us cobra res. L\'aplicació continua sent gratuïta, i els anuncis o una compra en financen el desenvolupament.</string>
     <string name="trial_choose_ads">Doneu-nos suport amb anuncis</string>
     <string name="trial_ads_note">Gratuït. Un bàner petit, mai a pantalla completa. Els anuncis provenen de Google i els seus socis, que potser us demanaran el consentiment a continuació.</string>
     <string name="trial_end_close">Tanca</string>

@@ -263,9 +263,9 @@
         <item quantity="many">Pro · %d lá</item>
         <item quantity="other">Pro · %d lá</item>
     </plurals>
-    <string name="trial_pass_line">Liostáil anois chun Pro a choinneáil nuair a bheidh na laethanta saor in aisce thart. Tosaíonn do bhliain inniu.</string>
+    <string name="trial_pass_line">Más mian leat Pro a choinneáil nuair a bheidh na laethanta saor in aisce thart, is féidir leat liostáil anois. Tosaíonn do bhliain inniu.</string>
     <string name="trial_end_title">Tá do laethanta Pro saor in aisce thart</string>
-    <string name="trial_end_body">Fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
+    <string name="trial_end_body">Ní ghearrtar aon táille ort. Fanann an aip saor in aisce, agus íocann fógraí nó ceannach as a forbairt.</string>
     <string name="trial_choose_ads">Tacaigh linn le fógraí</string>
     <string name="trial_ads_note">Saor in aisce. Meirge beag amháin, ní fógra lánscáileáin go deo. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.</string>
     <string name="trial_end_close">Dún</string>

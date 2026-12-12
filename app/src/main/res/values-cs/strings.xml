@@ -258,9 +258,9 @@
         <item quantity="many">Pro · %d dne</item>
         <item quantity="other">Pro · %d dní</item>
     </plurals>
-    <string name="trial_pass_line">Předplaťte si teď a funkce Pro vám zůstanou i po bezplatných dnech. Roční předplatné začne běžet dnes.</string>
+    <string name="trial_pass_line">Pokud si chcete funkce Pro ponechat i po bezplatných dnech, můžete si je teď předplatit. Roční předplatné začne běžet dnes.</string>
     <string name="trial_end_title">Bezplatné dny s Pro skončily</string>
-    <string name="trial_end_body">Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.</string>
+    <string name="trial_end_body">Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_choose_ads">Podpořit nás reklamami</string>
     <string name="trial_ads_note">Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.</string>
     <string name="trial_end_close">Zavřít</string>

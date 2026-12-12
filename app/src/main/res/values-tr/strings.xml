@@ -248,9 +248,9 @@
         <item quantity="one">Pro · %d gün</item>
         <item quantity="other">Pro · %d gün</item>
     </plurals>
-    <string name="trial_pass_line">Ücretsiz günler bitince de Pro\'yu kullanmak isterseniz şimdi abone olun. Yılınız bugün başlar.</string>
+    <string name="trial_pass_line">Ücretsiz günler bitince de Pro\'yu kullanmak isterseniz şimdi abone olabilirsiniz. Yılınız bugün başlar.</string>
     <string name="trial_end_title">Ücretsiz Pro günleriniz sona erdi</string>
-    <string name="trial_end_body">Uygulama ücretsiz kalır. Geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
+    <string name="trial_end_body">Sizden hiçbir ücret alınmaz. Uygulama ücretsiz kalır; geliştirme masrafını reklamlar veya bir satın alım karşılar.</string>
     <string name="trial_choose_ads">Reklamlarla destek olun</string>
     <string name="trial_ads_note">Ücretsiz. Yalnızca küçük bir reklam şeridi, asla tam ekran değil. Reklamlar Google\'dan ve iş ortaklarından gelir; bunlar sonraki adımda izninizi isteyebilir.</string>
     <string name="trial_end_close">Kapat</string>
