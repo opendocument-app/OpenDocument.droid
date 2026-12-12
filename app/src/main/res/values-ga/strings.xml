@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Coinnigh PDFanna geal</string>
     <string name="menu_images_light">Coinnigh íomhánna geal</string>
     <string name="menu_page_borders">Taispeáin imlínte an leathanaigh</string>
+    <string name="menu_page_by_page">Leathanach ar leathanach</string>
     <string name="menu_cloud_print">Priontáil</string>
     <string name="menu_tts">Léigh os ard</string>
     <string name="crouton_error_open_app">Níorbh fhéidir an aip roghnaithe a oscailt.</string>

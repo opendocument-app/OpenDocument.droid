@@ -109,7 +109,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     /**
      * Whether a tap on either third, a sideways swipe and [turnPage] go to the next or the previous
-     * page. For a render with one page at a time - see `DocumentRequest.singlePage`.
+     * page. For a render with one page at a time - see `LoadedDocument.singlePage`.
      */
     var turnsPages = false
 

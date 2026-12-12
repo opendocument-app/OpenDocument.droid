@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">PDF 밝게 유지</string>
     <string name="menu_images_light">이미지 밝게 유지</string>
     <string name="menu_page_borders">페이지 경계 표시</string>
+    <string name="menu_page_by_page">한 페이지씩</string>
     <string name="menu_cloud_print">인쇄</string>
     <string name="menu_tts">소리 내어 읽기</string>
     <string name="crouton_error_open_app">선택한 앱을 열 수 없습니다.</string>

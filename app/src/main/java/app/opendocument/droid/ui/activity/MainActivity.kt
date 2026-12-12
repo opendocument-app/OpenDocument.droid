@@ -732,6 +732,13 @@ class MainActivity : AppCompatActivity() {
                 documentFragment?.renderAgain()
             }
 
+            DocumentActions.ACTION_PAGE_BY_PAGE -> {
+                analyticsManager.report("menu_page_by_page")
+
+                // a render of its own, like Present, which the page's edits do not survive
+                confirmLeavingEdits { documentFragment?.togglePageByPage() }
+            }
+
             DocumentActions.ACTION_PRINT -> {
                 analyticsManager.report("menu_print")
 
@@ -1314,7 +1321,10 @@ class MainActivity : AppCompatActivity() {
         documentFragment?.setPresenting(false, render)
     }
 
-    /** The volume keys turn the slides, as a presenter's remote does. */
+    /**
+     * The volume keys turn the pages of a render shown one page at a time, as a presenter's remote
+     * does - not while an action mode, such as reading aloud, has the screen.
+     */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val by =
             when (event.keyCode) {
@@ -1323,7 +1333,7 @@ class MainActivity : AppCompatActivity() {
                 else -> 0
             }
         val pageView = documentFragment?.pageView
-        if (by == 0 || !presenting || pageView == null) {
+        if (by == 0 || pageView?.turnsPages != true || actionModes > 0) {
             return super.dispatchKeyEvent(event)
         }
 

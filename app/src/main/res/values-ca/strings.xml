@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Mantén els PDF clars</string>
     <string name="menu_images_light">Mantén les imatges clares</string>
     <string name="menu_page_borders">Mostra les vores de la pàgina</string>
+    <string name="menu_page_by_page">Pàgina a pàgina</string>
     <string name="menu_cloud_print">Imprimeix</string>
     <string name="menu_tts">Llegeix en veu alta</string>
     <string name="crouton_error_open_app">No s\'ha pogut obrir l\'aplicació seleccionada.</string>

@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Ponechat PDF světlé</string>
     <string name="menu_images_light">Ponechat obrázky světlé</string>
     <string name="menu_page_borders">Zobrazit okraje stránky</string>
+    <string name="menu_page_by_page">Po stránkách</string>
     <string name="menu_cloud_print">Tisk</string>
     <string name="menu_tts">Předčítat</string>
     <string name="crouton_error_open_app">Vybranou aplikaci se nepodařilo otevřít.</string>
