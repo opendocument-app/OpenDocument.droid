@@ -49,6 +49,7 @@ import app.opendocument.droid.background.PageSize
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.PersistedUriPermissions
 import app.opendocument.droid.background.PrintingManager
+import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.SheetCut
 import app.opendocument.droid.nonfree.AnalyticsConstants
@@ -113,8 +114,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private var freshOpenPending = false
 
     /**
-     * Where the reader was, held from [renderAgain] until the document comes back. Null at every
-     * other load: opening a document belongs at its top.
+     * Where the reader was, held from [renderAgain] until the document comes back. Any other load
+     * opens where the recent list says the reader left it, or at the top.
      */
     private var positionToRestore: ReadingPosition? = null
 
@@ -123,16 +124,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * and leaves any other alone.
      */
     private var sheetCutReported = false
-
-    /**
-     * A tab and how far down it, which survives the document being translated again. [page], where
-     * known, wins over the fraction: a change of layout changes what a fraction of it means.
-     */
-    private data class ReadingPosition(
-        val tab: Int,
-        val scrollFraction: Float,
-        val page: Int? = null,
-    )
 
     private lateinit var tabLayout: TabLayout
 
@@ -375,6 +366,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         pageView?.saveState(outState)
     }
 
+    override fun onStop() {
+        super.onStop()
+
+        // closing the document, or leaving the app with it open
+        rememberPosition()
+    }
+
     override fun onStart() {
         super.onStart()
 
@@ -421,6 +419,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         editable: Boolean = false,
         freshOpen: Boolean = true,
     ) {
+        // the document on screen is being left for another
+        rememberPosition()
+
         initializePageView()
 
         freshOpenPending = freshOpen
@@ -778,10 +779,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // the page is thrown away and translated again, so where the reader had got to is carried
         // by hand - it is the same document, and they did not ask to be put back at the top
         positionToRestore =
-            ReadingPosition(
-                maxOf(state.lastSelectedTab, 0),
-                pageView?.verticalScrollFraction ?: 0f,
-            )
+            currentPosition()
+                ?: ReadingPosition(
+                    maxOf(state.lastSelectedTab, 0),
+                    null,
+                    pageView?.verticalScrollFraction ?: 0f,
+                )
 
         // not a new document, and not one the user went and opened either
         freshOpenPending = false
@@ -840,7 +843,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             change()
 
             positionToRestore =
-                ReadingPosition(maxOf(state.lastSelectedTab, 0), 0f, result?.toIntOrNull())
+                ReadingPosition(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull(), 0f)
 
             freshOpenPending = false
 
@@ -849,10 +852,39 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     /** The same document again, rendered differently - see [DocumentLoader.reload]. */
-    private fun reload(request: DocumentRequest, file: IdentifiedFile) {
+    private fun reload(
+        request: DocumentRequest,
+        file: IdentifiedFile,
+        restorePosition: Boolean = false,
+    ) {
         beforeLoad()
 
-        documentLoader.reload(request, file)
+        documentLoader.reload(request, file, restorePosition)
+    }
+
+    /** Where the reader is in the document on screen, or null while it is not on screen. */
+    private fun currentPosition(): ReadingPosition? {
+        val document = state.lastDocument ?: return null
+        val pageView = pageView ?: return null
+        val tab = maxOf(state.lastSelectedTab, 0)
+
+        if (pageView.shownPart != document.partUris.getOrNull(tab)?.toString()) {
+            return null
+        }
+
+        return ReadingPosition(tab, pageView.shownPage, pageView.verticalScrollFraction)
+    }
+
+    /** Hands where the reader is to the recent list, for the next time the document is opened. */
+    private fun rememberPosition() {
+        val document = state.lastDocument ?: return
+
+        // not yet back where it was: what the page says now is the top
+        if (!::documentLoader.isInitialized || pageView?.isRestoringScroll != false) {
+            return
+        }
+
+        currentPosition()?.let { documentLoader.rememberPosition(document.request, it) }
     }
 
     /**
@@ -1142,9 +1174,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         return true
     }
 
-    override fun onLoadSuccess(document: LoadedDocument) {
+    override fun onLoadSuccess(document: LoadedDocument, position: ReadingPosition?) {
         if (
-            !isActivityReadyForOutcome(document.request, document.file) { onLoadSuccess(document) }
+            !isActivityReadyForOutcome(document.request, document.file) {
+                onLoadSuccess(document, position)
+            }
         ) {
             return
         }
@@ -1166,13 +1200,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // clears lastSelectedTab, so what renderAgain put aside is read after it
         resetTabs()
 
-        val restored = positionToRestore
+        val restored = positionToRestore ?: position
         positionToRestore = null
+        val page = restored?.pageToOpen
 
         // always, and not only when there is something to put back: a reload that failed on the
         // way here would otherwise leave its fraction waiting for the next document opened
-        val page = restored?.page
-        pageView?.restoreScrollFraction(if (page == null) restored?.scrollFraction ?: 0f else 0f)
+        pageView?.restoreScrollFraction(if (page != null) 0f else restored?.scrollFraction ?: 0f)
 
         pageView?.turnsPages = document.singlePage
 
@@ -1181,11 +1215,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (pages > 1) {
             addTabs(titles)
 
-            tabLayout.getTabAt(restored?.tab?.coerceAtMost(pages - 1) ?: 0)?.select()
+            tabLayout.getTabAt(restored?.tab?.coerceIn(0, pages - 1) ?: 0)?.select()
         } else if (pages == 1) {
-            // the core's own address of a page, 1-based, which both layouts open at
-            val fragment = if (page == null) "" else "#page=${page + 1}"
-            loadData(document.partUris[0].toString() + fragment)
+            // the core's script scrolls to the page the hash names
+            loadData(ReadingPosition.urlAt(document.partUris[0].toString(), page))
 
             // with tabs it is the tab listener that says this
             reportSheetCut(document, 0)
@@ -1382,7 +1415,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             dialog.dismiss()
 
             // the file is already in the cache - only the key to it was missing
-            reload(request, file)
+            reload(request, file, restorePosition = true)
         }
         builder.setNegativeButton(getString(android.R.string.cancel), null)
         builder.show()

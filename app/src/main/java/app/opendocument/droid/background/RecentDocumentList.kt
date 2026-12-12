@@ -22,6 +22,7 @@ object RecentDocumentList {
         val lastOpenedAt: Long,
         val fileType: FileType? = null,
         val favorite: Boolean = false,
+        val position: ReadingPosition? = null,
     )
 
     /**
@@ -41,6 +42,32 @@ object RecentDocumentList {
 
         return cap(entries, max)
     }
+
+    /**
+     * [add] for a document opened just now, which keeps what was learned about it before: its type,
+     * its star and where the reader was.
+     */
+    fun open(current: List<Entry>, filename: String, uri: String, openedAt: Long): Update {
+        val known = current.firstOrNull { it.uri == uri }
+
+        return add(
+            current,
+            Entry(
+                filename,
+                uri,
+                openedAt,
+                known?.fileType,
+                known?.favorite ?: false,
+                known?.position,
+            ),
+        )
+    }
+
+    /** Puts [position] on the entry for [uri], without moving it. Unchanged if there is none. */
+    fun withPosition(current: List<Entry>, uri: String, position: ReadingPosition?): List<Entry> =
+        current.map {
+            if (it.uri == uri) it.copy(position = position) else it
+        }
 
     /** Drops every entry for [uri]. Returns [current] unchanged if there is none. */
     fun remove(current: List<Entry>, uri: String): List<Entry> = current.filter { it.uri != uri }

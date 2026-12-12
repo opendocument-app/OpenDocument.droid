@@ -58,10 +58,30 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     /**
      * Re-renders the cached file after a password, a margin change, or discarded edits. It does not
-     * read the provider again or change the ordering of recents.
+     * read the provider again or change the ordering of recents. [restorePosition] is for a
+     * document that has not been shown yet, so where its reader last left it still applies.
      */
-    fun reload(request: DocumentRequest, file: IdentifiedFile) {
-        backgroundHandler.post { renderSync(request, file) }
+    fun reload(request: DocumentRequest, file: IdentifiedFile, restorePosition: Boolean = false) {
+        backgroundHandler.post { renderSync(request, file, restorePosition) }
+    }
+
+    /** Remembers [position] with [request]'s recent entry, for when it is opened again. */
+    fun rememberPosition(request: DocumentRequest, position: ReadingPosition) {
+        if (!request.persistentUri) {
+            return
+        }
+
+        backgroundHandler.post {
+            try {
+                RecentDocumentsUtil.setReadingPosition(
+                    context,
+                    readableUri(request.uri),
+                    position,
+                )
+            } catch (e: IOException) {
+                crashManager.log(e)
+            }
+        }
     }
 
     fun save(document: LoadedDocument, target: Uri, payload: String?) {
@@ -125,12 +145,20 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
         remember(request, uri, file)
 
-        renderSync(request, file)
+        renderSync(request, file, restorePosition = true)
     }
 
-    private fun renderSync(request: DocumentRequest, file: IdentifiedFile) {
+    private fun renderSync(
+        request: DocumentRequest,
+        file: IdentifiedFile,
+        restorePosition: Boolean,
+    ) {
         try {
             val document = coreLoader.render(request, file)
+            val position =
+                if (restorePosition && request.persistentUri)
+                    RecentDocumentsUtil.getReadingPosition(context, readableUri(request.uri))
+                else null
             if (request.persistentUri) {
                 try {
                     RecentDocumentsUtil.setFileType(
@@ -149,7 +177,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
             report("load_success", file)
 
-            deliver { it.onLoadSuccess(document) }
+            deliver { it.onLoadSuccess(document, position) }
         } catch (e: CoreLoader.UndecryptableFile) {
             encrypted(request, file, e, canDecrypt = false)
         } catch (e: OdrException.FileEncrypted) {
@@ -263,7 +291,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     interface Listener {
 
-        fun onLoadSuccess(document: LoadedDocument)
+        /** [position] is where the reader last left this document, for a fresh open only. */
+        fun onLoadSuccess(document: LoadedDocument, position: ReadingPosition?)
 
         /**
          * The document needs a password, or the one it was given was wrong. [canDecrypt] is false

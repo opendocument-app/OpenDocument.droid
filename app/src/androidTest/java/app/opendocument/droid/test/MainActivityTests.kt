@@ -50,6 +50,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
+import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.EditActionModeCallback
@@ -58,6 +59,7 @@ import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.PageView
+import com.google.android.material.tabs.TabLayout
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -1330,6 +1332,103 @@ class MainActivityTests {
         }
     }
 
+    /** A long document opened again from the recent list opens where the reader left it. */
+    @Test
+    fun aReopenedDocumentOpensWhereTheReaderLeftIt() {
+        val activity = mainActivityActivityTestRule.activity
+        val long = requireTestFile("style-various-1.docx")
+        val other = requireTestFile("test.odt")
+        val documentFragment = loadDocument(activity, other)
+
+        try {
+            // every load puts in a page view of its own
+            var pageView = loadRemembered(documentFragment, long)
+            Assert.assertTrue(
+                "the document never became long enough to scroll",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { scrollableHeight(pageView) > 0 },
+            )
+
+            var before = 0f
+            val scrolled =
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    before = scrollToFraction(pageView, READING_POSITION)
+                    SystemClock.sleep(SCROLL_SETTLE_MS)
+                    before > READING_POSITION / 2 && scrollFraction(pageView) == before
+                }
+            Assert.assertTrue("the page did not scroll - it read back at $before", scrolled)
+
+            // leaving it for another document is what remembers the position
+            loadRemembered(documentFragment, other)
+            pageView = loadRemembered(documentFragment, long)
+
+            var restored = 0f
+            Assert.assertTrue(
+                "the reader was put back at $restored of the page, not around $before",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    restored = scrollFraction(pageView)
+                    abs(restored - before) < POSITION_TOLERANCE
+                },
+            )
+        } finally {
+            forgetRecent(long, other)
+        }
+    }
+
+    /** A presentation reopens at the slide it was left on, and a workbook at its sheet. */
+    @Test
+    fun aReopenedDocumentOpensAtItsPageAndSheet() {
+        val activity = mainActivityActivityTestRule.activity
+        val slides = requireTestFile("style-various-1.pptx")
+        val sheets = requireTestFile("spreadsheet-test.ods")
+        val other = requireTestFile("test.odt")
+        val documentFragment = loadDocument(activity, other)
+        val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
+
+        fun shownPage(pageView: PageView): Int? {
+            val page = AtomicReference<Int?>()
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                page.set(pageView.shownPage)
+            }
+            return page.get()
+        }
+
+        try {
+            var pageView = loadRemembered(documentFragment, slides)
+            Assert.assertTrue(
+                "the page never turned",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    evaluateJavascript(pageView, "odr.setPage(3)")
+                    SystemClock.sleep(SCROLL_SETTLE_MS)
+                    shownPage(pageView) == 3
+                },
+            )
+
+            pageView = loadRemembered(documentFragment, sheets)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                tabs.getTabAt(2)?.select()
+            }
+            val third = documentFragment.lastDocument?.partUris?.get(2)?.toString()
+            Assert.assertTrue(
+                "the third sheet never showed",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { pageUrl(pageView) == third },
+            )
+
+            loadRemembered(documentFragment, other)
+            pageView = loadRemembered(documentFragment, slides)
+            Assert.assertTrue(
+                "the presentation opened at ${evaluateJavascript(pageView, "odr.getPage()")}",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    evaluateJavascript(pageView, "odr.getPage()") == "3"
+                },
+            )
+
+            loadRemembered(documentFragment, sheets)
+            Assert.assertEquals(2, tabs.selectedTabPosition)
+        } finally {
+            forgetRecent(slides, sheets, other)
+        }
+    }
+
     @Test
     fun testDocumentSurvivesRecreation() {
         val activity = mainActivityActivityTestRule.activity
@@ -1434,6 +1533,40 @@ class MainActivityTests {
             waitForLastResult(fragment!!, 10000),
         )
         return fragment
+    }
+
+    /**
+     * Opens [testFile] as one the recent list keeps, which a provider uri of our own is not, and
+     * answers the page view it is shown in.
+     */
+    private fun loadRemembered(fragment: DocumentFragment, testFile: File): PageView {
+        val uri = uriOf(testFile)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            fragment.loadUri(uri, persistentUri = true)
+        }
+
+        Assert.assertTrue(
+            "Timed out waiting for ${testFile.name} to load",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument?.request?.uri == uri
+            },
+        )
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+        return checkNotNull(fragment.pageView) { "no page view" }
+    }
+
+    private fun pageUrl(pageView: PageView): String? {
+        val url = AtomicReference<String?>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { url.set(pageView.url) }
+        return url.get()
+    }
+
+    private fun forgetRecent(vararg testFiles: File) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        for (testFile in testFiles) {
+            RecentDocumentsUtil.removeRecentDocument(context, uriOf(testFile))
+        }
     }
 
     private fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {

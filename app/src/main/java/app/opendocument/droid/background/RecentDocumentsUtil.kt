@@ -18,6 +18,10 @@ object RecentDocumentsUtil {
     private const val KEY_FILE_TYPE = "fileType"
     private const val KEY_LAST_OPENED_AT = "lastOpenedAt"
     private const val KEY_FAVORITE = "favorite"
+    private const val KEY_POSITION = "position"
+    private const val KEY_TAB = "tab"
+    private const val KEY_PAGE = "page"
+    private const val KEY_SCROLL_FRACTION = "scrollFraction"
 
     /**
      * The recently opened documents, newest first.
@@ -50,17 +54,13 @@ object RecentDocumentsUtil {
             return emptyList()
         }
 
-        val current = read(context)
-        val known = current.firstOrNull { it.uri == uri.toString() }
-        val entry =
-            RecentDocumentList.Entry(
+        val update =
+            RecentDocumentList.open(
+                read(context),
                 title,
                 uri.toString(),
                 System.currentTimeMillis(),
-                known?.fileType,
-                known?.favorite ?: false,
             )
-        val update = RecentDocumentList.add(current, entry)
 
         write(context, update.entries)
 
@@ -74,6 +74,19 @@ object RecentDocumentsUtil {
         val updated = current.map {
             if (it.uri == uri.toString()) it.copy(fileType = fileType) else it
         }
+        if (updated != current) write(context, updated)
+    }
+
+    /** Where the reader of [uri] was when they last left it, if it is in the list. */
+    @Synchronized
+    fun getReadingPosition(context: Context, uri: Uri): ReadingPosition? =
+        read(context).firstOrNull { it.uri == uri.toString() }?.position
+
+    /** Remembers where the reader of [uri] is, without reordering or reviving a removed entry. */
+    @Synchronized
+    fun setReadingPosition(context: Context, uri: Uri, position: ReadingPosition) {
+        val current = read(context)
+        val updated = RecentDocumentList.withPosition(current, uri.toString(), position)
         if (updated != current) write(context, updated)
     }
 
@@ -131,6 +144,7 @@ object RecentDocumentsUtil {
                             it.name == document.optString(KEY_FILE_TYPE)
                         },
                         document.optBoolean(KEY_FAVORITE, false),
+                        document.optJSONObject(KEY_POSITION)?.let(::readPosition),
                     )
             }
 
@@ -147,7 +161,22 @@ object RecentDocumentsUtil {
                 put(KEY_LAST_OPENED_AT, entry.lastOpenedAt)
                 put(KEY_FILE_TYPE, entry.fileType?.name)
                 if (entry.favorite) put(KEY_FAVORITE, true)
+                entry.position?.let { put(KEY_POSITION, writePosition(it)) }
             }
         }
     }
+
+    private fun readPosition(json: JSONObject) =
+        ReadingPosition(
+            json.optInt(KEY_TAB, 0),
+            if (json.has(KEY_PAGE)) json.optInt(KEY_PAGE) else null,
+            json.optDouble(KEY_SCROLL_FRACTION, 0.0).toFloat().coerceIn(0f, 1f),
+        )
+
+    private fun writePosition(position: ReadingPosition) =
+        JSONObject().apply {
+            put(KEY_TAB, position.tab)
+            position.page?.let { put(KEY_PAGE, it) }
+            put(KEY_SCROLL_FRACTION, position.scrollFraction.toDouble())
+        }
 }
