@@ -84,7 +84,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         GestureDetector(
             context,
             object : GestureDetector.SimpleOnGestureListener() {
-                override fun onDoubleTap(e: MotionEvent): Boolean = toggleZoom(e.x, e.y)
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    toggleZoom(e.x, e.y)
+                    return true
+                }
             },
         )
 
@@ -239,9 +242,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      * in. Off while editing, where a double-tap belongs to the text or the pen.
      */
     @Suppress("DEPRECATION")
-    private fun toggleZoom(x: Float, y: Float): Boolean {
+    private fun toggleZoom(x: Float, y: Float) {
         if (isEditing) {
-            return false
+            return
         }
 
         if (canZoomOut()) {
@@ -251,11 +254,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             // the anchor waits for a scale change, which a page at its limit never reports
             zoomAnchor = ZoomAnchor((scrollX + x) / scale, (scrollY + y) / scale, x, y)
             zoomBy(DOUBLE_TAP_ZOOM)
-        } else {
-            return false
         }
-
-        return true
     }
 
     private class ZoomAnchor(val pageX: Float, val pageY: Float, val viewX: Float, val viewY: Float)
