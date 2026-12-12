@@ -81,12 +81,12 @@ class CoreTest {
     fun testPptxSlidesRoundTrip() {
         val before =
             slidesOf(coreLoader.host("pptx-slides", pptxTestFile.absolutePath, askEditing = true))
-        Assert.assertTrue("the test presentation needs three slides", before.size >= 3)
+        Assert.assertTrue("the test presentation needs three slides", before.ids.size >= 3)
 
         val payload =
             """{"version":3,"ops":[""" +
-                """{"op":"removeSlide","page":${before[0]}},""" +
-                """{"op":"moveSlide","page":${before[2]},"from":1,"index":0}]}"""
+                """{"op":"removeSlide","page":${before.ids[0]}},""" +
+                """{"op":"moveSlide","page":${before.ids[2]},"from":1,"index":0}]}"""
 
         val result =
             coreLoader.writeEdits(
@@ -100,7 +100,7 @@ class CoreTest {
 
         val after =
             slidesOf(coreLoader.host("pptx-slides-saved", result.absolutePath, askEditing = true))
-        Assert.assertEquals("one slide should be gone", before.size - 1, after.size)
+        Assert.assertEquals("one slide should be gone", before.ids.size - 1, after.ids.size)
 
         // the ids are counted afresh in the saved file, so the text tells the slides apart; less
         // the digits, which a slide number field counts afresh too
@@ -113,12 +113,7 @@ class CoreTest {
         result.delete()
     }
 
-    private class Slides(val ids: List<String>, val texts: List<String>) {
-        val size: Int
-            get() = ids.size
-
-        operator fun get(index: Int): String = ids[index]
-    }
+    private class Slides(val ids: List<String>, val texts: List<String>)
 
     /** The slides of an editable render: their ids, and their text without tags or digits. */
     private fun slidesOf(views: List<CoreLoader.HostedView>): Slides {
@@ -572,11 +567,12 @@ class CoreTest {
         private lateinit var encryptedDocTestFile: File
         private lateinit var pdfTestFile: File
 
-        /** The address the editable render puts on a run of text. */
         private val SLIDE_ID = Regex("""data-odr-page="(\d+)"""")
         private val SLIDE_START = Regex("""<[^>]*data-odr-page=""")
         private val TAG = Regex("<[^>]*>")
         private val DIGITS = Regex("\\d")
+
+        /** The address the editable render puts on a run of text. */
         private val RUN_ID = Regex("""<x-s[^>]*data-odr-id="(\d+)"""")
 
         private const val EDITED = "Edited by CoreTest"

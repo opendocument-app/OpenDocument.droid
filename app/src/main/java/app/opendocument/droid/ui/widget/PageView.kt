@@ -761,7 +761,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         evaluateSlideEdit(
             "if (i < 0) return false;" +
                 "return odr.editing.insertSlide({layout: $layout, index: i + 1});"
-        ) {}
+        )
     }
 
     /** Removes the [CURRENT_SLIDE]. [callback] gets false where it is the only one, and is left. */
@@ -783,16 +783,15 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 "var moved = odr.editing.moveSlide({page: i, index: to});" +
                 "p.scrollIntoView({block: 'nearest'});" +
                 "return moved;"
-        ) {}
+        )
     }
 
     /** Runs [body] with `all`, `p` and `i` of [CURRENT_SLIDE] in scope. */
-    private fun evaluateSlideEdit(body: String, callback: (String?) -> Unit) {
+    private fun evaluateSlideEdit(body: String, callback: ((String?) -> Unit)? = null) {
         evaluateJavascript(
-            "(function () { if (!(window.odr && odr.editing)) return false; $CURRENT_SLIDE $body })()"
-        ) {
-            callback(it)
-        }
+            "(function () { if (!(window.odr && odr.editing)) return false; $CURRENT_SLIDE $body })()",
+            callback,
+        )
     }
 
     /**
