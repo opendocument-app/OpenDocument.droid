@@ -12,6 +12,7 @@ import app.opendocument.core.Html
 import app.opendocument.core.HtmlColorScheme
 import app.opendocument.core.HtmlConfig
 import app.opendocument.core.HtmlEditingScope
+import app.opendocument.core.HtmlPageLayout
 import app.opendocument.core.HtmlView
 import app.opendocument.core.HttpServer
 import app.opendocument.core.Odr
@@ -98,6 +99,7 @@ class CoreLoader(private val context: Context) {
                 inputPath = cachedFile.path,
                 password = request.password,
                 paging = PaginationSetting.isEnabled(context),
+                singlePage = request.singlePage,
                 askEditing = true,
                 filename = file.filename,
             )
@@ -117,14 +119,15 @@ class CoreLoader(private val context: Context) {
     }
 
     /**
-     * Publishes [inputPath] under [prefix]. [askEditing] enables editor support; [filename] is the
-     * document's own name.
+     * Publishes [inputPath] under [prefix]. [singlePage] shows one page at a time; [askEditing]
+     * enables editor support; [filename] is the document's own name.
      */
     fun host(
         prefix: String,
         inputPath: String,
         password: String? = null,
         paging: Boolean = false,
+        singlePage: Boolean = false,
         askEditing: Boolean = false,
         filename: String? = null,
     ): List<HostedView> {
@@ -159,6 +162,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
         htmlConfig.textDocumentPagination = paging
+        htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)

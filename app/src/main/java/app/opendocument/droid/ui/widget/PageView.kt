@@ -27,6 +27,7 @@ import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
+import kotlin.math.abs
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -88,8 +89,56 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     toggleZoom(e.x, e.y)
                     return true
                 }
+
+                override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                    turnPageAt(e.x)
+                    return true
+                }
+
+                override fun onFling(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float,
+                ): Boolean {
+                    turnPageByFling(velocityX, velocityY)
+                    return true
+                }
             },
         )
+
+    /**
+     * Whether a tap on either third, a sideways swipe and [turnPage] go to the next or the previous
+     * page. For a render with one page at a time - see `DocumentRequest.singlePage`.
+     */
+    var turnsPages = false
+
+    /**
+     * Each page edge to edge on black, without the column's gaps and shadows: a slide as an
+     * audience sees it. The core's print rule for its pages, which it applies only on paper.
+     */
+    var bareSlides = false
+        set(value) {
+            field = value
+            applyBareSlides()
+        }
+
+    private fun applyBareSlides() {
+        val css = if (bareSlides) BARE_SLIDES_CSS else ""
+        evaluateJavascript(
+            "(function(){var s=document.getElementById('odr-host-bare');" +
+                "if(!s){s=document.createElement('style');s.id='odr-host-bare';" +
+                "document.head.appendChild(s)}s.textContent=${JSONObject.quote(css)}})()",
+            null,
+        )
+    }
+
+    /** Width over height to keep, centred in the space there is; null fills it. */
+    var aspectRatio: Float? = null
+        set(value) {
+            field = value
+            requestLayout()
+        }
 
     init {
         settings.builtInZoomControls = true
@@ -136,6 +185,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     // a sheet loads a page per tab, and each one is a page of its own to wire up
                     if (isOwnContent(url) && isEditing) {
                         applyEditing()
+                    }
+
+                    if (isOwnContent(url) && bareSlides) {
+                        applyBareSlides()
                     }
 
                     buggyWebViewHandler.postDelayed(
@@ -255,6 +308,59 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             zoomAnchor = ZoomAnchor((scrollX + x) / scale, (scrollY + y) / scale, x, y)
             zoomBy(DOUBLE_TAP_ZOOM)
         }
+    }
+
+    /** A zoomed-in page pans instead, and an edited one takes its own taps. */
+    @Suppress("DEPRECATION")
+    private val canTurnPages: Boolean
+        get() = turnsPages && !isEditing && !canZoomOut()
+
+    private fun turnPageAt(x: Float) {
+        if (!canTurnPages) {
+            return
+        }
+
+        when {
+            x < width / 3f -> turnPage(-1)
+            x > width * 2 / 3f -> turnPage(1)
+        }
+    }
+
+    private fun turnPageByFling(velocityX: Float, velocityY: Float) {
+        if (!canTurnPages || abs(velocityX) < abs(velocityY) * 2) {
+            return
+        }
+
+        // a swipe to the left brings the next page in from the right
+        turnPage(if (velocityX < 0) 1 else -1)
+    }
+
+    /** Shows the page [by] pages on from the current one; past either end it stays. */
+    fun turnPage(by: Int) {
+        evaluateJavascript("window.odr && odr.setPage && odr.setPage(odr.getPage() + $by)", null)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val ratio = aspectRatio
+        if (ratio == null) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+
+            return
+        }
+
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        val fitsHeight = width > height * ratio
+        super.onMeasure(
+            MeasureSpec.makeMeasureSpec(
+                if (fitsHeight) (height * ratio).toInt() else width,
+                MeasureSpec.EXACTLY,
+            ),
+            MeasureSpec.makeMeasureSpec(
+                if (fitsHeight) height else (width / ratio).toInt(),
+                MeasureSpec.EXACTLY,
+            ),
+        )
     }
 
     private class ZoomAnchor(val pageX: Float, val pageY: Float, val viewX: Float, val viewY: Float)
@@ -807,6 +913,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val SCROLL_RESTORE_ATTEMPTS = 20
 
         private const val SCROLL_RESTORE_INTERVAL_MS = 100L
+
+        private const val BARE_SLIDES_CSS =
+            "html,body{background:#000!important}" +
+                ".odr-pages{padding:0!important;gap:0!important}" +
+                ".odr-page-outer{margin:0!important;box-shadow:none!important}"
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
 

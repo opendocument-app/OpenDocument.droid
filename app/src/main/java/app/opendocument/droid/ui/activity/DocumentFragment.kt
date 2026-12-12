@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
@@ -30,6 +31,8 @@ import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import app.opendocument.core.DocumentType
+import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.DocumentDarkening
@@ -120,8 +123,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      */
     private var sheetCutReported = false
 
-    /** A tab and how far down it, which survives the document being translated again. */
-    private data class ReadingPosition(val tab: Int, val scrollFraction: Float)
+    /**
+     * A tab and how far down it, which survives the document being translated again. [page], where
+     * known, wins over the fraction: a change of layout changes what a fraction of it means.
+     */
+    private data class ReadingPosition(
+        val tab: Int,
+        val scrollFraction: Float,
+        val page: Int? = null,
+    )
 
     private lateinit var tabLayout: TabLayout
 
@@ -286,6 +296,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             // an action mode does not outlive its activity, so neither does the edit mode
             state.lastRequest?.editable = false
             pageView?.setEditing(lastDocument.editing, false)
+            pageView?.turnsPages = state.lastRequest?.singlePage == true
 
             restoreTabs(lastDocument)
             prepareActions(lastDocument)
@@ -734,6 +745,43 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         reload(requireLastRequest(), requireLastFile())
     }
 
+    /**
+     * Shows the pages one at a time, or all in one column again, at the page the reader is on. A
+     * presentation is also letterboxed to its slides' shape on black.
+     */
+    fun setPresenting(presenting: Boolean) {
+        val pageView = this.pageView
+        val document = state.lastDocument
+        if (!isAdded || pageView == null || document == null) {
+            return
+        }
+
+        val slide = document.pageSize
+        pageView.aspectRatio =
+            if (presenting && slide != null) slide.widthMils.toFloat() / slide.heightMils else null
+        pageView.bareSlides = presenting
+        pageContainer.setBackgroundColor(if (presenting) Color.BLACK else Color.TRANSPARENT)
+
+        if (requireLastRequest().singlePage == presenting) {
+            return
+        }
+
+        pageView.evaluateJavascript("window.odr && odr.getPage ? odr.getPage() : null") { result ->
+            if (!isAdded || state.lastDocument !== document) {
+                return@evaluateJavascript
+            }
+
+            requireLastRequest().singlePage = presenting
+
+            positionToRestore =
+                ReadingPosition(maxOf(state.lastSelectedTab, 0), 0f, result?.toIntOrNull())
+
+            freshOpenPending = false
+
+            reload(requireLastRequest(), requireLastFile())
+        }
+    }
+
     /** The same document again, rendered differently - see [DocumentLoader.reload]. */
     private fun reload(request: DocumentRequest, file: IdentifiedFile) {
         beforeLoad()
@@ -908,6 +956,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                                 R.string.menu_tts,
                                 R.drawable.ic_volume_up,
                             ),
+                        if (!isPresentation(document)) null
+                        else
+                            DocumentActions.Action(
+                                DocumentActions.ACTION_PRESENT,
+                                R.string.menu_present,
+                                R.drawable.ic_slideshow,
+                            ),
                         DocumentActions.Action(
                             DocumentActions.ACTION_FULLSCREEN,
                             R.string.menu_fullscreen,
@@ -941,6 +996,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             ),
             menu,
         )
+    }
+
+    private fun isPresentation(document: LoadedDocument): Boolean {
+        val fileType = document.file.mimeType?.let { Odr.fileTypeByMimetype(it) } ?: return false
+
+        return Odr.documentTypeByFileType(fileType) == DocumentType.PRESENTATION
     }
 
     /** Takes the buttons away while the document has the screen to itself, or is searched. */
@@ -1032,7 +1093,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         // always, and not only when there is something to put back: a reload that failed on the
         // way here would otherwise leave its fraction waiting for the next document opened
-        pageView?.restoreScrollFraction(restored?.scrollFraction ?: 0f)
+        val page = restored?.page
+        pageView?.restoreScrollFraction(if (page == null) restored?.scrollFraction ?: 0f else 0f)
+
+        pageView?.turnsPages = document.request.singlePage
 
         val titles = document.partTitles
         val pages = titles.size
@@ -1041,7 +1105,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             tabLayout.getTabAt(restored?.tab?.coerceAtMost(pages - 1) ?: 0)?.select()
         } else if (pages == 1) {
-            loadData(document.partUris[0].toString())
+            // the core's own address of a page, 1-based, which both layouts open at
+            val fragment = if (page == null) "" else "#page=${page + 1}"
+            loadData(document.partUris[0].toString() + fragment)
 
             // with tabs it is the tab listener that says this
             reportSheetCut(document, 0)
