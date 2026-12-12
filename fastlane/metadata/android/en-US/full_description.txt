@@ -14,7 +14,7 @@ You can open files from ODF (ODT, ODS & many more) that you have created with Li
 ➡️read your documents in fullscreen to avoid distractions
 ➡️select and copy text out of your documents
 ➡️enjoy your documents even without internet connectivity - fully offline capable
-➡️read out aloud your documents using Text-To-Speech technology
+➡️have your documents read aloud
 
 <b>DOCUMENTS TO GO - WHEREVER YOU LIKE</b> 🚶
 
