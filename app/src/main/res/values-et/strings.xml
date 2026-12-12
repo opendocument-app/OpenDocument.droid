@@ -28,6 +28,7 @@
     <string name="menu_share">Jaga</string>
     <string name="landing_share">Jaga dokumenti</string>
     <string name="menu_edit">Muuda dokumenti</string>
+    <string name="action_unavailable">Pole saadaval</string>
     <string name="menu_privacy_options">Reklaamide privaatsusseaded</string>
     <string name="house_ad_support_headline">Toeta OpenDocument Readerit</string>
     <string name="house_ad_support_headline_short">Toeta meid</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Liiguta slaid üles</string>
     <string name="tool_move_slide_later">Liiguta slaid alla</string>
     <string name="slide_layout_title">Uue slaidi paigutus</string>
+    <string name="edit_refused_encrypted">Parooliga kaitstud dokumente ei saa veel muuta.</string>
     <string name="edit_refused_sheet_cut">Sellest töölehest kuvatakse ainult osa, seega ei saa seda siin muuta.</string>
     <string name="edit_frame_prompt">Lisa tekst</string>
     <plurals name="edit_cells_stale">

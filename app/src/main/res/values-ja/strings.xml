@@ -28,6 +28,7 @@
     <string name="menu_share">共有</string>
     <string name="landing_share">ドキュメントを共有</string>
     <string name="menu_edit">ドキュメントを編集</string>
+    <string name="action_unavailable">利用できません</string>
     <string name="menu_privacy_options">広告のプライバシー設定</string>
     <string name="house_ad_support_headline">OpenDocument Reader を応援する</string>
     <string name="house_ad_support_headline_short">応援する</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">スライドを前へ移動</string>
     <string name="tool_move_slide_later">スライドを後ろへ移動</string>
     <string name="slide_layout_title">新しいスライドのレイアウト</string>
+    <string name="edit_refused_encrypted">パスワードで保護されたドキュメントの編集にはまだ対応していません。</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
     <string name="edit_frame_prompt">テキストを追加</string>
     <plurals name="edit_cells_stale">

@@ -332,9 +332,9 @@ class CoreTest {
     }
 
     /**
-     * A document only held decrypted is read only, so no Edit button appears over it. The same odt
-     * without a password is editable - see [testEditableFormats] - and saving this one would have
-     * written the content back out without the protection its author asked for.
+     * A document only held decrypted is read only: saving it would write the content back out
+     * without the protection its author asked for. The same odt without a password is editable -
+     * see [testEditableFormats] - so the Edit button stays, dimmed, to say why.
      */
     @Test
     fun testDecryptedDocumentIsNotEditable() {
@@ -345,11 +345,8 @@ class CoreTest {
             askEditing = true,
         )
 
-        Assert.assertEquals(
-            "a decrypted document should not be editable",
-            EditingKind.NONE,
-            coreLoader.editing,
-        )
+        Assert.assertEquals(EditingKind.ENCRYPTED, coreLoader.editing)
+        Assert.assertFalse(coreLoader.editing.isEditable)
     }
 
     /**

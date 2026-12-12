@@ -28,6 +28,7 @@
     <string name="menu_share">Compartilhar</string>
     <string name="landing_share">Compartilhar documento</string>
     <string name="menu_edit">Editar documento</string>
+    <string name="action_unavailable">Indisponível</string>
     <string name="menu_privacy_options">Configurações de privacidade de anúncios</string>
     <string name="house_ad_support_headline">Apoie o OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Apoie-nos</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Mover slide para cima</string>
     <string name="tool_move_slide_later">Mover slide para baixo</string>
     <string name="slide_layout_title">Layout do novo slide</string>
+    <string name="edit_refused_encrypted">Ainda não é possível editar documentos protegidos por senha.</string>
     <string name="edit_refused_sheet_cut">Apenas parte desta planilha é exibida, então ela não pode ser editada aqui.</string>
     <string name="edit_frame_prompt">Adicionar texto</string>
     <plurals name="edit_cells_stale">

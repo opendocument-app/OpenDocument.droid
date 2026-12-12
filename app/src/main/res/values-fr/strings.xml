@@ -28,6 +28,7 @@
     <string name="menu_share">Partager</string>
     <string name="landing_share">Partager le document</string>
     <string name="menu_edit">Modifier</string>
+    <string name="action_unavailable">Indisponible</string>
     <string name="menu_privacy_options">Paramètres de confidentialité des publicités</string>
     <string name="house_ad_support_headline">Soutenez OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Soutenez-nous</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Monter la diapositive</string>
     <string name="tool_move_slide_later">Descendre la diapositive</string>
     <string name="slide_layout_title">Mise en page de la nouvelle diapositive</string>
+    <string name="edit_refused_encrypted">Les documents protégés par mot de passe ne peuvent pas encore être modifiés.</string>
     <string name="edit_refused_sheet_cut">Seule une partie de cette feuille est affichée, elle ne peut donc pas être modifiée ici.</string>
     <string name="edit_frame_prompt">Ajouter du texte</string>
     <plurals name="edit_cells_stale">

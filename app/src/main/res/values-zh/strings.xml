@@ -28,6 +28,7 @@
     <string name="menu_share">分享</string>
     <string name="landing_share">分享文档</string>
     <string name="menu_edit">编辑文档</string>
+    <string name="action_unavailable">不可用</string>
     <string name="menu_privacy_options">广告隐私设置</string>
     <string name="house_ad_support_headline">支持 OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">支持我们</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">上移幻灯片</string>
     <string name="tool_move_slide_later">下移幻灯片</string>
     <string name="slide_layout_title">新幻灯片的版式</string>
+    <string name="edit_refused_encrypted">尚不支持编辑受密码保护的文档。</string>
     <string name="edit_refused_sheet_cut">此工作表仅显示了一部分，因此无法在此编辑。</string>
     <string name="edit_frame_prompt">添加文本</string>
     <plurals name="edit_cells_stale">

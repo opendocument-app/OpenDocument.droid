@@ -28,6 +28,7 @@
     <string name="menu_share">Dela</string>
     <string name="landing_share">Dela dokumentet</string>
     <string name="menu_edit">Redigera dokumentet</string>
+    <string name="action_unavailable">Inte tillgänglig</string>
     <string name="menu_privacy_options">Integritetsinställningar för annonser</string>
     <string name="house_ad_support_headline">Stöd OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Stöd oss</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Flytta bilden uppåt</string>
     <string name="tool_move_slide_later">Flytta bilden nedåt</string>
     <string name="slide_layout_title">Layout för den nya bilden</string>
+    <string name="edit_refused_encrypted">Lösenordsskyddade dokument kan inte redigeras ännu.</string>
     <string name="edit_refused_sheet_cut">Bara en del av bladet visas, så det kan inte redigeras här.</string>
     <string name="edit_frame_prompt">Lägg till text</string>
     <plurals name="edit_cells_stale">

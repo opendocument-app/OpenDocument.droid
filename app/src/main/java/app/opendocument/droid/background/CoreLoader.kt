@@ -6,6 +6,7 @@ import android.util.Log
 import app.opendocument.core.DecodedFile
 import app.opendocument.core.Document
 import app.opendocument.core.DocumentType
+import app.opendocument.core.EncryptionState
 import app.opendocument.core.File as CoreFile
 import app.opendocument.core.FileType
 import app.opendocument.core.Html
@@ -300,7 +301,8 @@ class CoreLoader(private val context: Context) {
             val outputFile = File("$outputPathPrefix.$extension")
 
             when (kind) {
-                EditingKind.NONE -> throw IOException("cannot be written back: $inputPath")
+                EditingKind.NONE,
+                EditingKind.ENCRYPTED -> throw IOException("cannot be written back: $inputPath")
                 EditingKind.ANNOTATION -> outputFile.writeBytes(file.asPdfFile().annotate(payload))
                 EditingKind.TEXT ->
                     file.asTextFile().let { textFile ->
@@ -344,8 +346,13 @@ class CoreLoader(private val context: Context) {
             return if (file.asTextFile().isSavable) EditingKind.TEXT else EditingKind.NONE
         }
 
-        if (document == null || !document.isEditable || !document.isSavable) {
+        if (document == null || !document.isEditable) {
             return EditingKind.NONE
+        }
+
+        if (!document.isSavable) {
+            return if (file.encryptionState() == EncryptionState.DECRYPTED) EditingKind.ENCRYPTED
+            else EditingKind.NONE
         }
 
         return when (document.documentType()) {

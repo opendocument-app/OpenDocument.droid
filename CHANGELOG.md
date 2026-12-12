@@ -17,6 +17,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   Back ends it at the slide you are on.
 - Double-tap a document to zoom in where you tapped, and double-tap again to fit it back to the
   screen.
+- A password-protected document shows Edit dimmed instead of no Edit at all. A tap says that
+  such documents cannot be edited yet.
 - Search in a document opens where its button is: a bar along the bottom that rides on the keyboard,
   with the count ("2 of 3", or "No match"), up, down and close. Enter goes to the next match.
 - TalkBack says "Bold, Pro" for a Pro tool in the free app, as VoiceOver does on iPhone.

@@ -17,9 +17,15 @@ enum class EditingKind {
     /** A pdf, which takes marks rather than edits. */
     ANNOTATION,
 
-    /** A presentation: its text, and its slides. Last, since a parcel carries the ordinal. */
-    PRESENTATION;
+    /** A presentation: its text, and its slides. */
+    PRESENTATION,
+
+    /**
+     * An editable format, but opened with its password: the core cannot save it encrypted. Last,
+     * since a parcel carries the ordinal.
+     */
+    ENCRYPTED;
 
     val isEditable: Boolean
-        get() = this != NONE
+        get() = this != NONE && this != ENCRYPTED
 }

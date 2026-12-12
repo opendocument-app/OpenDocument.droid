@@ -28,6 +28,7 @@
     <string name="menu_share">Del</string>
     <string name="landing_share">Del dokument</string>
     <string name="menu_edit">Rediger dokument</string>
+    <string name="action_unavailable">Ikke tilgængelig</string>
     <string name="menu_privacy_options">Privatlivsindstillinger for reklamer</string>
     <string name="house_ad_support_headline">Støt OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Støt os</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Flyt dias op</string>
     <string name="tool_move_slide_later">Flyt dias ned</string>
     <string name="slide_layout_title">Layout til det nye dias</string>
+    <string name="edit_refused_encrypted">Dokumenter med adgangskode kan endnu ikke redigeres.</string>
     <string name="edit_refused_sheet_cut">Kun en del af arket vises, så det kan ikke redigeres her.</string>
     <string name="edit_frame_prompt">Tilføj tekst</string>
     <plurals name="edit_cells_stale">

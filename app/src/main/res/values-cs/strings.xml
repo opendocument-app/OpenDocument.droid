@@ -28,6 +28,7 @@
     <string name="menu_share">Sdílet</string>
     <string name="landing_share">Sdílet dokument</string>
     <string name="menu_edit">Upravit dokument</string>
+    <string name="action_unavailable">Nedostupné</string>
     <string name="menu_privacy_options">Nastavení soukromí u reklam</string>
     <string name="house_ad_support_headline">Podpořte OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Podpořte nás</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Posunout snímek výš</string>
     <string name="tool_move_slide_later">Posunout snímek níž</string>
     <string name="slide_layout_title">Rozložení nového snímku</string>
+    <string name="edit_refused_encrypted">Dokumenty chráněné heslem zatím nelze upravovat.</string>
     <string name="edit_refused_sheet_cut">Zobrazuje se jen část tohoto listu, a proto ho zde nelze upravit.</string>
     <string name="edit_frame_prompt">Přidejte text</string>
     <plurals name="edit_cells_stale">

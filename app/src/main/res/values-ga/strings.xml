@@ -28,6 +28,7 @@
     <string name="menu_share">Comhroinn</string>
     <string name="landing_share">Comhroinn an cháipéis</string>
     <string name="menu_edit">Cuir an cháipéis in eagar</string>
+    <string name="action_unavailable">Níl ar fáil</string>
     <string name="menu_privacy_options">Socruithe príobháideachta fógraí</string>
     <string name="house_ad_support_headline">Tabhair tacaíocht d\'OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Tacaigh linn</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Bog an sleamhnán suas</string>
     <string name="tool_move_slide_later">Bog an sleamhnán síos</string>
     <string name="slide_layout_title">Leagan amach an tsleamhnáin nua</string>
+    <string name="edit_refused_encrypted">Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.</string>
     <string name="edit_refused_sheet_cut">Níl ach cuid den bhileog seo á taispeáint, mar sin ní féidir í a chur in eagar anseo.</string>
     <string name="edit_frame_prompt">Cuir téacs leis</string>
     <plurals name="edit_cells_stale">

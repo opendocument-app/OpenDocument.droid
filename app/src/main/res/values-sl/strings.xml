@@ -28,6 +28,7 @@
     <string name="menu_share">Deli</string>
     <string name="landing_share">Deli dokument</string>
     <string name="menu_edit">Uredi dokument</string>
+    <string name="action_unavailable">Ni na voljo</string>
     <string name="menu_privacy_options">Nastavitve zasebnosti oglasov</string>
     <string name="house_ad_support_headline">Podprite OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Podprite nas</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Premakni diapozitiv gor</string>
     <string name="tool_move_slide_later">Premakni diapozitiv dol</string>
     <string name="slide_layout_title">Postavitev novega diapozitiva</string>
+    <string name="edit_refused_encrypted">Dokumentov, zaščitenih z geslom, še ni mogoče urejati.</string>
     <string name="edit_refused_sheet_cut">Prikazan je le del tega lista, zato ga tukaj ni mogoče urejati.</string>
     <string name="edit_frame_prompt">Dodajte besedilo</string>
     <plurals name="edit_cells_stale">
