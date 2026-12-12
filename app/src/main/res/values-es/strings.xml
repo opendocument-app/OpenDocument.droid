@@ -18,7 +18,7 @@
     <string name="toast_error_cannot_decrypt">Este documento está protegido de una forma que esta aplicación no puede abrir. Pruebe a abrirlo en otra aplicación.</string>
     <string name="dialog_loading_title">Cargando…</string>
     <string name="dialog_generic_loading_message">Por favor, espere. Esto puede tardar unos minutos.</string>
-    <string name="menu_search">Buscar</string>
+    <string name="menu_search">Buscar en el documento</string>
     <string name="search_count">%1$d de %2$d</string>
     <string name="search_no_match">Sin coincidencias</string>
     <string name="search_previous">Coincidencia anterior</string>
@@ -26,8 +26,8 @@
     <string name="search_close">Cerrar búsqueda</string>
     <string name="menu_open_with">Abrir con</string>
     <string name="menu_share">Compartir</string>
-    <string name="landing_share">Compartir</string>
-    <string name="menu_edit">Editar</string>
+    <string name="landing_share">Compartir documento</string>
+    <string name="menu_edit">Editar documento</string>
     <string name="action_unavailable">No disponible</string>
     <string name="menu_privacy_options">Privacidad de los anuncios</string>
     <string name="house_ad_support_headline">Apoye a OpenDocument Reader</string>
@@ -74,7 +74,7 @@
     <string name="landing_section_intro">Qué puede hacer</string>
     <string name="landing_pagination_title">Mostrar bordes de página</string>
     <string name="landing_pagination_body">Mantiene los márgenes laterales de una página impresa en lugar de ocupar toda la pantalla.</string>
-    <string name="landing_catch_all_title">Abrir cualquier tipo de archivo</string>
+    <string name="landing_catch_all_title">Ofrecer abrir cualquier archivo</string>
     <string name="landing_sponsor">Apóyenos en GitHub</string>
     <string name="landing_recent_removed">Eliminado de recientes</string>
     <string name="landing_undo">Deshacer</string>
@@ -123,7 +123,7 @@
     <string name="tool_align_center">Centro</string>
     <string name="tool_align_right">Derecha</string>
     <string name="tool_align_justify">Justificado</string>
-    <string name="tool_color_of">Color de %1$s</string>
+    <string name="tool_color_of">Color: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Resaltar</string>
     <string name="tool_mark_underline">Subrayar</string>
@@ -237,29 +237,29 @@
     <string name="trial_start_after">Después, la aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>
     <string name="trial_privacy">Lo que lee y edita no se rastrea. Sus documentos nunca salen de su dispositivo.</string>
     <string name="trial_got_it">Entendido</string>
-    <string name="trial_row">Prueba de Pro</string>
+    <string name="trial_row">Pro gratis</string>
     <plurals name="trial_days_left">
         <item quantity="one">Queda %d día</item>
         <item quantity="many">Quedan %d días</item>
         <item quantity="other">Quedan %d días</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Prueba de Pro: queda %d día</item>
-        <item quantity="many">Prueba de Pro: quedan %d días</item>
-        <item quantity="other">Prueba de Pro: quedan %d días</item>
+        <item quantity="one">Pro gratis: queda %d día</item>
+        <item quantity="many">Pro gratis: quedan %d días</item>
+        <item quantity="other">Pro gratis: quedan %d días</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d día</item>
         <item quantity="many">Pro · %d días</item>
         <item quantity="other">Pro · %d días</item>
     </plurals>
-    <string name="trial_pass_line">Suscríbase ahora para mantener Pro después de la prueba. Su año empieza hoy.</string>
-    <string name="trial_end_title">Su prueba de Pro ha terminado</string>
+    <string name="trial_pass_line">Suscríbase ahora para mantener Pro cuando acaben los días gratis. Su año empieza hoy.</string>
+    <string name="trial_end_title">Sus días de Pro gratis han terminado</string>
     <string name="trial_end_body">La aplicación sigue siendo gratuita. Los anuncios o una compra financian su desarrollo.</string>
     <string name="trial_choose_ads">Apóyenos con anuncios</string>
     <string name="trial_ads_note">Gratis. Un pequeño banner, nunca a pantalla completa. Los anuncios proceden de Google y sus socios, que pueden pedirle su consentimiento a continuación.</string>
     <string name="trial_end_close">Cerrar</string>
     <string name="trial_ads_thanks">¡Gracias! Ahora los anuncios financian la aplicación.</string>
     <string name="privacy_options_unavailable">La privacidad de los anuncios no está disponible en este momento. Vuelva a intentarlo más tarde.</string>
-    <string name="privacy_options_none">Donde está no hay opciones de privacidad de los anuncios que elegir.</string>
+    <string name="privacy_options_none">En su región no hay opciones de privacidad de los anuncios.</string>
 </resources>

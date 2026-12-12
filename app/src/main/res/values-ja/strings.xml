@@ -44,13 +44,13 @@
     <string name="house_ad_cta_go_pro">Pro にする</string>
     <string name="house_ad_cta_get_pro">Pro を購入</string>
     <string name="menu_fullscreen">全画面表示</string>
-    <string name="menu_present">プレゼンテーション</string>
+    <string name="menu_present">スライドショー</string>
     <string name="menu_night_mode">ダークモード</string>
     <string name="menu_documents_light">ドキュメントを明るいままにする</string>
     <string name="menu_pdfs_light">PDF を明るいままにする</string>
     <string name="menu_images_light">画像を明るいままにする</string>
     <string name="menu_page_borders">ページの枠を表示</string>
-    <string name="menu_page_by_page">1ページずつ</string>
+    <string name="menu_page_by_page">1 ページずつ</string>
     <string name="menu_cloud_print">印刷</string>
     <string name="menu_tts">読み上げ</string>
     <string name="crouton_error_open_app">選択したアプリを開けませんでした。</string>
@@ -229,22 +229,22 @@
     <string name="tool_size_smaller">文字を小さく</string>
     <string name="tool_size_larger">文字を大きく</string>
     <string name="trial_start_title">Pro を 7 日間無料で</string>
-    <string name="trial_start_body">7 日間、すべての編集ツールを広告なしで使えます。支払いも登録も不要です。</string>
+    <string name="trial_start_body">7 日間、すべての編集ツールを広告なしで使えます。支払いもアカウント登録も不要です。</string>
     <string name="trial_start_after">その後もアプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
     <string name="trial_privacy">読んだり編集したりした内容が追跡されることはありません。ドキュメントがデバイスの外に出ることもありません。</string>
     <string name="trial_got_it">OK</string>
-    <string name="trial_row">Pro お試し</string>
+    <string name="trial_row">Pro を無料で利用中</string>
     <plurals name="trial_days_left">
         <item quantity="other">残り %d 日</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="other">Pro お試し：残り %d 日</item>
+        <item quantity="other">Pro を無料で利用中：残り %d 日</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
-        <item quantity="other">Pro · %d 日</item>
+        <item quantity="other">Pro · あと %d 日</item>
     </plurals>
-    <string name="trial_pass_line">お試し期間後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。</string>
-    <string name="trial_end_title">Pro のお試し期間が終了しました</string>
+    <string name="trial_pass_line">無料期間の終了後も Pro を使い続けるには、今すぐ登録してください。1 年間は今日から始まります。</string>
+    <string name="trial_end_title">Pro の無料期間が終了しました</string>
     <string name="trial_end_body">アプリは無料のままです。開発は広告またはご購入によって支えられています。</string>
     <string name="trial_choose_ads">広告で応援する</string>
     <string name="trial_ads_note">無料です。小さなバナーが 1 つだけで、全画面広告は表示されません。広告は Google とそのパートナーから配信され、このあと同意を求められることがあります。</string>

@@ -228,28 +228,28 @@
     <string name="tool_group_back">返回所有工具</string>
     <string name="tool_size_smaller">缩小文字</string>
     <string name="tool_size_larger">放大文字</string>
-    <string name="trial_start_title">免费试用 Pro 7 天</string>
+    <string name="trial_start_title">免费使用 Pro 7 天</string>
     <string name="trial_start_body">7 天内可使用所有编辑工具，且没有广告。无需付款，无需注册。</string>
-    <string name="trial_start_after">试用结束后，本应用仍可免费使用。广告或购买将资助应用的开发。</string>
+    <string name="trial_start_after">7 天后，本应用仍可免费使用。广告或购买将资助应用的开发。</string>
     <string name="trial_privacy">您阅读和编辑的内容不会被跟踪。您的文档绝不会离开您的设备。</string>
     <string name="trial_got_it">知道了</string>
-    <string name="trial_row">Pro 试用</string>
+    <string name="trial_row">免费使用 Pro</string>
     <plurals name="trial_days_left">
         <item quantity="other">剩余 %d 天</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="other">Pro 试用：剩余 %d 天</item>
+        <item quantity="other">免费使用 Pro：剩余 %d 天</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="other">Pro · %d 天</item>
     </plurals>
-    <string name="trial_pass_line">立即订阅，试用结束后可继续使用 Pro。一年订阅期从今天开始计算。</string>
-    <string name="trial_end_title">您的 Pro 试用已结束</string>
+    <string name="trial_pass_line">立即订阅，免费期结束后可继续使用 Pro。一年订阅期从今天开始计算。</string>
+    <string name="trial_end_title">您的 Pro 免费使用期已结束</string>
     <string name="trial_end_body">本应用仍可免费使用。广告或购买将资助应用的开发。</string>
     <string name="trial_choose_ads">通过广告支持我们</string>
     <string name="trial_ads_note">免费。只有一个小横幅，绝不会全屏显示。广告由 Google 及其合作伙伴提供，他们接下来可能会征求您的同意。</string>
     <string name="trial_end_close">关闭</string>
     <string name="trial_ads_thanks">谢谢！现在由广告支持本应用。</string>
     <string name="privacy_options_unavailable">广告隐私设置暂时不可用。请稍后重试。</string>
-    <string name="privacy_options_none">你所在的地区没有需要选择的广告隐私设置。</string>
+    <string name="privacy_options_none">您所在的地区没有需要选择的广告隐私设置。</string>
 </resources>

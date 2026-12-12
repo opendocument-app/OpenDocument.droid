@@ -42,7 +42,7 @@
     <string name="house_ad_open_source_subline">O Pro custeia o app — e remove os anúncios</string>
     <string name="house_ad_open_source_subline_wide">Comprar o Pro financia o trabalho e remove o anúncio.</string>
     <string name="house_ad_cta_go_pro">Quero o Pro</string>
-    <string name="house_ad_cta_get_pro">Adquirir Pro</string>
+    <string name="house_ad_cta_get_pro">Obter o Pro</string>
     <string name="menu_fullscreen">Tela cheia</string>
     <string name="menu_present">Apresentar</string>
     <string name="menu_night_mode">Modo noturno</string>
@@ -63,7 +63,7 @@
     <string name="landing_intro_open_all">Permite que outros aplicativos, como o Meus Arquivos da Samsung, abram documentos aqui.</string>
     <string name="landing_intro_view">Abra documentos de texto, planilhas, apresentações e PDFs. Formatos OpenDocument e Office.</string>
     <string name="landing_intro_search">Pesquise em um documento e leia-o em qualquer tela.</string>
-    <string name="landing_intro_edit">Corrija um erro de digitação, realce uma linha e salve.</string>
+    <string name="landing_intro_edit">Corrija um erro de digitação, destaque uma linha e salve.</string>
     <string name="landing_section_settings">Configurações</string>
     <string name="settings_back">Voltar</string>
     <string name="settings_documents">Documentos</string>
@@ -116,16 +116,16 @@
     <string name="tool_underline">Sublinhado</string>
     <string name="tool_strikethrough">Tachado</string>
     <string name="tool_text_color">Cor do texto</string>
-    <string name="tool_highlight">Realçar</string>
+    <string name="tool_highlight">Destacar</string>
     <string name="tool_font_size">Tamanho do texto</string>
     <string name="tool_fill">Preenchimento</string>
     <string name="tool_align_left">À esquerda</string>
     <string name="tool_align_center">Centralizado</string>
     <string name="tool_align_right">À direita</string>
     <string name="tool_align_justify">Justificado</string>
-    <string name="tool_color_of">Cor de %1$s</string>
+    <string name="tool_color_of">Cor: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
-    <string name="tool_mark_highlight">Realçar</string>
+    <string name="tool_mark_highlight">Destacar</string>
     <string name="tool_mark_underline">Sublinhar</string>
     <string name="tool_mark_strike_out">Tachar</string>
     <string name="tool_mark_squiggly">Sublinhado ondulado</string>
@@ -136,7 +136,7 @@
     <string name="color_green">Verde</string>
     <string name="color_blue">Azul</string>
     <string name="color_pink">Rosa</string>
-    <string name="color_none">Sem realce</string>
+    <string name="color_none">Sem destaque</string>
     <string name="color_no_fill">Sem preenchimento</string>
     <string name="color_palette">Cores</string>
     <string name="color_recent">Cores recentes</string>
@@ -171,7 +171,7 @@
     <string name="whats_new_tip_note">A gorjeta é opcional e paga uma única vez, no GitHub Sponsors. Você precisa de uma conta no GitHub.</string>
     <string name="whats_new_star">Dê uma estrela no GitHub</string>
     <string name="github_ask_title">Está gostando do app?</string>
-    <string name="github_ask_body">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo. Algo não funciona? Conte para nós no GitHub.</string>
+    <string name="github_ask_body">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo. Algo não funciona? Abra uma issue.</string>
     <string name="github_ask_star">Dar estrela no GitHub</string>
     <string name="github_ask_issue">Relatar um problema</string>
     <string name="pro_offer_slides">Negrito, itálico, cores, tamanho do texto, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.</string>
@@ -200,7 +200,7 @@
     <string name="edit_refused_read_only">Este documento não pode ser editado.</string>
     <string name="edit_refused_range">Uma edição não pode abranger uma imagem ou uma tabela.</string>
     <string name="edit_refused_unsupported">Essa edição não é possível aqui.</string>
-    <string name="edit_refused_array">Essa célula faz parte de uma fórmula matricial e não será alterada.</string>
+    <string name="edit_refused_array">Essa célula faz parte de uma fórmula matricial e fica como está.</string>
     <string name="edit_refused_last_slide">Uma apresentação precisa de pelo menos um slide.</string>
     <string name="tool_insert_rows_above">Inserir linhas acima</string>
     <string name="tool_insert_rows_below">Inserir linhas abaixo</string>
@@ -237,24 +237,24 @@
     <string name="trial_start_after">Depois disso, o app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.</string>
     <string name="trial_privacy">O que você lê e edita não é rastreado. Seus documentos nunca saem do seu dispositivo.</string>
     <string name="trial_got_it">Entendi</string>
-    <string name="trial_row">Teste do Pro</string>
+    <string name="trial_row">Pro grátis</string>
     <plurals name="trial_days_left">
         <item quantity="one">Falta %d dia</item>
         <item quantity="many">Faltam %d dias</item>
         <item quantity="other">Faltam %d dias</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Teste do Pro: falta %d dia</item>
-        <item quantity="many">Teste do Pro: faltam %d dias</item>
-        <item quantity="other">Teste do Pro: faltam %d dias</item>
+        <item quantity="one">Pro grátis: falta %d dia</item>
+        <item quantity="many">Pro grátis: faltam %d dias</item>
+        <item quantity="other">Pro grátis: faltam %d dias</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d dia</item>
         <item quantity="many">Pro · %d dias</item>
         <item quantity="other">Pro · %d dias</item>
     </plurals>
-    <string name="trial_pass_line">Assine agora para continuar com o Pro após o teste. Seu ano começa hoje.</string>
-    <string name="trial_end_title">Seu teste do Pro terminou</string>
+    <string name="trial_pass_line">Assine agora para continuar com o Pro após os dias grátis. Seu ano começa hoje.</string>
+    <string name="trial_end_title">Seus dias grátis de Pro terminaram</string>
     <string name="trial_end_body">O app continua grátis. Anúncios ou uma compra financiam o desenvolvimento dele.</string>
     <string name="trial_choose_ads">Apoiar com anúncios</string>
     <string name="trial_ads_note">Grátis. Um pequeno banner, nunca em tela cheia. Os anúncios vêm do Google e de seus parceiros, que podem pedir seu consentimento em seguida.</string>

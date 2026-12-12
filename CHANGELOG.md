@@ -27,6 +27,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   Where Google has no choices to offer, a tap says so.
 - New has one switch for OpenDocument or Office, above its three rows, and keeps the last choice.
   Each row shows the ending it makes.
+- The 7 free days of Pro say plainly that they are free and end by themselves, in every language.
+  The translations got smaller fixes as well.
 - The paid app is called OpenDocument Reader Pro, as on iPhone. Under the launcher icon the apps
   are ODR and ODR Pro, which fit there.
 

@@ -32,14 +32,14 @@
     <string name="menu_privacy_options">Reklaamide privaatsusseaded</string>
     <string name="house_ad_support_headline">Toeta OpenDocument Readerit</string>
     <string name="house_ad_support_headline_short">Toeta meid</string>
-    <string name="house_ad_support_subline">Hangi Pro — reklaamid kaovad jäädavalt</string>
+    <string name="house_ad_support_subline">Hangi Pro – reklaamid kaovad jäädavalt</string>
     <string name="house_ad_support_subline_wide">See on avatud lähtekoodiga rakendus, mida rahastavad reklaamid. Pro eemaldab reklaami.</string>
     <string name="house_ad_ad_free_headline">Loe ilma reklaamideta</string>
-    <string name="house_ad_ad_free_subline">ODR Pro — ühekordne ost</string>
+    <string name="house_ad_ad_free_subline">ODR Pro – ühekordne ost</string>
     <string name="house_ad_ad_free_subline_wide">ODR Pro on seesama rakendus, ainult ilma reklaamita.</string>
     <string name="house_ad_open_source_headline">Avatud lähtekoodiga ja tasuta</string>
     <string name="house_ad_open_source_headline_short">Avatud lähtekood</string>
-    <string name="house_ad_open_source_subline">Pro maksab selle kinni — ja eemaldab reklaamid</string>
+    <string name="house_ad_open_source_subline">Pro maksab selle kinni – ja eemaldab reklaamid</string>
     <string name="house_ad_open_source_subline_wide">Pro ostmine rahastab tööd ja eemaldab reklaami.</string>
     <string name="house_ad_cta_go_pro">Vali Pro</string>
     <string name="house_ad_cta_get_pro">Hangi Pro</string>
@@ -50,7 +50,7 @@
     <string name="menu_pdfs_light">Hoia PDF-id heledad</string>
     <string name="menu_images_light">Hoia pildid heledad</string>
     <string name="menu_page_borders">Kuva lehe piirid</string>
-    <string name="menu_page_by_page">Lehekülg korraga</string>
+    <string name="menu_page_by_page">Lehekülgede kaupa</string>
     <string name="menu_cloud_print">Prindi</string>
     <string name="menu_tts">Loe ette</string>
     <string name="crouton_error_open_app">Valitud rakendust ei õnnestunud avada.</string>
@@ -235,26 +235,26 @@
     <string name="trial_start_after">Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.</string>
     <string name="trial_privacy">Seda, mida loed ja muudad, ei jälgita. Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
     <string name="trial_got_it">Selge</string>
-    <string name="trial_row">Pro-prooviperiood</string>
+    <string name="trial_row">Pro tasuta</string>
     <plurals name="trial_days_left">
         <item quantity="one">Jäänud %d päev</item>
         <item quantity="other">Jäänud %d päeva</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Pro-prooviperiood: jäänud %d päev</item>
-        <item quantity="other">Pro-prooviperiood: jäänud %d päeva</item>
+        <item quantity="one">Pro tasuta: jäänud %d päev</item>
+        <item quantity="other">Pro tasuta: jäänud %d päeva</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d päev</item>
         <item quantity="other">Pro · %d päeva</item>
     </plurals>
-    <string name="trial_pass_line">Telli kohe, et Pro jääks sulle ka pärast prooviperioodi. Sinu aasta algab täna.</string>
-    <string name="trial_end_title">Sinu Pro-prooviperiood on läbi</string>
+    <string name="trial_pass_line">Telli kohe, et Pro jääks sulle ka pärast tasuta päevi. Sinu aasta algab täna.</string>
+    <string name="trial_end_title">Sinu tasuta Pro-päevad on läbi</string>
     <string name="trial_end_body">Rakendus jääb tasuta. Selle arendust rahastavad reklaamid või ost.</string>
     <string name="trial_choose_ads">Toeta meid reklaamidega</string>
     <string name="trial_ads_note">Tasuta. Üks väike bänner, mitte kunagi täisekraanil. Reklaamid tulevad Google\'ilt ja selle partneritelt, kes võivad järgmisena küsida sinu nõusolekut.</string>
     <string name="trial_end_close">Sulge</string>
     <string name="trial_ads_thanks">Aitäh! Nüüd toetavad rakendust reklaamid.</string>
     <string name="privacy_options_unavailable">Reklaamide privaatsusseaded pole praegu saadaval. Proovi hiljem uuesti.</string>
-    <string name="privacy_options_none">Teie asukohas pole reklaami privaatsusvalikuid, mida teha.</string>
+    <string name="privacy_options_none">Sinu asukohas pole reklaamide privaatsusvalikuid.</string>
 </resources>

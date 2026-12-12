@@ -16,7 +16,7 @@
     <string name="toast_error_out_of_memory">메모리가 부족합니다! 사진이 너무 많거나 파일이 너무 큽니다.</string>
     <string name="toast_error_password_protected">문서가 암호로 잠겨 있습니다.</string>
     <string name="toast_error_cannot_decrypt">이 문서는 이 앱에서 열 수 없는 방식으로 보호되어 있습니다. 다른 앱에서 열어 보세요.</string>
-    <string name="dialog_loading_title">불러오는 중...</string>
+    <string name="dialog_loading_title">불러오는 중…</string>
     <string name="dialog_generic_loading_message">잠시 기다려 주세요. 몇 분 정도 걸릴 수 있습니다.</string>
     <string name="menu_search">문서 검색</string>
     <string name="search_count">%2$d개 중 %1$d번째</string>
@@ -44,7 +44,7 @@
     <string name="house_ad_cta_go_pro">Pro로 전환</string>
     <string name="house_ad_cta_get_pro">Pro 구매</string>
     <string name="menu_fullscreen">전체 화면 모드</string>
-    <string name="menu_present">프레젠테이션</string>
+    <string name="menu_present">슬라이드쇼</string>
     <string name="menu_night_mode">야간 모드</string>
     <string name="menu_documents_light">문서 밝게 유지</string>
     <string name="menu_pdfs_light">PDF 밝게 유지</string>
@@ -92,13 +92,13 @@
     <string name="new_failed">문서를 만들 수 없습니다.</string>
     <string name="landing_open_hint">파일을 찾을 수 없나요? 파일 선택 화면에서 ☰을 누르거나 파일 관리자 앱에서 열어 보세요.</string>
     <string name="document_actions_more">작업 더 보기</string>
-    <string name="tts_status_reading">읽는 중...</string>
+    <string name="tts_status_reading">읽는 중…</string>
     <string name="tts_status_initializing">음성을 준비하는 중…</string>
     <string name="tts_status_failed">소리 내어 읽기를 사용할 수 없습니다.</string>
     <string name="tts_status_paused">일시정지됨.</string>
     <string name="tts_status_finished">다 읽었습니다.</string>
     <string name="toast_edit_status_saved">문서를 저장했습니다.</string>
-    <string name="crouton_printing">인쇄 중...</string>
+    <string name="crouton_printing">인쇄 중…</string>
     <string name="crouton_pass">읽을 공간이 더 필요하신가요? 확인을 눌러 광고를 없애는 방법을 알아보세요.</string>
     <string name="reopen_chooser_title">기기에 설치된 다른 앱으로 열기:</string>
     <string name="ok">확인</string>
@@ -107,7 +107,7 @@
     <string name="alert_save_now">지금 저장하시겠습니까?</string>
     <string name="alert_discard_changes">저장 안 함</string>
     <!-- the edit mode: the bar, the tools under it, and the offer of Pro -->
-    <string name="menu_annotate">PDF 표시하기</string>
+    <string name="menu_annotate">PDF에 표시하기</string>
     <string name="action_annotate_banner">텍스트를 선택한 다음 도구를 선택해 표시하세요</string>
     <string name="action_undo">실행 취소</string>
     <string name="action_redo">다시 실행</string>
@@ -228,23 +228,23 @@
     <string name="tool_group_back">전체 도구로 돌아가기</string>
     <string name="tool_size_smaller">글자 작게</string>
     <string name="tool_size_larger">글자 크게</string>
-    <string name="trial_start_title">Pro 7일 무료 체험</string>
+    <string name="trial_start_title">Pro 7일 무료 이용</string>
     <string name="trial_start_body">7일 동안 모든 편집 도구를 광고 없이 사용할 수 있습니다. 결제도, 가입도 필요 없습니다.</string>
-    <string name="trial_start_after">체험이 끝나도 앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
+    <string name="trial_start_after">7일이 지나도 앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
     <string name="trial_privacy">읽고 편집하는 내용은 추적되지 않습니다. 문서는 기기 밖으로 나가지 않습니다.</string>
     <string name="trial_got_it">확인</string>
-    <string name="trial_row">Pro 체험</string>
+    <string name="trial_row">Pro 무료 이용 중</string>
     <plurals name="trial_days_left">
         <item quantity="other">%d일 남음</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="other">Pro 체험: %d일 남음</item>
+        <item quantity="other">Pro 무료 이용 중: %d일 남음</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="other">Pro · %d일</item>
     </plurals>
-    <string name="trial_pass_line">체험이 끝난 후에도 Pro를 계속 사용하려면 지금 구독하세요. 구독 기간 1년은 오늘부터 시작됩니다.</string>
-    <string name="trial_end_title">Pro 체험이 종료되었습니다</string>
+    <string name="trial_pass_line">무료 이용 기간이 끝난 후에도 Pro를 계속 사용하려면 지금 구독하세요. 구독 기간 1년은 오늘부터 시작됩니다.</string>
+    <string name="trial_end_title">Pro 무료 이용 기간이 끝났습니다</string>
     <string name="trial_end_body">앱은 계속 무료입니다. 광고나 구매로 앱 개발을 지원할 수 있습니다.</string>
     <string name="trial_choose_ads">광고로 후원하기</string>
     <string name="trial_ads_note">무료입니다. 작은 배너 하나만 표시되며 전체 화면 광고는 없습니다. 광고는 Google과 파트너사에서 제공하며, 다음 화면에서 동의를 요청할 수 있습니다.</string>

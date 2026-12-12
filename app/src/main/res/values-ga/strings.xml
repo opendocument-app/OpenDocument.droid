@@ -61,7 +61,7 @@
     <string name="action_edit_save">Sábháil</string>
     <string name="action_contact">Teagmháil</string>
     <string name="landing_intro_open_all">Ligeann sé d\'aipeanna eile, mar shampla Samsung My Files, cáipéisí a oscailt anseo.</string>
-    <string name="landing_intro_view">Oscail cáipéisí téacs, scarbhileoga, cur i láthair agus PDFanna. Formáidí OpenDocument agus Office.</string>
+    <string name="landing_intro_view">Oscail cáipéisí téacs, scarbhileoga, cuir i láthair agus PDFanna. Formáidí OpenDocument agus Office.</string>
     <string name="landing_intro_search">Cuardaigh cáipéis agus léigh í ar aon scáileán.</string>
     <string name="landing_intro_edit">Ceartaigh botún clóscríofa, aibhsigh líne, agus sábháil.</string>
     <string name="landing_section_settings">Socruithe</string>
@@ -128,7 +128,7 @@
     <string name="tool_mark_highlight">Aibhsigh</string>
     <string name="tool_mark_underline">Cuir líne faoi</string>
     <string name="tool_mark_strike_out">Cuir líne tríd</string>
-    <string name="tool_mark_squiggly">Líne chasta faoi</string>
+    <string name="tool_mark_squiggly">Líne thonnach faoi</string>
     <string name="tool_mark_draw">Tarraing</string>
     <string name="color_black">Dubh</string>
     <string name="color_red">Dearg</string>
@@ -152,7 +152,7 @@
     <string name="tool_pro_badge">Pro</string>
     <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Gné Pro</string>
-    <string name="pro_offer_formatting">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus míreanna nua nó cumaiscthe. Tá an t-aibhsitheoir saor in aisce.</string>
+    <string name="pro_offer_formatting">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, agus ailt nua nó chumaiscthe. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="pro_offer_sheet">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailíniú, foirmlí, agus rónna agus colúin a ionsá nó a scriosadh. Tá an líonadh saor in aisce.</string>
     <string name="whats_new">Cad atá nua</string>
     <string name="whats_new_next">Ar aghaidh</string>
@@ -166,15 +166,15 @@
     <string name="whats_new_new_body">Tosaigh cáipéis théacs, scarbhileog nó cur i láthair le “Cáipéis nua” ar an scáileán baile.</string>
     <string name="whats_new_home_title">Réamhamhairc agus ceanáin</string>
     <string name="whats_new_home_body">Taispeánann cáipéisí a gcéad leathanach. Coinnigh do mhéar ar cheann acu chun é a chur le do cheanáin.</string>
-    <string name="whats_new_tip_title">An bhfágfaidh tú síntiús?</string>
-    <string name="whats_new_tip_body">Tá an aip seo saor in aisce agus níl fógraí ann. Íocann síntiúis as a forbairt.</string>
-    <string name="whats_new_tip_note">Níl síntiús éigeantach, agus íoctar uair amháin é ar GitHub Sponsors. Teastaíonn cuntas GitHub uait.</string>
+    <string name="whats_new_tip_title">An bhfágfaidh tú síntiús láimhe?</string>
+    <string name="whats_new_tip_body">Tá an aip seo saor in aisce agus níl fógraí ann. Íocann síntiúis láimhe as a forbairt.</string>
+    <string name="whats_new_tip_note">Níl síntiús láimhe éigeantach, agus ní íoctar ach uair amháin é, ar GitHub Sponsors. Teastaíonn cuntas GitHub uait.</string>
     <string name="whats_new_star">Tabhair réalta di ar GitHub</string>
     <string name="github_ask_title">An dtaitníonn an aip leat?</string>
     <string name="github_ask_body">Cuidíonn réalta ar GitHub le daoine eile í a aimsiú. An bhfuil rud éigin nach n-oibríonn? Cuir tuairisc chugainn faoi ar GitHub.</string>
     <string name="github_ask_star">Réalta ar GitHub</string>
     <string name="github_ask_issue">Tuairiscigh fadhb</string>
-    <string name="pro_offer_slides">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, míreanna nua nó cumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.</string>
+    <string name="pro_offer_slides">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, ailt nua nó chumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="pro_offer_new_document">Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.</string>
     <string name="pro_offer_markup">Is gnéithe Pro iad líne faoi, líne tríd agus líníocht ar PDF. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="not_now">Ní anois</string>
@@ -191,14 +191,14 @@
     <string name="pass_restored_editing">Tá do cheannach athchóirithe. Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>
     <string name="pass_on_editing">Tá na gnéithe Pro ar siúl. Fág an mód eagarthóireachta chun gach uirlis Pro a úsáid.</string>
     <string name="menu_support">Tacaigh leis an aip</string>
-    <string name="edit_refused_new_line">Ní féidir briseadh líne laistigh de mhír a shábháil. Brúigh Enter le haghaidh míre nua.</string>
+    <string name="edit_refused_new_line">Ní féidir briseadh líne laistigh d\'alt a shábháil. Brúigh Enter le haghaidh ailt nua.</string>
     <string name="edit_refused_formula">Tá foirmle sa chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_formula_input">Ní thacaítear le foirmle a chlóscríobh fós.</string>
     <string name="edit_refused_formula_invalid">Ní féidir an fhoirmle sin a léamh. Seiceáil í agus bain triail eile as.</string>
     <string name="edit_refused_rich">Tá níos mó ná gnáth-théacs sa chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_shapes">Tá líníocht sa chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_read_only">Ní féidir an cháipéis seo a chur in eagar.</string>
-    <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar tábla.</string>
+    <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar thábla.</string>
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_last_slide">Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.</string>
@@ -217,18 +217,18 @@
     <string name="edit_refused_sheet_cut">Níl ach cuid den bhileog seo á taispeáint, mar sin ní féidir í a chur in eagar anseo.</string>
     <string name="edit_frame_prompt">Cuir téacs leis</string>
     <plurals name="edit_cells_stale">
-        <item quantity="one">Taispeánann %d chill foirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir.</item>
-        <item quantity="two">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
-        <item quantity="few">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
-        <item quantity="many">Taispeánann %d gcill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
-        <item quantity="other">Taispeánann %d cill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
+        <item quantity="one">Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir.</item>
+        <item quantity="two">Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
+        <item quantity="few">Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
+        <item quantity="many">Taispeánann %d gcill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
+        <item quantity="other">Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir.</item>
     </plurals>
     <plurals name="edit_cells_stale_lite">
-        <item quantity="one">Taispeánann %d chill foirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
-        <item quantity="two">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
-        <item quantity="few">Taispeánann %d chill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
-        <item quantity="many">Taispeánann %d gcill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
-        <item quantity="other">Taispeánann %d cill foirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="one">Taispeánann %d chill fhoirmle toradh atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís é nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="two">Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="few">Taispeánann %d chill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="many">Taispeánann %d gcill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
+        <item quantity="other">Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
     </plurals>
     <string name="tool_group_text">Tuilleadh uirlisí téacs</string>
     <string name="tool_group_table">Tábla</string>
@@ -241,7 +241,7 @@
     <string name="trial_start_after">Ina dhiaidh sin, fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
     <string name="trial_privacy">Ní rianaítear an méid a léann tú agus a chuireann tú in eagar. Ní fhágann do chuid cáipéisí do ghléas go deo.</string>
     <string name="trial_got_it">Tuigim</string>
-    <string name="trial_row">Triail Pro</string>
+    <string name="trial_row">Pro saor in aisce</string>
     <plurals name="trial_days_left">
         <item quantity="one">%d lá fágtha</item>
         <item quantity="two">%d lá fágtha</item>
@@ -250,11 +250,11 @@
         <item quantity="other">%d lá fágtha</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Triail Pro: %d lá fágtha</item>
-        <item quantity="two">Triail Pro: %d lá fágtha</item>
-        <item quantity="few">Triail Pro: %d lá fágtha</item>
-        <item quantity="many">Triail Pro: %d lá fágtha</item>
-        <item quantity="other">Triail Pro: %d lá fágtha</item>
+        <item quantity="one">Pro saor in aisce: %d lá fágtha</item>
+        <item quantity="two">Pro saor in aisce: %d lá fágtha</item>
+        <item quantity="few">Pro saor in aisce: %d lá fágtha</item>
+        <item quantity="many">Pro saor in aisce: %d lá fágtha</item>
+        <item quantity="other">Pro saor in aisce: %d lá fágtha</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d lá</item>
@@ -263,8 +263,8 @@
         <item quantity="many">Pro · %d lá</item>
         <item quantity="other">Pro · %d lá</item>
     </plurals>
-    <string name="trial_pass_line">Liostáil anois chun Pro a choinneáil tar éis na trialach. Tosaíonn do bhliain inniu.</string>
-    <string name="trial_end_title">Tá do thriail Pro thart</string>
+    <string name="trial_pass_line">Liostáil anois chun Pro a choinneáil nuair a bheidh na laethanta saor in aisce thart. Tosaíonn do bhliain inniu.</string>
+    <string name="trial_end_title">Tá do laethanta Pro saor in aisce thart</string>
     <string name="trial_end_body">Fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
     <string name="trial_choose_ads">Tacaigh linn le fógraí</string>
     <string name="trial_ads_note">Saor in aisce. Meirge beag amháin, ní fógra lánscáileáin go deo. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.</string>
