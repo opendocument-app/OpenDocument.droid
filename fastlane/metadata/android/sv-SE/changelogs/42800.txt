@@ -1,7 +1,7 @@
-PDF-filer kan visa en sida i taget, som en bok. Bläddra med ett tryck, en svepning eller volymknapparna.
+PDF-filer kan visa en sida i taget, som en bok: tryck på kanten, svep eller använd volymknapparna för att bläddra.
 
-Presentationer visas som bildspel i helskärm och styrs på samma sätt.
+Presentationer kan spelas upp som bildspel i helskärm, där du bläddrar på samma sätt.
 
-Dubbeltryck på en sida för att zooma in just där, och en gång till för att anpassa den till skärmen igen.
+Tryck två gånger för att zooma in där du trycker och en gång till för att anpassa efter skärmen.
 
-RAR-, tar- och gzip-arkiv öppnas som en lista över filerna, precis som zip.
+Senaste dokument öppnas där du slutade, och RAR-arkiv öppnas som ZIP-filer.
