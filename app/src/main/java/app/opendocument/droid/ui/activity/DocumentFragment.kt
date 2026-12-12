@@ -857,6 +857,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         file: IdentifiedFile,
         restorePosition: Boolean = false,
     ) {
+        // another document is loading: rendering this one would take the new one off the server,
+        // which serves one render at a time
+        val lastRequestedUri = state.lastRequestedUri
+        if (lastRequestedUri != null && lastRequestedUri != request.uri) {
+            return
+        }
+
         beforeLoad()
 
         documentLoader.reload(request, file, restorePosition)

@@ -471,6 +471,53 @@ class MainActivityTests {
         )
     }
 
+    /** A file opened just as a slide show ends is the one that stays open. */
+    @Test
+    fun aFileOpenedAsASlideShowEndsOpens() {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(true)
+        }
+        Assert.assertTrue(
+            "the slide show should start",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val pageView = documentFragment.pageView ?: return@waitFor false
+
+                pageAnswers(pageView, "document.body.dataset.odrPageLayout === 'single'")
+            },
+        )
+
+        // in one go: the page answers the show's end only after the next file is asked for
+        val pdf = uriOf(requireTestFile("dummy.pdf"))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(false)
+            activity.loadUri(pdf)
+        }
+
+        Assert.assertTrue(
+            "the pdf should open",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment.lastDocument?.request?.uri == pdf },
+        )
+
+        // a render of the slides after the pdf takes the pdf's address off the server
+        SystemClock.sleep(3000)
+
+        Assert.assertEquals(
+            "the pdf should still be open",
+            pdf,
+            documentFragment.lastDocument?.request?.uri,
+        )
+        val pageView = checkNotNull(documentFragment.pageView) { "no page view" }
+        Assert.assertTrue(
+            "the page should show the pdf",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "document.querySelector('.odr-page') !== null")
+            },
+        )
+    }
+
     /** Selects everything the page holds, and answers what that turned out to be. */
     private fun selectPageText(pageView: PageView): String =
         evaluateJavascript(
