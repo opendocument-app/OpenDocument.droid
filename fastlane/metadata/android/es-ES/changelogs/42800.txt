@@ -1,7 +1,7 @@
-Los PDF pueden mostrarse página a página, como un libro. Pasa de página con un toque, deslizando el dedo o con los botones de volumen.
+Los PDF pueden mostrarse página a página, como un libro: toca el borde, desliza o usa los botones de volumen para pasar de página.
 
-Las presentaciones se muestran a pantalla completa, diapositiva a diapositiva, con los mismos controles.
+Las presentaciones pueden proyectarse a pantalla completa, y las diapositivas se pasan del mismo modo.
 
-Toca dos veces una página para ampliarla en ese punto y otra vez para ajustarla a la pantalla.
+Toca dos veces para ampliar donde has tocado, y otra vez para ajustar a la pantalla.
 
-Los archivos comprimidos RAR, tar y gzip se abren como una lista de los archivos que contienen, igual que los zip.
+Los documentos recientes se abren donde los dejaste, y los archivos RAR se abren igual que los ZIP.
