@@ -20,7 +20,7 @@ Vous pouvez aussi ouvrir depuis d'autres applications les fichiers ODF (ODT, ODS
 
 Le lecteur et éditeur de documents vise en outre à prendre en charge au mieux de nombreux autres formats :
 - Portable Document Format (PDF)
-- Archives : ZIP
+- Archives : ZIP, RAR, TAR, GZIP
 - Images : JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc.
 - Vidéos : MP4, WEBM, etc.
 - Audio : MP3, OGG, etc.

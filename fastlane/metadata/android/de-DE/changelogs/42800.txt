@@ -1,0 +1,7 @@
+PDFs lassen sich Seite für Seite anzeigen, wie ein Buch. Umgeblättert wird per Tippen, Wischen oder mit den Lautstärketasten.
+
+Präsentationen laufen als Diashow im Vollbild, mit derselben Steuerung.
+
+Tippen Sie doppelt auf eine Seite, um dort hineinzuzoomen, und noch einmal, um sie wieder an den Bildschirm anzupassen.
+
+RAR-, TAR- und GZIP-Archive öffnen sich wie ZIP-Archive als Liste ihrer Dateien.

@@ -20,7 +20,7 @@ Sie können ODF-Dateien (ODT, ODS und viele mehr), die Sie mit LibreOffice oder 
 
 Darüber hinaus möchten der Dokumenten-Reader & Dokumenten-Editor möglichst viele weitere Dateiformate unterstützen:
 - Portable Document Format (PDF)
-- Archive: ZIP
+- Archive: ZIP, RAR, TAR, GZIP
 - Bilder: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG usw.
 - Videos: MP4, WEBM usw.
 - Audio: MP3, OGG usw.

@@ -20,7 +20,7 @@ Du kan också öppna ODF-filer (ODT, ODS och många fler) som du skapat i LibreO
 
 Dessutom strävar dokumentläsaren och dokumentredigeraren efter att stödja en rad andra filformat så bra som möjligt:
 - Portable Document Format (PDF)
-- Arkiv: ZIP
+- Arkiv: ZIP, RAR, TAR, GZIP
 - Bilder: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG med flera
 - Video: MP4, WEBM med flera
 - Ljud: MP3, OGG med flera

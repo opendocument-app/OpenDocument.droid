@@ -1,0 +1,7 @@
+PDFs can show one page at a time, like a book. Turn the page with a tap, a swipe or the volume keys.
+
+Presentations play as a full screen slide show, with the same controls.
+
+Double-tap a page to zoom in there, and again to fit it back to the screen.
+
+RAR, tar and gzip archives open as a list of their files, as zip does.

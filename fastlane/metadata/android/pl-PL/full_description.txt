@@ -20,7 +20,7 @@ Pliki ODF (ODT, ODS i wiele innych) utworzone w LibreOffice lub OpenOffice może
 
 Poza tym czytnik i edytor dokumentów stara się jak najlepiej obsługiwać także inne formaty plików:
 - Portable Document Format (PDF)
-- Archiwa: ZIP
+- Archiwa: ZIP, RAR, TAR, GZIP
 - Obrazy: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG itp.
 - Filmy: MP4, WEBM itp.
 - Dźwięk: MP3, OGG itp.

@@ -1,0 +1,7 @@
+PDF-e saab nüüd lugeda lehekülg korraga nagu raamatut. Lehekülge saab pöörata puudutuse, pühkimise või helitugevusnuppudega.
+
+Esitlusi saab näidata täisekraanil slaidiseansina ja juhtida samamoodi.
+
+Topeltpuudutus suurendab lehekülge puudutatud kohast, teine topeltpuudutus mahutab selle taas ekraanile.
+
+RAR-, tar- ja gzip-arhiivid avanevad failide loendina, nagu zip-failidki.

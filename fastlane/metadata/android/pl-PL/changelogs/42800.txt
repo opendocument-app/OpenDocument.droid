@@ -1,0 +1,7 @@
+Pliki PDF można wyświetlać po jednej stronie naraz, jak książkę. Strony przewraca się dotknięciem, przesunięciem palca lub klawiszami głośności.
+
+Prezentacje są wyświetlane jako pokaz slajdów na pełnym ekranie, sterowany w ten sam sposób.
+
+Dwukrotne dotknięcie strony powiększa ją w tym miejscu, a kolejne znów dopasowuje ją do ekranu.
+
+Archiwa RAR, tar i gzip otwierają się jako lista plików, tak jak zip.

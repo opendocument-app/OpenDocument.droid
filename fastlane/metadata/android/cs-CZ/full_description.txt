@@ -20,7 +20,7 @@ Soubory ODF (ODT, ODS a mnoho dalších) vytvořené v LibreOffice nebo OpenOffi
 
 Prohlížeč a editor dokumentů se navíc snaží co nejlépe podporovat i další formáty souborů:
 - Portable Document Format (PDF)
-- Archivy: ZIP
+- Archivy: ZIP, RAR, TAR, GZIP
 - Obrázky: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG atd.
 - Videa: MP4, WEBM atd.
 - Zvuk: MP3, OGG atd.

@@ -20,7 +20,7 @@ Você também pode abrir a partir de outros aplicativos os arquivos ODF (ODT, OD
 
 Além disso, o leitor e editor de documentos busca oferecer o melhor suporte possível a vários outros formatos:
 - Portable Document Format (PDF)
-- Arquivos compactados: ZIP
+- Arquivos compactados: ZIP, RAR, TAR, GZIP
 - Imagens: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG etc.
 - Vídeos: MP4, WEBM etc.
 - Áudio: MP3, OGG etc.
