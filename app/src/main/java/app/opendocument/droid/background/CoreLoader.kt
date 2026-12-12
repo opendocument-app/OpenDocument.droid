@@ -170,6 +170,8 @@ class CoreLoader(private val context: Context) {
         htmlConfig.textDocumentMargin = paging
         htmlConfig.textDocumentPagination = paging
         htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
+        // a page at a time fills the view, without the column's gaps, margins and shadows
+        htmlConfig.pageBorders = !singlePage
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)

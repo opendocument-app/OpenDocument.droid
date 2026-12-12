@@ -446,6 +446,31 @@ class MainActivityTests {
         )
     }
 
+    /** A slide show runs the slide edge to edge, without the column's gutter and shadow. */
+    @Test
+    fun aSlideShowRunsTheSlideEdgeToEdge() {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(true)
+        }
+
+        Assert.assertTrue(
+            "the slide should fill the view's width",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val pageView = documentFragment.pageView ?: return@waitFor false
+
+                pageAnswers(
+                    pageView,
+                    "document.body.dataset.odrPageLayout === 'single' && (function(){" +
+                        "var r = document.querySelector('[data-odr-page]').getBoundingClientRect();" +
+                        "return Math.abs(r.left) < 1 && Math.abs(r.width - innerWidth) < 1})()",
+                )
+            },
+        )
+    }
+
     /** Selects everything the page holds, and answers what that turned out to be. */
     private fun selectPageText(pageView: PageView): String =
         evaluateJavascript(
