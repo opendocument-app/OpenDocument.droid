@@ -42,7 +42,7 @@
     <string name="house_ad_open_source_subline">Pro la finanzia — e toglie la pubblicità</string>
     <string name="house_ad_open_source_subline_wide">Acquistare Pro finanzia il lavoro e rimuove la pubblicità.</string>
     <string name="house_ad_cta_go_pro">Passa a Pro</string>
-    <string name="house_ad_cta_get_pro">Acquista Pro</string>
+    <string name="house_ad_cta_get_pro">Ottieni Pro</string>
     <string name="menu_fullscreen">Schermo intero</string>
     <string name="menu_present">Presenta</string>
     <string name="menu_night_mode">Modalità notte</string>
@@ -108,7 +108,7 @@
     <string name="alert_discard_changes">Ignora</string>
     <!-- the edit mode: the bar, the tools under it, and the offer of Pro -->
     <string name="menu_annotate">Annota PDF</string>
-    <string name="action_annotate_banner">Seleziona il testo, poi uno strumento, per evidenziarlo</string>
+    <string name="action_annotate_banner">Seleziona il testo, poi uno strumento, per annotarlo</string>
     <string name="action_undo">Annulla</string>
     <string name="action_redo">Ripeti</string>
     <string name="tool_bold">Grassetto</string>
@@ -123,7 +123,7 @@
     <string name="tool_align_center">Centro</string>
     <string name="tool_align_right">Destra</string>
     <string name="tool_align_justify">Giustificato</string>
-    <string name="tool_color_of">Colore di %1$s</string>
+    <string name="tool_color_of">Colore: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Evidenzia</string>
     <string name="tool_mark_underline">Sottolinea</string>
@@ -237,29 +237,29 @@
     <string name="trial_start_after">Dopo, l\'app resta gratuita. La pubblicità o un acquisto ne finanziano lo sviluppo.</string>
     <string name="trial_privacy">Ciò che leggi e modifichi non viene tracciato. I tuoi documenti non lasciano mai il tuo dispositivo.</string>
     <string name="trial_got_it">Ho capito</string>
-    <string name="trial_row">Prova di Pro</string>
+    <string name="trial_row">Pro gratis</string>
     <plurals name="trial_days_left">
-        <item quantity="one">Manca %d giorno</item>
-        <item quantity="many">Mancano %d giorni</item>
-        <item quantity="other">Mancano %d giorni</item>
+        <item quantity="one">Ancora %d giorno</item>
+        <item quantity="many">Ancora %d giorni</item>
+        <item quantity="other">Ancora %d giorni</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Prova di Pro: manca %d giorno</item>
-        <item quantity="many">Prova di Pro: mancano %d giorni</item>
-        <item quantity="other">Prova di Pro: mancano %d giorni</item>
+        <item quantity="one">Pro gratis: ancora %d giorno</item>
+        <item quantity="many">Pro gratis: ancora %d giorni</item>
+        <item quantity="other">Pro gratis: ancora %d giorni</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d giorno</item>
         <item quantity="many">Pro · %d giorni</item>
         <item quantity="other">Pro · %d giorni</item>
     </plurals>
-    <string name="trial_pass_line">Abbonati ora per mantenere Pro dopo la prova. Il tuo anno inizia oggi.</string>
-    <string name="trial_end_title">La tua prova di Pro è terminata</string>
-    <string name="trial_end_body">L\'app resta gratuita. La pubblicità o un acquisto ne finanziano lo sviluppo.</string>
+    <string name="trial_pass_line">Se vuoi mantenere Pro dopo i giorni gratis, puoi abbonarti ora. Il tuo anno inizia oggi.</string>
+    <string name="trial_end_title">I tuoi giorni di Pro gratis sono finiti</string>
+    <string name="trial_end_body">Non ti viene addebitato nulla. L\'app resta gratuita, e la pubblicità o un acquisto ne finanziano lo sviluppo.</string>
     <string name="trial_choose_ads">Sostienici con la pubblicità</string>
     <string name="trial_ads_note">Gratis. Un piccolo banner, mai a schermo intero. Gli annunci provengono da Google e dai suoi partner, che potrebbero chiederti il consenso subito dopo.</string>
     <string name="trial_end_close">Chiudi</string>
     <string name="trial_ads_thanks">Grazie! Ora la pubblicità sostiene l\'app.</string>
     <string name="privacy_options_unavailable">Le impostazioni privacy per la pubblicità non sono disponibili al momento. Riprova più tardi.</string>
-    <string name="privacy_options_none">Dove ti trovi non ci sono scelte sulla privacy della pubblicità da fare.</string>
+    <string name="privacy_options_none">Nel tuo Paese non ci sono opzioni sulla privacy della pubblicità.</string>
 </resources>

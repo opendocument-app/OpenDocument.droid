@@ -26,7 +26,7 @@
     <string name="search_close">खोज बंद करें</string>
     <string name="menu_open_with">इससे खोलें</string>
     <string name="menu_share">शेयर करें</string>
-    <string name="landing_share">दस्तावेज़ साझा करें</string>
+    <string name="landing_share">दस्तावेज़ शेयर करें</string>
     <string name="menu_edit">दस्तावेज़ संपादित करें</string>
     <string name="action_unavailable">उपलब्ध नहीं</string>
     <string name="menu_privacy_options">विज्ञापन गोपनीयता सेटिंग</string>
@@ -50,7 +50,7 @@
     <string name="menu_pdfs_light">PDF हल्के रखें</string>
     <string name="menu_images_light">चित्र हल्के रखें</string>
     <string name="menu_page_borders">पृष्ठ के किनारे दिखाएँ</string>
-    <string name="menu_page_by_page">पेज दर पेज</string>
+    <string name="menu_page_by_page">एक-एक पृष्ठ</string>
     <string name="menu_cloud_print">प्रिंट करें</string>
     <string name="menu_tts">पढ़कर सुनाएँ</string>
     <string name="crouton_error_open_app">चुना गया ऐप नहीं खुल सका।</string>
@@ -99,7 +99,7 @@
     <string name="tts_status_finished">समाप्त।</string>
     <string name="toast_edit_status_saved">दस्तावेज़ सहेज लिया गया।</string>
     <string name="crouton_printing">छप रहा है…</string>
-    <string name="crouton_pass">पढ़ने के लिए और जगह चाहिए? विज्ञापन हटाने का तरीका देखने के लिए ठीक है पर टैप करें।</string>
+    <string name="crouton_pass">पढ़ने के लिए और जगह चाहिए? विज्ञापन हटाने का तरीका देखने के लिए ‘ठीक है’ पर टैप करें।</string>
     <string name="reopen_chooser_title">अपने डिवाइस में मौजूद किसी दूसरे ऐप से खोलें:</string>
     <string name="ok">ठीक है</string>
     <string name="cancel">रद्द करें</string>
@@ -114,7 +114,7 @@
     <string name="tool_bold">बोल्ड</string>
     <string name="tool_italic">इटैलिक</string>
     <string name="tool_underline">रेखांकित</string>
-    <string name="tool_strikethrough">काटा हुआ</string>
+    <string name="tool_strikethrough">स्ट्राइकथ्रू</string>
     <string name="tool_text_color">टेक्स्ट का रंग</string>
     <string name="tool_highlight">हाइलाइट</string>
     <string name="tool_font_size">टेक्स्ट का आकार</string>
@@ -127,7 +127,7 @@
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">हाइलाइट</string>
     <string name="tool_mark_underline">रेखांकन</string>
-    <string name="tool_mark_strike_out">काटें</string>
+    <string name="tool_mark_strike_out">स्ट्राइकथ्रू</string>
     <string name="tool_mark_squiggly">लहरदार रेखांकन</string>
     <string name="tool_mark_draw">ड्रॉ करें</string>
     <string name="color_black">काला</string>
@@ -176,7 +176,7 @@
     <string name="github_ask_issue">समस्या की रिपोर्ट करें</string>
     <string name="pro_offer_slides">बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, नए अनुच्छेद बनाना या अनुच्छेदों को मिलाना, और स्लाइड जोड़ना, हटाना या खिसकाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="pro_offer_new_document">नए दस्तावेज़ बनाना Pro सुविधा है। दस्तावेज़ खोलना और पढ़ना मुफ़्त रहता है।</string>
-    <string name="pro_offer_markup">PDF पर रेखांकन, काटने की रेखा और ड्रॉइंग Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
+    <string name="pro_offer_markup">PDF पर रेखांकन, स्ट्राइकथ्रू और ड्रॉइंग Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="not_now">अभी नहीं</string>
     <string name="pass_title">OpenDocument Reader का समर्थन करें</string>
     <string name="pass_why">OpenDocument Reader को एक छोटी टीम बनाती है। यह ऐप आपको ट्रैक नहीं करता, लेकिन मुफ़्त वर्शन के विज्ञापन कर सकते हैं। आपकी खरीद से विज्ञापन हट जाते हैं और अपडेट व नई सुविधाओं का खर्च निकलता है।</string>
@@ -217,12 +217,12 @@
     <string name="edit_refused_sheet_cut">इस शीट का केवल एक हिस्सा दिखाया गया है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।</string>
     <string name="edit_frame_prompt">टेक्स्ट जोड़ें</string>
     <plurals name="edit_cells_stale">
-        <item quantity="one">%d फ़ॉर्मूला सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है।</item>
-        <item quantity="other">%d फ़ॉर्मूला सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है।</item>
+        <item quantity="one">सूत्र वाला %d सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है।</item>
+        <item quantity="other">सूत्र वाले %d सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है।</item>
     </plurals>
     <plurals name="edit_cells_stale_lite">
-        <item quantity="one">%d फ़ॉर्मूला सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
-        <item quantity="other">%d फ़ॉर्मूला सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
+        <item quantity="one">सूत्र वाला %d सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
+        <item quantity="other">सूत्र वाले %d सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
     </plurals>
     <string name="tool_group_text">और टेक्स्ट टूल</string>
     <string name="tool_group_table">तालिका</string>
@@ -235,22 +235,22 @@
     <string name="trial_start_after">उसके बाद भी ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
     <string name="trial_privacy">आप जो पढ़ते और संपादित करते हैं, वह ट्रैक नहीं किया जाता। आपके दस्तावेज़ कभी आपके डिवाइस से बाहर नहीं जाते।</string>
     <string name="trial_got_it">समझ गए</string>
-    <string name="trial_row">Pro ट्रायल</string>
+    <string name="trial_row">मुफ़्त Pro</string>
     <plurals name="trial_days_left">
         <item quantity="one">%d दिन बाकी</item>
         <item quantity="other">%d दिन बाकी</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Pro ट्रायल: %d दिन बाकी</item>
-        <item quantity="other">Pro ट्रायल: %d दिन बाकी</item>
+        <item quantity="one">मुफ़्त Pro: %d दिन बाकी</item>
+        <item quantity="other">मुफ़्त Pro: %d दिन बाकी</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d दिन</item>
         <item quantity="other">Pro · %d दिन</item>
     </plurals>
-    <string name="trial_pass_line">ट्रायल के बाद भी Pro रखने के लिए अभी सदस्यता लें। आपका साल आज से शुरू होता है।</string>
-    <string name="trial_end_title">आपका Pro ट्रायल खत्म हो गया है</string>
-    <string name="trial_end_body">ऐप मुफ़्त रहता है। विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
+    <string name="trial_pass_line">अगर आप मुफ़्त दिनों के बाद भी Pro रखना चाहते हैं, तो अभी सदस्यता ले सकते हैं। आपका साल आज से शुरू होता है।</string>
+    <string name="trial_end_title">Pro के मुफ़्त दिन पूरे हो गए हैं</string>
+    <string name="trial_end_body">आपसे कोई शुल्क नहीं लिया जाता। ऐप मुफ़्त रहता है, और विज्ञापन या खरीद से इसके विकास का खर्च निकलता है।</string>
     <string name="trial_choose_ads">विज्ञापनों से हमारा समर्थन करें</string>
     <string name="trial_ads_note">मुफ़्त। बस एक छोटा बैनर, कभी फ़ुल स्क्रीन नहीं। विज्ञापन Google और उसके पार्टनर दिखाते हैं, जो इसके बाद आपसे सहमति माँग सकते हैं।</string>
     <string name="trial_end_close">बंद करें</string>

@@ -18,7 +18,7 @@
     <string name="toast_error_cannot_decrypt">Ce document est protégé d\'une manière que cette application ne peut pas ouvrir. Essayez de l\'ouvrir avec une autre application.</string>
     <string name="dialog_loading_title">Chargement en cours…</string>
     <string name="dialog_generic_loading_message">Veuillez patienter. Cette action peut prendre quelques minutes.</string>
-    <string name="menu_search">Rechercher</string>
+    <string name="menu_search">Rechercher dans le document</string>
     <string name="search_count">%1$d sur %2$d</string>
     <string name="search_no_match">Aucun résultat</string>
     <string name="search_previous">Résultat précédent</string>
@@ -27,7 +27,7 @@
     <string name="menu_open_with">Ouvrir avec</string>
     <string name="menu_share">Partager</string>
     <string name="landing_share">Partager le document</string>
-    <string name="menu_edit">Modifier</string>
+    <string name="menu_edit">Modifier le document</string>
     <string name="action_unavailable">Indisponible</string>
     <string name="menu_privacy_options">Paramètres de confidentialité des publicités</string>
     <string name="house_ad_support_headline">Soutenez OpenDocument Reader</string>
@@ -108,7 +108,7 @@
     <string name="alert_discard_changes">Ne pas enregistrer</string>
     <!-- the edit mode: the bar, the tools under it, and the offer of Pro -->
     <string name="menu_annotate">Annoter le PDF</string>
-    <string name="action_annotate_banner">Sélectionnez du texte, puis un outil, pour le marquer</string>
+    <string name="action_annotate_banner">Sélectionnez du texte, puis un outil, pour l\'annoter</string>
     <string name="action_undo">Annuler</string>
     <string name="action_redo">Rétablir</string>
     <string name="tool_bold">Gras</string>
@@ -237,29 +237,29 @@
     <string name="trial_start_after">Ensuite, l\'application reste gratuite. La publicité ou un achat financent son développement.</string>
     <string name="trial_privacy">Ce que vous lisez et modifiez n\'est pas pisté. Vos documents ne quittent jamais votre appareil.</string>
     <string name="trial_got_it">J\'ai compris</string>
-    <string name="trial_row">Essai Pro</string>
+    <string name="trial_row">Pro offert</string>
     <plurals name="trial_days_left">
         <item quantity="one">%d jour restant</item>
         <item quantity="many">%d jours restants</item>
         <item quantity="other">%d jours restants</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Essai Pro : %d jour restant</item>
-        <item quantity="many">Essai Pro : %d jours restants</item>
-        <item quantity="other">Essai Pro : %d jours restants</item>
+        <item quantity="one">Pro offert : encore %d jour</item>
+        <item quantity="many">Pro offert : encore %d jours</item>
+        <item quantity="other">Pro offert : encore %d jours</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d jour</item>
         <item quantity="many">Pro · %d jours</item>
         <item quantity="other">Pro · %d jours</item>
     </plurals>
-    <string name="trial_pass_line">Abonnez-vous maintenant pour garder Pro après l\'essai. Votre année commence aujourd\'hui.</string>
-    <string name="trial_end_title">Votre essai Pro est terminé</string>
-    <string name="trial_end_body">L\'application reste gratuite. La publicité ou un achat financent son développement.</string>
+    <string name="trial_pass_line">Si vous souhaitez garder Pro après les jours offerts, vous pouvez vous abonner maintenant. Votre année commence aujourd\'hui.</string>
+    <string name="trial_end_title">Vos jours de Pro offerts sont terminés</string>
+    <string name="trial_end_body">Rien ne vous est facturé. L\'application reste gratuite, et la publicité ou un achat financent son développement.</string>
     <string name="trial_choose_ads">Nous soutenir avec la publicité</string>
     <string name="trial_ads_note">Gratuit. Une petite bannière, jamais en plein écran. Les publicités proviennent de Google et de ses partenaires, qui peuvent ensuite vous demander votre consentement.</string>
     <string name="trial_end_close">Fermer</string>
     <string name="trial_ads_thanks">Merci ! La publicité soutient désormais l\'application.</string>
     <string name="privacy_options_unavailable">Les paramètres de confidentialité des publicités ne sont pas disponibles pour le moment. Réessayez plus tard.</string>
-    <string name="privacy_options_none">Là où vous êtes, il n’y a aucun choix de confidentialité des publicités à faire.</string>
+    <string name="privacy_options_none">Aucun réglage de confidentialité des publicités n\'est proposé dans votre région.</string>
 </resources>

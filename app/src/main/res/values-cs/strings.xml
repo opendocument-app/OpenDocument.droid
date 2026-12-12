@@ -42,7 +42,7 @@
     <string name="house_ad_open_source_subline">Vývoj platí verze Pro — a odstraní reklamy</string>
     <string name="house_ad_open_source_subline_wide">Koupí Pro podpoříte vývoj a odstraníte reklamu.</string>
     <string name="house_ad_cta_go_pro">Přejít na Pro</string>
-    <string name="house_ad_cta_get_pro">Získat Pro</string>
+    <string name="house_ad_cta_get_pro">Pořídit Pro</string>
     <string name="menu_fullscreen">Celá obrazovka</string>
     <string name="menu_present">Prezentovat</string>
     <string name="menu_night_mode">Noční režim</string>
@@ -217,16 +217,16 @@
     <string name="edit_refused_sheet_cut">Zobrazuje se jen část tohoto listu, a proto ho zde nelze upravit.</string>
     <string name="edit_frame_prompt">Přidejte text</string>
     <plurals name="edit_cells_stale">
-        <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítá.</item>
-        <item quantity="few">%d buňky se vzorcem ukazují výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
-        <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
-        <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají.</item>
+        <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítá.</item>
+        <item quantity="few">%d buňky se vzorcem ukazují výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají.</item>
+        <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají.</item>
+        <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají.</item>
     </plurals>
     <plurals name="edit_cells_stale_lite">
-        <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítá. S Pro se součty aktualizují průběžně.</item>
-        <item quantity="few">%d buňky se vzorcem ukazují výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
-        <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
-        <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které vaše úprava zastarala. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="one">%d buňka se vzorcem ukazuje výsledek, který po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítá. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="few">%d buňky se vzorcem ukazují výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
+        <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
     </plurals>
     <string name="tool_group_text">Další nástroje pro text</string>
     <string name="tool_group_table">Tabulka</string>
@@ -239,32 +239,32 @@
     <string name="trial_start_after">Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_privacy">To, co čtete a upravujete, se nesleduje. Vaše dokumenty nikdy neopustí vaše zařízení.</string>
     <string name="trial_got_it">Rozumím</string>
-    <string name="trial_row">Zkušební verze Pro</string>
+    <string name="trial_row">Pro zdarma</string>
     <plurals name="trial_days_left">
         <item quantity="one">Zbývá %d den</item>
         <item quantity="few">Zbývají %d dny</item>
-        <item quantity="many">Zbývá %d dní</item>
+        <item quantity="many">Zbývá %d dne</item>
         <item quantity="other">Zbývá %d dní</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Zkušební verze Pro: zbývá %d den</item>
-        <item quantity="few">Zkušební verze Pro: zbývají %d dny</item>
-        <item quantity="many">Zkušební verze Pro: zbývá %d dní</item>
-        <item quantity="other">Zkušební verze Pro: zbývá %d dní</item>
+        <item quantity="one">Pro zdarma: ještě %d den</item>
+        <item quantity="few">Pro zdarma: ještě %d dny</item>
+        <item quantity="many">Pro zdarma: ještě %d dne</item>
+        <item quantity="other">Pro zdarma: ještě %d dní</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d den</item>
         <item quantity="few">Pro · %d dny</item>
-        <item quantity="many">Pro · %d dní</item>
+        <item quantity="many">Pro · %d dne</item>
         <item quantity="other">Pro · %d dní</item>
     </plurals>
-    <string name="trial_pass_line">Předplaťte si teď a funkce Pro vám po zkušební době zůstanou. Roční předplatné začne běžet dnes.</string>
-    <string name="trial_end_title">Zkušební verze Pro skončila</string>
-    <string name="trial_end_body">Aplikace zůstává zdarma. Její vývoj platí reklamy nebo nákup.</string>
+    <string name="trial_pass_line">Pokud si chcete funkce Pro ponechat i po bezplatných dnech, můžete si je teď předplatit. Roční předplatné začne běžet dnes.</string>
+    <string name="trial_end_title">Bezplatné dny s Pro skončily</string>
+    <string name="trial_end_body">Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_choose_ads">Podpořit nás reklamami</string>
     <string name="trial_ads_note">Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.</string>
     <string name="trial_end_close">Zavřít</string>
     <string name="trial_ads_thanks">Děkujeme! Aplikaci nyní podporují reklamy.</string>
-    <string name="privacy_options_unavailable">Nastavení ochrany soukromí u reklam teď není k dispozici. Zkuste to později.</string>
+    <string name="privacy_options_unavailable">Nastavení soukromí u reklam teď není k dispozici. Zkuste to později.</string>
     <string name="privacy_options_none">Tam, kde jste, není u reklam co nastavovat.</string>
 </resources>

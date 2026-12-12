@@ -32,14 +32,14 @@
     <string name="menu_privacy_options">Nastavitve zasebnosti oglasov</string>
     <string name="house_ad_support_headline">Podprite OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Podprite nas</string>
-    <string name="house_ad_support_subline">Kupite Pro — nikoli več oglasov</string>
+    <string name="house_ad_support_subline">Kupite Pro – nikoli več oglasov</string>
     <string name="house_ad_support_subline_wide">Aplikacija je odprtokodna in jo podpirajo oglasi. Pro odstrani oglas.</string>
     <string name="house_ad_ad_free_headline">Berite brez oglasov</string>
-    <string name="house_ad_ad_free_subline">ODR Pro — enkraten nakup</string>
+    <string name="house_ad_ad_free_subline">ODR Pro – enkraten nakup</string>
     <string name="house_ad_ad_free_subline_wide">ODR Pro je isti bralnik, le brez oglasa.</string>
-    <string name="house_ad_open_source_headline">Odprtokoden in brezplačen</string>
+    <string name="house_ad_open_source_headline">Odprta koda, še naprej brezplačna</string>
     <string name="house_ad_open_source_headline_short">Odprta koda</string>
-    <string name="house_ad_open_source_subline">Pro to plača — in odstrani oglase</string>
+    <string name="house_ad_open_source_subline">Pro to plača – in odstrani oglase</string>
     <string name="house_ad_open_source_subline_wide">Nakup različice Pro podpre razvoj in odstrani oglas.</string>
     <string name="house_ad_cta_go_pro">Preidi na Pro</string>
     <string name="house_ad_cta_get_pro">Kupi Pro</string>
@@ -52,7 +52,7 @@
     <string name="menu_page_borders">Pokaži robove strani</string>
     <string name="menu_page_by_page">Stran za stranjo</string>
     <string name="menu_cloud_print">Natisni</string>
-    <string name="menu_tts">Preberi naglas</string>
+    <string name="menu_tts">Beri na glas</string>
     <string name="crouton_error_open_app">Izbrane aplikacije ni bilo mogoče odpreti.</string>
     <string name="action_tts_play">Predvajaj</string>
     <string name="action_tts_pause">Premor</string>
@@ -71,7 +71,7 @@
     <string name="settings_about">O aplikaciji</string>
     <string name="settings_help">Pomoč</string>
     <string name="settings_version">Različica %s</string>
-    <string name="landing_section_intro">Kaj zmore</string>
+    <string name="landing_section_intro">Kaj lahko počnete</string>
     <string name="landing_pagination_title">Pokaži robove strani</string>
     <string name="landing_pagination_body">Ohrani stranske robove natisnjene strani, namesto da vsebina zapolni zaslon.</string>
     <string name="landing_catch_all_title">Ponudi odpiranje vseh datotek</string>
@@ -94,7 +94,7 @@
     <string name="document_actions_more">Več dejanj</string>
     <string name="tts_status_reading">Branje …</string>
     <string name="tts_status_initializing">Pripravljanje glasu …</string>
-    <string name="tts_status_failed">Branje naglas ni na voljo.</string>
+    <string name="tts_status_failed">Branje na glas ni na voljo.</string>
     <string name="tts_status_paused">Premor.</string>
     <string name="tts_status_finished">Končano.</string>
     <string name="toast_edit_status_saved">Dokument je shranjen.</string>
@@ -110,7 +110,7 @@
     <string name="menu_annotate">Označi PDF</string>
     <string name="action_annotate_banner">Izberite besedilo in nato orodje, da ga označite</string>
     <string name="action_undo">Razveljavi</string>
-    <string name="action_redo">Uveljavi</string>
+    <string name="action_redo">Ponovi</string>
     <string name="tool_bold">Krepko</string>
     <string name="tool_italic">Ležeče</string>
     <string name="tool_underline">Podčrtano</string>
@@ -239,7 +239,7 @@
     <string name="trial_start_after">Nato aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
     <string name="trial_privacy">Temu, kar berete in urejate, se ne sledi. Vaši dokumenti nikoli ne zapustijo naprave.</string>
     <string name="trial_got_it">Razumem</string>
-    <string name="trial_row">Preskus različice Pro</string>
+    <string name="trial_row">Pro brezplačno</string>
     <plurals name="trial_days_left">
         <item quantity="one">Še %d dan</item>
         <item quantity="two">Še %d dneva</item>
@@ -247,10 +247,10 @@
         <item quantity="other">Še %d dni</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Preskus različice Pro: še %d dan</item>
-        <item quantity="two">Preskus različice Pro: še %d dneva</item>
-        <item quantity="few">Preskus različice Pro: še %d dni</item>
-        <item quantity="other">Preskus različice Pro: še %d dni</item>
+        <item quantity="one">Pro brezplačno: še %d dan</item>
+        <item quantity="two">Pro brezplačno: še %d dneva</item>
+        <item quantity="few">Pro brezplačno: še %d dni</item>
+        <item quantity="other">Pro brezplačno: še %d dni</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d dan</item>
@@ -258,9 +258,9 @@
         <item quantity="few">Pro · %d dni</item>
         <item quantity="other">Pro · %d dni</item>
     </plurals>
-    <string name="trial_pass_line">Naročite se zdaj, da obdržite Pro po preskusu. Vaše leto se začne danes.</string>
-    <string name="trial_end_title">Vaš preskus različice Pro je končan</string>
-    <string name="trial_end_body">Aplikacija ostane brezplačna. Njen razvoj plačujejo oglasi ali nakup.</string>
+    <string name="trial_pass_line">Če želite obdržati Pro tudi po brezplačnih dneh, se lahko naročite zdaj. Vaše leto se začne danes.</string>
+    <string name="trial_end_title">Brezplačni dnevi s Pro so se iztekli</string>
+    <string name="trial_end_body">Nič se vam ne zaračuna. Aplikacija ostane brezplačna, njen razvoj pa plačujejo oglasi ali nakup.</string>
     <string name="trial_choose_ads">Podprite nas z oglasi</string>
     <string name="trial_ads_note">Brezplačno. Ena majhna pasica, nikoli čez cel zaslon. Oglase prikazujejo Google in njegovi partnerji, ki vas bodo morda nato prosili za privolitev.</string>
     <string name="trial_end_close">Zapri</string>

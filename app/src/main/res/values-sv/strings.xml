@@ -32,15 +32,15 @@
     <string name="menu_privacy_options">Integritetsinställningar för annonser</string>
     <string name="house_ad_support_headline">Stöd OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Stöd oss</string>
-    <string name="house_ad_support_subline">Skaffa Pro — aldrig några annonser</string>
-    <string name="house_ad_support_subline_wide">Appen är öppen källkod och annonsfinansierad. Pro tar bort annonsen.</string>
+    <string name="house_ad_support_subline">Skaffa Pro – aldrig några annonser</string>
+    <string name="house_ad_support_subline_wide">Appen är öppen källkod och annonsfinansierad. Pro tar bort annonserna.</string>
     <string name="house_ad_ad_free_headline">Läs utan annonser</string>
-    <string name="house_ad_ad_free_subline">ODR Pro — ett engångsköp</string>
-    <string name="house_ad_ad_free_subline_wide">ODR Pro är samma läsare, fast utan annonsen.</string>
+    <string name="house_ad_ad_free_subline">ODR Pro – ett engångsköp</string>
+    <string name="house_ad_ad_free_subline_wide">ODR Pro är samma läsare, fast utan annonser.</string>
     <string name="house_ad_open_source_headline">Öppen källkod, fortsatt gratis</string>
     <string name="house_ad_open_source_headline_short">Öppen källkod</string>
-    <string name="house_ad_open_source_subline">Pro betalar för det — och tar bort annonserna</string>
-    <string name="house_ad_open_source_subline_wide">Ett köp av Pro finansierar arbetet och tar bort annonsen.</string>
+    <string name="house_ad_open_source_subline">Pro betalar för det – och tar bort annonserna</string>
+    <string name="house_ad_open_source_subline_wide">Ett köp av Pro finansierar arbetet och tar bort annonserna.</string>
     <string name="house_ad_cta_go_pro">Uppgradera</string>
     <string name="house_ad_cta_get_pro">Skaffa Pro</string>
     <string name="menu_fullscreen">Helskärmsläge</string>
@@ -172,7 +172,7 @@
     <string name="whats_new_star">Ge en stjärna på GitHub</string>
     <string name="github_ask_title">Gillar du appen?</string>
     <string name="github_ask_body">En stjärna på GitHub hjälper andra att hitta den. Fungerar något inte? Berätta i ett ärende på GitHub.</string>
-    <string name="github_ask_star">Stjärnmärk på GitHub</string>
+    <string name="github_ask_star">Ge en stjärna på GitHub</string>
     <string name="github_ask_issue">Rapportera ett problem</string>
     <string name="pro_offer_slides">Fet, kursiv, färger, textstorlek, nya eller sammanfogade stycken och att lägga till, ta bort eller flytta bilder är Pro-funktioner. Överstrykningspennan är gratis.</string>
     <string name="pro_offer_new_document">Nya dokument är en Pro-funktion. Att öppna och läsa är fortfarande gratis.</string>
@@ -235,22 +235,22 @@
     <string name="trial_start_after">Därefter är appen fortfarande gratis. Annonser eller ett köp betalar för utvecklingen.</string>
     <string name="trial_privacy">Det du läser och redigerar spåras inte. Dina dokument lämnar aldrig enheten.</string>
     <string name="trial_got_it">Uppfattat</string>
-    <string name="trial_row">Pro-provperiod</string>
+    <string name="trial_row">Pro gratis</string>
     <plurals name="trial_days_left">
         <item quantity="one">%d dag kvar</item>
         <item quantity="other">%d dagar kvar</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Pro-provperiod: %d dag kvar</item>
-        <item quantity="other">Pro-provperiod: %d dagar kvar</item>
+        <item quantity="one">Pro gratis: %d dag kvar</item>
+        <item quantity="other">Pro gratis: %d dagar kvar</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d dag</item>
         <item quantity="other">Pro · %d dagar</item>
     </plurals>
-    <string name="trial_pass_line">Prenumerera nu för att behålla Pro efter provperioden. Ditt år börjar i dag.</string>
-    <string name="trial_end_title">Din Pro-provperiod är slut</string>
-    <string name="trial_end_body">Appen är fortfarande gratis. Annonser eller ett köp betalar för utvecklingen.</string>
+    <string name="trial_pass_line">Om du vill behålla Pro efter gratisdagarna kan du prenumerera nu. Ditt år börjar i dag.</string>
+    <string name="trial_end_title">Dina gratisdagar med Pro är slut</string>
+    <string name="trial_end_body">Du debiteras ingenting. Appen är fortfarande gratis, och annonser eller ett köp betalar för utvecklingen.</string>
     <string name="trial_choose_ads">Stöd oss med annonser</string>
     <string name="trial_ads_note">Gratis. En liten banner, aldrig i helskärm. Annonserna kommer från Google och dess partner, som kan be om ditt samtycke härnäst.</string>
     <string name="trial_end_close">Stäng</string>

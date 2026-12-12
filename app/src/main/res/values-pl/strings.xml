@@ -39,7 +39,7 @@
     <string name="house_ad_ad_free_subline_wide">ODR Pro to ten sam czytnik, tylko bez reklamy.</string>
     <string name="house_ad_open_source_headline">Otwarty kod, wciąż za darmo</string>
     <string name="house_ad_open_source_headline_short">Otwarty kod</string>
-    <string name="house_ad_open_source_subline">Wersja Pro za to płaci — i usuwa reklamy</string>
+    <string name="house_ad_open_source_subline">Pro to finansuje — i usuwa reklamy</string>
     <string name="house_ad_open_source_subline_wide">Kupno wersji Pro finansuje tę pracę i usuwa reklamę.</string>
     <string name="house_ad_cta_go_pro">Przejdź na Pro</string>
     <string name="house_ad_cta_get_pro">Kup Pro</string>
@@ -128,7 +128,7 @@
     <string name="tool_mark_highlight">Wyróżnienie</string>
     <string name="tool_mark_underline">Podkreślenie</string>
     <string name="tool_mark_strike_out">Przekreślenie</string>
-    <string name="tool_mark_squiggly">Podkreślenie falowane</string>
+    <string name="tool_mark_squiggly">Podkreślenie faliste</string>
     <string name="tool_mark_draw">Rysowanie</string>
     <string name="color_black">Czarny</string>
     <string name="color_red">Czerwony</string>
@@ -217,16 +217,16 @@
     <string name="edit_refused_sheet_cut">Wyświetlana jest tylko część tego arkusza, więc nie można go tu edytować.</string>
     <string name="edit_frame_prompt">Dodaj tekst</string>
     <plurals name="edit_cells_stale">
-        <item quantity="one">%d komórka z formułą pokazuje wynik, który Twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe.</item>
-        <item quantity="few">%d komórki z formułą pokazują wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
-        <item quantity="many">%d komórek z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
-        <item quantity="other">%d komórki z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
+        <item quantity="one">%d komórka z formułą pokazuje wynik, który twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe.</item>
+        <item quantity="few">%d komórki z formułą pokazują wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
+        <item quantity="many">%d komórek z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
+        <item quantity="other">%d komórki z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe.</item>
     </plurals>
     <plurals name="edit_cells_stale_lite">
-        <item quantity="one">%d komórka z formułą pokazuje wynik, który Twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
-        <item quantity="few">%d komórki z formułą pokazują wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
-        <item quantity="many">%d komórek z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
-        <item quantity="other">%d komórki z formułą pokazuje wyniki, które Twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="one">%d komórka z formułą pokazuje wynik, który twoja zmiana zdezaktualizowała. Zapisanie przelicza go ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="few">%d komórki z formułą pokazują wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="many">%d komórek z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
+        <item quantity="other">%d komórki z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
     </plurals>
     <string name="tool_group_text">Więcej narzędzi tekstowych</string>
     <string name="tool_group_table">Tabela</string>
@@ -239,7 +239,7 @@
     <string name="trial_start_after">Potem aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
     <string name="trial_privacy">To, co czytasz i edytujesz, nie jest śledzone. Twoje dokumenty nigdy nie opuszczają urządzenia.</string>
     <string name="trial_got_it">Rozumiem</string>
-    <string name="trial_row">Okres próbny Pro</string>
+    <string name="trial_row">Pro za darmo</string>
     <plurals name="trial_days_left">
         <item quantity="one">Został %d dzień</item>
         <item quantity="few">Zostały %d dni</item>
@@ -247,10 +247,10 @@
         <item quantity="other">Zostało %d dnia</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Okres próbny Pro: został %d dzień</item>
-        <item quantity="few">Okres próbny Pro: zostały %d dni</item>
-        <item quantity="many">Okres próbny Pro: zostało %d dni</item>
-        <item quantity="other">Okres próbny Pro: zostało %d dnia</item>
+        <item quantity="one">Pro za darmo: jeszcze %d dzień</item>
+        <item quantity="few">Pro za darmo: jeszcze %d dni</item>
+        <item quantity="many">Pro za darmo: jeszcze %d dni</item>
+        <item quantity="other">Pro za darmo: jeszcze %d dnia</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d dzień</item>
@@ -258,9 +258,9 @@
         <item quantity="many">Pro · %d dni</item>
         <item quantity="other">Pro · %d dnia</item>
     </plurals>
-    <string name="trial_pass_line">Subskrybuj teraz, aby zachować Pro po okresie próbnym. Twój rok zaczyna się dzisiaj.</string>
-    <string name="trial_end_title">Okres próbny Pro dobiegł końca</string>
-    <string name="trial_end_body">Aplikacja pozostaje bezpłatna. Jej rozwój finansują reklamy lub zakup.</string>
+    <string name="trial_pass_line">Jeśli chcesz zachować Pro po darmowych dniach, możesz subskrybować teraz. Twój rok zaczyna się dzisiaj.</string>
+    <string name="trial_end_title">Darmowe dni z Pro dobiegły końca</string>
+    <string name="trial_end_body">Nie zostanie pobrana żadna opłata. Aplikacja pozostaje bezpłatna, a jej rozwój finansują reklamy lub zakup.</string>
     <string name="trial_choose_ads">Wspieraj nas reklamami</string>
     <string name="trial_ads_note">Bezpłatnie. Jeden mały baner, nigdy na pełnym ekranie. Reklamy pochodzą od Google i jego partnerów, którzy mogą za chwilę poprosić cię o zgodę.</string>
     <string name="trial_end_close">Zamknij</string>

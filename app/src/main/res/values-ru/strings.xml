@@ -49,7 +49,7 @@
     <string name="menu_documents_light">Оставить документы светлыми</string>
     <string name="menu_pdfs_light">Оставить PDF светлыми</string>
     <string name="menu_images_light">Оставить изображения светлыми</string>
-    <string name="menu_page_borders">Показать границы страниц</string>
+    <string name="menu_page_borders">Показывать границы страниц</string>
     <string name="menu_page_by_page">По одной странице</string>
     <string name="menu_cloud_print">Печать</string>
     <string name="menu_tts">Читать вслух</string>
@@ -239,7 +239,7 @@
     <string name="trial_start_after">Затем приложение останется бесплатным. Его разработку оплачивают реклама или покупка.</string>
     <string name="trial_privacy">То, что вы читаете и редактируете, не отслеживается. Ваши документы никогда не покидают устройство.</string>
     <string name="trial_got_it">Понятно</string>
-    <string name="trial_row">Пробный период Pro</string>
+    <string name="trial_row">Pro бесплатно</string>
     <plurals name="trial_days_left">
         <item quantity="one">Остался %d день</item>
         <item quantity="few">Осталось %d дня</item>
@@ -247,10 +247,10 @@
         <item quantity="other">Осталось %d дня</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Пробный период Pro: остался %d день</item>
-        <item quantity="few">Пробный период Pro: осталось %d дня</item>
-        <item quantity="many">Пробный период Pro: осталось %d дней</item>
-        <item quantity="other">Пробный период Pro: осталось %d дня</item>
+        <item quantity="one">Pro бесплатно: ещё %d день</item>
+        <item quantity="few">Pro бесплатно: ещё %d дня</item>
+        <item quantity="many">Pro бесплатно: ещё %d дней</item>
+        <item quantity="other">Pro бесплатно: ещё %d дня</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d день</item>
@@ -258,13 +258,13 @@
         <item quantity="many">Pro · %d дней</item>
         <item quantity="other">Pro · %d дня</item>
     </plurals>
-    <string name="trial_pass_line">Подпишитесь сейчас, чтобы сохранить Pro после пробного периода. Ваш год начнётся сегодня.</string>
-    <string name="trial_end_title">Пробный период Pro закончился</string>
-    <string name="trial_end_body">Приложение остаётся бесплатным. Его разработку оплачивают реклама или покупка.</string>
+    <string name="trial_pass_line">Если хотите сохранить Pro, когда закончатся бесплатные дни, можно подписаться сейчас. Ваш год начнётся сегодня.</string>
+    <string name="trial_end_title">Бесплатные дни Pro закончились</string>
+    <string name="trial_end_body">С вас ничего не списывается. Приложение остаётся бесплатным, а его разработку оплачивают реклама или покупка.</string>
     <string name="trial_choose_ads">Поддержать рекламой</string>
     <string name="trial_ads_note">Бесплатно. Один небольшой баннер, никогда не на весь экран. Рекламу показывают Google и его партнёры, которые могут затем запросить ваше согласие.</string>
     <string name="trial_end_close">Закрыть</string>
-    <string name="trial_ads_thanks">Спасибо! Теперь приложение поддерживает реклама.</string>
+    <string name="trial_ads_thanks">Спасибо! Теперь реклама поддерживает приложение.</string>
     <string name="privacy_options_unavailable">Настройки конфиденциальности рекламы сейчас недоступны. Повторите попытку позже.</string>
     <string name="privacy_options_none">В вашем регионе нет настроек конфиденциальности рекламы.</string>
 </resources>

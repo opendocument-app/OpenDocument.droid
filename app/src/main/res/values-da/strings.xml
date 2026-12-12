@@ -14,7 +14,7 @@
     <string name="toast_error_save_nofile">Der er ikke valgt et sted at gemme filen.</string>
     <string name="toast_error_save_failed">Filen kunne ikke gemmes. Kontakt venligst support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Enheden har ikke mere plads i hukommelsen. Filen er enten for stor eller indeholder for mange billeder.</string>
-    <string name="toast_error_password_protected">Dokumentet er låst med en adgangskode</string>
+    <string name="toast_error_password_protected">Dokumentet er beskyttet med en adgangskode</string>
     <string name="toast_error_cannot_decrypt">Dokumentet er beskyttet på en måde, som denne app ikke kan åbne. Prøv at åbne det i en anden app.</string>
     <string name="dialog_loading_title">Indlæser…</string>
     <string name="dialog_generic_loading_message">Vent venligst, det kan tage et par minutter.</string>
@@ -32,14 +32,14 @@
     <string name="menu_privacy_options">Privatlivsindstillinger for reklamer</string>
     <string name="house_ad_support_headline">Støt OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Støt os</string>
-    <string name="house_ad_support_subline">Få Pro — helt uden reklamer</string>
+    <string name="house_ad_support_subline">Få Pro – helt uden reklamer</string>
     <string name="house_ad_support_subline_wide">Appen er open source og reklamefinansieret. Pro fjerner reklamen.</string>
     <string name="house_ad_ad_free_headline">Læs uden reklamer</string>
-    <string name="house_ad_ad_free_subline">ODR Pro — et engangskøb</string>
+    <string name="house_ad_ad_free_subline">ODR Pro – et engangskøb</string>
     <string name="house_ad_ad_free_subline_wide">ODR Pro er den samme app, bare uden reklamen.</string>
-    <string name="house_ad_open_source_headline">Open source, stadig gratis</string>
+    <string name="house_ad_open_source_headline">Open source og stadig gratis</string>
     <string name="house_ad_open_source_headline_short">Open source</string>
-    <string name="house_ad_open_source_subline">Pro betaler for det — og fjerner reklamerne</string>
+    <string name="house_ad_open_source_subline">Pro betaler for det – og fjerner reklamerne</string>
     <string name="house_ad_open_source_subline_wide">Køb af Pro finansierer arbejdet og fjerner reklamen.</string>
     <string name="house_ad_cta_go_pro">Skift til Pro</string>
     <string name="house_ad_cta_get_pro">Få Pro</string>
@@ -235,22 +235,22 @@
     <string name="trial_start_after">Derefter forbliver appen gratis. Reklamer eller et køb betaler for udviklingen.</string>
     <string name="trial_privacy">Det, du læser og redigerer, spores ikke. Dine dokumenter forlader aldrig din enhed.</string>
     <string name="trial_got_it">Forstået</string>
-    <string name="trial_row">Pro-prøveperiode</string>
+    <string name="trial_row">Pro gratis</string>
     <plurals name="trial_days_left">
         <item quantity="one">%d dag tilbage</item>
         <item quantity="other">%d dage tilbage</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Pro-prøveperiode: %d dag tilbage</item>
-        <item quantity="other">Pro-prøveperiode: %d dage tilbage</item>
+        <item quantity="one">Pro gratis: %d dag tilbage</item>
+        <item quantity="other">Pro gratis: %d dage tilbage</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d dag</item>
         <item quantity="other">Pro · %d dage</item>
     </plurals>
-    <string name="trial_pass_line">Abonner nu for at beholde Pro efter prøveperioden. Dit år starter i dag.</string>
-    <string name="trial_end_title">Din Pro-prøveperiode er slut</string>
-    <string name="trial_end_body">Appen forbliver gratis. Reklamer eller et køb betaler for udviklingen.</string>
+    <string name="trial_pass_line">Hvis du vil beholde Pro efter de gratis dage, kan du abonnere nu. Dit år starter i dag.</string>
+    <string name="trial_end_title">Dine gratis Pro-dage er slut</string>
+    <string name="trial_end_body">Du bliver ikke opkrævet noget. Appen forbliver gratis, og reklamer eller et køb betaler for udviklingen.</string>
     <string name="trial_choose_ads">Støt os med reklamer</string>
     <string name="trial_ads_note">Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.</string>
     <string name="trial_end_close">Luk</string>

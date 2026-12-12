@@ -32,14 +32,14 @@
     <string name="menu_privacy_options">Datenschutzeinstellungen für Werbung</string>
     <string name="house_ad_support_headline">Unterstützen Sie OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Unterstützen Sie uns</string>
-    <string name="house_ad_support_subline">Pro holen — nie wieder Werbung</string>
+    <string name="house_ad_support_subline">Pro holen – nie wieder Werbung</string>
     <string name="house_ad_support_subline_wide">Die App ist quelloffen und finanziert sich über Werbung. Mit Pro fällt die Werbung weg.</string>
-    <string name="house_ad_ad_free_headline">Lesen ohne Werbung</string>
-    <string name="house_ad_ad_free_subline">ODR Pro — einmalig kaufen</string>
+    <string name="house_ad_ad_free_headline">Ohne Werbung lesen</string>
+    <string name="house_ad_ad_free_subline">ODR Pro – einmalig kaufen</string>
     <string name="house_ad_ad_free_subline_wide">ODR Pro ist dieselbe App, nur ohne Werbung.</string>
-    <string name="house_ad_open_source_headline">Quelloffen und kostenlos</string>
-    <string name="house_ad_open_source_headline_short">Quelloffen</string>
-    <string name="house_ad_open_source_subline">Pro bezahlt dafür — und entfernt die Werbung</string>
+    <string name="house_ad_open_source_headline">Open Source und kostenlos</string>
+    <string name="house_ad_open_source_headline_short">Open Source</string>
+    <string name="house_ad_open_source_subline">Pro finanziert die App – und entfernt die Werbung</string>
     <string name="house_ad_open_source_subline_wide">Der Kauf von Pro finanziert die Arbeit und entfernt die Werbung.</string>
     <string name="house_ad_cta_go_pro">Pro holen</string>
     <string name="house_ad_cta_get_pro">Pro kaufen</string>
@@ -179,7 +179,7 @@
     <string name="pro_offer_markup">Unterstreichen, Durchstreichen und Zeichnen in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="pass_title">Unterstützen Sie OpenDocument Reader</string>
-    <string name="pass_why">OpenDocument Reader wird von einem kleinen Team entwickelt. Die App verfolgt Sie nicht, die Werbung in der kostenlosen Version aber möglicherweise schon. Ihr Kauf entfernt die Werbung und finanziert Updates und neue Funktionen.</string>
+    <string name="pass_why">OpenDocument Reader wird von einem kleinen Team entwickelt. Die App trackt Sie nicht, die Werbung in der kostenlosen Version aber möglicherweise schon. Ihr Kauf entfernt die Werbung und finanziert Updates und neue Funktionen.</string>
     <string name="pass_buy">Für %1$s pro Jahr abonnieren</string>
     <string name="pass_buy_no_price">Abonnieren</string>
     <string name="pass_terms">Keine Werbung und alle Pro-Funktionen für 1 Jahr. Verlängert sich jährlich. Jederzeit in Google Play kündbar.</string>
@@ -233,24 +233,24 @@
     <string name="trial_start_title">7 Tage Pro, kostenlos</string>
     <string name="trial_start_body">Alle Bearbeitungswerkzeuge und keine Werbung für 7 Tage. Keine Zahlung, keine Anmeldung.</string>
     <string name="trial_start_after">Danach bleibt die App kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
-    <string name="trial_privacy">Was Sie lesen und bearbeiten, wird nicht verfolgt. Ihre Dokumente verlassen nie Ihr Gerät.</string>
+    <string name="trial_privacy">Was Sie lesen und bearbeiten, wird nicht erfasst. Ihre Dokumente verlassen nie Ihr Gerät.</string>
     <string name="trial_got_it">OK</string>
-    <string name="trial_row">Pro-Testphase</string>
+    <string name="trial_row">Pro gratis</string>
     <plurals name="trial_days_left">
         <item quantity="one">Noch %d Tag</item>
         <item quantity="other">Noch %d Tage</item>
     </plurals>
     <plurals name="trial_counter">
-        <item quantity="one">Pro-Testphase: noch %d Tag</item>
-        <item quantity="other">Pro-Testphase: noch %d Tage</item>
+        <item quantity="one">Pro gratis: noch %d Tag</item>
+        <item quantity="other">Pro gratis: noch %d Tage</item>
     </plurals>
     <plurals name="tool_pro_badge_trial">
         <item quantity="one">Pro · %d Tag</item>
         <item quantity="other">Pro · %d Tage</item>
     </plurals>
-    <string name="trial_pass_line">Abonnieren Sie jetzt, um Pro nach der Testphase zu behalten. Ihr Jahr beginnt heute.</string>
-    <string name="trial_end_title">Ihre Pro-Testphase ist abgelaufen</string>
-    <string name="trial_end_body">Die App bleibt kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
+    <string name="trial_pass_line">Wenn Sie Pro nach den Gratis-Tagen behalten möchten, können Sie jetzt abonnieren. Ihr Jahr beginnt heute.</string>
+    <string name="trial_end_title">Ihre Gratis-Tage mit Pro sind vorbei</string>
+    <string name="trial_end_body">Es wird nichts berechnet. Die App bleibt kostenlos, und Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
     <string name="trial_choose_ads">Mit Werbung unterstützen</string>
     <string name="trial_ads_note">Kostenlos. Ein kleines Banner, nie im Vollbild. Die Werbung stammt von Google und seinen Partnern, die Sie als Nächstes möglicherweise um Ihre Einwilligung bitten.</string>
     <string name="trial_end_close">Schließen</string>
