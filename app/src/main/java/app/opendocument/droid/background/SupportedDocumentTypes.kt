@@ -19,8 +19,8 @@ object SupportedDocumentTypes {
     }
 
     /**
-     * What the app offers itself for: the core's document formats plus the four non-document ones
-     * worth opening a viewer for. Much narrower than [CORE_FILE_TYPES] - see the class doc.
+     * What the app offers itself for: the core's document formats plus the non-document ones worth
+     * opening a viewer for. Much narrower than [CORE_FILE_TYPES] - see the class doc.
      */
     private val CLAIMED_FILE_TYPES: List<FileType> by lazy {
         val documents =
@@ -36,6 +36,9 @@ object SupportedDocumentTypes {
                 // text the core renders as prose, and only where the filename says so
                 FileType.MARKDOWN,
                 FileType.ZIP,
+                FileType.ROSHAL_ARCHIVE,
+                FileType.TAPE_ARCHIVE,
+                FileType.GZIP,
             )
     }
 

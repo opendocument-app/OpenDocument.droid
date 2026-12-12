@@ -318,6 +318,12 @@
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="multipart/x-zip" />
+                <data android:mimeType="application/vnd.rar" />
+                <data android:mimeType="application/x-rar-compressed" />
+                <data android:mimeType="application/x-rar" />
+                <data android:mimeType="application/x-tar" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
                 <data android:mimeType="image/*" />
             </intent-filter>
             <intent-filter>
@@ -664,6 +670,34 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\.rar" />
+                <data android:pathPattern=".*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\.tar" />
+                <data android:pathPattern=".*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\.gz" />
+                <data android:pathPattern=".*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tgz" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -1005,6 +1039,34 @@
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.zip" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\.rar" />
+                <data android:pathPattern=".*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.rar" />
+                <data android:pathPattern=".*\\.tar" />
+                <data android:pathPattern=".*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tar" />
+                <data android:pathPattern=".*\\.gz" />
+                <data android:pathPattern=".*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.gz" />
+                <data android:pathPattern=".*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.tgz" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tgz" />
             </intent-filter>
         </activity-alias>
 
