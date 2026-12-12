@@ -491,6 +491,7 @@ class MainActivityTests {
 
         // in one go: the page answers the show's end only after the next file is asked for
         val pdf = uriOf(requireTestFile("dummy.pdf"))
+        val opensBefore = ReviewInvitation.documentOpens(activity)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             documentFragment.setPresenting(false)
             activity.loadUri(pdf)
@@ -515,6 +516,11 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(pageView, "document.querySelector('.odr-page') !== null")
             },
+        )
+        Assert.assertEquals(
+            "the pdf should count as a fresh open",
+            opensBefore + 1,
+            ReviewInvitation.documentOpens(activity),
         )
     }
 
