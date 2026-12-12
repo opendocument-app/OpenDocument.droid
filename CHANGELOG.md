@@ -9,6 +9,9 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- "Page by page" in a PDF's menu shows one page at a time, as a book or a score is read: tap the
+  right or left side, swipe sideways, or press the volume keys to turn the page. The switch is
+  remembered for every PDF.
 - Present shows a presentation as a slide show: full screen and landscape, one slide at a time.
   Tap the right or left side, swipe, or press the volume keys for the next or previous slide.
   Back ends it at the slide you are on.

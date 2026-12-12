@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">PDF हल्के रखें</string>
     <string name="menu_images_light">चित्र हल्के रखें</string>
     <string name="menu_page_borders">पृष्ठ के किनारे दिखाएँ</string>
+    <string name="menu_page_by_page">पेज दर पेज</string>
     <string name="menu_cloud_print">प्रिंट करें</string>
     <string name="menu_tts">पढ़कर सुनाएँ</string>
     <string name="crouton_error_open_app">चुना गया ऐप नहीं खुल सका।</string>

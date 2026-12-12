@@ -114,6 +114,7 @@ class DocumentParcelTest {
                 hasText = true,
                 pageSize = null,
                 locale = null,
+                singlePage = false,
             )
 
         val restored = roundTrip(document, LoadedDocument.CREATOR)
@@ -127,6 +128,7 @@ class DocumentParcelTest {
         assertTrue(restored.hasText)
         assertNull(restored.pageSize)
         assertNull(restored.locale)
+        assertEquals(false, restored.singlePage)
 
         assertNull(restored.partCuts[0])
         assertNull(restored.partCuts[2])
@@ -161,6 +163,7 @@ class DocumentParcelTest {
                     hasText = true,
                     pageSize = PageSize(8268, 11693),
                     locale = "de-AT",
+                    singlePage = true,
                 ),
                 LoadedDocument.CREATOR,
             )
@@ -174,6 +177,7 @@ class DocumentParcelTest {
         assertEquals(8268, restored.pageSize?.widthMils)
         assertEquals(11693, restored.pageSize?.heightMils)
         assertEquals("de-AT", restored.locale)
+        assertTrue(restored.singlePage)
     }
 
     private fun <T> roundTrip(value: T, creator: Parcelable.Creator<T>): T {

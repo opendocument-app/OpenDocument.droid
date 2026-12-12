@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Hold PDF\'er lyse</string>
     <string name="menu_images_light">Hold billeder lyse</string>
     <string name="menu_page_borders">Vis sidekanter</string>
+    <string name="menu_page_by_page">Side for side</string>
     <string name="menu_cloud_print">Udskriv</string>
     <string name="menu_tts">Læs op</string>
     <string name="crouton_error_open_app">Kunne ikke åbne den valgte app.</string>

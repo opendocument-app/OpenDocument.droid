@@ -93,13 +93,18 @@ class CoreLoader(private val context: Context) {
                 "not a cached file: " + file.cacheUri
             }
 
+        // presenting asks for one page at a time, and so does the setting for a pdf
+        val singlePage =
+            request.singlePage ||
+                (PageByPageSetting.isEnabled(context) && PageByPageSetting.affects(file.mimeType))
+
         val views =
             host(
                 prefix = "odr" + renderCount++,
                 inputPath = cachedFile.path,
                 password = request.password,
                 paging = PaginationSetting.isEnabled(context),
-                singlePage = request.singlePage,
+                singlePage = singlePage,
                 askEditing = true,
                 filename = file.filename,
             )
@@ -115,6 +120,7 @@ class CoreLoader(private val context: Context) {
             hasText,
             pageSize,
             locale,
+            singlePage,
         )
     }
 

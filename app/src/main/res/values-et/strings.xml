@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Hoia PDF-id heledad</string>
     <string name="menu_images_light">Hoia pildid heledad</string>
     <string name="menu_page_borders">Kuva lehe piirid</string>
+    <string name="menu_page_by_page">Lehekülg korraga</string>
     <string name="menu_cloud_print">Prindi</string>
     <string name="menu_tts">Loe ette</string>
     <string name="crouton_error_open_app">Valitud rakendust ei õnnestunud avada.</string>

@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Zachowaj jasne pliki PDF</string>
     <string name="menu_images_light">Zachowaj jasne obrazy</string>
     <string name="menu_page_borders">Pokaż krawędzie strony</string>
+    <string name="menu_page_by_page">Strona po stronie</string>
     <string name="menu_cloud_print">Drukuj</string>
     <string name="menu_tts">Czytaj na głos</string>
     <string name="crouton_error_open_app">Nie można otworzyć wybranej aplikacji.</string>

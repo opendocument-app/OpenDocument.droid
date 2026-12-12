@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Ohrani PDF-je svetle</string>
     <string name="menu_images_light">Ohrani slike svetle</string>
     <string name="menu_page_borders">Pokaži robove strani</string>
+    <string name="menu_page_by_page">Stran za stranjo</string>
     <string name="menu_cloud_print">Natisni</string>
     <string name="menu_tts">Preberi naglas</string>
     <string name="crouton_error_open_app">Izbrane aplikacije ni bilo mogoče odpreti.</string>

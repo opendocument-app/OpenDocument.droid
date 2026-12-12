@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Mantieni chiari i PDF</string>
     <string name="menu_images_light">Mantieni chiare le immagini</string>
     <string name="menu_page_borders">Mostra i bordi della pagina</string>
+    <string name="menu_page_by_page">Pagina per pagina</string>
     <string name="menu_cloud_print">Stampa</string>
     <string name="menu_tts">Leggi ad alta voce</string>
     <string name="crouton_error_open_app">Impossibile aprire l\'app selezionata.</string>

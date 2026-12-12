@@ -44,6 +44,7 @@ import app.opendocument.droid.background.FileCache
 import app.opendocument.droid.background.IdentifiedFile
 import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.NightModeSetting
+import app.opendocument.droid.background.PageByPageSetting
 import app.opendocument.droid.background.PageSize
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.PersistedUriPermissions
@@ -296,7 +297,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             // an action mode does not outlive its activity, so neither does the edit mode
             state.lastRequest?.editable = false
             pageView?.setEditing(lastDocument.editing, false)
-            pageView?.turnsPages = state.lastRequest?.singlePage == true
+            pageView?.turnsPages = lastDocument.singlePage
 
             restoreTabs(lastDocument)
             prepareActions(lastDocument)
@@ -810,12 +811,33 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
+        renderAgainAtPage { requireLastRequest().singlePage = presenting }
+    }
+
+    /** A pdf one page at a time, or in one column again - see [PageByPageSetting]. */
+    fun togglePageByPage() {
+        val enabled = !PageByPageSetting.isEnabled(requireContext())
+
+        renderAgainAtPage { PageByPageSetting.setEnabled(requireContext(), enabled) }
+    }
+
+    /**
+     * [change]s how the document is laid out, and renders it again at the page on screen: from one
+     * layout to the other, no scroll position means the same place.
+     */
+    private fun renderAgainAtPage(change: () -> Unit) {
+        val pageView = this.pageView
+        val document = state.lastDocument
+        if (!isAdded || pageView == null || document == null) {
+            return
+        }
+
         pageView.evaluateJavascript("window.odr && odr.getPage ? odr.getPage() : null") { result ->
             if (!isAdded || state.lastDocument !== document) {
                 return@evaluateJavascript
             }
 
-            requireLastRequest().singlePage = presenting
+            change()
 
             positionToRestore =
                 ReadingPosition(maxOf(state.lastSelectedTab, 0), 0f, result?.toIntOrNull())
@@ -949,6 +971,17 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     checked = PaginationSetting.isEnabled(context),
                 )
 
+        // a column of pages turned sideways instead, as a book or a score is read
+        val pageByPage =
+            if (!PageByPageSetting.affects(document.file.mimeType)) null
+            else
+                DocumentActions.Action(
+                    DocumentActions.ACTION_PAGE_BY_PAGE,
+                    R.string.menu_page_by_page,
+                    R.drawable.ic_menu_book,
+                    checked = PageByPageSetting.isEnabled(context),
+                )
+
         // lite's pass and foss's sponsors; pro has paid. during the trial it is one label that
         // counts the days left, as on ios
         val mainActivity = requireActivity() as MainActivity
@@ -1022,6 +1055,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                             checked = night,
                         ),
                         pageBorders,
+                        pageByPage,
                         keepLight,
                     ),
                 support = support,
@@ -1140,7 +1174,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val page = restored?.page
         pageView?.restoreScrollFraction(if (page == null) restored?.scrollFraction ?: 0f else 0f)
 
-        pageView?.turnsPages = document.request.singlePage
+        pageView?.turnsPages = document.singlePage
 
         val titles = document.partTitles
         val pages = titles.size

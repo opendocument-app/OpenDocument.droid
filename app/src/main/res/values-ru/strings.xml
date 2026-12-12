@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Оставить PDF светлыми</string>
     <string name="menu_images_light">Оставить изображения светлыми</string>
     <string name="menu_page_borders">Показать границы страниц</string>
+    <string name="menu_page_by_page">По одной странице</string>
     <string name="menu_cloud_print">Печать</string>
     <string name="menu_tts">Читать вслух</string>
     <string name="crouton_error_open_app">Не удалось открыть выбранное приложение.</string>

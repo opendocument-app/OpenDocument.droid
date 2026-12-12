@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">PDF\'leri açık tut</string>
     <string name="menu_images_light">Resimleri açık tut</string>
     <string name="menu_page_borders">Sayfa kenarlıklarını göster</string>
+    <string name="menu_page_by_page">Sayfa sayfa</string>
     <string name="menu_cloud_print">Yazdır</string>
     <string name="menu_tts">Sesli oku</string>
     <string name="crouton_error_open_app">Seçilen uygulama açılamadı.</string>

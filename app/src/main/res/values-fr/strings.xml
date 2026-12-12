@@ -49,6 +49,7 @@
     <string name="menu_pdfs_light">Garder les PDF clairs</string>
     <string name="menu_images_light">Garder les images claires</string>
     <string name="menu_page_borders">Afficher les bords de page</string>
+    <string name="menu_page_by_page">Page par page</string>
     <string name="menu_cloud_print">Imprimer</string>
     <string name="menu_tts">Lire à voix haute</string>
     <string name="crouton_error_open_app">Impossible d\'ouvrir l\'application sélectionnée.</string>
