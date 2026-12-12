@@ -37,6 +37,7 @@
     <string name="menu_share">Share</string>
     <string name="landing_share">Share document</string>
     <string name="menu_edit">Edit document</string>
+    <string name="action_unavailable">Unavailable</string>
     <string name="menu_privacy_options">Ad privacy settings</string>
 
     <!-- the house ad, shown when a request does not fill. three angles at the same offer;
@@ -309,6 +310,7 @@
     <string name="edit_refused_unsupported">That edit is not possible here.</string>
     <string name="edit_refused_array">That cell is part of an array formula and stays as it is.</string>
     <string name="edit_refused_last_slide">A presentation needs at least one slide.</string>
+    <string name="edit_refused_encrypted">Password-protected documents cannot be edited yet.</string>
     <string name="edit_refused_sheet_cut">Only part of this sheet is shown, so it cannot be edited here.</string>
     <!-- shown in an empty text box on a slide or a drawing while editing -->
     <string name="edit_frame_prompt">Add text</string>

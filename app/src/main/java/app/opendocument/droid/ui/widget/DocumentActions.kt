@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.ViewCompat
 import app.opendocument.droid.R
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.divider.MaterialDivider
@@ -29,7 +30,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     /**
      * One action, identified by one of the ACTION_ ids the caller gets back when it is tapped.
-     * [value] sits at the end of its row. [checked] makes the row a switch.
+     * [value] sits at the end of its row. [checked] makes the row a switch. A [dimmed] button looks
+     * unavailable but still answers a tap, to say why.
      */
     class Action(
         val id: Int,
@@ -39,6 +41,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         val checked: Boolean? = null,
         /** Said instead of [label], where the words need a number. */
         val text: String? = null,
+        val dimmed: Boolean = false,
     ) {
         fun label(context: Context): String = text ?: context.getString(label)
     }
@@ -113,6 +116,11 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
         // no label plate beside it, so the name is what a long press turns up
         TooltipCompat.setTooltipText(button, button.contentDescription)
+
+        if (action.dimmed) {
+            button.alpha = DIMMED_ALPHA
+            ViewCompat.setStateDescription(button, context.getString(R.string.action_unavailable))
+        }
 
         button.setOnClickListener { listener?.onDocumentActionClicked(action.id) }
 
@@ -216,5 +224,9 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         const val ACTION_SUPPORT: Int = 12
         const val ACTION_PRESENT: Int = 13
         const val ACTION_PAGE_BY_PAGE: Int = 14
+        const val ACTION_EDIT_ENCRYPTED: Int = 15
+
+        // material's disabled-content opacity
+        private const val DIMMED_ALPHA = 0.38f
     }
 }

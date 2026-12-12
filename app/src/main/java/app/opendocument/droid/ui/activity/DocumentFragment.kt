@@ -957,6 +957,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val edit =
             when (document.editing) {
                 EditingKind.NONE -> null
+                // shown dimmed rather than hidden, so the reader learns why it does not edit
+                EditingKind.ENCRYPTED ->
+                    DocumentActions.Action(
+                        DocumentActions.ACTION_EDIT_ENCRYPTED,
+                        R.string.menu_edit,
+                        R.drawable.ic_edit,
+                        dimmed = true,
+                    )
                 // the same icon as below: one button, and the label is what separates them
                 EditingKind.ANNOTATION ->
                     DocumentActions.Action(

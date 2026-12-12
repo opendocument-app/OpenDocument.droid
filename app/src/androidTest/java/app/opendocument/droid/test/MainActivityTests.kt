@@ -952,6 +952,10 @@ class MainActivityTests {
 
         // Check if the document buttons become available (indicating successful load)
         waitForDocumentActions()
+
+        // the core cannot save it encrypted again, so Edit only says why
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
+        awaitViewWithText(R.string.edit_refused_encrypted)
     }
 
     /** No password opens an encrypted `.doc`, so the bar says why it asks for none. */

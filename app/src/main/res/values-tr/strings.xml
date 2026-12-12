@@ -28,6 +28,7 @@
     <string name="menu_share">Paylaş</string>
     <string name="landing_share">Belgeyi paylaş</string>
     <string name="menu_edit">Belgeyi düzenle</string>
+    <string name="action_unavailable">Kullanılamıyor</string>
     <string name="menu_privacy_options">Reklam gizlilik ayarları</string>
     <string name="house_ad_support_headline">OpenDocument Reader\'a destek olun</string>
     <string name="house_ad_support_headline_short">Bize destek olun</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Slaytı yukarı taşı</string>
     <string name="tool_move_slide_later">Slaytı aşağı taşı</string>
     <string name="slide_layout_title">Yeni slaytın düzeni</string>
+    <string name="edit_refused_encrypted">Parola korumalı belgeler henüz düzenlenemiyor.</string>
     <string name="edit_refused_sheet_cut">Bu çalışma sayfasının yalnızca bir kısmı gösteriliyor, bu yüzden burada düzenlenemez.</string>
     <string name="edit_frame_prompt">Metin ekle</string>
     <plurals name="edit_cells_stale">

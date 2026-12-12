@@ -28,6 +28,7 @@
     <string name="menu_share">Teilen</string>
     <string name="landing_share">Dokument teilen</string>
     <string name="menu_edit">Dokument bearbeiten</string>
+    <string name="action_unavailable">Nicht verfügbar</string>
     <string name="menu_privacy_options">Datenschutzeinstellungen für Werbung</string>
     <string name="house_ad_support_headline">Unterstützen Sie OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Unterstützen Sie uns</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Folie nach oben verschieben</string>
     <string name="tool_move_slide_later">Folie nach unten verschieben</string>
     <string name="slide_layout_title">Layout der neuen Folie</string>
+    <string name="edit_refused_encrypted">Passwortgeschützte Dokumente können noch nicht bearbeitet werden.</string>
     <string name="edit_refused_sheet_cut">Von dieser Tabelle wird nur ein Teil angezeigt, daher kann sie hier nicht bearbeitet werden.</string>
     <string name="edit_frame_prompt">Text hinzufügen</string>
     <plurals name="edit_cells_stale">

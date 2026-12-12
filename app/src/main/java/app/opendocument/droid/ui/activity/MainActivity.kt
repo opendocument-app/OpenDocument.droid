@@ -773,6 +773,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            DocumentActions.ACTION_EDIT_ENCRYPTED -> {
+                analyticsManager.report("menu_edit_encrypted")
+
+                SnackbarHelper.show(
+                    this,
+                    R.string.edit_refused_encrypted,
+                    null,
+                    isIndefinite = false,
+                    isError = false,
+                )
+            }
+
             DocumentActions.ACTION_EDIT -> {
                 analyticsManager.report("menu_edit")
 

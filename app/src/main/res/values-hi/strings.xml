@@ -28,6 +28,7 @@
     <string name="menu_share">शेयर करें</string>
     <string name="landing_share">दस्तावेज़ साझा करें</string>
     <string name="menu_edit">दस्तावेज़ संपादित करें</string>
+    <string name="action_unavailable">उपलब्ध नहीं</string>
     <string name="menu_privacy_options">विज्ञापन गोपनीयता सेटिंग</string>
     <string name="house_ad_support_headline">OpenDocument Reader का समर्थन करें</string>
     <string name="house_ad_support_headline_short">हमारा समर्थन करें</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">स्लाइड ऊपर ले जाएँ</string>
     <string name="tool_move_slide_later">स्लाइड नीचे ले जाएँ</string>
     <string name="slide_layout_title">नई स्लाइड का लेआउट</string>
+    <string name="edit_refused_encrypted">पासवर्ड से सुरक्षित दस्तावेज़ अभी संपादित नहीं किए जा सकते।</string>
     <string name="edit_refused_sheet_cut">इस शीट का केवल एक हिस्सा दिखाया गया है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।</string>
     <string name="edit_frame_prompt">टेक्स्ट जोड़ें</string>
     <plurals name="edit_cells_stale">

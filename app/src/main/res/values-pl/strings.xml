@@ -28,6 +28,7 @@
     <string name="menu_share">Udostępnij</string>
     <string name="landing_share">Udostępnij dokument</string>
     <string name="menu_edit">Edytuj dokument</string>
+    <string name="action_unavailable">Niedostępne</string>
     <string name="menu_privacy_options">Ustawienia prywatności reklam</string>
     <string name="house_ad_support_headline">Wesprzyj OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Wesprzyj nas</string>
@@ -212,6 +213,7 @@
     <string name="tool_move_slide_earlier">Przenieś slajd wyżej</string>
     <string name="tool_move_slide_later">Przenieś slajd niżej</string>
     <string name="slide_layout_title">Układ nowego slajdu</string>
+    <string name="edit_refused_encrypted">Dokumentów chronionych hasłem nie można jeszcze edytować.</string>
     <string name="edit_refused_sheet_cut">Wyświetlana jest tylko część tego arkusza, więc nie można go tu edytować.</string>
     <string name="edit_frame_prompt">Dodaj tekst</string>
     <plurals name="edit_cells_stale">
