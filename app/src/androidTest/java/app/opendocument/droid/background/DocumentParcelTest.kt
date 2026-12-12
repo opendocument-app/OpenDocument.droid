@@ -31,6 +31,7 @@ class DocumentParcelTest {
                 .apply {
                     editable = true
                     password = "passwort"
+                    singlePage = true
                 }
 
         val restored = roundTrip(request, DocumentRequest.CREATOR)
@@ -39,6 +40,7 @@ class DocumentParcelTest {
         assertTrue(restored.persistentUri)
         assertTrue(restored.editable)
         assertEquals("passwort", restored.password)
+        assertTrue(restored.singlePage)
     }
 
     @Test
@@ -52,6 +54,7 @@ class DocumentParcelTest {
         assertNull(restored.password)
         assertEquals(false, restored.persistentUri)
         assertEquals(false, restored.editable)
+        assertEquals(false, restored.singlePage)
     }
 
     @Test
