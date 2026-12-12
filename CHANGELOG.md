@@ -29,6 +29,9 @@ section the body of the GitHub release, and refuses a version without one. `scri
   Each row shows the ending it makes.
 - The paid app is called OpenDocument Reader Pro, as on iPhone. Under the launcher icon the apps
   are ODR and ODR Pro, which fit there.
+- RAR, tar and gzip archives open as a list of their files, as a zip does.
+- TalkBack reads a picture's description, and skips a picture that has none.
+- Old OpenOffice.org documents show all their content, and more damaged PDFs open.
 
 ## 4.27.0
 

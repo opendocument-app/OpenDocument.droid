@@ -254,6 +254,18 @@ class CoreTest {
         Assert.assertFalse("hosting the XLS file should produce a view", views.isEmpty())
     }
 
+    /** A gzipped tar lists its files, as a zip does. */
+    @Test
+    fun testTarball() {
+        val views =
+            coreLoader.host(prefix = "tgz-test", inputPath = extract("test.tgz").absolutePath)
+        val listing = URL(views.single().url).readText()
+
+        for (name in listOf("notes.txt", "holiday/photo.jpg", "holiday/second.jpg")) {
+            Assert.assertTrue("the listing should name $name", listing.contains(name))
+        }
+    }
+
     /**
      * What the core lets the user change in each of the formats it renders - the answer
      * `DocumentFragment` puts the Edit button up by, and picks the tools with.

@@ -70,7 +70,7 @@ The core AAR keeps debug info in its libraries. AGP strips them with the NDK tha
 ## Formats and rendering
 
 `SupportedDocumentTypes` derives renderable formats from the core's `translateHtml`
-capability. Claimed formats are documents plus text, CSV, Markdown, ZIP, and images.
+capability. Claimed formats are documents plus text, CSV, Markdown, archives, and images.
 The manifest and `SupportedFormatsTest` must match these claims.
 
 Use `Odr.mimetype` after caching and canonicalize aliases.
