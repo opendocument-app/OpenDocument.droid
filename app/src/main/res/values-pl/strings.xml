@@ -172,6 +172,7 @@
     <string name="github_ask_body">Gwiazdka na GitHubie pomaga innym ją znaleźć. Coś nie działa? Napisz nam o tym w zgłoszeniu.</string>
     <string name="github_ask_star">Daj gwiazdkę na GitHubie</string>
     <string name="github_ask_issue">Zgłoś problem</string>
+    <string name="pro_offer_slides">Pogrubienie, kursywa, kolory, rozmiar tekstu, nowe lub połączone akapity oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="pro_offer_new_document">Tworzenie nowych dokumentów to funkcja Pro. Otwieranie i czytanie pozostają bezpłatne.</string>
     <string name="pro_offer_markup">Podkreślenie, przekreślenie i rysowanie w pliku PDF to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="not_now">Nie teraz</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Edycja nie może obejmować obrazu ani tabeli.</string>
     <string name="edit_refused_unsupported">Ta edycja nie jest tu możliwa.</string>
     <string name="edit_refused_array">Ta komórka jest częścią formuły tablicowej i pozostaje bez zmian.</string>
+    <string name="edit_refused_last_slide">Prezentacja musi mieć co najmniej jeden slajd.</string>
     <string name="tool_insert_rows_above">Wstaw wiersze powyżej</string>
     <string name="tool_insert_rows_below">Wstaw wiersze poniżej</string>
     <string name="tool_delete_rows">Usuń wiersze</string>
     <string name="tool_insert_columns_left">Wstaw kolumny z lewej</string>
     <string name="tool_insert_columns_right">Wstaw kolumny z prawej</string>
     <string name="tool_delete_columns">Usuń kolumny</string>
+    <string name="tool_add_slide">Dodaj slajd po bieżącym</string>
+    <string name="tool_delete_slide">Usuń slajd</string>
+    <string name="tool_move_slide_earlier">Przenieś slajd wyżej</string>
+    <string name="tool_move_slide_later">Przenieś slajd niżej</string>
+    <string name="slide_layout_title">Układ nowego slajdu</string>
     <string name="edit_refused_sheet_cut">Wyświetlana jest tylko część tego arkusza, więc nie można go tu edytować.</string>
     <string name="edit_frame_prompt">Dodaj tekst</string>
     <plurals name="edit_cells_stale">
@@ -220,6 +227,7 @@
     </plurals>
     <string name="tool_group_text">Więcej narzędzi tekstowych</string>
     <string name="tool_group_table">Tabela</string>
+    <string name="tool_group_slides">Slajdy</string>
     <string name="tool_group_back">Wróć do wszystkich narzędzi</string>
     <string name="tool_size_smaller">Mniejszy tekst</string>
     <string name="tool_size_larger">Większy tekst</string>

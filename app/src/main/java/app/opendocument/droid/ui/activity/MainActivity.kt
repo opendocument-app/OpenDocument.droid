@@ -1259,6 +1259,9 @@ class MainActivity : AppCompatActivity() {
         /** Marking up a pdf past the highlighter. */
         PDF(R.string.pro_offer_markup),
 
+        /** Formatting a presentation, and adding, deleting or moving its slides. */
+        SLIDES(R.string.pro_offer_slides),
+
         /** A document of one's own from New. */
         NEW_DOCUMENT(R.string.pro_offer_new_document),
     }

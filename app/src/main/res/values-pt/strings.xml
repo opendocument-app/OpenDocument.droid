@@ -172,6 +172,7 @@
     <string name="github_ask_body">Uma estrela no GitHub ajuda outras pessoas a encontrá-lo. Algo não funciona? Conte para nós no GitHub.</string>
     <string name="github_ask_star">Dar estrela no GitHub</string>
     <string name="github_ask_issue">Relatar um problema</string>
+    <string name="pro_offer_slides">Negrito, itálico, cores, tamanho do texto, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.</string>
     <string name="pro_offer_new_document">Novos documentos são um recurso Pro. Abrir e ler continuam grátis.</string>
     <string name="pro_offer_markup">Sublinhar, tachar e desenhar em um PDF são recursos Pro. O marca-texto é grátis.</string>
     <string name="not_now">Agora não</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Uma edição não pode abranger uma imagem ou uma tabela.</string>
     <string name="edit_refused_unsupported">Essa edição não é possível aqui.</string>
     <string name="edit_refused_array">Essa célula faz parte de uma fórmula matricial e não será alterada.</string>
+    <string name="edit_refused_last_slide">Uma apresentação precisa de pelo menos um slide.</string>
     <string name="tool_insert_rows_above">Inserir linhas acima</string>
     <string name="tool_insert_rows_below">Inserir linhas abaixo</string>
     <string name="tool_delete_rows">Excluir linhas</string>
     <string name="tool_insert_columns_left">Inserir colunas à esquerda</string>
     <string name="tool_insert_columns_right">Inserir colunas à direita</string>
     <string name="tool_delete_columns">Excluir colunas</string>
+    <string name="tool_add_slide">Adicionar slide após este</string>
+    <string name="tool_delete_slide">Excluir slide</string>
+    <string name="tool_move_slide_earlier">Mover slide para cima</string>
+    <string name="tool_move_slide_later">Mover slide para baixo</string>
+    <string name="slide_layout_title">Layout do novo slide</string>
     <string name="edit_refused_sheet_cut">Apenas parte desta planilha é exibida, então ela não pode ser editada aqui.</string>
     <string name="edit_frame_prompt">Adicionar texto</string>
     <plurals name="edit_cells_stale">
@@ -218,6 +225,7 @@
     </plurals>
     <string name="tool_group_text">Mais ferramentas de texto</string>
     <string name="tool_group_table">Tabela</string>
+    <string name="tool_group_slides">Slides</string>
     <string name="tool_group_back">Voltar a todas as ferramentas</string>
     <string name="tool_size_smaller">Texto menor</string>
     <string name="tool_size_larger">Texto maior</string>

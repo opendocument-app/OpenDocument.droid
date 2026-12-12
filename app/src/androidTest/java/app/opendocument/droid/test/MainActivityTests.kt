@@ -836,6 +836,73 @@ class MainActivityTests {
         )
     }
 
+    /** The slide tools add a slide after the one on screen, and delete it again, in pro. */
+    @Test
+    fun aSlideIsAddedAndDeletedFromTheStrip() {
+        respondToOpenDocumentWith(requireTestFile("style-various-1.pptx"))
+
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
+
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = requireNotNull(waitForDocumentFragment(activity, 10000))
+        val pageView = requireNotNull(documentFragment.pageView)
+
+        Assert.assertTrue(
+            "the presentation should turn editable",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, EDITABLE_AND_LOADED) },
+        )
+        Assert.assertTrue("the formatting strip should come up", awaitEditingTools())
+
+        val slides = "document.querySelectorAll('.odr-pages > [data-odr-page]').length"
+        val before = evaluateJavascript(pageView, slides)
+
+        // a phone opens the slide tools from their button; a wide screen shows them already
+        onView(withTool(R.string.tool_group_slides))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_add_slide)).perform(scrollTo(), tapWithoutTouch())
+
+        if (!Features.advancedEditing) {
+            awaitViewWithText(R.string.pro_offer_slides)
+            onView(withText(R.string.pro_offer_slides)).check(matches(isDisplayed()))
+
+            return
+        }
+
+        // the first of the layouts, where the presentation offers a choice
+        val first = evaluateJavascript(pageView, "odr.editing.slideLayouts()[0]")
+        val layouts = evaluateJavascript(pageView, "odr.editing.slideLayouts().length")
+        if (layouts != "1") {
+            awaitViewWithText(R.string.slide_layout_title)
+            onView(withText(requireNotNull(first).removeSurrounding("\""))).perform(click())
+        }
+
+        Assert.assertTrue(
+            "a slide should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertSlide') >= 0")
+            },
+        )
+        Assert.assertEquals(
+            (before!!.toInt() + 1).toString(),
+            evaluateJavascript(pageView, slides),
+        )
+        Assert.assertTrue(
+            "and the page should say so to the app",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment.hasUnsavedEdits() },
+        )
+
+        // the new slide holds the caret, so delete takes it
+        onView(withTool(R.string.tool_delete_slide)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "the slide should be deleted",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { evaluateJavascript(pageView, slides) == before },
+        )
+    }
+
     /** Lite edits a text document inside one paragraph, and the page itself holds it to that. */
     @Test
     fun theEditionDecidesHowFarAnEditReaches() {
@@ -1745,6 +1812,7 @@ class MainActivityTests {
                     "dummy.pdf",
                     "password-test.odt",
                     "style-various-1.docx",
+                    "style-various-1.pptx",
                     "corrupt.odt",
                     "encrypted.doc",
                     "spreadsheet-test.ods",

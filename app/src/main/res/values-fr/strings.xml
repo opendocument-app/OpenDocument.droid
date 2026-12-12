@@ -172,6 +172,7 @@
     <string name="github_ask_body">Une étoile sur GitHub aide d\'autres personnes à la trouver. Quelque chose ne fonctionne pas ? Ouvrez un ticket pour nous le signaler.</string>
     <string name="github_ask_star">Mettre une étoile sur GitHub</string>
     <string name="github_ask_issue">Signaler un problème</string>
+    <string name="pro_offer_slides">Le gras, l\'italique, les couleurs, la taille du texte, la création ou la fusion de paragraphes ainsi que l\'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="pro_offer_new_document">La création de documents est une fonctionnalité Pro. L\'ouverture et la lecture restent gratuites.</string>
     <string name="pro_offer_markup">Souligner, barrer et dessiner sur un PDF sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="not_now">Pas maintenant</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Une modification ne peut pas s\'étendre sur une image ou un tableau.</string>
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
     <string name="edit_refused_array">Cette cellule fait partie d\'une formule matricielle et reste telle quelle.</string>
+    <string name="edit_refused_last_slide">Une présentation doit contenir au moins une diapositive.</string>
     <string name="tool_insert_rows_above">Insérer des lignes au-dessus</string>
     <string name="tool_insert_rows_below">Insérer des lignes en dessous</string>
     <string name="tool_delete_rows">Supprimer les lignes</string>
     <string name="tool_insert_columns_left">Insérer des colonnes à gauche</string>
     <string name="tool_insert_columns_right">Insérer des colonnes à droite</string>
     <string name="tool_delete_columns">Supprimer les colonnes</string>
+    <string name="tool_add_slide">Ajouter une diapositive après celle-ci</string>
+    <string name="tool_delete_slide">Supprimer la diapositive</string>
+    <string name="tool_move_slide_earlier">Monter la diapositive</string>
+    <string name="tool_move_slide_later">Descendre la diapositive</string>
+    <string name="slide_layout_title">Mise en page de la nouvelle diapositive</string>
     <string name="edit_refused_sheet_cut">Seule une partie de cette feuille est affichée, elle ne peut donc pas être modifiée ici.</string>
     <string name="edit_frame_prompt">Ajouter du texte</string>
     <plurals name="edit_cells_stale">
@@ -218,6 +225,7 @@
     </plurals>
     <string name="tool_group_text">Plus d\'outils de texte</string>
     <string name="tool_group_table">Tableau</string>
+    <string name="tool_group_slides">Diapositives</string>
     <string name="tool_group_back">Retour à tous les outils</string>
     <string name="tool_size_smaller">Texte plus petit</string>
     <string name="tool_size_larger">Texte plus grand</string>

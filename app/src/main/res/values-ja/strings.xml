@@ -172,6 +172,7 @@
     <string name="github_ask_body">GitHub でスターを付けていただくと、ほかの人がこのアプリを見つけやすくなります。うまく動かないことがありますか？ GitHub の Issue でお知らせください。</string>
     <string name="github_ask_star">GitHub でスターを付ける</string>
     <string name="github_ask_issue">問題を報告</string>
+    <string name="pro_offer_slides">太字、斜体、色、文字サイズ、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="pro_offer_new_document">新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。</string>
     <string name="pro_offer_markup">PDF への下線、取り消し線、描画は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="not_now">今はしない</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">画像や表をまたいで編集することはできません。</string>
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
     <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
+    <string name="edit_refused_last_slide">プレゼンテーションには少なくとも 1 枚のスライドが必要です。</string>
     <string name="tool_insert_rows_above">上に行を挿入</string>
     <string name="tool_insert_rows_below">下に行を挿入</string>
     <string name="tool_delete_rows">行を削除</string>
     <string name="tool_insert_columns_left">左に列を挿入</string>
     <string name="tool_insert_columns_right">右に列を挿入</string>
     <string name="tool_delete_columns">列を削除</string>
+    <string name="tool_add_slide">このスライドの後に追加</string>
+    <string name="tool_delete_slide">スライドを削除</string>
+    <string name="tool_move_slide_earlier">スライドを前へ移動</string>
+    <string name="tool_move_slide_later">スライドを後ろへ移動</string>
+    <string name="slide_layout_title">新しいスライドのレイアウト</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
     <string name="edit_frame_prompt">テキストを追加</string>
     <plurals name="edit_cells_stale">
@@ -214,6 +221,7 @@
     </plurals>
     <string name="tool_group_text">その他のテキストツール</string>
     <string name="tool_group_table">表</string>
+    <string name="tool_group_slides">スライド</string>
     <string name="tool_group_back">すべてのツールに戻る</string>
     <string name="tool_size_smaller">文字を小さく</string>
     <string name="tool_size_larger">文字を大きく</string>

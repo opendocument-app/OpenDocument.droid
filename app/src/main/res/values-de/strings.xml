@@ -172,6 +172,7 @@
     <string name="github_ask_body">Ein Stern auf GitHub hilft anderen, die App zu finden. Funktioniert etwas nicht? Melden Sie es uns auf GitHub.</string>
     <string name="github_ask_star">Stern auf GitHub geben</string>
     <string name="github_ask_issue">Problem melden</string>
+    <string name="pro_offer_slides">Fett, kursiv, Farben, Textgröße, neue oder verbundene Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="pro_offer_new_document">Neue Dokumente sind eine Pro-Funktion. Öffnen und Lesen bleiben kostenlos.</string>
     <string name="pro_offer_markup">Unterstreichen, Durchstreichen und Zeichnen in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="not_now">Nicht jetzt</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.</string>
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>
     <string name="edit_refused_array">Diese Zelle ist Teil einer Matrixformel und bleibt, wie sie ist.</string>
+    <string name="edit_refused_last_slide">Eine Präsentation braucht mindestens eine Folie.</string>
     <string name="tool_insert_rows_above">Zeilen oberhalb einfügen</string>
     <string name="tool_insert_rows_below">Zeilen unterhalb einfügen</string>
     <string name="tool_delete_rows">Zeilen löschen</string>
     <string name="tool_insert_columns_left">Spalten links einfügen</string>
     <string name="tool_insert_columns_right">Spalten rechts einfügen</string>
     <string name="tool_delete_columns">Spalten löschen</string>
+    <string name="tool_add_slide">Folie nach dieser einfügen</string>
+    <string name="tool_delete_slide">Folie löschen</string>
+    <string name="tool_move_slide_earlier">Folie nach oben verschieben</string>
+    <string name="tool_move_slide_later">Folie nach unten verschieben</string>
+    <string name="slide_layout_title">Layout der neuen Folie</string>
     <string name="edit_refused_sheet_cut">Von dieser Tabelle wird nur ein Teil angezeigt, daher kann sie hier nicht bearbeitet werden.</string>
     <string name="edit_frame_prompt">Text hinzufügen</string>
     <plurals name="edit_cells_stale">
@@ -216,6 +223,7 @@
     </plurals>
     <string name="tool_group_text">Weitere Textwerkzeuge</string>
     <string name="tool_group_table">Tabelle</string>
+    <string name="tool_group_slides">Folien</string>
     <string name="tool_group_back">Zurück zu allen Werkzeugen</string>
     <string name="tool_size_smaller">Text verkleinern</string>
     <string name="tool_size_larger">Text vergrößern</string>

@@ -172,6 +172,7 @@
     <string name="github_ask_body">En stjerne på GitHub hjælper andre med at finde den. Virker noget ikke? Fortæl os det i en fejlrapport.</string>
     <string name="github_ask_star">Giv en stjerne på GitHub</string>
     <string name="github_ask_issue">Rapportér et problem</string>
+    <string name="pro_offer_slides">Fed, kursiv, farver, tekststørrelse, nye eller sammenlagte afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="pro_offer_new_document">Nye dokumenter er en Pro-funktion. Det er fortsat gratis at åbne og læse dokumenter.</string>
     <string name="pro_offer_markup">Understregning, gennemstregning og tegning på en PDF er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="not_now">Ikke nu</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">En redigering kan ikke strække sig over et billede eller en tabel.</string>
     <string name="edit_refused_unsupported">Den redigering er ikke mulig her.</string>
     <string name="edit_refused_array">Cellen er en del af en matrixformel og forbliver, som den er.</string>
+    <string name="edit_refused_last_slide">En præsentation skal have mindst ét dias.</string>
     <string name="tool_insert_rows_above">Indsæt rækker over</string>
     <string name="tool_insert_rows_below">Indsæt rækker under</string>
     <string name="tool_delete_rows">Slet rækker</string>
     <string name="tool_insert_columns_left">Indsæt kolonner til venstre</string>
     <string name="tool_insert_columns_right">Indsæt kolonner til højre</string>
     <string name="tool_delete_columns">Slet kolonner</string>
+    <string name="tool_add_slide">Tilføj dias efter dette</string>
+    <string name="tool_delete_slide">Slet dias</string>
+    <string name="tool_move_slide_earlier">Flyt dias op</string>
+    <string name="tool_move_slide_later">Flyt dias ned</string>
+    <string name="slide_layout_title">Layout til det nye dias</string>
     <string name="edit_refused_sheet_cut">Kun en del af arket vises, så det kan ikke redigeres her.</string>
     <string name="edit_frame_prompt">Tilføj tekst</string>
     <plurals name="edit_cells_stale">
@@ -216,6 +223,7 @@
     </plurals>
     <string name="tool_group_text">Flere tekstværktøjer</string>
     <string name="tool_group_table">Tabel</string>
+    <string name="tool_group_slides">Dias</string>
     <string name="tool_group_back">Tilbage til alle værktøjer</string>
     <string name="tool_size_smaller">Mindre tekst</string>
     <string name="tool_size_larger">Større tekst</string>

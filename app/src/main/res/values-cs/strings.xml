@@ -172,6 +172,7 @@
     <string name="github_ask_body">Hvězdička na GitHubu pomůže dalším lidem aplikaci najít. Něco nefunguje? Nahlaste nám to na GitHubu.</string>
     <string name="github_ask_star">Dát hvězdičku na GitHubu</string>
     <string name="github_ask_issue">Nahlásit problém</string>
+    <string name="pro_offer_slides">Tučné písmo, kurzíva, barvy, velikost textu, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.</string>
     <string name="pro_offer_new_document">Vytváření nových dokumentů je funkce Pro. Otevírání a čtení zůstávají zdarma.</string>
     <string name="pro_offer_markup">Podtržení, přeškrtnutí a kreslení v PDF jsou funkce Pro. Zvýrazňovač je zdarma.</string>
     <string name="not_now">Teď ne</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Úprava nemůže zasahovat přes obrázek nebo tabulku.</string>
     <string name="edit_refused_unsupported">Tato úprava zde není možná.</string>
     <string name="edit_refused_array">Tato buňka je součástí maticového vzorce a zůstane beze změny.</string>
+    <string name="edit_refused_last_slide">Prezentace musí mít alespoň jeden snímek.</string>
     <string name="tool_insert_rows_above">Vložit řádky nad</string>
     <string name="tool_insert_rows_below">Vložit řádky pod</string>
     <string name="tool_delete_rows">Odstranit řádky</string>
     <string name="tool_insert_columns_left">Vložit sloupce vlevo</string>
     <string name="tool_insert_columns_right">Vložit sloupce vpravo</string>
     <string name="tool_delete_columns">Odstranit sloupce</string>
+    <string name="tool_add_slide">Přidat snímek za tento</string>
+    <string name="tool_delete_slide">Odstranit snímek</string>
+    <string name="tool_move_slide_earlier">Posunout snímek výš</string>
+    <string name="tool_move_slide_later">Posunout snímek níž</string>
+    <string name="slide_layout_title">Rozložení nového snímku</string>
     <string name="edit_refused_sheet_cut">Zobrazuje se jen část tohoto listu, a proto ho zde nelze upravit.</string>
     <string name="edit_frame_prompt">Přidejte text</string>
     <plurals name="edit_cells_stale">
@@ -220,6 +227,7 @@
     </plurals>
     <string name="tool_group_text">Další nástroje pro text</string>
     <string name="tool_group_table">Tabulka</string>
+    <string name="tool_group_slides">Snímky</string>
     <string name="tool_group_back">Zpět na všechny nástroje</string>
     <string name="tool_size_smaller">Menší text</string>
     <string name="tool_size_larger">Větší text</string>

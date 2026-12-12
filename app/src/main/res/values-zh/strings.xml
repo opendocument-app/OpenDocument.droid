@@ -172,6 +172,7 @@
     <string name="github_ask_body">在 GitHub 上加星标，可以帮助更多人发现本应用。遇到问题？请在 GitHub 上提交问题告诉我们。</string>
     <string name="github_ask_star">在 GitHub 上加星标</string>
     <string name="github_ask_issue">报告问题</string>
+    <string name="pro_offer_slides">粗体、斜体、颜色、文字大小、新建或合并段落以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。</string>
     <string name="pro_offer_new_document">新建文档是 Pro 功能。打开和阅读仍可免费使用。</string>
     <string name="pro_offer_markup">在 PDF 上添加下划线、删除线和绘图都是 Pro 功能。突出显示可免费使用。</string>
     <string name="not_now">以后再说</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">编辑不能跨越图片或表格。</string>
     <string name="edit_refused_unsupported">此处无法进行该编辑。</string>
     <string name="edit_refused_array">该单元格属于数组公式，将保持不变。</string>
+    <string name="edit_refused_last_slide">演示文稿至少需要一张幻灯片。</string>
     <string name="tool_insert_rows_above">在上方插入行</string>
     <string name="tool_insert_rows_below">在下方插入行</string>
     <string name="tool_delete_rows">删除行</string>
     <string name="tool_insert_columns_left">在左侧插入列</string>
     <string name="tool_insert_columns_right">在右侧插入列</string>
     <string name="tool_delete_columns">删除列</string>
+    <string name="tool_add_slide">在此页后添加幻灯片</string>
+    <string name="tool_delete_slide">删除幻灯片</string>
+    <string name="tool_move_slide_earlier">上移幻灯片</string>
+    <string name="tool_move_slide_later">下移幻灯片</string>
+    <string name="slide_layout_title">新幻灯片的版式</string>
     <string name="edit_refused_sheet_cut">此工作表仅显示了一部分，因此无法在此编辑。</string>
     <string name="edit_frame_prompt">添加文本</string>
     <plurals name="edit_cells_stale">
@@ -214,6 +221,7 @@
     </plurals>
     <string name="tool_group_text">更多文本工具</string>
     <string name="tool_group_table">表格</string>
+    <string name="tool_group_slides">幻灯片</string>
     <string name="tool_group_back">返回所有工具</string>
     <string name="tool_size_smaller">缩小文字</string>
     <string name="tool_size_larger">放大文字</string>

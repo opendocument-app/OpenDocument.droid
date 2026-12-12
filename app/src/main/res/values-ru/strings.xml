@@ -172,6 +172,7 @@
     <string name="github_ask_body">Звезда на GitHub помогает другим его найти. Что-то не работает? Расскажите нам об этом на GitHub.</string>
     <string name="github_ask_star">Поставить звезду на GitHub</string>
     <string name="github_ask_issue">Сообщить о проблеме</string>
+    <string name="pro_offer_slides">Полужирный, курсив, цвета, размер текста, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.</string>
     <string name="pro_offer_new_document">Создание документов — функция Pro. Открывать и читать документы можно бесплатно.</string>
     <string name="pro_offer_markup">Подчёркивание, зачёркивание и рисование в PDF — функции Pro. Выделение доступно бесплатно.</string>
     <string name="not_now">Не сейчас</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Правка не может охватывать изображение или таблицу.</string>
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>
     <string name="edit_refused_array">Эта ячейка входит в формулу массива и не будет изменена.</string>
+    <string name="edit_refused_last_slide">В презентации должен быть хотя бы один слайд.</string>
     <string name="tool_insert_rows_above">Вставить строки выше</string>
     <string name="tool_insert_rows_below">Вставить строки ниже</string>
     <string name="tool_delete_rows">Удалить строки</string>
     <string name="tool_insert_columns_left">Вставить столбцы слева</string>
     <string name="tool_insert_columns_right">Вставить столбцы справа</string>
     <string name="tool_delete_columns">Удалить столбцы</string>
+    <string name="tool_add_slide">Добавить слайд после текущего</string>
+    <string name="tool_delete_slide">Удалить слайд</string>
+    <string name="tool_move_slide_earlier">Переместить слайд вверх</string>
+    <string name="tool_move_slide_later">Переместить слайд вниз</string>
+    <string name="slide_layout_title">Макет нового слайда</string>
     <string name="edit_refused_sheet_cut">Показана только часть листа, поэтому здесь его нельзя редактировать.</string>
     <string name="edit_frame_prompt">Добавьте текст</string>
     <plurals name="edit_cells_stale">
@@ -220,6 +227,7 @@
     </plurals>
     <string name="tool_group_text">Другие инструменты для текста</string>
     <string name="tool_group_table">Таблица</string>
+    <string name="tool_group_slides">Слайды</string>
     <string name="tool_group_back">Ко всем инструментам</string>
     <string name="tool_size_smaller">Уменьшить текст</string>
     <string name="tool_size_larger">Увеличить текст</string>

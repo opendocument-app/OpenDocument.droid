@@ -302,7 +302,8 @@ class CoreLoader(private val context: Context) {
                         textFile.save(outputFile.path)
                     }
                 EditingKind.DOCUMENT,
-                EditingKind.SHEET ->
+                EditingKind.SHEET,
+                EditingKind.PRESENTATION ->
                     checkNotNull(documentOf(file)) { "not a document: $inputPath" }
                         .use { document ->
                             document.edit(payload)
@@ -341,8 +342,11 @@ class CoreLoader(private val context: Context) {
             return EditingKind.NONE
         }
 
-        return if (document.documentType() == DocumentType.SPREADSHEET) EditingKind.SHEET
-        else EditingKind.DOCUMENT
+        return when (document.documentType()) {
+            DocumentType.SPREADSHEET -> EditingKind.SHEET
+            DocumentType.PRESENTATION -> EditingKind.PRESENTATION
+            else -> EditingKind.DOCUMENT
+        }
     }
 
     private fun thumbnailOf(file: DecodedFile): ByteArray? =

@@ -136,6 +136,8 @@
     <string name="tool_group_text">More text tools</string>
     <!-- the spreadsheet's button that swaps the strip for the row and column edits -->
     <string name="tool_group_table">Table</string>
+    <!-- the presentation's button that swaps the strip for adding, deleting and moving slides -->
+    <string name="tool_group_slides">Slides</string>
     <!-- the button that swaps a group of tools back for the strip -->
     <string name="tool_group_back">Back to all tools</string>
     <string name="tool_bold">Bold</string>
@@ -161,6 +163,13 @@
     <string name="tool_insert_columns_left">Insert columns left</string>
     <string name="tool_insert_columns_right">Insert columns right</string>
     <string name="tool_delete_columns">Delete columns</string>
+    <!-- each of the four edits below acts on the selected slide, else the one on screen -->
+    <string name="tool_add_slide">Add slide after this one</string>
+    <string name="tool_delete_slide">Delete slide</string>
+    <string name="tool_move_slide_earlier">Move slide up</string>
+    <string name="tool_move_slide_later">Move slide down</string>
+    <!-- the title of the list of slide layouts a new slide can take, from the presentation -->
+    <string name="slide_layout_title">Layout of the new slide</string>
     <!-- what a long press on a tool opens, which picks the color it uses: "Highlight color" -->
     <string name="tool_color_of">%1$s color</string>
     <!-- "12 pt", the size of the selected text; the number alone captions the size tool -->
@@ -228,6 +237,7 @@
     <string name="github_ask_body">A star on GitHub helps others find it. Something not working? Tell us in an issue.</string>
     <string name="github_ask_star">Star on GitHub</string>
     <string name="github_ask_issue">Report a problem</string>
+    <string name="pro_offer_slides">Bold, italic, colors, text size, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.</string>
     <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
     <string name="pro_offer_markup">Underline, strikethrough and drawing on a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>
@@ -297,6 +307,7 @@
     <string name="edit_refused_range">An edit cannot reach over a picture or a table.</string>
     <string name="edit_refused_unsupported">That edit is not possible here.</string>
     <string name="edit_refused_array">That cell is part of an array formula and stays as it is.</string>
+    <string name="edit_refused_last_slide">A presentation needs at least one slide.</string>
     <string name="edit_refused_sheet_cut">Only part of this sheet is shown, so it cannot be edited here.</string>
     <!-- shown in an empty text box on a slide or a drawing while editing -->
     <string name="edit_frame_prompt">Add text</string>
