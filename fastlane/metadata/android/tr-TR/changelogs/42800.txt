@@ -1,7 +1,7 @@
-PDF'ler artık bir kitap gibi sayfa sayfa görüntülenebiliyor. Sayfayı bir dokunuşla, kaydırarak ya da ses tuşlarıyla çevirin.
+PDF'ler artık kitap gibi sayfa sayfa gösterilebiliyor: sayfayı çevirmek için kenarına dokunun, kaydırın veya ses tuşlarını kullanın.
 
-Sunumlar tam ekran slayt gösterisi olarak açılabiliyor; slaytlar arasında da aynı şekilde geçebilirsiniz.
+Sunumlar tam ekran slayt gösterisi olarak izlenebiliyor; slaytlar da aynı şekilde geçiliyor.
 
-Bir sayfaya iki kez dokunarak orayı yakınlaştırın, tekrar iki kez dokunarak ekrana sığdırın.
+Dokunduğunuz yeri yakınlaştırmak için iki kez dokunun, ekrana sığdırmak için yine iki kez dokunun.
 
-RAR, tar ve gzip arşivleri de zip gibi, içlerindeki dosyaların listesi olarak açılıyor.
+Son belgeler kaldığınız yerden açılıyor; RAR arşivleri de ZIP dosyaları gibi açılıyor.

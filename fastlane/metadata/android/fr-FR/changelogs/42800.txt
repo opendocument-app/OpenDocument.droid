@@ -1,7 +1,7 @@
-Les PDF peuvent s'afficher page par page, comme un livre. Tournez les pages d'un appui, d'un glissement ou avec les touches de volume.
+Les PDF peuvent s'afficher page par page, comme un livre : touchez le bord, balayez ou utilisez les touches de volume pour tourner la page.
 
-Les présentations se lisent en diaporama plein écran, avec les mêmes commandes.
+Les présentations peuvent s'afficher en diaporama plein écran, qui se parcourt de la même façon.
 
-Appuyez deux fois sur une page pour zoomer à cet endroit, puis à nouveau pour la réajuster à l'écran.
+Touchez deux fois pour zoomer à cet endroit, et encore deux fois pour ajuster à l'écran.
 
-Les archives RAR, tar et gzip s'ouvrent comme les zip, sous forme de liste de leurs fichiers.
+Les documents récents s'ouvrent là où vous en étiez, et les archives RAR s'ouvrent comme les fichiers ZIP.
