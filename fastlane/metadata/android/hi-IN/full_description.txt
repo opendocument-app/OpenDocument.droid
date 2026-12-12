@@ -20,7 +20,7 @@ LibreOffice या OpenOffice में बनाई गई ODF फ़ाइल�
 
 इसके अलावा, डॉक्यूमेंट रीडर और डॉक्यूमेंट एडिटर कई अन्य फ़ाइल प्रारूपों को भी यथासंभव बेहतर ढंग से समर्थन देने का लक्ष्य रखता है:
 - Portable Document Format (PDF)
-- संग्रह: ZIP
+- संग्रह: ZIP, RAR, TAR, GZIP
 - चित्र: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG आदि
 - वीडियो: MP4, WEBM आदि
 - ऑडियो: MP3, OGG आदि

@@ -1,0 +1,7 @@
+Soubory PDF lze zobrazit po jednotlivých stránkách jako knihu. Stránku otočíte klepnutím, přejetím prstem nebo tlačítky hlasitosti.
+
+Prezentace se promítají přes celou obrazovku a ovládají se stejně.
+
+Dvojitým klepnutím na stránku ji v tom místě přiblížíte, dalším ji opět přizpůsobíte obrazovce.
+
+Archivy RAR, tar a gzip se otevírají jako seznam souborů, stejně jako zip.

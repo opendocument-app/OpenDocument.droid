@@ -7,7 +7,7 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
-## Unreleased
+## 4.28.0
 
 - "Page by page" in a PDF's menu shows one page at a time, as a book or a score is read: tap the
   right or left side, swipe sideways, or press the volume keys to turn the page. The switch is

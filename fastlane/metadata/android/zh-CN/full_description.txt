@@ -20,7 +20,7 @@
 
 此外，文档阅读器与文档编辑器还力求尽可能好地支持其他多种文件格式：
 - Portable Document Format (PDF)
-- 压缩包：ZIP
+- 压缩包：ZIP, RAR, TAR, GZIP
 - 图像：JPG、JPEG、GIF、PNG、WEBP、TIFF、BMP、SVG 等
 - 视频：MP4、WEBM 等
 - 音频：MP3、OGG 等

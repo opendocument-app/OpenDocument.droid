@@ -1,0 +1,7 @@
+I PDF possono mostrare una pagina alla volta, come un libro. Volta pagina con un tocco, uno scorrimento o i tasti del volume.
+
+Le presentazioni si proiettano a schermo intero, una diapositiva alla volta, con gli stessi comandi.
+
+Tocca due volte una pagina per ingrandire in quel punto e di nuovo per riadattarla allo schermo.
+
+Gli archivi RAR, tar e gzip si aprono come elenco dei file che contengono, come già avviene per gli zip.

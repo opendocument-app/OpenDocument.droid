@@ -20,7 +20,7 @@ LibreOffice'i või OpenOffice'iga loodud ODF-faile (ODT, ODS ja palju muud) saad
 
 Lisaks püüab dokumendilugeja ja -redaktor toetada võimalikult hästi ka mitmesuguseid muid failivorminguid:
 - Portable Document Format (PDF)
-- Arhiivid: ZIP
+- Arhiivid: ZIP, RAR, TAR, GZIP
 - Pildid: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG jne
 - Videod: MP4, WEBM jne
 - Heli: MP3, OGG jne

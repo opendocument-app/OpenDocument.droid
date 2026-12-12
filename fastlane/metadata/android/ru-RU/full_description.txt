@@ -20,7 +20,7 @@
 
 Кроме того, просмотрщик и редактор документов старается как можно лучше поддерживать и другие форматы:
 - Portable Document Format (PDF)
-- Архивы: ZIP
+- Архивы: ZIP, RAR, TAR, GZIP
 - Изображения: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG и др.
 - Видео: MP4, WEBM и др.
 - Аудио: MP3, OGG и др.

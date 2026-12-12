@@ -20,7 +20,7 @@ You can open files from ODF (ODT, ODS & many more) that you have created with Li
 
 In addition to that, the document reader & document editor aims to support various other file formats as well as possible:
 - Portable Document Format (PDF)
-- Archives: ZIP
+- Archives: ZIP, RAR, TAR, GZIP
 - Images: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG, etc
 - Videos: MP4, WEBM, etc
 - Audio: MP3, OGG, etc

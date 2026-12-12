@@ -20,7 +20,7 @@ Puoi aprire i file ODF (ODT, ODS e molti altri) creati con LibreOffice o OpenOff
 
 Inoltre, il lettore ed editor di documenti punta a supportare al meglio molti altri formati:
 - Portable Document Format (PDF)
-- Archivi: ZIP
+- Archivi: ZIP, RAR, TAR, GZIP
 - Immagini: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG ecc.
 - Video: MP4, WEBM ecc.
 - Audio: MP3, OGG ecc.
