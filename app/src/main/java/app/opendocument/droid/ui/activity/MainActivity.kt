@@ -571,6 +571,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
         adManager.onDocumentClosed()
+        // a document opened from another app comes in as a column, over a slide show
+        leavePresenting(render = false)
         // the new document is rendered with the trial's phase as it stands now
         if (documentFragment?.isEditing() != true) {
             recheckTrial()
@@ -1292,7 +1294,7 @@ class MainActivity : AppCompatActivity() {
         documentFragment.setPresenting(true)
     }
 
-    /** [render] is false for a document about to close, which has no layout to go back to. */
+    /** [render] is false for a document about to be closed or replaced. */
     private fun leavePresenting(render: Boolean = true) {
         if (!presenting) {
             return
@@ -1306,9 +1308,7 @@ class MainActivity : AppCompatActivity() {
 
         updateDocumentActionsVisible()
 
-        if (render) {
-            documentFragment?.setPresenting(false)
-        }
+        documentFragment?.setPresenting(false, render)
     }
 
     /** The volume keys turn the slides, as a presenter's remote does. */
