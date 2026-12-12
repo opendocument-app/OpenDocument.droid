@@ -172,6 +172,7 @@
     <string name="github_ask_body">Täht GitHubis aitab teistel seda leida. Midagi ei tööta? Anna meile sellest probleemiteates teada.</string>
     <string name="github_ask_star">Anna GitHubis täht</string>
     <string name="github_ask_issue">Teata probleemist</string>
+    <string name="pro_offer_slides">Paks kiri, kaldkiri, värvid, teksti suurus, uued või ühendatud lõigud ning slaidide lisamine, kustutamine või liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="pro_offer_new_document">Uued dokumendid on Pro-funktsioon. Avamine ja lugemine jäävad tasuta.</string>
     <string name="pro_offer_markup">Allajoonimine, läbikriipsutus ja PDF-ile joonistamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="not_now">Mitte praegu</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Muudatus ei saa ulatuda üle pildi ega tabeli.</string>
     <string name="edit_refused_unsupported">See muudatus pole siin võimalik.</string>
     <string name="edit_refused_array">See lahter on osa massiivivalemist, seega jääb see muutmata.</string>
+    <string name="edit_refused_last_slide">Esitluses peab olema vähemalt üks slaid.</string>
     <string name="tool_insert_rows_above">Lisa read ülespoole</string>
     <string name="tool_insert_rows_below">Lisa read allapoole</string>
     <string name="tool_delete_rows">Kustuta read</string>
     <string name="tool_insert_columns_left">Lisa veerud vasakule</string>
     <string name="tool_insert_columns_right">Lisa veerud paremale</string>
     <string name="tool_delete_columns">Kustuta veerud</string>
+    <string name="tool_add_slide">Lisa slaid selle järele</string>
+    <string name="tool_delete_slide">Kustuta slaid</string>
+    <string name="tool_move_slide_earlier">Liiguta slaid üles</string>
+    <string name="tool_move_slide_later">Liiguta slaid alla</string>
+    <string name="slide_layout_title">Uue slaidi paigutus</string>
     <string name="edit_refused_sheet_cut">Sellest töölehest kuvatakse ainult osa, seega ei saa seda siin muuta.</string>
     <string name="edit_frame_prompt">Lisa tekst</string>
     <plurals name="edit_cells_stale">
@@ -216,6 +223,7 @@
     </plurals>
     <string name="tool_group_text">Rohkem tekstitööriistu</string>
     <string name="tool_group_table">Tabel</string>
+    <string name="tool_group_slides">Slaidid</string>
     <string name="tool_group_back">Tagasi kõigi tööriistade juurde</string>
     <string name="tool_size_smaller">Väiksem tekst</string>
     <string name="tool_size_larger">Suurem tekst</string>

@@ -172,6 +172,7 @@
     <string name="github_ask_body">Una estrella en GitHub ayuda a que otros la encuentren. ¿Algo no funciona? Cuéntenoslo en una incidencia.</string>
     <string name="github_ask_star">Dar una estrella en GitHub</string>
     <string name="github_ask_issue">Informar de un problema</string>
+    <string name="pro_offer_slides">La negrita, la cursiva, los colores, el tamaño del texto, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.</string>
     <string name="pro_offer_new_document">Crear documentos nuevos es una función Pro. Abrir y leer documentos sigue siendo gratuito.</string>
     <string name="pro_offer_markup">Subrayar, tachar y dibujar en un PDF son funciones Pro. El resaltador es gratuito.</string>
     <string name="not_now">Ahora no</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Una edición no puede abarcar una imagen o una tabla.</string>
     <string name="edit_refused_unsupported">Esa edición no es posible aquí.</string>
     <string name="edit_refused_array">Esa celda forma parte de una fórmula matricial y se queda como está.</string>
+    <string name="edit_refused_last_slide">Una presentación necesita al menos una diapositiva.</string>
     <string name="tool_insert_rows_above">Insertar filas encima</string>
     <string name="tool_insert_rows_below">Insertar filas debajo</string>
     <string name="tool_delete_rows">Eliminar filas</string>
     <string name="tool_insert_columns_left">Insertar columnas a la izquierda</string>
     <string name="tool_insert_columns_right">Insertar columnas a la derecha</string>
     <string name="tool_delete_columns">Eliminar columnas</string>
+    <string name="tool_add_slide">Añadir diapositiva después de esta</string>
+    <string name="tool_delete_slide">Eliminar diapositiva</string>
+    <string name="tool_move_slide_earlier">Subir diapositiva</string>
+    <string name="tool_move_slide_later">Bajar diapositiva</string>
+    <string name="slide_layout_title">Diseño de la nueva diapositiva</string>
     <string name="edit_refused_sheet_cut">Solo se muestra una parte de esta hoja, por lo que no se puede editar aquí.</string>
     <string name="edit_frame_prompt">Añadir texto</string>
     <plurals name="edit_cells_stale">
@@ -218,6 +225,7 @@
     </plurals>
     <string name="tool_group_text">Más herramientas de texto</string>
     <string name="tool_group_table">Tabla</string>
+    <string name="tool_group_slides">Diapositivas</string>
     <string name="tool_group_back">Volver a todas las herramientas</string>
     <string name="tool_size_smaller">Texto más pequeño</string>
     <string name="tool_size_larger">Texto más grande</string>

@@ -740,6 +740,60 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         evaluateJavascript("odr.editing.$function($argument)", null)
     }
 
+    /** The names of the layouts `odr.editing.insertSlide` counts, in its order. */
+    fun slideLayouts(callback: (List<String>) -> Unit) {
+        evaluateJavascript(
+            "window.odr && odr.editing && odr.editing.slideLayouts ? odr.editing.slideLayouts() : []"
+        ) { result ->
+            val names =
+                try {
+                    val array = JSONArray(result ?: "[]")
+                    (0 until array.length()).map { array.optString(it) }
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            callback(names)
+        }
+    }
+
+    /** Inserts a slide of the [layout]-th layout after the [CURRENT_SLIDE]. */
+    fun insertSlide(layout: Int) {
+        evaluateSlideEdit(
+            "if (i < 0) return false;" +
+                "return odr.editing.insertSlide({layout: $layout, index: i + 1});"
+        )
+    }
+
+    /** Removes the [CURRENT_SLIDE]. [callback] gets false where it is the only one, and is left. */
+    fun removeSlide(callback: (Boolean) -> Unit) {
+        evaluateSlideEdit(
+            "if (i < 0) return false;" +
+                "if (all.length < 2) return 'only';" +
+                "return odr.editing.removeSlide({page: i});"
+        ) {
+            callback(it != "\"only\"")
+        }
+    }
+
+    /** Moves the [CURRENT_SLIDE] [by] places, and keeps it in view. Nothing past either end. */
+    fun moveSlide(by: Int) {
+        evaluateSlideEdit(
+            "var to = i + ($by);" +
+                "if (i < 0 || to < 0 || to >= all.length) return false;" +
+                "var moved = odr.editing.moveSlide({page: i, index: to});" +
+                "p.scrollIntoView({block: 'nearest'});" +
+                "return moved;"
+        )
+    }
+
+    /** Runs [body] with `all`, `p` and `i` of [CURRENT_SLIDE] in scope. */
+    private fun evaluateSlideEdit(body: String, callback: ((String?) -> Unit)? = null) {
+        evaluateJavascript(
+            "(function () { if (!(window.odr && odr.editing)) return false; $CURRENT_SLIDE $body })()",
+            callback,
+        )
+    }
+
     /**
      * A marking tool pressed, or given a new colour; [callback] gets the tool left armed. The page
      * marks a standing selection, and arms where there is none.
@@ -901,6 +955,29 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     }
 
     companion object {
+
+        /**
+         * The slide a slide tool acts on: the one holding the selection while it is on screen, else
+         * the one across the middle of the screen. The page's own default keeps a selection that
+         * was scrolled away from, which would delete a slide the user cannot see.
+         */
+        private const val CURRENT_SLIDE =
+            "var all = Array.prototype.slice.call(" +
+                "document.querySelectorAll('.odr-pages > [data-odr-page]'));" +
+                "var v = window.visualViewport;" +
+                "var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;" +
+                "function shown(e) { var r = e.getBoundingClientRect();" +
+                " return r.bottom > top && r.top < top + height; }" +
+                "var s = getSelection(), p = null;" +
+                "if (s && s.rangeCount) { var n = s.getRangeAt(0).startContainer;" +
+                " var e = n.nodeType === 1 ? n : n.parentElement;" +
+                " p = e && e.closest('[data-odr-page]'); }" +
+                "if (!p || all.indexOf(p) < 0 || !shown(p)) {" +
+                " var middle = top + height / 2;" +
+                " p = all.filter(function (e) { var r = e.getBoundingClientRect();" +
+                "  return r.top <= middle && r.bottom >= middle; })[0]" +
+                "  || all.filter(shown)[0] || null; }" +
+                "var i = all.indexOf(p);"
 
         private const val BRIDGE_NAME = "odrHost"
 

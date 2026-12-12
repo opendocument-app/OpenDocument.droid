@@ -506,11 +506,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         when {
             !editing || !document.editing.isEditable -> editingTools.hide()
-            document.editing == EditingKind.DOCUMENT || document.editing == EditingKind.SHEET ->
+            document.editing == EditingKind.DOCUMENT ||
+                document.editing == EditingKind.SHEET ||
+                document.editing == EditingKind.PRESENTATION ->
                 editingTools.showFormatting(
                     sheet = document.editing == EditingKind.SHEET,
                     locked = !Features.advancedEditing,
                     trialDays = trialDays,
+                    presentation = document.editing == EditingKind.PRESENTATION,
                 )
             document.editing == EditingKind.ANNOTATION ->
                 editingTools.showMarking(locked = !Features.advancedEditing, trialDays = trialDays)
@@ -592,6 +595,23 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 pageView?.editStructure(function, where)
             }
 
+            override fun onEditSlide(edit: EditingTools.SlideEdit) {
+                analyticsManager.report("edit_slide_" + edit.name.lowercase())
+
+                val pageView = pageView ?: return
+                when (edit) {
+                    EditingTools.SlideEdit.ADD -> pageView.slideLayouts { addSlide(it) }
+                    EditingTools.SlideEdit.DELETE ->
+                        pageView.removeSlide { removed ->
+                            if (!removed) {
+                                showRefusal("lastSlide")
+                            }
+                        }
+                    EditingTools.SlideEdit.EARLIER -> pageView.moveSlide(-1)
+                    EditingTools.SlideEdit.LATER -> pageView.moveSlide(1)
+                }
+            }
+
             override fun onMarkTool(tool: String, color: Int, recolor: Boolean) {
                 analyticsManager.report("edit_mark_$tool")
 
@@ -620,11 +640,30 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     when (editingKind) {
                         EditingKind.ANNOTATION -> MainActivity.ProFeature.PDF
                         EditingKind.SHEET -> MainActivity.ProFeature.SHEET
+                        EditingKind.PRESENTATION -> MainActivity.ProFeature.SLIDES
                         else -> MainActivity.ProFeature.FORMATTING
                     }
                 )
             }
         }
+
+    /** Adds a slide after the current one, asking for its layout where there is a choice. */
+    private fun addSlide(layouts: List<String>) {
+        if (!isAdded) {
+            return
+        }
+
+        when (layouts.size) {
+            0 -> showRefusal("unsupportedEdit")
+            1 -> pageView?.insertSlide(0)
+            else ->
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.slide_layout_title)
+                    .setItems(layouts.toTypedArray()) { _, which -> pageView?.insertSlide(which) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+        }
+    }
 
     private fun setEditState(dirty: Boolean, canUndo: Boolean, canRedo: Boolean) {
         if (!::state.isInitialized) {
@@ -655,8 +694,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
                 // a sheet takes nothing past the paragraph scope but a typed formula
                 (requireActivity() as MainActivity).offerPass(
-                    if (editingKind == EditingKind.SHEET) MainActivity.ProFeature.SHEET
-                    else MainActivity.ProFeature.FORMATTING
+                    when (editingKind) {
+                        EditingKind.SHEET -> MainActivity.ProFeature.SHEET
+                        EditingKind.PRESENTATION -> MainActivity.ProFeature.SLIDES
+                        else -> MainActivity.ProFeature.FORMATTING
+                    }
                 )
             }
 
@@ -675,6 +717,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 "range" -> R.string.edit_refused_range
                 "array" -> R.string.edit_refused_array
                 "sheetCut" -> R.string.edit_refused_sheet_cut
+                "lastSlide" -> R.string.edit_refused_last_slide
                 else -> R.string.edit_refused_unsupported
             }
 

@@ -172,6 +172,7 @@
     <string name="github_ask_body">GitHub\'da vereceğiniz bir yıldız, başkalarının uygulamayı bulmasına yardımcı olur. Çalışmayan bir şey mi var? Bir sorun kaydı açarak bize bildirin.</string>
     <string name="github_ask_star">GitHub\'da yıldız ver</string>
     <string name="github_ask_issue">Sorun bildir</string>
+    <string name="pro_offer_slides">Kalın, italik, renkler, metin boyutu, paragraf ekleme ya da birleştirme ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="pro_offer_new_document">Yeni belge oluşturma bir Pro özelliğidir. Açma ve okuma ücretsiz kalır.</string>
     <string name="pro_offer_markup">PDF üzerinde altını çizme, üstünü çizme ve çizim yapma Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="not_now">Şimdi değil</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Bir düzenleme bir resmin veya tablonun üzerinden geçemez.</string>
     <string name="edit_refused_unsupported">Bu düzenleme burada mümkün değil.</string>
     <string name="edit_refused_array">Bu hücre bir dizi formülünün parçası olduğu için değiştirilmez.</string>
+    <string name="edit_refused_last_slide">Bir sunuda en az bir slayt olmalıdır.</string>
     <string name="tool_insert_rows_above">Üste satır ekle</string>
     <string name="tool_insert_rows_below">Alta satır ekle</string>
     <string name="tool_delete_rows">Satırları sil</string>
     <string name="tool_insert_columns_left">Sola sütun ekle</string>
     <string name="tool_insert_columns_right">Sağa sütun ekle</string>
     <string name="tool_delete_columns">Sütunları sil</string>
+    <string name="tool_add_slide">Sonrasına slayt ekle</string>
+    <string name="tool_delete_slide">Slaytı sil</string>
+    <string name="tool_move_slide_earlier">Slaytı yukarı taşı</string>
+    <string name="tool_move_slide_later">Slaytı aşağı taşı</string>
+    <string name="slide_layout_title">Yeni slaytın düzeni</string>
     <string name="edit_refused_sheet_cut">Bu çalışma sayfasının yalnızca bir kısmı gösteriliyor, bu yüzden burada düzenlenemez.</string>
     <string name="edit_frame_prompt">Metin ekle</string>
     <plurals name="edit_cells_stale">
@@ -216,6 +223,7 @@
     </plurals>
     <string name="tool_group_text">Diğer metin araçları</string>
     <string name="tool_group_table">Tablo</string>
+    <string name="tool_group_slides">Slaytlar</string>
     <string name="tool_group_back">Tüm araçlara dön</string>
     <string name="tool_size_smaller">Metni küçült</string>
     <string name="tool_size_larger">Metni büyüt</string>

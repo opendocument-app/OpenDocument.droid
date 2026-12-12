@@ -172,6 +172,7 @@
     <string name="github_ask_body">GitHub에서 별표를 주시면 다른 사람들이 이 앱을 찾는 데 도움이 됩니다. 제대로 작동하지 않는 부분이 있나요? GitHub 이슈로 알려 주세요.</string>
     <string name="github_ask_star">GitHub에서 별표 주기</string>
     <string name="github_ask_issue">문제 신고</string>
+    <string name="pro_offer_slides">굵게, 기울임꼴, 색상, 글자 크기, 단락 추가 및 병합, 슬라이드 추가·삭제·이동은 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="pro_offer_new_document">새 문서 만들기는 Pro 기능입니다. 문서 열기와 읽기는 계속 무료입니다.</string>
     <string name="pro_offer_markup">PDF의 밑줄, 취소선, 그리기는 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="not_now">나중에</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">편집 범위에 그림이나 표를 포함할 수 없습니다.</string>
     <string name="edit_refused_unsupported">여기서는 그렇게 편집할 수 없습니다.</string>
     <string name="edit_refused_array">이 셀은 배열 수식의 일부이므로 그대로 유지됩니다.</string>
+    <string name="edit_refused_last_slide">프레젠테이션에는 슬라이드가 하나 이상 있어야 합니다.</string>
     <string name="tool_insert_rows_above">위에 행 삽입</string>
     <string name="tool_insert_rows_below">아래에 행 삽입</string>
     <string name="tool_delete_rows">행 삭제</string>
     <string name="tool_insert_columns_left">왼쪽에 열 삽입</string>
     <string name="tool_insert_columns_right">오른쪽에 열 삽입</string>
     <string name="tool_delete_columns">열 삭제</string>
+    <string name="tool_add_slide">이 슬라이드 뒤에 추가</string>
+    <string name="tool_delete_slide">슬라이드 삭제</string>
+    <string name="tool_move_slide_earlier">슬라이드 위로 이동</string>
+    <string name="tool_move_slide_later">슬라이드 아래로 이동</string>
+    <string name="slide_layout_title">새 슬라이드 레이아웃</string>
     <string name="edit_refused_sheet_cut">이 시트는 일부만 표시되어 있어 여기서 편집할 수 없습니다.</string>
     <string name="edit_frame_prompt">텍스트 추가</string>
     <plurals name="edit_cells_stale">
@@ -214,6 +221,7 @@
     </plurals>
     <string name="tool_group_text">텍스트 도구 더 보기</string>
     <string name="tool_group_table">표</string>
+    <string name="tool_group_slides">슬라이드</string>
     <string name="tool_group_back">전체 도구로 돌아가기</string>
     <string name="tool_size_smaller">글자 작게</string>
     <string name="tool_size_larger">글자 크게</string>

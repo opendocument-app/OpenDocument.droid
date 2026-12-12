@@ -46,6 +46,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** Call [function] of `odr.editing` on the selected rows or columns, with [where]. */
         fun onEditStructure(function: String, where: String?)
 
+        /** Add, delete or move the slide being edited. */
+        fun onEditSlide(edit: SlideEdit)
+
         /** A marking tool was pressed, or given a new [color] where [recolor]. */
         fun onMarkTool(tool: String, @ColorInt color: Int, recolor: Boolean)
 
@@ -56,15 +59,25 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         fun onLocked()
     }
 
+    /** What the slide tools do to the selected slide, else the one in the middle of the screen. */
+    enum class SlideEdit {
+        ADD,
+        DELETE,
+        EARLIER,
+        LATER,
+    }
+
     private enum class Kind {
         DOCUMENT,
         SHEET,
+        PRESENTATION,
         PDF,
     }
 
     private enum class Group {
         TEXT,
         TABLE,
+        SLIDES,
     }
 
     var listener: Listener? = null
@@ -146,10 +159,22 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     /**
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
      * `justify`, and the table's tools. [locked] adds pro's badge, and makes every tool but the
-     * free one offer pro. [trialDays] marks them the same way, and the badge counts the days.
+     * free one offer pro. [trialDays] marks them the same way, and the badge counts the days. A
+     * [presentation] adds the slide tools.
      */
-    fun showFormatting(sheet: Boolean, locked: Boolean, trialDays: Int?) {
-        show(if (sheet) Kind.SHEET else Kind.DOCUMENT, locked, trialDays)
+    fun showFormatting(
+        sheet: Boolean,
+        locked: Boolean,
+        trialDays: Int?,
+        presentation: Boolean = false,
+    ) {
+        val kind =
+            when {
+                sheet -> Kind.SHEET
+                presentation -> Kind.PRESENTATION
+                else -> Kind.DOCUMENT
+            }
+        show(kind, locked, trialDays)
     }
 
     /** The five marking tools of a pdf, each with a colour of its own. */
@@ -244,6 +269,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 if (sheet) {
                     addGroupButton(Group.TABLE, R.drawable.ic_table_edit, R.string.tool_group_table)
                 }
+                if (kind == Kind.PRESENTATION) {
+                    addGroupButton(Group.SLIDES, R.drawable.ic_slides, R.string.tool_group_slides)
+                }
             }
             Group.TEXT -> {
                 addBack()
@@ -254,6 +282,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             Group.TABLE -> {
                 addBack()
                 addStructureEdits()
+            }
+            Group.SLIDES -> {
+                addBack()
+                addSlideEdits()
             }
         }
     }
@@ -271,6 +303,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         if (sheet) {
             addDivider()
             addStructureEdits()
+        }
+        if (kind == Kind.PRESENTATION) {
+            addDivider()
+            addSlideEdits()
         }
     }
 
@@ -466,6 +502,14 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         for (edit in STRUCTURE_EDITS) {
             addTool(edit.icon, edit.label, STRUCTURE_TOOL).setOnClickListener {
                 ifOffered(STRUCTURE_TOOL) { listener?.onEditStructure(edit.function, edit.where) }
+            }
+        }
+    }
+
+    private fun addSlideEdits() {
+        for (edit in SLIDE_EDITS) {
+            addTool(edit.icon, edit.label, SLIDE_TOOL).setOnClickListener {
+                ifOffered(SLIDE_TOOL) { listener?.onEditSlide(edit.edit) }
             }
         }
     }
@@ -809,6 +853,12 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         @param:StringRes val label: Int,
     )
 
+    private class SlideTool(
+        val edit: SlideEdit,
+        @param:DrawableRes val icon: Int,
+        @param:StringRes val label: Int,
+    )
+
     private class Mark(
         val tool: String,
         @param:DrawableRes val icon: Int,
@@ -831,6 +881,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private const val SIZE_TOOL = "size"
         private const val ALIGN_TOOL = "align"
         private const val STRUCTURE_TOOL = "structure"
+        private const val SLIDE_TOOL = "slide"
         private const val GROUP_TOOL = "group"
 
         /** What the button of the text group shows in place of an icon. */
@@ -929,6 +980,22 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                     null,
                     R.drawable.ic_delete_columns,
                     R.string.tool_delete_columns,
+                ),
+            )
+
+        private val SLIDE_EDITS =
+            listOf(
+                SlideTool(SlideEdit.ADD, R.drawable.ic_add_slide, R.string.tool_add_slide),
+                SlideTool(SlideEdit.DELETE, R.drawable.ic_delete_slide, R.string.tool_delete_slide),
+                SlideTool(
+                    SlideEdit.EARLIER,
+                    R.drawable.ic_slide_earlier,
+                    R.string.tool_move_slide_earlier,
+                ),
+                SlideTool(
+                    SlideEdit.LATER,
+                    R.drawable.ic_slide_later,
+                    R.string.tool_move_slide_later,
                 ),
             )
 

@@ -172,6 +172,7 @@
     <string name="github_ask_body">GitHub पर एक स्टार से दूसरे लोगों को यह ऐप ढूँढने में मदद मिलती है। कुछ ठीक से काम नहीं कर रहा? समस्या की रिपोर्ट करके हमें बताएँ।</string>
     <string name="github_ask_star">GitHub पर स्टार दें</string>
     <string name="github_ask_issue">समस्या की रिपोर्ट करें</string>
+    <string name="pro_offer_slides">बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, नए अनुच्छेद बनाना या अनुच्छेदों को मिलाना, और स्लाइड जोड़ना, हटाना या खिसकाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="pro_offer_new_document">नए दस्तावेज़ बनाना Pro सुविधा है। दस्तावेज़ खोलना और पढ़ना मुफ़्त रहता है।</string>
     <string name="pro_offer_markup">PDF पर रेखांकन, काटने की रेखा और ड्रॉइंग Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="not_now">अभी नहीं</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">कोई संपादन किसी चित्र या तालिका के पार नहीं जा सकता।</string>
     <string name="edit_refused_unsupported">यह संपादन यहाँ संभव नहीं है।</string>
     <string name="edit_refused_array">यह सेल एक ऐरे सूत्र का हिस्सा है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
+    <string name="edit_refused_last_slide">प्रेज़ेंटेशन में कम से कम एक स्लाइड होनी चाहिए।</string>
     <string name="tool_insert_rows_above">ऊपर पंक्तियाँ डालें</string>
     <string name="tool_insert_rows_below">नीचे पंक्तियाँ डालें</string>
     <string name="tool_delete_rows">पंक्तियाँ हटाएँ</string>
     <string name="tool_insert_columns_left">बाईं ओर कॉलम डालें</string>
     <string name="tool_insert_columns_right">दाईं ओर कॉलम डालें</string>
     <string name="tool_delete_columns">कॉलम हटाएँ</string>
+    <string name="tool_add_slide">इसके बाद स्लाइड जोड़ें</string>
+    <string name="tool_delete_slide">स्लाइड हटाएँ</string>
+    <string name="tool_move_slide_earlier">स्लाइड ऊपर ले जाएँ</string>
+    <string name="tool_move_slide_later">स्लाइड नीचे ले जाएँ</string>
+    <string name="slide_layout_title">नई स्लाइड का लेआउट</string>
     <string name="edit_refused_sheet_cut">इस शीट का केवल एक हिस्सा दिखाया गया है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।</string>
     <string name="edit_frame_prompt">टेक्स्ट जोड़ें</string>
     <plurals name="edit_cells_stale">
@@ -216,6 +223,7 @@
     </plurals>
     <string name="tool_group_text">और टेक्स्ट टूल</string>
     <string name="tool_group_table">तालिका</string>
+    <string name="tool_group_slides">स्लाइड</string>
     <string name="tool_group_back">सभी टूल पर वापस जाएँ</string>
     <string name="tool_size_smaller">छोटा टेक्स्ट</string>
     <string name="tool_size_larger">बड़ा टेक्स्ट</string>

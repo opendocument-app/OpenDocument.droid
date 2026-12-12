@@ -172,6 +172,7 @@
     <string name="github_ask_body">Una estrella a GitHub ajuda altres persones a trobar-la. Hi ha alguna cosa que no funciona? Expliqueu-nos-ho en una incidència.</string>
     <string name="github_ask_star">Dona una estrella a GitHub</string>
     <string name="github_ask_issue">Informa d\'un problema</string>
+    <string name="pro_offer_slides">La negreta, la cursiva, els colors, la mida del text, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.</string>
     <string name="pro_offer_new_document">Els documents nous són una funció Pro. Obrir i llegir continua sent gratuït.</string>
     <string name="pro_offer_markup">Subratllar, ratllar i dibuixar en un PDF són funcions Pro. El ressaltador és gratuït.</string>
     <string name="not_now">Ara no</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Una edició no pot abastar una imatge o una taula.</string>
     <string name="edit_refused_unsupported">Aquesta edició no és possible aquí.</string>
     <string name="edit_refused_array">Aquesta cel·la forma part d\'una fórmula matricial i es queda tal com està.</string>
+    <string name="edit_refused_last_slide">Una presentació necessita com a mínim una diapositiva.</string>
     <string name="tool_insert_rows_above">Insereix files a sobre</string>
     <string name="tool_insert_rows_below">Insereix files a sota</string>
     <string name="tool_delete_rows">Suprimeix les files</string>
     <string name="tool_insert_columns_left">Insereix columnes a l\'esquerra</string>
     <string name="tool_insert_columns_right">Insereix columnes a la dreta</string>
     <string name="tool_delete_columns">Suprimeix les columnes</string>
+    <string name="tool_add_slide">Afegeix una diapositiva després d\'aquesta</string>
+    <string name="tool_delete_slide">Suprimeix la diapositiva</string>
+    <string name="tool_move_slide_earlier">Mou la diapositiva amunt</string>
+    <string name="tool_move_slide_later">Mou la diapositiva avall</string>
+    <string name="slide_layout_title">Disseny de la diapositiva nova</string>
     <string name="edit_refused_sheet_cut">Només es mostra una part d\'aquest full, per això no es pot editar aquí.</string>
     <string name="edit_frame_prompt">Afegiu text</string>
     <plurals name="edit_cells_stale">
@@ -218,6 +225,7 @@
     </plurals>
     <string name="tool_group_text">Més eines de text</string>
     <string name="tool_group_table">Taula</string>
+    <string name="tool_group_slides">Diapositives</string>
     <string name="tool_group_back">Torna a totes les eines</string>
     <string name="tool_size_smaller">Text més petit</string>
     <string name="tool_size_larger">Text més gran</string>

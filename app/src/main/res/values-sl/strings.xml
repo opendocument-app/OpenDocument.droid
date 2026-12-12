@@ -172,6 +172,7 @@
     <string name="github_ask_body">Zvezdica na GitHubu pomaga drugim, da jo najdejo. Kaj ne deluje? Prijavite težavo na GitHubu.</string>
     <string name="github_ask_star">Dodaj zvezdico na GitHubu</string>
     <string name="github_ask_issue">Prijavi težavo</string>
+    <string name="pro_offer_slides">Krepko, ležeče, barve, velikost besedila, novi ali združeni odstavki ter dodajanje, brisanje in premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="pro_offer_new_document">Novi dokumenti so funkcija Pro. Odpiranje in branje ostaneta brezplačna.</string>
     <string name="pro_offer_markup">Podčrtovanje, prečrtovanje in risanje po PDF-ju so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="not_now">Ne zdaj</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Urejanje ne more segati prek slike ali tabele.</string>
     <string name="edit_refused_unsupported">To urejanje tukaj ni mogoče.</string>
     <string name="edit_refused_array">Ta celica je del matrične formule in ostane nespremenjena.</string>
+    <string name="edit_refused_last_slide">Predstavitev mora imeti vsaj en diapozitiv.</string>
     <string name="tool_insert_rows_above">Vstavi vrstice zgoraj</string>
     <string name="tool_insert_rows_below">Vstavi vrstice spodaj</string>
     <string name="tool_delete_rows">Izbriši vrstice</string>
     <string name="tool_insert_columns_left">Vstavi stolpce levo</string>
     <string name="tool_insert_columns_right">Vstavi stolpce desno</string>
     <string name="tool_delete_columns">Izbriši stolpce</string>
+    <string name="tool_add_slide">Dodaj diapozitiv za tem</string>
+    <string name="tool_delete_slide">Izbriši diapozitiv</string>
+    <string name="tool_move_slide_earlier">Premakni diapozitiv gor</string>
+    <string name="tool_move_slide_later">Premakni diapozitiv dol</string>
+    <string name="slide_layout_title">Postavitev novega diapozitiva</string>
     <string name="edit_refused_sheet_cut">Prikazan je le del tega lista, zato ga tukaj ni mogoče urejati.</string>
     <string name="edit_frame_prompt">Dodajte besedilo</string>
     <plurals name="edit_cells_stale">
@@ -220,6 +227,7 @@
     </plurals>
     <string name="tool_group_text">Več orodij za besedilo</string>
     <string name="tool_group_table">Tabela</string>
+    <string name="tool_group_slides">Diapozitivi</string>
     <string name="tool_group_back">Nazaj na vsa orodja</string>
     <string name="tool_size_smaller">Manjše besedilo</string>
     <string name="tool_size_larger">Večje besedilo</string>

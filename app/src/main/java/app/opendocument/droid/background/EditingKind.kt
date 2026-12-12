@@ -8,14 +8,17 @@ enum class EditingKind {
     /** A plain text file: its text, and nothing else. */
     TEXT,
 
-    /** A text document or a presentation. */
+    /** A text document or a drawing. */
     DOCUMENT,
 
     /** A spreadsheet or a csv: its cells, rows and columns. */
     SHEET,
 
     /** A pdf, which takes marks rather than edits. */
-    ANNOTATION;
+    ANNOTATION,
+
+    /** A presentation: its text, and its slides. Last, since a parcel carries the ordinal. */
+    PRESENTATION;
 
     val isEditable: Boolean
         get() = this != NONE

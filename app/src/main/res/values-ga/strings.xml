@@ -172,6 +172,7 @@
     <string name="github_ask_body">Cuidíonn réalta ar GitHub le daoine eile í a aimsiú. An bhfuil rud éigin nach n-oibríonn? Cuir tuairisc chugainn faoi ar GitHub.</string>
     <string name="github_ask_star">Réalta ar GitHub</string>
     <string name="github_ask_issue">Tuairiscigh fadhb</string>
+    <string name="pro_offer_slides">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, míreanna nua nó cumaiscthe, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="pro_offer_new_document">Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.</string>
     <string name="pro_offer_markup">Is gnéithe Pro iad líne faoi, líne tríd agus líníocht ar PDF. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="not_now">Ní anois</string>
@@ -198,12 +199,18 @@
     <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar tábla.</string>
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
+    <string name="edit_refused_last_slide">Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.</string>
     <string name="tool_insert_rows_above">Ionsáigh rónna thuas</string>
     <string name="tool_insert_rows_below">Ionsáigh rónna thíos</string>
     <string name="tool_delete_rows">Scrios rónna</string>
     <string name="tool_insert_columns_left">Ionsáigh colúin ar chlé</string>
     <string name="tool_insert_columns_right">Ionsáigh colúin ar dheis</string>
     <string name="tool_delete_columns">Scrios colúin</string>
+    <string name="tool_add_slide">Cuir sleamhnán isteach i ndiaidh an chinn seo</string>
+    <string name="tool_delete_slide">Scrios an sleamhnán</string>
+    <string name="tool_move_slide_earlier">Bog an sleamhnán suas</string>
+    <string name="tool_move_slide_later">Bog an sleamhnán síos</string>
+    <string name="slide_layout_title">Leagan amach an tsleamhnáin nua</string>
     <string name="edit_refused_sheet_cut">Níl ach cuid den bhileog seo á taispeáint, mar sin ní féidir í a chur in eagar anseo.</string>
     <string name="edit_frame_prompt">Cuir téacs leis</string>
     <plurals name="edit_cells_stale">
@@ -222,6 +229,7 @@
     </plurals>
     <string name="tool_group_text">Tuilleadh uirlisí téacs</string>
     <string name="tool_group_table">Tábla</string>
+    <string name="tool_group_slides">Sleamhnáin</string>
     <string name="tool_group_back">Ar ais chuig na huirlisí uile</string>
     <string name="tool_size_smaller">Téacs níos lú</string>
     <string name="tool_size_larger">Téacs níos mó</string>

@@ -76,6 +76,55 @@ class CoreTest {
         result.delete()
     }
 
+    /** The slide tools' removal and move replay on save, and come back in the new order. */
+    @Test
+    fun testPptxSlidesRoundTrip() {
+        val before =
+            slidesOf(coreLoader.host("pptx-slides", pptxTestFile.absolutePath, askEditing = true))
+        Assert.assertTrue("the test presentation needs three slides", before.ids.size >= 3)
+
+        val payload =
+            """{"version":3,"ops":[""" +
+                """{"op":"removeSlide","page":${before.ids[0]}},""" +
+                """{"op":"moveSlide","page":${before.ids[2]},"from":1,"index":0}]}"""
+
+        val result =
+            coreLoader.writeEdits(
+                pptxTestFile.absolutePath,
+                null,
+                null,
+                EditingKind.PRESENTATION,
+                payload,
+                File(cacheDir(), "pptx-slides-result").path,
+            )
+
+        val after =
+            slidesOf(coreLoader.host("pptx-slides-saved", result.absolutePath, askEditing = true))
+        Assert.assertEquals("one slide should be gone", before.ids.size - 1, after.ids.size)
+
+        // the ids are counted afresh in the saved file, so the text tells the slides apart; less
+        // the digits, which a slide number field counts afresh too
+        Assert.assertEquals(
+            "the third slide should now lead",
+            before.texts[2],
+            after.texts[0],
+        )
+
+        result.delete()
+    }
+
+    private class Slides(val ids: List<String>, val texts: List<String>)
+
+    /** The slides of an editable render: their ids, and their text without tags or digits. */
+    private fun slidesOf(views: List<CoreLoader.HostedView>): Slides {
+        val html = URL(views[0].url).readText()
+
+        return Slides(
+            SLIDE_ID.findAll(html).map { it.groupValues[1] }.toList(),
+            html.split(SLIDE_START).drop(1).map { it.replace(TAG, "").replace(DIGITS, "").trim() },
+        )
+    }
+
     /** A pdf takes marks, which the core appends to a copy of it as annotations. */
     @Test
     fun testPdfAnnotation() {
@@ -213,7 +262,7 @@ class CoreTest {
     fun testEditableFormats() {
         assertEditing("odt-editable", testFile, EditingKind.DOCUMENT)
         assertEditing("docx-editable", docxTestFile, EditingKind.DOCUMENT)
-        assertEditing("pptx-editable", pptxTestFile, EditingKind.DOCUMENT)
+        assertEditing("pptx-editable", pptxTestFile, EditingKind.PRESENTATION)
         assertEditing("ods-editable", spreadsheetTestFile, EditingKind.SHEET)
         assertEditing("pdf-editable", pdfTestFile, EditingKind.ANNOTATION)
 
@@ -517,6 +566,11 @@ class CoreTest {
         private lateinit var xlsTestFile: File
         private lateinit var encryptedDocTestFile: File
         private lateinit var pdfTestFile: File
+
+        private val SLIDE_ID = Regex("""data-odr-page="(\d+)"""")
+        private val SLIDE_START = Regex("""<[^>]*data-odr-page=""")
+        private val TAG = Regex("<[^>]*>")
+        private val DIGITS = Regex("\\d")
 
         /** The address the editable render puts on a run of text. */
         private val RUN_ID = Regex("""<x-s[^>]*data-odr-id="(\d+)"""")
