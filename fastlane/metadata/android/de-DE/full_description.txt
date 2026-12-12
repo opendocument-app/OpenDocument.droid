@@ -14,7 +14,7 @@ Sie können ODF-Dateien (ODT, ODS und viele mehr), die Sie mit LibreOffice oder 
 ➡️Dokumente im Vollbild lesen, ohne Ablenkung
 ➡️Text aus Ihren Dokumenten markieren und kopieren
 ➡️Ihre Dokumente auch ohne Internetverbindung nutzen – vollständig offlinefähig
-➡️Ihre Dokumente per Text-to-Speech vorlesen lassen
+➡️Ihre Dokumente vorlesen lassen
 
 <b>DOKUMENTE FÜR UNTERWEGS – WO IMMER SIE WOLLEN</b> 🚶
 
