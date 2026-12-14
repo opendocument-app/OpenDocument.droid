@@ -190,6 +190,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         applyBareSlides()
                     }
 
+                    if (isOwnContent(url)) {
+                        applyColorScheme()
+                    }
+
                     buggyWebViewHandler.postDelayed(
                         {
                             // Retry only this URL; callbacks from a replaced page may arrive late.
@@ -538,6 +542,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private fun applyDarkening() {
         val darken = isDarkeningAllowed && darkeningSuspensions == 0
 
+        applyColorScheme()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             isForceDarkAllowed = darken
         }
@@ -564,6 +570,15 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 else WebSettingsCompat.FORCE_DARK_OFF,
             )
         }
+    }
+
+    /**
+     * The core's own dark rules sit behind prefers-color-scheme, which the webview answers with the
+     * app's theme whatever darkening allows, so a document kept light has to be told.
+     */
+    private fun applyColorScheme() {
+        val scheme = if (isDarkeningAllowed && darkeningSuspensions == 0) "null" else "'light'"
+        evaluateJavascript("window.odr && odr.setColorScheme && odr.setColorScheme($scheme)", null)
     }
 
     private fun isInNightMode() =
