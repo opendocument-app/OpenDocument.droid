@@ -4,6 +4,24 @@
 
 set -u
 
+# the api 29 image's init.ranchu.rc sets dalvik.vm.heapsize from ro.kernel.qemu.dalvik.vm.heapsize,
+# which this emulator does not set on x86_64, and an empty heapsize leaves every process at the
+# runtime's default of 16m. system_server then dies of OutOfMemoryError during an install
+# ("Can't find service: package") and the run hangs. restart the framework with a heap instead
+heapsize=$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')
+echo "dalvik.vm.heapsize: '${heapsize}'"
+if [ -z "$heapsize" ]; then
+  adb root && adb wait-for-device
+  adb shell "setprop dalvik.vm.heapsize 512m && setprop sys.boot_completed 0 && stop && start"
+  for _ in $(seq 90); do
+    [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+    sleep 2
+  done
+  adb unroot && adb wait-for-device
+  echo "dalvik.vm.heapsize now: '$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')'," \
+    "booted: '$(adb shell getprop sys.boot_completed | tr -d '\r')'"
+fi
+
 # Clear logcat before the tests. Fails with "failed to clear the 'main' log" on
 # some system images (api 26 among them) and must not abort the run.
 adb logcat -c || true
