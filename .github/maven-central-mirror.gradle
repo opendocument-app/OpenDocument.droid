@@ -1,0 +1,9 @@
+// Maven Central answers CI runners with 429 often enough to fail a build, and Google's mirror of
+// it does not. Asked ahead of the repositories the build names, which stay as they are for every
+// other builder, f-droid included.
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories { maven { url = mirror } }
+    settings.dependencyResolutionManagement.repositories { maven { url = mirror } }
+}

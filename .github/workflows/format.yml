@@ -35,5 +35,8 @@ jobs:
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
 
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
+
     - name: spotless
       run: ./gradlew spotlessCheck --stacktrace

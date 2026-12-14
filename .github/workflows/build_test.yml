@@ -49,6 +49,9 @@ jobs:
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
 
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
+
     - name: gradle
       # spotlessCheck runs in the format workflow, which has no paths-ignore
       run: ./gradlew assembleDebug testProDebugUnitTest lintProDebug lintLiteDebug --stacktrace
@@ -121,6 +124,9 @@ jobs:
 
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
+
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
 
     - name: AVD cache
       uses: actions/cache@v6

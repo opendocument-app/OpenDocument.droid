@@ -120,6 +120,9 @@ jobs:
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
 
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
+
     - name: build bundles and apks
       env:
         ODR_KEYSTORE: ${{ runner.temp }}/google_play.keystore
@@ -208,6 +211,9 @@ jobs:
 
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
+
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
 
     # spelled out, as in the upload job: setup-ruby reads no .ruby-version here
     - name: setup ruby
