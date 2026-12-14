@@ -36,6 +36,9 @@ jobs:
     - name: Gradle cache
       uses: gradle/actions/setup-gradle@v6
 
+    - name: Maven Central through its mirror
+      run: install -D .github/maven-central-mirror.gradle ~/.gradle/init.d/maven-central-mirror.gradle
+
     - uses: actions/setup-python@v7
       with:
         python-version: "3.13"
