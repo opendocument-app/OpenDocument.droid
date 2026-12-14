@@ -10,6 +10,10 @@ section the body of the GitHub release, and refuses a version without one. `scri
 ## Unreleased
 
 - Leaving a slide show and opening another file right away no longer fails.
+- On some older Android versions, a presentation reopened one slide before the one it was left on.
+  It now opens at that slide.
+- A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
+  top of each other.
 
 ## 4.28.0
 
