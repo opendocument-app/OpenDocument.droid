@@ -97,6 +97,14 @@ LIST=$OUT/filelist.txt
 
 "$ADB" shell run-as "$PKG" mkdir -p files/sweep >/dev/null 2>&1
 
+# Empty when uiautomator fails, which it does now and then on a busy screen. Without the
+# rm the dump of an earlier screen would be read instead.
+DUMP=/sdcard/render-sweep.xml
+dump_ui() {
+  "$ADB" shell "rm -f $DUMP; uiautomator dump $DUMP" >/dev/null 2>&1
+  "$ADB" shell "cat $DUMP 2>/dev/null" > "$1" 2>/dev/null
+}
+
 i=0
 LOST=
 # the list is read on fd 3 because the adb calls in the body would otherwise eat it
@@ -140,24 +148,39 @@ while IFS= read -r rel <&3; do
   "$ADB" exec-out screencap -p > "$shot" 2>/dev/null
   pngbytes=$(filesize "$shot" 2>/dev/null || echo 0)
   settled=no
+  loading=1
   for _ in 1 2 3 4 5 6 7 8; do
     sleep 6
+    # the loading dialog hardly changes between two shots, so it passes for a settled
+    # screen. Asked before the shot, so that a dialog going away in between is not missed,
+    # and not again once it is gone: every dump of a long document costs the app memory,
+    # and a few in a row got it killed.
+    if [ "$loading" -gt 0 ]; then
+      dump_ui "$OUT/ui/$idx.xml"
+      [ -s "$OUT/ui/$idx.xml" ] \
+        && ! grep -q "Please wait, this could take" "$OUT/ui/$idx.xml" && loading=0
+    fi
     "$ADB" exec-out screencap -p > "$shot.next" 2>/dev/null
     nextbytes=$(filesize "$shot.next" 2>/dev/null || echo 0)
     mv -f "$shot.next" "$shot"
     delta=$(( pngbytes > nextbytes ? pngbytes - nextbytes : nextbytes - pngbytes ))
     prev=$pngbytes
     pngbytes=$nextbytes
-    [ "$prev" -gt 0 ] && [ $(( delta * 100 )) -le "$prev" ] && { settled=yes; break; }
+    [ "$loading" -eq 0 ] && [ "$prev" -gt 0 ] && [ $(( delta * 100 )) -le "$prev" ] && { settled=yes; break; }
   done
 
-  # Twice on purpose. A WebView only builds its accessibility tree once
-  # something asks for one, so the first dump after a load comes back with no
-  # text at all and the second has the document in it.
-  "$ADB" shell uiautomator dump /sdcard/render-sweep.xml >/dev/null 2>&1
-  "$ADB" shell uiautomator dump /sdcard/render-sweep.xml >/dev/null 2>&1
-  "$ADB" shell cat /sdcard/render-sweep.xml 2>/dev/null > "$OUT/ui/$idx.xml"
-  textnodes=$(grep -oE 'text="[^"]+"' "$OUT/ui/$idx.xml" 2>/dev/null | wc -l | tr -d ' ')
+  # A WebView only builds its accessibility tree once something asks for one, so the dump
+  # above may have no text. A page without any may also not be drawn yet, for a while after
+  # the loading dialog went, so it is given time and photographed again. One text is only
+  # the page's title.
+  for _ in 1 2 3; do
+    dump_ui "$OUT/ui/$idx.xml"
+    textnodes=$(grep -oE 'text="[^"]+"' "$OUT/ui/$idx.xml" 2>/dev/null | wc -l | tr -d ' ')
+    [ "$textnodes" -gt 1 ] && break
+    sleep 5
+    "$ADB" exec-out screencap -p > "$shot" 2>/dev/null
+    pngbytes=$(filesize "$shot" 2>/dev/null || echo 0)
+  done
 
   alive=$("$ADB" shell pidof "$PKG" >/dev/null 2>&1 && echo yes || echo no)
 
@@ -196,8 +219,6 @@ while IFS= read -r rel <&3; do
 
   # settled=no means the shutter gave up before the screen stopped changing, so a
   # blank or half-drawn page in that row says nothing about the document
-  # the loading dialog hardly changes between two shots, so it passes for a settled screen
-  grep -q "Please wait, this could take" "$OUT/ui/$idx.xml" && settled=no
   [ "$settled" = "no" ] && [ "$signal" = "ok" ] && signal=still-rendering
 
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
