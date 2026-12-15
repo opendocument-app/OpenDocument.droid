@@ -464,7 +464,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 TooltipCompat.setTooltipText(it, it.contentDescription)
             }
         }
-        markIfPro(stepper, SIZE_TOOL)
+        markIfPro(stepper, SIZE_TOOL, spoken = STEPPER_PARTS.map { stepper.findViewById(it) })
 
         this.stepper = stepper
         row.addView(stepper)
@@ -667,8 +667,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         return tool
     }
 
-    /** The dot of a pro tool in the free app, and the dimming once it only offers pro. */
-    private fun markIfPro(tool: View, name: String?) {
+    /**
+     * The dot of a pro tool in the free app, and the dimming once it only offers pro. [spoken] are
+     * the views a screen reader reaches: the tool, or the stepper's parts one by one.
+     */
+    private fun markIfPro(tool: View, name: String?, spoken: List<View> = listOf(tool)) {
         // a group opens to free and pro tools alike, which carry their own marks, as on ios
         if (name == GROUP_TOOL) {
             return
@@ -676,10 +679,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         if (marked && name != null && name !in FREE_TOOLS) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
-            // the dot is spoken with the name, "Bold, Pro" as on ios; the stepper's parts are
-            // reached one by one
-            val spoken =
-                if (name == SIZE_TOOL) STEPPER_PARTS.map { tool.findViewById(it) } else listOf(tool)
+            // the dot is spoken with the name, "Bold, Pro" as on ios
             for (part in spoken) {
                 part.contentDescription =
                     context.getString(R.string.tool_pro_label, part.contentDescription)

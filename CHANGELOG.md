@@ -9,6 +9,7 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- The free app no longer crashes on a phone when Aa is tapped in the edit tools.
 - Leaving a slide show and opening another file right away no longer fails.
 - Keep documents light now keeps a text document light when the app is dark.
 - On some older Android versions, a presentation reopened one slide before the one it was left on.
