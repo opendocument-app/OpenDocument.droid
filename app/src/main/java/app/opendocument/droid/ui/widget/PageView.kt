@@ -304,8 +304,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             return super.onTouchEvent(event)
         }
 
-        if (hypot(event.x - tap.x, event.y - tap.y) > touchSlop || event.pointerCount > 1) {
-            // a scroll or a pinch after all
+        if (
+            hypot(event.x - tap.x, event.y - tap.y) > touchSlop ||
+                event.pointerCount > 1 ||
+                event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()
+        ) {
+            // a scroll, a pinch or a hold to select text after all
             secondTap = null
         } else if (event.actionMasked == MotionEvent.ACTION_UP) {
             secondTap = null

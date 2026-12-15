@@ -5,6 +5,7 @@ package app.opendocument.droid.test
 
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -79,13 +80,38 @@ class DoubleTapZoomTests {
         Assert.assertNotEquals("stuck", stopped, settledScale(), fitted * 0.01f)
     }
 
-    private fun doubleTap(x: Float, y: Float) {
-        repeat(2) {
-            touch(MotionEvent.ACTION_DOWN, x, y)
-            touch(MotionEvent.ACTION_UP, x, y)
-            // closer together than 40ms is no double-tap
-            if (it == 0) SystemClock.sleep(80)
+    /** A tap followed by a scroll, or by a hold to select text, is no double-tap. */
+    @Test
+    fun staysWhenTheSecondTouchIsNoTap() {
+        val x = pageView.width / 2f
+        val y = pageView.height * 0.7f
+
+        tapThenPutDown(x, y)
+        repeat(20) {
+            SystemClock.sleep(10)
+            touch(MotionEvent.ACTION_MOVE, x, y - 20f * it)
         }
+        touch(MotionEvent.ACTION_UP, x, y - 380f)
+        Assert.assertEquals("zoomed after a swipe", fitted, settledScale(), fitted * 0.01f)
+
+        tapThenPutDown(x, y)
+        SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 300L)
+        touch(MotionEvent.ACTION_UP, x, y)
+        // WebView 58 zooms by 1.2 of its own here
+        Assert.assertTrue("zoomed after a hold", settledScale() < fitted * 1.5f)
+    }
+
+    private fun tapThenPutDown(x: Float, y: Float) {
+        touch(MotionEvent.ACTION_DOWN, x, y)
+        touch(MotionEvent.ACTION_UP, x, y)
+        // closer together than 40ms is no double-tap
+        SystemClock.sleep(80)
+        touch(MotionEvent.ACTION_DOWN, x, y)
+    }
+
+    private fun doubleTap(x: Float, y: Float) {
+        tapThenPutDown(x, y)
+        touch(MotionEvent.ACTION_UP, x, y)
     }
 
     private var downTime = 0L
