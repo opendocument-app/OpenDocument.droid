@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.PointF
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -12,6 +13,7 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -30,6 +32,7 @@ import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import kotlin.math.abs
+import kotlin.math.hypot
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -80,18 +83,20 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private var isBridgeAttached = false
     private var destroyed = false
 
+    /** Where the second tap of a double-tap went down, until the finger moves on or lifts. */
+    private var secondTap: PointF? = null
+
     /** Plays a double-tap's zoom. */
     private val pinch = PinchAnimator(context) { event -> super.onTouchEvent(event) }
+
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     private val doubleTapDetector =
         GestureDetector(
             context,
             object : GestureDetector.SimpleOnGestureListener() {
-                // once the finger is up, as a pinch cannot start under it
-                override fun onDoubleTapEvent(e: MotionEvent): Boolean {
-                    if (e.actionMasked == MotionEvent.ACTION_UP) {
-                        toggleZoom(e.x, e.y)
-                    }
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    secondTap = PointF(e.x, e.y)
                     return true
                 }
 
@@ -288,26 +293,38 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // a touch ends holding the restored scroll: the reader moves on from there
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             restoredFraction = null
+            secondTap = null
             pinch.cancel()
         }
 
-        val handled = super.onTouchEvent(event)
-
-        // Chromium double-taps only pages wider than the screen; ours fit it.
         doubleTapDetector.onTouchEvent(event)
 
-        return handled
+        val tap = secondTap
+        if (tap == null || isEditing) {
+            return super.onTouchEvent(event)
+        }
+
+        if (hypot(event.x - tap.x, event.y - tap.y) > touchSlop || event.pointerCount > 1) {
+            // a scroll or a pinch after all
+            secondTap = null
+        } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+            secondTap = null
+            // Chromium zooms on a double-tap too, where it finds the page too wide. Cancelled, it
+            // never sees the second tap.
+            event.action = MotionEvent.ACTION_CANCEL
+            super.onTouchEvent(event)
+            toggleZoom(tap.x, tap.y)
+            return true
+        }
+
+        return super.onTouchEvent(event)
     }
 
     /**
      * Zooms in on ([x], [y]), keeping it under the finger, or out to the fitted page when zoomed
-     * in. Off while editing, where a double-tap belongs to the text or the pen.
+     * in. Not while editing, where a double-tap belongs to the text or the pen.
      */
     private fun toggleZoom(x: Float, y: Float) {
-        if (isEditing) {
-            return
-        }
-
         if (canZoomOut()) {
             // the page is as wide as the screen once it fits
             pinch.start(x, y, width.toFloat() / computeHorizontalScrollRange())

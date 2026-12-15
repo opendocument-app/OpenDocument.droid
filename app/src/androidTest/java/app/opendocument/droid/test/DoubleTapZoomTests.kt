@@ -39,7 +39,8 @@ class DoubleTapZoomTests {
 
     @Test
     fun zoomsInAroundTheFingerAndBackOut() {
-        val x = pageView.width * 0.7f
+        // off the middle, but not within 100dp of an edge, where chromium zooms around the edge
+        val x = pageView.width * 0.4f
         val y = pageView.height * 0.6f
         val pageX = (pageView.scrollX + x) / fitted
         val pageY = (pageView.scrollY + y) / fitted
