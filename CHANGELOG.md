@@ -16,6 +16,7 @@ section the body of the GitHub release, and refuses a version without one. `scri
   It now opens at that slide.
 - A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
   top of each other.
+- A double-tap zooms in and out smoothly instead of jumping.
 
 ## 4.28.0
 
