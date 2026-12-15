@@ -6,11 +6,7 @@
 # OpenDocument.core (test/data/input), which is far larger than the handful of
 # files in app/src/androidTest/assets and covers formats no test opens.
 #
-# It only ever looks. Nothing is tapped, which matters: when a load fails the app
-# offers to upload the document to the conversion service, and that offer is a
-# dialog with a positive button. Photographing it sends nothing. Accepting it
-# would send someone's test document to a third party, so this script has no code
-# path that taps anything at all.
+# It only ever looks. Nothing is tapped: a dialog is photographed, not answered.
 #
 # Usage: tools/render-sweep/render-sweep.sh [--corpus DIR] [--filter REGEX] ...
 # See README.md next to this file.
@@ -19,8 +15,9 @@ set -u
 
 PKG=at.tomtasche.reader.pro
 # the activity-alias, not the relocated class - see the package names section of
-# CLAUDE.md for why the component names still read at.tomtasche.reader.*
-ALIAS_SUFFIX=at.tomtasche.reader.ui.activity.MainActivity.STRICT_CATCH
+# CLAUDE.md for why the component names still read at.tomtasche.reader.*. CATCH_ALL is the
+# one enabled by default; STRICT_CATCH is disabled until "open any file" is turned off
+ALIAS_SUFFIX=at.tomtasche.reader.ui.activity.MainActivity.CATCH_ALL
 
 REPO_ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 # the sibling checkout this repo is normally developed next to
@@ -41,8 +38,7 @@ usage() {
 Opens every document of a corpus on a connected device, one at a time, and records
 what the app made of it: a screenshot, the text the WebView showed, and logcat.
 
-It only ever looks - nothing is tapped, so the app's offer to upload a document it
-could not open is photographed rather than accepted. See README.md next to this file.
+It only ever looks - nothing is tapped. See README.md next to this file.
 
 Options:
   --corpus DIR    directory to walk (default: ../OpenDocument.core/test/data/input)
@@ -102,6 +98,7 @@ LIST=$OUT/filelist.txt
 "$ADB" shell run-as "$PKG" mkdir -p files/sweep >/dev/null 2>&1
 
 i=0
+LOST=
 # the list is read on fd 3 because the adb calls in the body would otherwise eat it
 while IFS= read -r rel <&3; do
   ext=$(printf '%s' "${rel##*.}" | tr 'A-Z' 'a-z')
@@ -164,6 +161,10 @@ while IFS= read -r rel <&3; do
 
   alive=$("$ADB" shell pidof "$PKG" >/dev/null 2>&1 && echo yes || echo no)
 
+  # An emulator can die of a document. Checked before logcat, which would wait for the
+  # device forever.
+  "$ADB" get-state >/dev/null 2>&1 || { LOST=$rel; i=$((i-1)); break; }
+
   { echo "=== crash buffer ==="; "$ADB" logcat -d -b crash 2>/dev/null | tail -60
     echo "=== app errors ==="
     "$ADB" logcat -d 2>/dev/null \
@@ -179,13 +180,14 @@ while IFS= read -r rel <&3; do
      && grep -qi "$PKG" "$OUT/logs/$idx.log"; then signal=CRASH; fi
   # covers a native crash in the core that never reached the java handler
   [ "$alive" = "no" ] && signal=CRASH-died
-  # These match the app's own strings in full, not a keyword. Matching "upload" or
+  # These match the app's own strings in full, not a keyword. Matching
   # "password" anywhere in the dump instead flags every *document* that happens to
   # contain the word - the app's own about.odt and changelog fixtures did exactly
   # that, and reported themselves as failures they were not.
   grep -q "Couldn't find file" "$OUT/ui/$idx.xml" && signal=notfound
   grep -q "This document is password-protected" "$OUT/ui/$idx.xml" && signal=encrypted
-  grep -q "doesn't seem to be a supported file format" "$OUT/ui/$idx.xml" && signal=upload-offer
+  grep -q "Device out of memory!" "$OUT/ui/$idx.xml" && signal=out-of-memory
+  grep -q "protected in a way that this app cannot open" "$OUT/ui/$idx.xml" && signal=undecryptable
   grep -q "Unsupported file format" "$OUT/ui/$idx.xml" && signal=unsupported
   # DocumentFragment's dialog for a format it claimed and then could not render, which is the
   # failure this sweep exists to find - without this such a document is recorded as ok
@@ -194,6 +196,8 @@ while IFS= read -r rel <&3; do
 
   # settled=no means the shutter gave up before the screen stopped changing, so a
   # blank or half-drawn page in that row says nothing about the document
+  # the loading dialog hardly changes between two shots, so it passes for a settled screen
+  grep -q "Please wait, this could take" "$OUT/ui/$idx.xml" && settled=no
   [ "$settled" = "no" ] && [ "$signal" = "ok" ] && signal=still-rendering
 
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
@@ -225,3 +229,5 @@ echo
 echo "least content (look at these first):"
 awk -F'\t' 'NR>1 {printf "  %-6s %-8s %s\n", $8" txt", $7" B", $3}' "$TSV" \
   | sort -k1 -n | head -10
+
+[ -z "$LOST" ] || { echo; echo "stopped: the device went away while showing $LOST" >&2; exit 1; }
