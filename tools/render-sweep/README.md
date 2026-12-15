@@ -22,6 +22,10 @@ The default corpus is `../OpenDocument.core/test/data/input`, and results land i
 `build/render-sweep`. A full run over about 225 documents takes about 80 minutes with the
 screen on, so put the device on a charger.
 
+On an emulator, use the computer's GPU (`emulator -gpu host`). The software one
+(`swiftshader_indirect`) has crashed the whole emulator on some PDFs. The sweep stops and names
+the document when its device goes away.
+
 ## Output
 
 ```
@@ -41,6 +45,8 @@ The `signal` column is a triage hint:
 | `CRASH` / `CRASH-died` | a fatal naming our process, or the process was gone afterwards |
 | `notfound` | the app could not read the file |
 | `encrypted` | the password dialog came up |
+| `undecryptable` | the app cannot decrypt this kind of encryption |
+| `out-of-memory` | the app ran out of memory on the file |
 | `unsupported` | the app showed its "try opening it in another app" bar |
 | `broken-file` | the app claimed the format and then failed on the file |
 | `still-rendering` | the screen was still changing when the shutter gave up |
