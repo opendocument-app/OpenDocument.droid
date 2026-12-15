@@ -1497,11 +1497,14 @@ class MainActivityTests {
 
             loadRemembered(documentFragment, other)
             pageView = loadRemembered(documentFragment, slides)
-            Assert.assertTrue(
-                "the presentation opened at ${evaluateJavascript(pageView, "odr.getPage()")}",
+            val opened =
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
                     evaluateJavascript(pageView, "odr.getPage()") == "3"
-                },
+                }
+            Assert.assertTrue(
+                "the presentation opened at ${evaluateJavascript(pageView, "odr.getPage()")}: " +
+                    evaluateJavascript(pageView, PAGE_DIAGNOSIS),
+                opened,
             )
 
             loadRemembered(documentFragment, sheets)
@@ -1992,6 +1995,28 @@ class MainActivityTests {
 
         /** Well down the document, and well clear of the last screenful - see the test. */
         private const val READING_POSITION = 0.5f
+
+        /** What the page shows when it reports no page: its webview, scroll, zoom and pages. */
+        private const val PAGE_DIAGNOSIS =
+            "(function () {" +
+                "var pages = document.querySelectorAll('.odr-page');" +
+                "function rect(page) {" +
+                "  if (!page) return null;" +
+                "  var r = page.getBoundingClientRect();" +
+                "  return [Math.round(r.top), Math.round(r.bottom), Math.round(r.height)];" +
+                "}" +
+                "return JSON.stringify({" +
+                "  agent: navigator.userAgent.replace(/^.*Chrome\\//, ''), " +
+                "  hash: location.hash, count: odr.getPageCount && odr.getPageCount()," +
+                "  pages: pages.length, scrollY: window.scrollY, inner: window.innerHeight," +
+                "  scrollHeight: document.documentElement.scrollHeight," +
+                "  zoom: document.body.style.zoom, single: document.body.hasAttribute('data-odr-page-current')," +
+                "  current: document.querySelector('.odr-page-current') &&" +
+                "    document.querySelector('.odr-page-current').getAttribute('data-odr-page')," +
+                "  first: rect(pages[0]), fourth: rect(pages[3]), last: rect(pages[pages.length - 1])," +
+                "  near: document.querySelectorAll('.odr-chunk-near').length" +
+                "});" +
+                "})()"
 
         // how long a scroll has to hold before the test counts it as the reading position
         private const val SCROLL_SETTLE_MS = 500L
