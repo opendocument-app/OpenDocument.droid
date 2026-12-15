@@ -67,6 +67,12 @@
     <string name="landing_section_settings">설정</string>
     <string name="settings_back">뒤로</string>
     <string name="settings_documents">문서</string>
+    <string name="settings_fonts">내 글꼴</string>
+    <string name="settings_fonts_body">이 기기에 없는 글꼴을 쓰는 문서에 사용합니다. 폴더를 선택하면 그 안의 글꼴이 앱으로 복사됩니다.</string>
+    <string name="settings_fonts_change">다른 폴더 선택</string>
+    <string name="settings_fonts_remove">이 글꼴 제거</string>
+    <string name="settings_fonts_none">이 폴더에 TTF 또는 OTF 글꼴이 없습니다.</string>
+    <string name="settings_fonts_failed">글꼴을 복사하지 못했습니다.</string>
     <string name="settings_privacy">개인정보 보호</string>
     <string name="settings_about">앱 정보</string>
     <string name="settings_help">도움말</string>

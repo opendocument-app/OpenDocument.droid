@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Nastavení</string>
     <string name="settings_back">Zpět</string>
     <string name="settings_documents">Dokumenty</string>
+    <string name="settings_fonts">Vaše písma</string>
+    <string name="settings_fonts_body">Pro dokumenty s písmy, která v tomto zařízení nejsou. Vyberte složku a její písma se zkopírují do aplikace.</string>
+    <string name="settings_fonts_change">Vybrat jinou složku</string>
+    <string name="settings_fonts_remove">Odebrat tato písma</string>
+    <string name="settings_fonts_none">V této složce nejsou žádná písma TTF ani OTF.</string>
+    <string name="settings_fonts_failed">Písma se nepodařilo zkopírovat.</string>
     <string name="settings_privacy">Ochrana soukromí</string>
     <string name="settings_about">O aplikaci</string>
     <string name="settings_help">Nápověda</string>

@@ -12,6 +12,7 @@ import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileIdentifier
 import app.opendocument.droid.background.SpreadsheetBudget
+import app.opendocument.droid.background.UserFonts
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -123,6 +124,31 @@ class CoreTest {
             SLIDE_ID.findAll(html).map { it.groupValues[1] }.toList(),
             html.split(SLIDE_START).drop(1).map { it.replace(TAG, "").replace(DIGITS, "").trim() },
         )
+    }
+
+    /** A font the user gave the app reaches the page, which loads it from the core's server. */
+    @Test
+    fun testUserFonts() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val fonts = UserFonts.directory(context)
+        fonts.mkdirs()
+        try {
+            File("/system/fonts/DancingScript-Regular.ttf").copyTo(File(fonts, "0.ttf"), true)
+
+            val view = coreLoader.host("user-fonts", pptxTestFile.absolutePath)[0].url
+            val face =
+                checkNotNull(
+                    Regex("@font-face\\{font-family:'Dancing Script'[^}]*url\\('([^']+)'\\)")
+                        .find(URL(view).readText())
+                ) {
+                    "the page has no rule for the font"
+                }
+            val served = URL(URL(view), face.groupValues[1]).readBytes()
+
+            Assert.assertArrayEquals(File(fonts, "0.ttf").readBytes(), served)
+        } finally {
+            UserFonts.clear(context)
+        }
     }
 
     /** A pdf takes marks, which the core appends to a copy of it as annotations. */

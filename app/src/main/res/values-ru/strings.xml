@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Настройки</string>
     <string name="settings_back">Назад</string>
     <string name="settings_documents">Документы</string>
+    <string name="settings_fonts">Ваши шрифты</string>
+    <string name="settings_fonts_body">Для документов со шрифтами, которых нет на этом устройстве. Выберите папку, и шрифты из неё будут скопированы в приложение.</string>
+    <string name="settings_fonts_change">Выбрать другую папку</string>
+    <string name="settings_fonts_remove">Удалить эти шрифты</string>
+    <string name="settings_fonts_none">В этой папке нет шрифтов TTF или OTF.</string>
+    <string name="settings_fonts_failed">Не удалось скопировать шрифты.</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_help">Справка</string>

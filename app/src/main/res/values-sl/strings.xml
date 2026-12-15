@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Nastavitve</string>
     <string name="settings_back">Nazaj</string>
     <string name="settings_documents">Dokumenti</string>
+    <string name="settings_fonts">Vaše pisave</string>
+    <string name="settings_fonts_body">Za dokumente s pisavami, ki jih ni v tej napravi. Izberite mapo in njene pisave se kopirajo v aplikacijo.</string>
+    <string name="settings_fonts_change">Izberi drugo mapo</string>
+    <string name="settings_fonts_remove">Odstrani te pisave</string>
+    <string name="settings_fonts_none">V tej mapi ni pisav TTF ali OTF.</string>
+    <string name="settings_fonts_failed">Pisav ni bilo mogoče kopirati.</string>
     <string name="settings_privacy">Zasebnost</string>
     <string name="settings_about">O aplikaciji</string>
     <string name="settings_help">Pomoč</string>

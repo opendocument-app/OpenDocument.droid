@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Ayarlar</string>
     <string name="settings_back">Geri</string>
     <string name="settings_documents">Belgeler</string>
+    <string name="settings_fonts">Yazı tipleriniz</string>
+    <string name="settings_fonts_body">Yazı tipleri bu cihazda olmayan belgeler için. Bir klasör seçin, içindeki yazı tipleri uygulamaya kopyalanır.</string>
+    <string name="settings_fonts_change">Başka bir klasör seç</string>
+    <string name="settings_fonts_remove">Bu yazı tiplerini kaldır</string>
+    <string name="settings_fonts_none">Bu klasörde TTF veya OTF yazı tipi yok.</string>
+    <string name="settings_fonts_failed">Yazı tipleri kopyalanamadı.</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_help">Yardım</string>

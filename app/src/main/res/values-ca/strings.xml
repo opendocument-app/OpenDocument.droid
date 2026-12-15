@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Configuració</string>
     <string name="settings_back">Enrere</string>
     <string name="settings_documents">Documents</string>
+    <string name="settings_fonts">Els teus tipus de lletra</string>
+    <string name="settings_fonts_body">Per als documents amb tipus de lletra que aquest dispositiu no té. Tria una carpeta i els seus tipus de lletra es copiaran a l\'aplicació.</string>
+    <string name="settings_fonts_change">Tria una altra carpeta</string>
+    <string name="settings_fonts_remove">Elimina aquests tipus de lletra</string>
+    <string name="settings_fonts_none">No hi ha cap tipus de lletra TTF o OTF en aquesta carpeta.</string>
+    <string name="settings_fonts_failed">No s\'han pogut copiar els tipus de lletra.</string>
     <string name="settings_privacy">Privadesa</string>
     <string name="settings_about">Quant a</string>
     <string name="settings_help">Ajuda</string>

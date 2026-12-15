@@ -16,6 +16,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   It now opens at that slide.
 - A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
   top of each other.
+- "Your fonts" in the settings takes a folder of fonts. Text documents, spreadsheets and
+  presentations that name one of them are then shown in it.
 
 ## 4.28.0
 

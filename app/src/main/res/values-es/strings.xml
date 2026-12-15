@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Ajustes</string>
     <string name="settings_back">Atrás</string>
     <string name="settings_documents">Documentos</string>
+    <string name="settings_fonts">Tus fuentes</string>
+    <string name="settings_fonts_body">Para documentos con fuentes que no están en este dispositivo. Elige una carpeta y sus fuentes se copiarán en la aplicación.</string>
+    <string name="settings_fonts_change">Elegir otra carpeta</string>
+    <string name="settings_fonts_remove">Quitar estas fuentes</string>
+    <string name="settings_fonts_none">No hay fuentes TTF ni OTF en esta carpeta.</string>
+    <string name="settings_fonts_failed">No se han podido copiar las fuentes.</string>
     <string name="settings_privacy">Privacidad</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_help">Ayuda</string>

@@ -13,6 +13,7 @@ import app.opendocument.core.Html
 import app.opendocument.core.HtmlColorScheme
 import app.opendocument.core.HtmlConfig
 import app.opendocument.core.HtmlEditingScope
+import app.opendocument.core.HtmlFontSource
 import app.opendocument.core.HtmlPageLayout
 import app.opendocument.core.HtmlView
 import app.opendocument.core.HttpServer
@@ -207,6 +208,16 @@ class CoreLoader(private val context: Context) {
             TableDimensions(SpreadsheetBudget.ROWS, SpreadsheetBudget.COLUMNS)
         htmlConfig.spreadsheetCellLimit = SpreadsheetBudget.cells(context)
         htmlConfig.spreadsheetLimitByContent = true
+
+        // the user's fonts come before the device's, which may have a lesser match
+        if (UserFonts.count(context) > 0) {
+            htmlConfig.fontSources =
+                arrayOf(
+                    HtmlFontSource.document(),
+                    HtmlFontSource.directory(UserFonts.directory(context).path),
+                    HtmlFontSource.system(),
+                )
+        }
 
         val service = Html.translate(file, htmlConfig)
         server.connectService(service, prefix)

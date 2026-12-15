@@ -110,6 +110,10 @@ Declare no storage permission. Open one read-only file through SAF.
 `PersistedUriPermissions` retains grants for recents and pending loads. Do not release
 one immediately after `loadUri`, which only queues the read.
 
+`UserFonts` copies the fonts of a chosen folder into `noBackupFilesDir`, since the core reads
+paths, and `CoreLoader` offers them between the document's own fonts and the device's. PDFs do
+not use them.
+
 ## What's new
 
 The pages open by themselves only on a launch from the icon. A document opened from another

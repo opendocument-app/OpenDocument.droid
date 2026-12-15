@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Inställningar</string>
     <string name="settings_back">Tillbaka</string>
     <string name="settings_documents">Dokument</string>
+    <string name="settings_fonts">Dina teckensnitt</string>
+    <string name="settings_fonts_body">För dokument vars teckensnitt inte finns på den här enheten. Välj en mapp så kopieras dess teckensnitt till appen.</string>
+    <string name="settings_fonts_change">Välj en annan mapp</string>
+    <string name="settings_fonts_remove">Ta bort de här teckensnitten</string>
+    <string name="settings_fonts_none">Det finns inga TTF- eller OTF-teckensnitt i den här mappen.</string>
+    <string name="settings_fonts_failed">Teckensnitten kunde inte kopieras.</string>
     <string name="settings_privacy">Integritet</string>
     <string name="settings_about">Om</string>
     <string name="settings_help">Hjälp</string>

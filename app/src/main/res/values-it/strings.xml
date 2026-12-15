@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Impostazioni</string>
     <string name="settings_back">Indietro</string>
     <string name="settings_documents">Documenti</string>
+    <string name="settings_fonts">I tuoi caratteri</string>
+    <string name="settings_fonts_body">Per i documenti con caratteri non presenti su questo dispositivo. Scegli una cartella e i suoi caratteri vengono copiati nell\'app.</string>
+    <string name="settings_fonts_change">Scegli un\'altra cartella</string>
+    <string name="settings_fonts_remove">Rimuovi questi caratteri</string>
+    <string name="settings_fonts_none">In questa cartella non ci sono caratteri TTF o OTF.</string>
+    <string name="settings_fonts_failed">Impossibile copiare i caratteri.</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_help">Guida</string>

@@ -67,6 +67,12 @@
     <string name="landing_section_settings">设置</string>
     <string name="settings_back">返回</string>
     <string name="settings_documents">文档</string>
+    <string name="settings_fonts">你的字体</string>
+    <string name="settings_fonts_body">用于所用字体不在此设备上的文档。选择一个文件夹，其中的字体会复制到应用中。</string>
+    <string name="settings_fonts_change">选择其他文件夹</string>
+    <string name="settings_fonts_remove">移除这些字体</string>
+    <string name="settings_fonts_none">此文件夹中没有 TTF 或 OTF 字体。</string>
+    <string name="settings_fonts_failed">无法复制字体。</string>
     <string name="settings_privacy">隐私</string>
     <string name="settings_about">关于</string>
     <string name="settings_help">帮助</string>

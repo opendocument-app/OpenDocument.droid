@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Paramètres</string>
     <string name="settings_back">Retour</string>
     <string name="settings_documents">Documents</string>
+    <string name="settings_fonts">Vos polices</string>
+    <string name="settings_fonts_body">Pour les documents dont les polices ne sont pas sur cet appareil. Choisissez un dossier : ses polices sont copiées dans l\'application.</string>
+    <string name="settings_fonts_change">Choisir un autre dossier</string>
+    <string name="settings_fonts_remove">Supprimer ces polices</string>
+    <string name="settings_fonts_none">Aucune police TTF ou OTF dans ce dossier.</string>
+    <string name="settings_fonts_failed">Impossible de copier les polices.</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_about">À propos</string>
     <string name="settings_help">Aide</string>

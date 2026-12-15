@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Ustawienia</string>
     <string name="settings_back">Wstecz</string>
     <string name="settings_documents">Dokumenty</string>
+    <string name="settings_fonts">Twoje czcionki</string>
+    <string name="settings_fonts_body">Do dokumentów z czcionkami, których nie ma na tym urządzeniu. Wybierz folder, a jego czcionki zostaną skopiowane do aplikacji.</string>
+    <string name="settings_fonts_change">Wybierz inny folder</string>
+    <string name="settings_fonts_remove">Usuń te czcionki</string>
+    <string name="settings_fonts_none">W tym folderze nie ma czcionek TTF ani OTF.</string>
+    <string name="settings_fonts_failed">Nie udało się skopiować czcionek.</string>
     <string name="settings_privacy">Prywatność</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_help">Pomoc</string>

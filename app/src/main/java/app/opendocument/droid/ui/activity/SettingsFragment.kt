@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -18,14 +19,24 @@ import androidx.fragment.app.Fragment
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CatchAllSetting
 import app.opendocument.droid.background.PaginationSetting
+import app.opendocument.droid.background.UserFonts
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.SnackbarHelper
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 
 /** The app's settings, behind the home screen's gear: the same groups and rows as on iOS. */
 class SettingsFragment : Fragment() {
 
     private lateinit var rows: LinearLayout
+
+    private val fontFolderLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+            if (tree != null) {
+                importFonts(tree)
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -77,6 +88,15 @@ class SettingsFragment : Fragment() {
         ) { enabled ->
             CatchAllSetting.setEnabled(context, enabled)
             report(if (enabled) "catch_all_enabled" else "catch_all_disabled")
+        }
+
+        val fonts = UserFonts.count(context)
+        addRow(
+            getString(R.string.settings_fonts),
+            body = getString(R.string.settings_fonts_body),
+            value = if (fonts > 0) fonts.toString() else null,
+        ) {
+            if (fonts > 0) offerFontChoices() else chooseFontFolder()
         }
 
         // the way back into the consent form, which the ump sdk requires while a decision can be
@@ -131,6 +151,59 @@ class SettingsFragment : Fragment() {
             open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contact")))
         }
         addRow(getString(R.string.settings_version, versionName()), onClick = null)
+    }
+
+    private fun offerFontChoices() {
+        val choices =
+            arrayOf(
+                getString(R.string.settings_fonts_change),
+                getString(R.string.settings_fonts_remove),
+            )
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_fonts)
+            .setItems(choices) { _, choice ->
+                if (choice == 0) {
+                    chooseFontFolder()
+                } else {
+                    UserFonts.clear(requireContext())
+                    report("fonts_removed")
+                    refresh()
+                }
+            }
+            .show()
+    }
+
+    private fun chooseFontFolder() {
+        try {
+            fontFolderLauncher.launch(null)
+        } catch (e: ActivityNotFoundException) {
+            mainActivity.crashManager.log(e)
+        }
+    }
+
+    private fun importFonts(tree: Uri) {
+        val activity = mainActivity
+        val context = activity.applicationContext
+        Thread {
+            val message =
+                try {
+                    if (UserFonts.import(context, tree) > 0) null else R.string.settings_fonts_none
+                } catch (e: Exception) {
+                    activity.crashManager.log(e)
+                    R.string.settings_fonts_failed
+                }
+            activity.runOnUiThread {
+                if (activity.isDestroyed) return@runOnUiThread
+                activity.analyticsManager.report(
+                    if (message == null) "fonts_added" else "fonts_failed"
+                )
+                message?.let {
+                    SnackbarHelper.show(activity, it, null, isIndefinite = false, isError = false)
+                }
+                refresh()
+            }
+        }
+            .start()
     }
 
     private fun addHeader(@StringRes title: Int) {

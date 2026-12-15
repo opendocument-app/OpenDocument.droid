@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Socruithe</string>
     <string name="settings_back">Ar ais</string>
     <string name="settings_documents">Cáipéisí</string>
+    <string name="settings_fonts">Do chlónna</string>
+    <string name="settings_fonts_body">Do cháipéisí nach bhfuil a gclónna ar an ngléas seo. Roghnaigh fillteán agus cóipeálfar a chuid clónna isteach san aip.</string>
+    <string name="settings_fonts_change">Roghnaigh fillteán eile</string>
+    <string name="settings_fonts_remove">Bain na clónna seo</string>
+    <string name="settings_fonts_none">Níl aon chló TTF ná OTF san fhillteán seo.</string>
+    <string name="settings_fonts_failed">Níorbh fhéidir na clónna a chóipeáil.</string>
     <string name="settings_privacy">Príobháideacht</string>
     <string name="settings_about">Maidir leis an aip</string>
     <string name="settings_help">Cabhair</string>

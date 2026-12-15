@@ -67,6 +67,12 @@
     <string name="landing_section_settings">設定</string>
     <string name="settings_back">戻る</string>
     <string name="settings_documents">ドキュメント</string>
+    <string name="settings_fonts">自分のフォント</string>
+    <string name="settings_fonts_body">この端末にないフォントを使ったドキュメント用です。フォルダを選ぶと、中のフォントがアプリにコピーされます。</string>
+    <string name="settings_fonts_change">別のフォルダを選択</string>
+    <string name="settings_fonts_remove">これらのフォントを削除</string>
+    <string name="settings_fonts_none">このフォルダに TTF または OTF フォントはありません。</string>
+    <string name="settings_fonts_failed">フォントをコピーできませんでした。</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_about">このアプリについて</string>
     <string name="settings_help">ヘルプ</string>

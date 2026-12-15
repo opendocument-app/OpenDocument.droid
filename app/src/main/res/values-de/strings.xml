@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Einstellungen</string>
     <string name="settings_back">Zurück</string>
     <string name="settings_documents">Dokumente</string>
+    <string name="settings_fonts">Eigene Schriftarten</string>
+    <string name="settings_fonts_body">Für Dokumente, deren Schriftarten auf diesem Gerät fehlen. Ordner auswählen, und die Schriftarten darin werden in die App kopiert.</string>
+    <string name="settings_fonts_change">Anderen Ordner auswählen</string>
+    <string name="settings_fonts_remove">Diese Schriftarten entfernen</string>
+    <string name="settings_fonts_none">In diesem Ordner sind keine TTF- oder OTF-Schriftarten.</string>
+    <string name="settings_fonts_failed">Die Schriftarten konnten nicht kopiert werden.</string>
     <string name="settings_privacy">Datenschutz</string>
     <string name="settings_about">Info</string>
     <string name="settings_help">Hilfe</string>

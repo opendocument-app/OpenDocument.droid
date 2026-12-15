@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Indstillinger</string>
     <string name="settings_back">Tilbage</string>
     <string name="settings_documents">Dokumenter</string>
+    <string name="settings_fonts">Dine skrifttyper</string>
+    <string name="settings_fonts_body">Til dokumenter med skrifttyper, som ikke findes på denne enhed. Vælg en mappe, så kopieres dens skrifttyper til appen.</string>
+    <string name="settings_fonts_change">Vælg en anden mappe</string>
+    <string name="settings_fonts_remove">Fjern disse skrifttyper</string>
+    <string name="settings_fonts_none">Der er ingen TTF- eller OTF-skrifttyper i denne mappe.</string>
+    <string name="settings_fonts_failed">Skrifttyperne kunne ikke kopieres.</string>
     <string name="settings_privacy">Privatliv</string>
     <string name="settings_about">Om</string>
     <string name="settings_help">Hjælp</string>

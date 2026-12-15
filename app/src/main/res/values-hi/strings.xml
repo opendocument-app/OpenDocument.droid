@@ -67,6 +67,12 @@
     <string name="landing_section_settings">सेटिंग</string>
     <string name="settings_back">वापस</string>
     <string name="settings_documents">दस्तावेज़</string>
+    <string name="settings_fonts">आपके फ़ॉन्ट</string>
+    <string name="settings_fonts_body">उन दस्तावेज़ों के लिए जिनके फ़ॉन्ट इस डिवाइस पर नहीं हैं। कोई फ़ोल्डर चुनें, उसके फ़ॉन्ट ऐप में कॉपी हो जाएँगे।</string>
+    <string name="settings_fonts_change">दूसरा फ़ोल्डर चुनें</string>
+    <string name="settings_fonts_remove">ये फ़ॉन्ट हटाएँ</string>
+    <string name="settings_fonts_none">इस फ़ोल्डर में कोई TTF या OTF फ़ॉन्ट नहीं है।</string>
+    <string name="settings_fonts_failed">फ़ॉन्ट कॉपी नहीं हो सके।</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_about">इसके बारे में</string>
     <string name="settings_help">सहायता</string>

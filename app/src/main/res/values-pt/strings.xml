@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Configurações</string>
     <string name="settings_back">Voltar</string>
     <string name="settings_documents">Documentos</string>
+    <string name="settings_fonts">Suas fontes</string>
+    <string name="settings_fonts_body">Para documentos com fontes que não estão neste dispositivo. Escolha uma pasta e as fontes dela serão copiadas para o app.</string>
+    <string name="settings_fonts_change">Escolher outra pasta</string>
+    <string name="settings_fonts_remove">Remover estas fontes</string>
+    <string name="settings_fonts_none">Não há fontes TTF ou OTF nesta pasta.</string>
+    <string name="settings_fonts_failed">Não foi possível copiar as fontes.</string>
     <string name="settings_privacy">Privacidade</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_help">Ajuda</string>

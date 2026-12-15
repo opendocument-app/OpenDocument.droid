@@ -67,6 +67,12 @@
     <string name="landing_section_settings">Seaded</string>
     <string name="settings_back">Tagasi</string>
     <string name="settings_documents">Dokumendid</string>
+    <string name="settings_fonts">Sinu fondid</string>
+    <string name="settings_fonts_body">Dokumentidele, mille fonte selles seadmes pole. Vali kaust ja selle fondid kopeeritakse rakendusse.</string>
+    <string name="settings_fonts_change">Vali teine kaust</string>
+    <string name="settings_fonts_remove">Eemalda need fondid</string>
+    <string name="settings_fonts_none">Selles kaustas pole TTF- ega OTF-fonte.</string>
+    <string name="settings_fonts_failed">Fonte ei õnnestunud kopeerida.</string>
     <string name="settings_privacy">Privaatsus</string>
     <string name="settings_about">Teave</string>
     <string name="settings_help">Abi</string>
