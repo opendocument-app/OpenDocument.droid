@@ -137,6 +137,32 @@ class DarkModeTests {
     }
 
     /**
+     * Kept light, a document draws light in a dark app. The core's dark rules answer
+     * prefers-color-scheme, which the webview takes from the app's theme, so turning algorithmic
+     * darkening off alone left the page dark.
+     */
+    @Test
+    fun aDocumentKeptLightIsDrawnLight() {
+        openPageView("test.odt")
+
+        onMainThread {
+            mainActivityActivityTestRule.activity.onDocumentAction(
+                DocumentActions.ACTION_DOCUMENT_DARKENING
+            )
+        }
+
+        // 60s and the last reading kept, for the reason theDrawnPageIsDark gives
+        var luminance = 0
+        val light = waitFor(60000) { meanLuminance().also { luminance = it } >= DARK_LUMINANCE }
+
+        Assert.assertTrue(
+            "the page stayed dark - mean luminance $luminance" +
+                keptScreenshot(light, "aDocumentKeptLightIsDrawnLight"),
+            light,
+        )
+    }
+
+    /**
      * The switch over the document, for a phone that stays in day mode all night - the only test
      * here that starts in day mode, since that is what it switches out of.
      */

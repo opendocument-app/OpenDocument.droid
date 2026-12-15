@@ -10,6 +10,7 @@ section the body of the GitHub release, and refuses a version without one. `scri
 ## Unreleased
 
 - Leaving a slide show and opening another file right away no longer fails.
+- Keep documents light now keeps a text document light when the app is dark.
 - On some older Android versions, a presentation reopened one slide before the one it was left on.
   It now opens at that slide.
 - A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
