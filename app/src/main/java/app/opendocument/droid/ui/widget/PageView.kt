@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.PointF
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -12,6 +13,7 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -30,6 +32,7 @@ import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import kotlin.math.abs
+import kotlin.math.hypot
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -80,15 +83,20 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private var isBridgeAttached = false
     private var destroyed = false
 
-    /** The point a double-tap zoomed in on, in unscaled page pixels and in view pixels. */
-    private var zoomAnchor: ZoomAnchor? = null
+    /** Where the second tap of a double-tap went down, until the finger moves on or lifts. */
+    private var secondTap: PointF? = null
+
+    /** Plays a double-tap's zoom. */
+    private val pinch = PinchAnimator(context) { event -> super.onTouchEvent(event) }
+
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     private val doubleTapDetector =
         GestureDetector(
             context,
             object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDoubleTap(e: MotionEvent): Boolean {
-                    toggleZoom(e.x, e.y)
+                    secondTap = PointF(e.x, e.y)
                     return true
                 }
 
@@ -211,13 +219,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     super.onScaleChanged(view, oldScale, newScale)
 
                     onScaleChangedAfterRestore()
-
-                    val anchor = zoomAnchor ?: return
-                    zoomAnchor = null
-                    scrollTo(
-                        (anchor.pageX * newScale - anchor.viewX).toInt(),
-                        (anchor.pageY * newScale - anchor.viewY).toInt(),
-                    )
                 }
 
                 override fun onPageCommitVisible(view: WebView, url: String) {
@@ -292,31 +293,47 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // a touch ends holding the restored scroll: the reader moves on from there
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             restoredFraction = null
+            secondTap = null
+            pinch.cancel()
         }
 
-        // Chromium double-taps only pages wider than the screen; ours fit it.
         doubleTapDetector.onTouchEvent(event)
+
+        val tap = secondTap
+        if (tap == null || isEditing) {
+            return super.onTouchEvent(event)
+        }
+
+        if (
+            hypot(event.x - tap.x, event.y - tap.y) > touchSlop ||
+                event.pointerCount > 1 ||
+                event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout()
+        ) {
+            // a scroll, a pinch or a hold to select text after all
+            secondTap = null
+        } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+            secondTap = null
+            // Chromium zooms on a double-tap too, where it finds the page too wide. Cancelled, it
+            // never sees the second tap.
+            event.action = MotionEvent.ACTION_CANCEL
+            super.onTouchEvent(event)
+            toggleZoom(tap.x, tap.y)
+            return true
+        }
 
         return super.onTouchEvent(event)
     }
 
     /**
      * Zooms in on ([x], [y]), keeping it under the finger, or out to the fitted page when zoomed
-     * in. Off while editing, where a double-tap belongs to the text or the pen.
+     * in. Not while editing, where a double-tap belongs to the text or the pen.
      */
-    @Suppress("DEPRECATION")
     private fun toggleZoom(x: Float, y: Float) {
-        if (isEditing) {
-            return
-        }
-
         if (canZoomOut()) {
-            zoomAnchor = null
-            zoomBy(MIN_ZOOM_FACTOR)
+            // the page is as wide as the screen once it fits
+            pinch.start(x, y, width.toFloat() / computeHorizontalScrollRange())
         } else if (canZoomIn()) {
-            // the anchor waits for a scale change, which a page at its limit never reports
-            zoomAnchor = ZoomAnchor((scrollX + x) / scale, (scrollY + y) / scale, x, y)
-            zoomBy(DOUBLE_TAP_ZOOM)
+            pinch.start(x, y, DOUBLE_TAP_ZOOM)
         }
     }
 
@@ -372,8 +389,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             ),
         )
     }
-
-    private class ZoomAnchor(val pageX: Float, val pageY: Float, val viewX: Float, val viewY: Float)
 
     private fun openExternal(uri: Uri): Boolean {
         if (uri.scheme in setOf("file", "content", "javascript")) {
@@ -622,6 +637,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // the reload is scheduled 2.5s out, and this also runs when a second document
         // replaces the view - so it must not land on a WebView that is gone
         buggyWebViewHandler.removeCallbacksAndMessages(null)
+
+        pinch.cancel()
 
         scrollRestoreHandler.removeCallbacksAndMessages(null)
         scrollFractionToRestore = null
@@ -1065,9 +1082,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
-
-        /** Near the least `zoomBy` takes (more than 0.01); the page's minimum scale stops it. */
-        private const val MIN_ZOOM_FACTOR = 0.02f
 
         /** How long a print waits for every part. */
         private const val CHUNK_LOAD_TIMEOUT_MS = 30000L
