@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -49,6 +50,7 @@ import androidx.test.rule.ActivityTestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.opendocument.droid.R
+import app.opendocument.droid.background.PageByPageSetting
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.RecentDocumentsUtil
@@ -1539,6 +1541,72 @@ class MainActivityTests {
             assertShowsAtTheTop(loadRemembered(restored, long), before)
         } finally {
             forgetRecent(long, other)
+        }
+    }
+
+    /** Without it the reader of a pdf shown page by page is stuck on one page during an edit. */
+    @Test
+    fun aSwipeTurnsThePageOfAnEditedPdfUnlessItMarks() {
+        val activity = mainActivityActivityTestRule.activity
+        val enabled = PageByPageSetting.isEnabled(activity)
+        PageByPageSetting.setEnabled(activity, true)
+
+        try {
+            val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+            val pageView = requireNotNull(documentFragment.pageView)
+            enterEditMode(activity, documentFragment)
+            Assert.assertTrue(
+                "no second page",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(
+                        pageView,
+                        "odr.annotation && (odr.annotation.getPages().length === 2 ||" +
+                            " odr.annotation.insertPage(1))",
+                    )
+                },
+            )
+            evaluateJavascript(pageView, "odr.setPage(0)")
+            Assert.assertTrue(waitFor(10000) { pageAnswers(pageView, "odr.getPage() === 0") })
+
+            evaluateJavascript(pageView, "odr.annotation.setTool('ink')")
+            swipeToTheLeft(pageView)
+            SystemClock.sleep(1000)
+            Assert.assertTrue("a stroke turned", pageAnswers(pageView, "odr.getPage() === 0"))
+
+            evaluateJavascript(pageView, "odr.annotation.setTool(null)")
+            swipeToTheLeft(pageView)
+            Assert.assertTrue(
+                "the page did not turn",
+                waitFor(10000) { pageAnswers(pageView, "odr.getPage() === 1") },
+            )
+        } finally {
+            PageByPageSetting.setEnabled(activity, enabled)
+        }
+    }
+
+    private fun swipeToTheLeft(pageView: PageView) {
+        val downTime = SystemClock.uptimeMillis()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            for (step in 0..8) {
+                val action =
+                    when (step) {
+                        0 -> MotionEvent.ACTION_DOWN
+                        8 -> MotionEvent.ACTION_UP
+                        else -> MotionEvent.ACTION_MOVE
+                    }
+                val x = pageView.width * (0.85f - step * 0.08f)
+                val event =
+                    MotionEvent.obtain(
+                        downTime,
+                        downTime + step * 12,
+                        action,
+                        x,
+                        pageView.height / 2f,
+                        0,
+                    )
+                pageView.dispatchTouchEvent(event)
+                event.recycle()
+            }
         }
     }
 
