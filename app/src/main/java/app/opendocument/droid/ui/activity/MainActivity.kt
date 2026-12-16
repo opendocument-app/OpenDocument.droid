@@ -761,15 +761,9 @@ class MainActivity : AppCompatActivity() {
                     printingManager.print(this, original)
                 } else {
                     documentFragment?.pageView?.let { pageView ->
-                        // Keep the page light until the print adapter finishes; the document may
-                        // close meanwhile.
-                        pageView.suspendDarkening()
-
                         val pageSize = documentFragment.pageSize
-                        pageView.preparePrint {
-                            printingManager.print(this, pageView, pageSize) {
-                                documentFragment?.pageView?.resumeDarkening()
-                            }
+                        pageView.preparePrint { finished ->
+                            printingManager.print(this, pageView, pageSize, finished)
                         }
                     }
                 }

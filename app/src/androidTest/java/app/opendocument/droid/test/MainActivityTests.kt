@@ -1217,9 +1217,18 @@ class MainActivityTests {
 
         for (name in listOf("test.odt", "dummy.pdf")) {
             val pageView = checkNotNull(loadDocument(activity, requireTestFile(name)).pageView)
+            Assert.assertTrue(
+                name,
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(pageView, "typeof odr.preparePrint === 'function'")
+                },
+            )
             val loaded = AtomicBoolean()
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                pageView.preparePrint { loaded.set(true) }
+                pageView.preparePrint { finished ->
+                    finished()
+                    loaded.set(true)
+                }
             }
             Assert.assertTrue(name, waitFor(EDIT_MODE_TIMEOUT_MS) { loaded.get() })
         }

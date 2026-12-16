@@ -487,13 +487,15 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      * ink. Every call has to be matched by a [resumeDarkening], or the rest of the document is read
      * in light mode.
      */
-    fun suspendDarkening() {
+    private fun suspendDarkening() {
         darkeningSuspensions++
 
         applyDarkening()
     }
 
-    fun resumeDarkening() {
+    private fun resumeDarkening() {
+        if (destroyed) return
+
         if (darkeningSuspensions > 0) {
             darkeningSuspensions--
         }
@@ -592,6 +594,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         readAloudListener = null
         editingListener = null
         searchListener = null
+        removeCallbacks(placeRequest)
+        removeCallbacks(printTimeout)
+        onPrintReady = null
         destroyed = true
         super.destroy()
     }
@@ -660,13 +665,14 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     /**
      * Loads every part of the page with its fonts and images, then calls [then] on the main thread:
      * a print shows what has not loaded as empty space. Gives up after [PRINT_TIMEOUT_MS] and calls
-     * [then] all the same. A call while one waits is ignored.
+     * [then] all the same. Only an accepted job holds this page light. The adapter must call the
+     * supplied callback once it has finished reading the page.
      */
-    fun preparePrint(then: () -> Unit) {
-        if (onPrintReady != null) {
-            return
-        }
-        onPrintReady = then
+    fun preparePrint(then: (finished: () -> Unit) -> Unit) {
+        if (destroyed || onPrintReady != null) return
+
+        suspendDarkening()
+        onPrintReady = { then(::resumeDarkening) }
 
         // the page has a timeout too, but a page that hangs or is replaced never answers
         postDelayed(printTimeout, PRINT_TIMEOUT_MS)
