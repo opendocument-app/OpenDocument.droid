@@ -155,11 +155,9 @@ class CoreLoader(private val context: Context) {
         thumbnail = if (password == null) thumbnailOf(file) else null
 
         // one decode for every question
-        val paged = lastDocumentType in PAGED_DOCUMENT_TYPES
-        val document = if (askEditing || paged) documentOf(file) else null
+        val document = if (askEditing) documentOf(file) else null
         document.use {
             editing = if (askEditing) editingOf(file, it) else EditingKind.NONE
-            pageSize = if (paged && it != null) pageSizeOf(it) else null
             locale = it?.locale()
         }
 
@@ -211,7 +209,10 @@ class CoreLoader(private val context: Context) {
         val service = Html.translate(file, htmlConfig)
         server.connectService(service, prefix)
 
-        return selectViews(file, service.listViews()).map { view ->
+        val views = selectViews(file, service.listViews())
+        pageSize = views.firstOrNull()?.pageSize()?.let { PageSize.ofPoints(it.width, it.height) }
+
+        return views.map { view ->
             Log.i(TAG, "view name=" + view.name() + " path=" + view.path())
             HostedView(
                 view.name(),
@@ -383,24 +384,6 @@ class CoreLoader(private val context: Context) {
             else -> null
         }
 
-    /** The first page's: a presentation has one size, and a drawing seldom more. */
-    private fun pageSizeOf(document: Document): PageSize? {
-        val root = document.rootElement() ?: return null
-        val layout =
-            when (document.documentType()) {
-                DocumentType.TEXT -> root.asTextRoot()?.pageLayout()
-                DocumentType.PRESENTATION -> root.firstChild()?.asSlide()?.pageLayout()
-                DocumentType.DRAWING -> root.firstChild()?.asPage()?.pageLayout()
-                else -> null
-            } ?: return null
-        return PageSize.of(
-            layout.width?.magnitude,
-            layout.width?.unit,
-            layout.height?.magnitude,
-            layout.height?.unit,
-        )
-    }
-
     /**
      * Drops what this loader published and leaves the server itself running - see [sharedServer]
      * for why it is never stopped.
@@ -428,10 +411,6 @@ class CoreLoader(private val context: Context) {
 
     companion object {
         private const val TAG = "CoreLoader"
-
-        /** The types the page box of [HtmlConfig] sizes, and so the ones laid out for paper. */
-        private val PAGED_DOCUMENT_TYPES =
-            setOf(DocumentType.TEXT, DocumentType.PRESENTATION, DocumentType.DRAWING)
 
         /**
          * Process-wide server. [close] clears its published content; process exit releases the

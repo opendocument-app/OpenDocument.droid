@@ -222,6 +222,7 @@ class CoreTest {
                 inputPath = pptxTestFile.absolutePath,
             )
         Assert.assertFalse("hosting the PPTX file should produce a view", views.isEmpty())
+        Assert.assertEquals(true, coreLoader.pageSize?.isLandscape)
     }
 
     @Test

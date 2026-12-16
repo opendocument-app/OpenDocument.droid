@@ -55,9 +55,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     /** Told what the page's `odr.readAloud` sends, on the main thread - see [postMessage]. */
     var readAloudListener: ReadAloudListener? = null
 
-    /** What [loadAllChunks] calls once the page has answered; null while none is waiting. */
-    private var onChunksLoaded: (() -> Unit)? = null
-    private val chunkLoadTimeout = Runnable { finishChunkLoad() }
+    /** What [preparePrint] calls once the page has answered; null while none is waiting. */
+    private var onPrintReady: (() -> Unit)? = null
+    private val printTimeout = Runnable { finishPrintPreparation() }
 
     /** What [setEditing] was last told, applied again to every page that loads. */
     private var editingKind = EditingKind.NONE
@@ -183,8 +183,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     applyPlaceToRestore()
 
                     // the page that was asked is gone
-                    if (onChunksLoaded != null) {
-                        requestChunks()
+                    if (onPrintReady != null) {
+                        requestPrintPreparation()
                     }
 
                     // a sheet loads a page per tab, and each one is a page of its own to wire up
@@ -658,36 +658,37 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     }
 
     /**
-     * Loads every part of the page that lazy loading left for later, then calls [then] on the main
-     * thread: a print shows a part that has not loaded as empty space. Gives up after
-     * [CHUNK_LOAD_TIMEOUT_MS] and calls [then] all the same. A call while one loads is ignored.
+     * Loads every part of the page with its fonts and images, then calls [then] on the main thread:
+     * a print shows what has not loaded as empty space. Gives up after [PRINT_TIMEOUT_MS] and calls
+     * [then] all the same. A call while one waits is ignored.
      */
-    fun loadAllChunks(then: () -> Unit) {
-        if (onChunksLoaded != null) {
+    fun preparePrint(then: () -> Unit) {
+        if (onPrintReady != null) {
             return
         }
-        onChunksLoaded = then
+        onPrintReady = then
 
-        postDelayed(chunkLoadTimeout, CHUNK_LOAD_TIMEOUT_MS)
-        requestChunks()
+        // the page has a timeout too, but a page that hangs or is replaced never answers
+        postDelayed(printTimeout, PRINT_TIMEOUT_MS)
+        requestPrintPreparation()
     }
 
-    /** The page answers with `chunksLoaded`, whether or not all of them did. */
-    private fun requestChunks() {
+    /** The page answers with `printReady`, whether or not all of it loaded. */
+    private fun requestPrintPreparation() {
         evaluateJavascript(
-            "!!(window.odr && odr.chunks && odr.chunks.loadAll().catch(function () {}))"
+            "!!(window.odr && odr.preparePrint && odr.preparePrint({timeout: $PRINT_TIMEOUT_MS}))"
         ) {
             if (it != "true") {
-                finishChunkLoad()
+                finishPrintPreparation()
             }
         }
     }
 
-    private fun finishChunkLoad() {
-        removeCallbacks(chunkLoadTimeout)
+    private fun finishPrintPreparation() {
+        removeCallbacks(printTimeout)
 
-        val then = onChunksLoaded ?: return
-        onChunksLoaded = null
+        val then = onPrintReady ?: return
+        onPrintReady = null
         if (!destroyed) {
             then()
         }
@@ -930,9 +931,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                             detail.optBoolean("flush"),
                         )
                     }
-                "chunksLoaded" -> finishChunkLoad()
                 // one page at a time turns without a scroll
                 "pageChange" -> requestPlace()
+                "printReady" -> finishPrintPreparation()
                 "editChange" ->
                     editingListener?.onEditChanged(
                         detail.optBoolean("dirty"),
@@ -1026,7 +1027,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
 
-        /** How long a print waits for every part. */
-        private const val CHUNK_LOAD_TIMEOUT_MS = 30000L
+        /** How long a print waits for the page. */
+        private const val PRINT_TIMEOUT_MS = 30000L
     }
 }

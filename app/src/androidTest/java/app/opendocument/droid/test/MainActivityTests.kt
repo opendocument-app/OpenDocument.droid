@@ -1210,16 +1210,16 @@ class MainActivityTests {
         Assert.assertTrue(sent.all { it.isNotBlank() })
     }
 
-    /** A print waits for this, so it has to answer on a page without chunks too. */
+    /** A print waits for this, so it has to answer on a page without parts to load too. */
     @Test
-    fun loadingEveryChunkAnswers() {
+    fun preparingAPrintAnswers() {
         val activity = mainActivityActivityTestRule.activity
 
         for (name in listOf("test.odt", "dummy.pdf")) {
             val pageView = checkNotNull(loadDocument(activity, requireTestFile(name)).pageView)
             val loaded = AtomicBoolean()
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                pageView.loadAllChunks { loaded.set(true) }
+                pageView.preparePrint { loaded.set(true) }
             }
             Assert.assertTrue(name, waitFor(EDIT_MODE_TIMEOUT_MS) { loaded.get() })
         }

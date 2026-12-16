@@ -752,7 +752,7 @@ class MainActivity : AppCompatActivity() {
                         pageView.suspendDarkening()
 
                         val pageSize = documentFragment.pageSize
-                        pageView.loadAllChunks {
+                        pageView.preparePrint {
                             printingManager.print(this, pageView, pageSize) {
                                 documentFragment?.pageView?.resumeDarkening()
                             }

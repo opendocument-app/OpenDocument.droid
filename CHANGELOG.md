@@ -25,6 +25,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   shows.
 - A text document opens at the line it was left at, and keeps that line when its page borders are
   turned on or off.
+- A print waits for the fonts and pictures of the document, and a password-protected PDF starts on
+  its own paper size.
 
 ## 4.28.0
 
