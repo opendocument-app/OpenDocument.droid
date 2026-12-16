@@ -1139,6 +1139,68 @@ class MainActivityTests {
         assertBecomesEditable("DOCX", pageView!!, documentFragment)
     }
 
+    @Test
+    fun unsavedChangesSurviveAnUnlockAndCancellingAMarginChange() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("test.odt"))
+        val original = fragment.lastDocument
+        val margins = PaginationSetting.isEnabled(activity)
+
+        try {
+            // The editor can be closed with changes still on the page.
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                fragment.pageView!!.editingListener!!.onEditChanged(true, true, false)
+                fragment.onUnlocked()
+                Assert.assertTrue(fragment.hasUnsavedEdits())
+                activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
+            }
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+            Assert.assertEquals(margins, PaginationSetting.isEnabled(activity))
+            Assert.assertSame(original, fragment.lastDocument)
+            Assert.assertTrue(fragment.hasUnsavedEdits())
+        } finally {
+            PaginationSetting.setEnabled(activity, margins)
+        }
+    }
+
+    @Test
+    fun theReaderSavesEditsLeftOnThePage() {
+        typeSevenIntoA1()
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+
+        val target = File.createTempFile("saved", ".ods", activity.cacheDir)
+        val uri = uriOf(target)
+        try {
+            Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+                .respondWith(
+                    Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uri))
+                )
+
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                fragment.setEditing(false)
+                activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+            }
+
+            Assert.assertTrue(
+                "saved file never reopened",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    fragment.lastDocument?.request?.uri == uri
+                },
+            )
+            val saved = checkNotNull(fragment.pageView)
+            Assert.assertTrue(
+                "Save copied the original cell",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(saved, "odr.sheet.cellAt(0, 0).textContent.trim() === '7'")
+                },
+            )
+        } finally {
+            target.delete()
+        }
+    }
+
     /** A full save needs no diff from the page, and must not ask for one and then save twice. */
     @Test
     fun testSaveOpensOneCreateDocumentPicker() {
@@ -1393,6 +1455,32 @@ class MainActivityTests {
         } finally {
             // it outlives the test otherwise: it is a preference, not activity state
             PaginationSetting.setEnabled(activity, margins)
+        }
+    }
+
+    @Test
+    fun aReplacementWorkbookDoesNotInheritTheReloadsTab() {
+        val activity = mainActivityActivityTestRule.activity
+        val sheets = requireTestFile("spreadsheet-test.ods")
+        val fragment = loadDocument(activity, sheets)
+        val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
+        val other = sheets.copyTo(File(sheets.parentFile, "other.ods"), overwrite = true)
+        val uri = uriOf(other)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+        try {
+            // Request the next workbook before the first one's reload can answer.
+            instrumentation.runOnMainSync {
+                tabs.getTabAt(2)!!.select()
+                fragment.renderAgain()
+                activity.loadUri(uri)
+            }
+            Assert.assertTrue(
+                waitFor(RELOAD_TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uri }
+            )
+            instrumentation.runOnMainSync { Assert.assertEquals(0, tabs.selectedTabPosition) }
+        } finally {
+            other.delete()
         }
     }
 

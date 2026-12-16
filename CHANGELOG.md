@@ -9,6 +9,11 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- Save includes changes left on the page after closing the editor. Changing page borders or the
+  theme, and opening a file from another app, now ask about unsaved changes first.
+- Opening a document during a reload no longer takes you to the previous document's sheet or page.
+- Removing the last document during a search brings back New document.
+- Tapping Print twice while a document loads no longer leaves it light in a dark app.
 - The free app no longer crashes on a phone when Aa is tapped in the edit tools.
 - Leaving a slide show and opening another file right away no longer fails.
 - Keep documents light now keeps a text document light when the app is dark.
