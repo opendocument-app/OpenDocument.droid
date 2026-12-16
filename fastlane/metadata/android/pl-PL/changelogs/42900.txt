@@ -1,0 +1,7 @@
+Duże pliki Worda, Excela i PowerPointa w starszych formatach otwierają się znacznie szybciej, podobnie jak pliki chronione hasłem.
+
+Jeśli masz niezapisane zmiany, aplikacja pyta teraz o nie przed zmianą motywu lub otwarciem pliku z innej aplikacji.
+
+Dokumenty tekstowe otwierają się na wierszu, na którym przerwano czytanie.
+
+Dwukrotne dotknięcie płynnie powiększa i pomniejsza widok, a strona wyświetlana pojedynczo jest wyśrodkowana na ekranie.

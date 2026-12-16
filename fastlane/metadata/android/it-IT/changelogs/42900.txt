@@ -1,0 +1,7 @@
+I vecchi file Word, Excel e PowerPoint di grandi dimensioni si aprono molto più velocemente, così come quelli protetti da password.
+
+Se hai modifiche non salvate, ora l'app ti chiede cosa farne prima di cambiare tema o aprire un file da un'altra app.
+
+I documenti di testo si aprono alla riga in cui li avevi lasciati.
+
+Il doppio tocco ingrandisce e riduce in modo fluido, e una pagina mostrata da sola sta al centro dello schermo.

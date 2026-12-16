@@ -1,0 +1,7 @@
+Large older Word, Excel and PowerPoint files open much faster, and so do password-protected ones.
+
+If you have unsaved changes, the app now asks about them before you change the theme or open a file from another app.
+
+Text documents open at the line where you left them.
+
+Double-tap zooms in and out smoothly, and a page shown on its own sits in the middle of the screen.

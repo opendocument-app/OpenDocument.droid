@@ -1,0 +1,7 @@
+Stora äldre Word-, Excel- och PowerPoint-filer öppnas mycket snabbare, och det gäller även lösenordsskyddade filer.
+
+Om du har osparade ändringar frågar appen nu vad du vill göra med dem innan du byter tema eller öppnar en fil från en annan app.
+
+Textdokument öppnas på raden där du slutade.
+
+När du trycker två gånger zoomas sidan mjukt in och ut, och en sida som visas ensam ligger mitt på skärmen.
