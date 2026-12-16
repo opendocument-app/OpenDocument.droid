@@ -345,25 +345,32 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             return
         }
 
-        val left = (scrollX + x) * factor - x
-        val top = (scrollY + y) * factor - y
         val range = computeHorizontalScrollRange()
-        zoomBy(factor)
+        val pageX = scrollX + x
+        val pageY = scrollY + y
+        // zoomBy throws outside of these
+        zoomBy(factor.coerceIn(0.01f, 100f))
 
-        scrollAfterZoom(range, left.roundToInt(), top.roundToInt(), ZOOM_FRAMES)
+        afterZoom(range, ZOOM_FRAMES) {
+            // the page may have stopped short of the factor
+            val zoomed = computeHorizontalScrollRange().toFloat() / range
+            val right = max(0, computeHorizontalScrollRange() - width)
+            val bottom = max(0, computeVerticalScrollRange() - height)
+            scrollTo(
+                (pageX * zoomed - x).roundToInt().coerceIn(0, right),
+                (pageY * zoomed - y).roundToInt().coerceIn(0, bottom),
+            )
+        }
     }
 
-    /** Scrolls once the page is no longer [range] wide: until then it scrolls no further. */
-    private fun scrollAfterZoom(range: Int, left: Int, top: Int, frames: Int) {
+    /** Calls [scroll] once the page is no longer [range] wide: until then it scrolls no further. */
+    private fun afterZoom(range: Int, frames: Int, scroll: () -> Unit) {
         val next = Runnable {
             zoomScroll = null
             if (computeHorizontalScrollRange() != range) {
-                scrollTo(
-                    left.coerceIn(0, max(0, computeHorizontalScrollRange() - width)),
-                    top.coerceIn(0, max(0, computeVerticalScrollRange() - height)),
-                )
+                scroll()
             } else if (frames > 0) {
-                scrollAfterZoom(range, left, top, frames - 1)
+                afterZoom(range, frames - 1, scroll)
             }
         }
         zoomScroll = next
@@ -612,6 +619,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         if (!url.startsWith(JAVASCRIPT_SCHEME)) {
             wasCommitCalled = false
             attachBridge(isOwnContent(url))
+            cancelZoom()
 
             // Cancel retries for the previous page before loading its replacement.
             buggyWebViewHandler.removeCallbacksAndMessages(null)
