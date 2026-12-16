@@ -25,31 +25,13 @@ class PageSize(val widthMils: Int, val heightMils: Int) {
         /** Close enough for a rounded A4, too far apart for A4 and Letter. */
         private const val TOLERANCE = 0.02
 
-        /** Null where either side is missing or in a unit that is not a length. */
-        fun of(
-            width: Double?,
-            widthUnit: String?,
-            height: Double?,
-            heightUnit: String?,
-        ): PageSize? {
-            val widthMils = mils(width, widthUnit) ?: return null
-            val heightMils = mils(height, heightUnit) ?: return null
-            return PageSize(widthMils, heightMils)
+        /** Null where a side measures nothing. */
+        fun ofPoints(width: Double, height: Double): PageSize? {
+            val size = PageSize(mils(width), mils(height))
+            return size.takeIf { it.widthMils > 0 && it.heightMils > 0 }
         }
 
-        private fun mils(magnitude: Double?, unit: String?): Int? {
-            val perUnit =
-                when (unit) {
-                    "in" -> 1000.0
-                    "cm" -> 1000.0 / 2.54
-                    "mm" -> 1000.0 / 25.4
-                    "pt" -> 1000.0 / 72
-                    "pc" -> 1000.0 / 6
-                    "px" -> 1000.0 / 96
-                    else -> return null
-                }
-            return magnitude?.let { (it * perUnit).roundToInt() }?.takeIf { it > 0 }
-        }
+        private fun mils(points: Double): Int = (points * 1000 / 72).roundToInt()
     }
 }
 

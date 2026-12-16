@@ -146,8 +146,7 @@ class PrintingManager {
                         return null
                     }
                     renderer.openPage(0).use { page ->
-                        // points, 1/72 in
-                        PageSize(page.width * 1000 / 72, page.height * 1000 / 72)
+                        PageSize.ofPoints(page.width.toDouble(), page.height.toDouble())
                     }
                 }
             }
