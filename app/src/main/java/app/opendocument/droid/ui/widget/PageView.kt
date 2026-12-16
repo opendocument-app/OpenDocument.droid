@@ -384,13 +384,14 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         zoomScroll = null
     }
 
-    /** A zoomed-in page pans instead, and an edited one takes its own taps. */
+    /** A zoomed-in page pans instead. */
     @Suppress("DEPRECATION")
     private val canTurnPages: Boolean
-        get() = turnsPages && !isEditing && !canZoomOut()
+        get() = turnsPages && !canZoomOut()
 
     private fun turnPageAt(x: Float) {
-        if (!canTurnPages) {
+        // an edited page takes its own taps
+        if (!canTurnPages || isEditing) {
             return
         }
 
@@ -406,7 +407,18 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         }
 
         // a swipe to the left brings the next page in from the right
-        turnPage(if (velocityX < 0) 1 else -1)
+        val by = if (velocityX < 0) 1 else -1
+        if (isEditing) turnPageUnlessMarking(by) else turnPage(by)
+    }
+
+    /** During an edit a swipe may also be the stroke of a marker or the end of a selection. */
+    private fun turnPageUnlessMarking(by: Int) {
+        evaluateJavascript(
+            "(function(){if(!window.odr||!odr.setPage||!getSelection().isCollapsed||" +
+                "(odr.annotation&&odr.annotation.getTool()))return;" +
+                "odr.setPage(odr.getPage()+($by))})()",
+            null,
+        )
     }
 
     /** Shows the page [by] pages on from the current one; past either end it stays. */

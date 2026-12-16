@@ -33,6 +33,7 @@ section the body of the GitHub release, and refuses a version without one. `scri
   turned on or off.
 - A print waits for the fonts and pictures of the document, and a password-protected PDF starts on
   its own paper size.
+- A swipe turns the page of a PDF shown page by page while it is edited, too.
 
 ## 4.28.0
 
