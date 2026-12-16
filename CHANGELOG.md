@@ -17,6 +17,12 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
   top of each other.
 - A double-tap zooms in and out smoothly instead of jumping.
+- A page shown alone stands in the middle of the screen instead of at the top: in "Page by page",
+  and in a document of one page.
+- Large old Office files (.doc, .xls, .ppt) and encrypted ones open much faster.
+- Text a document hides stays hidden, and tables keep their column widths.
+- On older Android versions, runs of spaces keep their width, and a PDF title filled with a picture
+  shows.
 
 ## 4.28.0
 
