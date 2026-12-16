@@ -1,5 +1,6 @@
 package app.opendocument.droid.ui.widget
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -31,6 +32,8 @@ import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -86,6 +89,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     /** Plays a double-tap's zoom. */
     private val pinch = PinchAnimator(context) { event -> super.onTouchEvent(event) }
+
+    /** The scroll that follows a zoom, while it waits for the page to be resized. */
+    private var zoomScroll: Runnable? = null
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
@@ -285,7 +291,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             secondTap = null
-            pinch.cancel()
+            cancelZoom()
         }
 
         doubleTapDetector.onTouchEvent(event)
@@ -322,10 +328,60 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private fun toggleZoom(x: Float, y: Float) {
         if (canZoomOut()) {
             // the page is as wide as the screen once it fits
-            pinch.start(x, y, width.toFloat() / computeHorizontalScrollRange())
+            zoomAround(x, y, width.toFloat() / computeHorizontalScrollRange())
         } else if (canZoomIn()) {
-            pinch.start(x, y, DOUBLE_TAP_ZOOM)
+            zoomAround(x, y, DOUBLE_TAP_ZOOM)
         }
+    }
+
+    /**
+     * A pinch at once rather than over time drifts on WebView 91, so with the system's animations
+     * off the page is zoomed around its middle and then scrolled.
+     */
+    private fun zoomAround(x: Float, y: Float, factor: Float) {
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            pinch.start(x, y, factor)
+
+            return
+        }
+
+        val range = computeHorizontalScrollRange()
+        val pageX = scrollX + x
+        val pageY = scrollY + y
+        // zoomBy throws outside of these
+        zoomBy(factor.coerceIn(0.01f, 100f))
+
+        afterZoom(range, ZOOM_FRAMES) {
+            // the page may have stopped short of the factor
+            val zoomed = computeHorizontalScrollRange().toFloat() / range
+            val right = max(0, computeHorizontalScrollRange() - width)
+            val bottom = max(0, computeVerticalScrollRange() - height)
+            scrollTo(
+                (pageX * zoomed - x).roundToInt().coerceIn(0, right),
+                (pageY * zoomed - y).roundToInt().coerceIn(0, bottom),
+            )
+        }
+    }
+
+    /** Calls [scroll] once the page is no longer [range] wide: until then it scrolls no further. */
+    private fun afterZoom(range: Int, frames: Int, scroll: () -> Unit) {
+        val next = Runnable {
+            zoomScroll = null
+            if (computeHorizontalScrollRange() != range) {
+                scroll()
+            } else if (frames > 0) {
+                afterZoom(range, frames - 1, scroll)
+            }
+        }
+        zoomScroll = next
+        postOnAnimation(next)
+    }
+
+    /** A touch or a new page moves on from where the zoom is. */
+    private fun cancelZoom() {
+        pinch.cancel()
+        zoomScroll?.let { removeCallbacks(it) }
+        zoomScroll = null
     }
 
     /** A zoomed-in page pans instead, and an edited one takes its own taps. */
@@ -563,6 +619,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         if (!url.startsWith(JAVASCRIPT_SCHEME)) {
             wasCommitCalled = false
             attachBridge(isOwnContent(url))
+            cancelZoom()
 
             // Cancel retries for the previous page before loading its replacement.
             buggyWebViewHandler.removeCallbacksAndMessages(null)
@@ -586,7 +643,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         // replaces the view - so it must not land on a WebView that is gone
         buggyWebViewHandler.removeCallbacksAndMessages(null)
 
-        pinch.cancel()
+        cancelZoom()
 
         readAloudListener?.onPageReplaced()
         readAloudListener = null
@@ -1026,6 +1083,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
+
+        /** How long a zoom may take to resize the page. */
+        private const val ZOOM_FRAMES = 30
 
         /** How long a print waits for the page. */
         private const val PRINT_TIMEOUT_MS = 30000L

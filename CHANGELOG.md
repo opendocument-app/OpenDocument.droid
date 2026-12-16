@@ -16,7 +16,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   It now opens at that slide.
 - A PDF whose fonts keep a letter's width out of the usual place no longer draws its letters on
   top of each other.
-- A double-tap zooms in and out smoothly instead of jumping.
+- A double-tap zooms in and out smoothly instead of jumping, and stays at the tapped spot where
+  animations are turned off.
 - A page shown alone stands in the middle of the screen instead of at the top: in "Page by page",
   and in a document of one page.
 - Large old Office files (.doc, .xls, .ppt) and encrypted ones open much faster.
