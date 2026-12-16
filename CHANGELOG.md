@@ -7,7 +7,7 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
-## Unreleased
+## 4.29.0
 
 - Save includes changes left on the page after closing the editor. Changing page borders or the
   theme, and opening a file from another app, now ask about unsaved changes first.

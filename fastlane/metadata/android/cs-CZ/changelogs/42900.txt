@@ -1,0 +1,7 @@
+Velké starší soubory Wordu, Excelu a PowerPointu se otevírají mnohem rychleji, stejně jako soubory chráněné heslem.
+
+Máte-li neuložené změny, aplikace se na ně nyní zeptá, než změníte motiv nebo otevřete soubor z jiné aplikace.
+
+Textové dokumenty se otevřou na řádku, kde jste skončili.
+
+Dvojité klepnutí plynule přibližuje a oddaluje a samostatně zobrazená stránka je uprostřed obrazovky.

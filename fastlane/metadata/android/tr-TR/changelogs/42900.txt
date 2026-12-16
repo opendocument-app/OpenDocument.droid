@@ -1,0 +1,7 @@
+Büyük boyutlu eski Word, Excel ve PowerPoint dosyaları artık çok daha hızlı açılıyor; parola korumalı olanlar da öyle.
+
+Kaydedilmemiş değişiklikleriniz varsa uygulama artık temayı değiştirmeden veya başka bir uygulamadan dosya açmadan önce bunlarla ne yapmak istediğinizi soruyor.
+
+Metin belgeleri kaldığınız satırdan açılıyor.
+
+İki kez dokunduğunuzda görünüm akıcı biçimde yakınlaşıp uzaklaşıyor; tek başına gösterilen sayfa da ekranın ortasında duruyor.

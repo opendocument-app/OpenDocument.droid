@@ -1,0 +1,7 @@
+Les gros fichiers Word, Excel et PowerPoint à l'ancien format s'ouvrent bien plus vite, tout comme ceux protégés par mot de passe.
+
+Si des modifications ne sont pas enregistrées, l'application vous demande désormais quoi en faire avant de changer de thème ou d'ouvrir un fichier depuis une autre application.
+
+Les documents texte s'ouvrent à la ligne où vous en étiez.
+
+Touchez deux fois pour un zoom fluide, avant ou arrière. Une page affichée seule est centrée à l'écran.

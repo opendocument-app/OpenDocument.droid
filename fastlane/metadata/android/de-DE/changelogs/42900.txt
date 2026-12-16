@@ -1,0 +1,7 @@
+Große ältere Word-, Excel- und PowerPoint-Dateien öffnen sich deutlich schneller, passwortgeschützte ebenso.
+
+Bei nicht gespeicherten Änderungen fragt die App jetzt nach, bevor Sie das Design wechseln oder eine Datei aus einer anderen App öffnen.
+
+Textdokumente öffnen sich in der Zeile, in der Sie aufgehört haben.
+
+Doppeltippen vergrößert und verkleinert fließend, und eine einzeln angezeigte Seite steht mittig auf dem Bildschirm.

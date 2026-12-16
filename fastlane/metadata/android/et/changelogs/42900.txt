@@ -1,0 +1,7 @@
+Suured vanemad Wordi, Exceli ja PowerPointi failid avanevad palju kiiremini, parooliga kaitstud failid samuti.
+
+Kui sul on salvestamata muudatusi, küsib rakendus nüüd nende kohta, enne kui vahetad teemat või avad faili teisest rakendusest.
+
+Tekstidokumendid avanevad realt, kus pooleli jäid.
+
+Topeltpuudutus suurendab ja vähendab sujuvalt ning üksikuna kuvatav leht on ekraani keskel.

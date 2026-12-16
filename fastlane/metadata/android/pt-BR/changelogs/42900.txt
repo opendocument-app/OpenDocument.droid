@@ -1,0 +1,7 @@
+Arquivos grandes e antigos do Word, Excel e PowerPoint abrem muito mais rápido, assim como os protegidos por senha.
+
+Se houver alterações não salvas, o aplicativo agora pergunta o que fazer com elas antes de você mudar o tema ou abrir um arquivo de outro aplicativo.
+
+Os documentos de texto abrem na linha em que você parou.
+
+Tocar duas vezes amplia e reduz com suavidade, e uma página exibida sozinha fica no centro da tela.
