@@ -139,6 +139,13 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
         search.visibility = if (state.documents.isEmpty()) View.GONE else View.VISIBLE
 
+        // Removing the last match can also remove the search field. A hidden filter would
+        // leave the reader with "No match" and no way to get back to New.
+        if (state.documents.isEmpty() && search.text.isNotEmpty()) {
+            search.text.clear()
+            return // the text watcher renders the unfiltered list
+        }
+
         val query = search.text.toString().trim()
         val documents =
             state.documents
