@@ -210,7 +210,7 @@ class RecentDocumentListTest {
 
     @Test
     fun openKeepsWhatWasKnownAboutTheDocument() {
-        val position = ReadingPosition(1, 4, 0.5f)
+        val position = ReadingPosition.atPage(1, 4)
         val current =
             listOf(
                 entry("b"),
@@ -237,7 +237,7 @@ class RecentDocumentListTest {
 
     @Test
     fun withPositionChangesOnlyThatDocumentAndKeepsTheOrder() {
-        val position = ReadingPosition(0, null, 0.25f)
+        val position = ReadingPosition(0, "{\"text\":12,\"y\":0}")
         val current = listOf(entry("a"), entry("b"))
 
         val updated = RecentDocumentList.withPosition(current, "b", position)
@@ -253,7 +253,7 @@ class RecentDocumentListTest {
 
         assertEquals(
             current,
-            RecentDocumentList.withPosition(current, "gone", ReadingPosition(0, null, 0.5f)),
+            RecentDocumentList.withPosition(current, "gone", ReadingPosition.atPage(0, 2)),
         )
     }
 

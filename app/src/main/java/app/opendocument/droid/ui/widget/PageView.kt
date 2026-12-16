@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -27,7 +26,6 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
-import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -182,7 +180,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         return
                     }
 
-                    restorePendingScroll(0)
+                    applyPlaceToRestore()
 
                     // the page that was asked is gone
                     if (onChunksLoaded != null) {
@@ -208,17 +206,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                             if (!wasCommitCalled && isLoaded(url)) {
                                 crashManager.log(RuntimeException("commit was not called"))
 
+                                restorePlace(place)
                                 loadUrl(url)
                             }
                         },
                         2500,
                     )
-                }
-
-                override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
-                    super.onScaleChanged(view, oldScale, newScale)
-
-                    onScaleChangedAfterRestore()
                 }
 
                 override fun onPageCommitVisible(view: WebView, url: String) {
@@ -290,9 +283,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        // a touch ends holding the restored scroll: the reader moves on from there
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            restoredFraction = null
             secondTap = null
             pinch.cancel()
         }
@@ -405,112 +396,66 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         return true
     }
 
-    /**
-     * Where the page sits, as a fraction of what there is to scroll.
-     *
-     * A fraction and not the offset: the one thing that reloads a document in place is a change to
-     * how it is laid out, which changes the height an offset would mean anything against.
-     */
-    val verticalScrollFraction: Float
-        get() {
-            val scrollable = verticalScrollableHeight
-
-            return if (scrollable <= 0) 0f
-            else (computeVerticalScrollOffset().toFloat() / scrollable).coerceIn(0f, 1f)
-        }
-
-    /** How far the page can be scrolled: its height less the screenful already showing. */
-    val verticalScrollableHeight: Int
-        get() = computeVerticalScrollRange() - computeVerticalScrollExtent()
-
-    private var scrollFractionToRestore: Float? = null
-
-    /** Whether the page is still on its way to where [restoreScrollFraction] put it. */
-    val isRestoringScroll: Boolean
-        get() = scrollFractionToRestore != null
-
-    /**
-     * The url of the page on screen, without the page the core's script keeps in its hash, and
-     * which page that is - see [ReadingPosition.pageOf].
-     */
+    /** The url of the page on screen, without the page the core's script keeps in its hash. */
     val shownPart: String?
         get() = url?.substringBefore('#')
 
-    val shownPage: Int?
-        get() = url?.let { ReadingPosition.pageOf(it.substringAfter('#', "")) }
-
-    /** The height the last attempt at restoring measured, to see whether it is still growing. */
-    private var lastScrollableHeight = -1
-
-    private val scrollRestoreHandler = Handler(Looper.getMainLooper())
-
     /**
-     * Puts the next page loaded back to [fraction] of its height.
-     *
-     * Not applied here: the page is still being laid out when the load reports itself finished.
+     * Where the reader is, as `odr.getPosition()` last answered; null at the top. Kept up to date
+     * with every scroll, for the page cannot be asked any more once it is being left.
      */
-    fun restoreScrollFraction(fraction: Float) {
-        scrollRestoreHandler.removeCallbacksAndMessages(null)
-        scrollFractionToRestore = fraction.takeIf { it > 0f }
-        lastScrollableHeight = -1
-        restoredFraction = null
+    var place: String? = null
+        private set
+
+    /** What the next page loaded is put back to. */
+    private var placeToRestore: String? = null
+
+    private var isPlaceRequested = false
+
+    /** Puts the next page loaded at [place], which is what [PageView.place] answered before. */
+    fun restorePlace(place: String?) {
+        placeToRestore = place
     }
 
-    /**
-     * What the last restore scrolled to, held for [SCROLL_RESTORE_HOLD_MS] or until the reader
-     * touches the page: a new page view fits its scale only after the page is laid out, and the
-     * scroll does not survive that.
-     */
-    private var restoredFraction: Float? = null
-    private var restoredUntil = 0L
+    private fun applyPlaceToRestore() {
+        val place = placeToRestore ?: return
+        placeToRestore = null
 
-    private fun onScaleChangedAfterRestore() {
-        val fraction = restoredFraction ?: return
-        if (SystemClock.uptimeMillis() > restoredUntil) {
-            restoredFraction = null
-            return
-        }
-
-        scrollRestoreHandler.removeCallbacksAndMessages(null)
-        scrollFractionToRestore = fraction
-        lastScrollableHeight = -1
-        restorePendingScroll(0)
+        // the page waits for its layout, and holds the place until it stands still or is touched
+        evaluateJavascript("void (window.odr && odr.setPosition && odr.setPosition($place))", null)
     }
 
-    /**
-     * Waits for a height that has stopped growing and scrolls to it - a long document goes on being
-     * laid out, and the first height it reports lands near the top of where the reader was. Gives
-     * up after [SCROLL_RESTORE_ATTEMPTS], leaving the page where it is.
-     */
-    private fun restorePendingScroll(attempt: Int) {
-        val fraction = scrollFractionToRestore ?: return
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
 
-        val scrollable = verticalScrollableHeight
+        requestPlace()
+    }
 
-        if (
-            (scrollable <= 0 || scrollable != lastScrollableHeight) &&
-                attempt < SCROLL_RESTORE_ATTEMPTS
-        ) {
-            lastScrollableHeight = scrollable
-
-            scrollRestoreHandler.postDelayed(
-                { restorePendingScroll(attempt + 1) },
-                SCROLL_RESTORE_INTERVAL_MS,
-            )
-
+    /** Asks the page for its [place], at most once every [PLACE_INTERVAL_MS]. */
+    private fun requestPlace() {
+        if (isPlaceRequested || destroyed) {
             return
         }
+        isPlaceRequested = true
 
-        scrollFractionToRestore = null
+        postDelayed(
+            {
+                isPlaceRequested = false
 
-        if (scrollable > 0) {
-            scrollTo(scrollX, (fraction * scrollable).toInt())
+                // a page not put back yet would answer the top
+                val asked = loadedUrl
+                if (destroyed || isAwaitingNewPage || placeToRestore != null || asked == null) {
+                    return@postDelayed
+                }
 
-            if (restoredFraction == null) {
-                restoredUntil = SystemClock.uptimeMillis() + SCROLL_RESTORE_HOLD_MS
-            }
-            restoredFraction = fraction
-        }
+                evaluateJavascript("window.odr && odr.getPosition ? odr.getPosition() : null") {
+                    if (asked === loadedUrl && it != null && it != "null") {
+                        place = it
+                    }
+                }
+            },
+            PLACE_INTERVAL_MS,
+        )
     }
 
     /** What [setDarkeningAllowed] was last set to, whether or not printing has it suspended. */
@@ -622,8 +567,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             loadedUrl = url
             isAwaitingNewPage = false
 
-            // what was restored belongs to the page being replaced
-            restoredFraction = null
+            place = placeToRestore
 
             readAloudListener?.onPageReplaced()
             searchListener?.onPageReplaced()
@@ -640,8 +584,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         pinch.cancel()
 
-        scrollRestoreHandler.removeCallbacksAndMessages(null)
-        scrollFractionToRestore = null
         readAloudListener?.onPageReplaced()
         readAloudListener = null
         editingListener = null
@@ -985,6 +927,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         )
                     }
                 "chunksLoaded" -> finishChunkLoad()
+                // one page at a time turns without a scroll
+                "pageChange" -> requestPlace()
                 "editChange" ->
                     editingListener?.onEditChanged(
                         detail.optBoolean("dirty"),
@@ -1072,12 +1016,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         private const val JAVASCRIPT_SCHEME = "javascript:"
 
-        /** Two seconds of them, which a megabyte of text lays out well inside of. */
-        private const val SCROLL_RESTORE_ATTEMPTS = 20
-
-        private const val SCROLL_RESTORE_INTERVAL_MS = 100L
-
-        private const val SCROLL_RESTORE_HOLD_MS = 3000L
+        private const val PLACE_INTERVAL_MS = 100L
 
         private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 

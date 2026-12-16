@@ -779,12 +779,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // the page is thrown away and translated again, so where the reader had got to is carried
         // by hand - it is the same document, and they did not ask to be put back at the top
         positionToRestore =
-            currentPosition()
-                ?: ReadingPosition(
-                    maxOf(state.lastSelectedTab, 0),
-                    null,
-                    pageView?.verticalScrollFraction ?: 0f,
-                )
+            currentPosition() ?: ReadingPosition(maxOf(state.lastSelectedTab, 0), null)
 
         // not a new document, and not one the user went and opened either
         freshOpenPending = false
@@ -847,7 +842,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
 
             positionToRestore =
-                ReadingPosition(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull(), 0f)
+                ReadingPosition.atPage(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull())
 
             freshOpenPending = false
 
@@ -891,15 +886,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return null
         }
 
-        return ReadingPosition(tab, pageView.shownPage, pageView.verticalScrollFraction)
+        return ReadingPosition(tab, pageView.place)
     }
 
     /** Hands where the reader is to the recent list, for the next time the document is opened. */
     private fun rememberPosition() {
         val document = state.lastDocument ?: return
 
-        // not yet back where it was: what the page says now is the top
-        if (!::documentLoader.isInitialized || pageView?.isRestoringScroll != false) {
+        if (!::documentLoader.isInitialized) {
             return
         }
 
@@ -1228,11 +1222,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         val restored = positionToRestore ?: position
         positionToRestore = null
-        val page = restored?.pageToOpen
 
         // always, and not only when there is something to put back: a reload that failed on the
-        // way here would otherwise leave its fraction waiting for the next document opened
-        pageView?.restoreScrollFraction(if (page != null) 0f else restored?.scrollFraction ?: 0f)
+        // way here would otherwise leave its place waiting for the next document opened
+        pageView?.restorePlace(restored?.place)
 
         pageView?.turnsPages = document.singlePage
 
@@ -1243,8 +1236,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             tabLayout.getTabAt(restored?.tab?.coerceIn(0, pages - 1) ?: 0)?.select()
         } else if (pages == 1) {
-            // the core's script scrolls to the page the hash names
-            loadData(ReadingPosition.urlAt(document.partUris[0].toString(), page))
+            // the page named in the hash too, so that a slide show does not start by turning pages
+            loadData(ReadingPosition.urlAt(document.partUris[0].toString(), restored?.page))
 
             // with tabs it is the tab listener that says this
             reportSheetCut(document, 0)

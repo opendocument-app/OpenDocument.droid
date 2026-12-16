@@ -50,6 +50,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PaginationSetting
+import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.nonfree.Features
@@ -70,9 +71,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.abs
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
@@ -1358,11 +1357,8 @@ class MainActivityTests {
     }
 
     /**
-     * The margins render the document again, and a reader halfway down it should still be halfway
-     * down it afterwards - the reload used to hand back the top of the page.
-     *
-     * A fraction on both sides, the margins being exactly what changes the height. Polled rather
-     * than asserted straight after the reload, the way the edit mode tests poll.
+     * The margins render the document again, and the paragraph a reader had at the top should be
+     * there afterwards too.
      */
     @Test
     fun theMarginSwitchKeepsTheReadingPosition() {
@@ -1370,23 +1366,7 @@ class MainActivityTests {
         val documentFragment = loadDocument(activity, requireTestFile("style-various-1.docx"))
         val pageView = checkNotNull(documentFragment.pageView) { "no page view" }
 
-        Assert.assertTrue(
-            "the document never became long enough to scroll. dom=${describeDom(pageView)}",
-            waitFor(EDIT_MODE_TIMEOUT_MS) { scrollableHeight(pageView) > 0 },
-        )
-
-        // a long way down, but not the end: the last screenful is one position however far the page
-        // is scrolled past it, so it would pass with nothing restored at all
-        // the webview can lay the page out again after the first height and drop the scroll, so it
-        // scrolls until the position holds
-        var before = 0f
-        val scrolled =
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                before = scrollToFraction(pageView, READING_POSITION)
-                SystemClock.sleep(SCROLL_SETTLE_MS)
-                before > READING_POSITION / 2 && scrollFraction(pageView) == before
-            }
-        Assert.assertTrue("the page did not scroll - it read back at $before", scrolled)
+        val before = readToTheMiddle(pageView)
 
         val document = documentFragment.lastDocument
         val margins = PaginationSetting.isEnabled(activity)
@@ -1400,14 +1380,7 @@ class MainActivityTests {
                 waitFor(RELOAD_TIMEOUT_MS) { documentFragment.lastDocument !== document },
             )
 
-            var restored = 0f
-            Assert.assertTrue(
-                "the reader was put back at ${restored} of the page, not around $before",
-                waitFor(EDIT_MODE_TIMEOUT_MS) {
-                    restored = scrollFraction(pageView)
-                    abs(restored - before) < POSITION_TOLERANCE
-                },
-            )
+            assertShowsAtTheTop(pageView, before)
         } finally {
             // it outlives the test otherwise: it is a preference, not activity state
             PaginationSetting.setEnabled(activity, margins)
@@ -1425,32 +1398,13 @@ class MainActivityTests {
         try {
             // every load puts in a page view of its own
             var pageView = loadRemembered(documentFragment, long)
-            Assert.assertTrue(
-                "the document never became long enough to scroll",
-                waitFor(EDIT_MODE_TIMEOUT_MS) { scrollableHeight(pageView) > 0 },
-            )
-
-            var before = 0f
-            val scrolled =
-                waitFor(EDIT_MODE_TIMEOUT_MS) {
-                    before = scrollToFraction(pageView, READING_POSITION)
-                    SystemClock.sleep(SCROLL_SETTLE_MS)
-                    before > READING_POSITION / 2 && scrollFraction(pageView) == before
-                }
-            Assert.assertTrue("the page did not scroll - it read back at $before", scrolled)
+            val before = readToTheMiddle(pageView)
 
             // leaving it for another document is what remembers the position
             loadRemembered(documentFragment, other)
             pageView = loadRemembered(documentFragment, long)
 
-            var restored = 0f
-            Assert.assertTrue(
-                "the reader was put back at $restored of the page, not around $before",
-                waitFor(EDIT_MODE_TIMEOUT_MS) {
-                    restored = scrollFraction(pageView)
-                    abs(restored - before) < POSITION_TOLERANCE
-                },
-            )
+            assertShowsAtTheTop(pageView, before)
         } finally {
             forgetRecent(long, other)
         }
@@ -1466,10 +1420,10 @@ class MainActivityTests {
         val documentFragment = loadDocument(activity, other)
         val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
 
-        fun shownPage(pageView: PageView): Int? {
+        fun rememberedPage(pageView: PageView): Int? {
             val page = AtomicReference<Int?>()
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                page.set(pageView.shownPage)
+                page.set(ReadingPosition(0, pageView.place).page)
             }
             return page.get()
         }
@@ -1481,7 +1435,7 @@ class MainActivityTests {
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
                     evaluateJavascript(pageView, "odr.setPage(3)")
                     SystemClock.sleep(SCROLL_SETTLE_MS)
-                    shownPage(pageView) == 3
+                    rememberedPage(pageView) == 3
                 },
             )
 
@@ -1845,34 +1799,38 @@ class MainActivityTests {
         )
     }
 
-    /** What there is to scroll, which is nothing at all until the page has laid out. */
-    private fun scrollableHeight(pageView: PageView): Int {
-        val height = AtomicInteger(0)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            height.set(pageView.verticalScrollableHeight)
-        }
-        return height.get()
+    /** Scrolls to the middle and answers the paragraph at the top, once that stands still. */
+    private fun readToTheMiddle(pageView: PageView): String {
+        var top: String? = null
+        val scrolled =
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                evaluateJavascript(
+                    pageView,
+                    "window.scrollTo(0, $READING_POSITION *" +
+                        " (document.documentElement.scrollHeight - window.innerHeight))",
+                )
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+                top = evaluateJavascript(pageView, TOP_PARAGRAPH)
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+                top?.startsWith("\"") == true &&
+                    evaluateJavascript(pageView, TOP_PARAGRAPH) == top &&
+                    evaluateJavascript(pageView, "window.scrollY > 100") == "true"
+            }
+        Assert.assertTrue("the page did not scroll. dom=${describeDom(pageView)}", scrolled)
+
+        return checkNotNull(top)
     }
 
-    private fun scrollFraction(pageView: PageView): Float {
-        val fraction = AtomicReference(0f)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            fraction.set(pageView.verticalScrollFraction)
-        }
-        return fraction.get()
-    }
-
-    /** Scrolls there and answers where it actually landed. */
-    private fun scrollToFraction(pageView: PageView, fraction: Float): Float {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            pageView.scrollTo(
-                pageView.scrollX,
-                (pageView.verticalScrollableHeight * fraction).toInt(),
-            )
-        }
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-
-        return scrollFraction(pageView)
+    /** Asks for the paragraph itself: while the page is on its way, it names where it is going. */
+    private fun assertShowsAtTheTop(pageView: PageView, paragraph: String) {
+        var top: String? = null
+        Assert.assertTrue(
+            "the reader was put back at $top, not at $paragraph",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                top = evaluateJavascript(pageView, TOP_PARAGRAPH)
+                top == paragraph
+            },
+        )
     }
 
     private fun describeDom(pageView: PageView): String =
@@ -2018,13 +1976,20 @@ class MainActivityTests {
                 "});" +
                 "})()"
 
+        /** How the first paragraph with text that is not above the view begins. */
+        private const val TOP_PARAGRAPH =
+            "(function () {" +
+                "var all = document.querySelectorAll('x-p');" +
+                "for (var i = 0; i < all.length; i++) {" +
+                "  var text = all[i].textContent.trim();" +
+                "  if (text && all[i].getBoundingClientRect().bottom > 4)" +
+                "    return text.slice(0, 80);" +
+                "}" +
+                "return null;" +
+                "})()"
+
         // how long a scroll has to hold before the test counts it as the reading position
         private const val SCROLL_SETTLE_MS = 500L
-
-        /**
-         * The page is laid out again, so the same place in the text is near, not at, the offset.
-         */
-        private const val POSITION_TOLERANCE = 0.15f
 
         private const val DIALOG_TIMEOUT_MS = 10000L
 

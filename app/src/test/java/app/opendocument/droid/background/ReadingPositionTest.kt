@@ -7,24 +7,20 @@ import org.junit.Test
 class ReadingPositionTest {
 
     @Test
-    fun pageOfReadsTheCoresHashAsAZeroBasedIndex() {
-        assertEquals(0, ReadingPosition.pageOf("page=1"))
-        assertEquals(11, ReadingPosition.pageOf("page=12"))
-        assertEquals(2, ReadingPosition.pageOf("zoom=2&page=3"))
+    fun aPlaceOnAPageNamesThePage() {
+        assertEquals(11, ReadingPosition(0, "{\"page\":11,\"x\":0,\"y\":-0.02}").page)
+        assertEquals(3, ReadingPosition.atPage(1, 3).page)
     }
 
     @Test
-    fun pageOfIsNullForAHashNamingNoPage() {
-        assertNull(ReadingPosition.pageOf(null))
-        assertNull(ReadingPosition.pageOf(""))
-        assertNull(ReadingPosition.pageOf("p2"))
-        assertNull(ReadingPosition.pageOf("page=0"))
-        assertNull(ReadingPosition.pageOf("mypage=3"))
-        assertNull(ReadingPosition.pageOf("page=x"))
+    fun aPlaceInATextAndTheTopNameNone() {
+        assertNull(ReadingPosition(0, "{\"text\":1200,\"y\":0.5}").page)
+        assertNull(ReadingPosition(0, null).page)
+        assertNull(ReadingPosition.atPage(0, null).place)
     }
 
     @Test
-    fun urlAtReplacesAnyHash() {
+    fun theUrlOpensAtThePage() {
         assertEquals(
             "http://h/file/a.html#page=3",
             ReadingPosition.urlAt("http://h/file/a.html", 2),
@@ -34,12 +30,5 @@ class ReadingPositionTest {
             ReadingPosition.urlAt("http://h/file/a.html#page=5", 0),
         )
         assertEquals("http://h/file/a.html", ReadingPosition.urlAt("http://h/file/a.html", null))
-    }
-
-    @Test
-    fun onlyAPagePastTheFirstIsOpenedAt() {
-        assertNull(ReadingPosition(0, null, 0.5f).pageToOpen)
-        assertNull(ReadingPosition(0, 0, 0.5f).pageToOpen)
-        assertEquals(3, ReadingPosition(0, 3, 0.5f).pageToOpen)
     }
 }
