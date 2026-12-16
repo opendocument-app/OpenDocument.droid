@@ -100,8 +100,11 @@ Document darkening defaults to the core's color-scheme capability, with override
 Translate both schemes with `HtmlColorScheme.SYSTEM`; toggle darkening without re-rendering.
 
 `PaginationSetting` sets `textDocumentMargin` and `textDocumentPagination`, for text documents
-only. Re-render while retaining the selected tab and scroll fraction. Keep the existing
+only. Re-render while retaining the selected tab and the place. Keep the existing
 landing-screen margins setting.
+
+The core knows where the reader is: `PageView.place` is what `odr.getPosition()` last answered,
+and `odr.setPosition` goes back there. Do not scroll the page from the app to restore a place.
 
 WebView owns fit and zoom through `useWideViewPort` and `loadWithOverviewMode`.
 Do not fix `HtmlConfig.viewportWidth` to the opening screen width.

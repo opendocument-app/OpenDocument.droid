@@ -21,7 +21,7 @@ object RecentDocumentsUtil {
     private const val KEY_POSITION = "position"
     private const val KEY_TAB = "tab"
     private const val KEY_PAGE = "page"
-    private const val KEY_SCROLL_FRACTION = "scrollFraction"
+    private const val KEY_PLACE = "place"
 
     /**
      * The recently opened documents, newest first.
@@ -166,17 +166,22 @@ object RecentDocumentsUtil {
         }
     }
 
-    private fun readPosition(json: JSONObject) =
-        ReadingPosition(
-            json.optInt(KEY_TAB, 0),
-            if (json.has(KEY_PAGE)) json.optInt(KEY_PAGE) else null,
-            json.optDouble(KEY_SCROLL_FRACTION, 0.0).toFloat().coerceIn(0f, 1f),
-        )
+    private fun readPosition(json: JSONObject): ReadingPosition {
+        val tab = json.optInt(KEY_TAB, 0)
+        val place =
+            json.optJSONObject(KEY_PLACE)
+                // 4.28 kept no more than the page
+                ?: return ReadingPosition.atPage(
+                    tab,
+                    if (json.has(KEY_PAGE)) json.optInt(KEY_PAGE) else null,
+                )
+
+        return ReadingPosition(tab, place.toString())
+    }
 
     private fun writePosition(position: ReadingPosition) =
         JSONObject().apply {
             put(KEY_TAB, position.tab)
-            position.page?.let { put(KEY_PAGE, it) }
-            put(KEY_SCROLL_FRACTION, position.scrollFraction.toDouble())
+            position.place?.let { put(KEY_PLACE, JSONObject(it)) }
         }
 }

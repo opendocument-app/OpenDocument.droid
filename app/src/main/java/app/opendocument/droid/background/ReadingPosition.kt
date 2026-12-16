@@ -1,30 +1,24 @@
 package app.opendocument.droid.background
 
 /**
- * Where the reader was: a tab, and in it a page or how far down.
- *
- * [page] is the 0-based page the core's script keeps in the url as `#page=N`. Past the first it is
- * restored instead of [scrollFraction]: a page is still where it was once the pages around it are
- * laid out, and a fraction of a height that is still growing is not.
+ * Where the reader was: a tab, and in it the [place] `odr.getPosition()` answered, as json. Null is
+ * the top. A text names its place by its text, so it survives another layout or text size.
  */
-data class ReadingPosition(val tab: Int, val page: Int?, val scrollFraction: Float) {
+data class ReadingPosition(val tab: Int, val place: String?) {
 
-    /** The page to open at, or null to scroll to [scrollFraction] instead. */
-    val pageToOpen: Int?
-        get() = page?.takeIf { it > 0 }
+    /** The 0-based page of [place], or null in a text. */
+    val page: Int?
+        get() = place?.let { PAGE.find(it) }?.groupValues?.get(1)?.toIntOrNull()
 
     companion object {
 
-        private val PAGE = Regex("(?:^|&)page=(\\d+)(?:&|$)")
+        private val PAGE = Regex("\"page\"\\s*:\\s*(\\d+)")
 
-        /** The 0-based page a url's [fragment] names, as the core's `viewport.js` writes it. */
-        fun pageOf(fragment: String?): Int? {
-            val number = fragment?.let { PAGE.find(it) }?.groupValues?.get(1)?.toIntOrNull()
+        /** The top of the 0-based [page]. */
+        fun atPage(tab: Int, page: Int?): ReadingPosition =
+            ReadingPosition(tab, page?.let { "{\"page\":$it}" })
 
-            return number?.takeIf { it >= 1 }?.minus(1)
-        }
-
-        /** [url] opening at [page], in the core's own `#page=N`. */
+        /** [url] opening at the 0-based [page], in the core's own `#page=N`. */
         fun urlAt(url: String, page: Int?): String =
             if (page == null) url else url.substringBefore('#') + "#page=" + (page + 1)
     }

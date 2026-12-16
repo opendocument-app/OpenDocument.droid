@@ -23,6 +23,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 - Text a document hides stays hidden, and tables keep their column widths.
 - On older Android versions, runs of spaces keep their width, and a PDF title filled with a picture
   shows.
+- A text document opens at the line it was left at, and keeps that line when its page borders are
+  turned on or off.
 
 ## 4.28.0
 
