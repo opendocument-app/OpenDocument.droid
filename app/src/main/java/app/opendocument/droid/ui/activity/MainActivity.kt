@@ -132,6 +132,8 @@ class MainActivity : AppCompatActivity() {
                     // the only moment a document opened from another app is put down again
                     val asked =
                         documentFragment != null &&
+                            !consentBlocksPrompts() &&
+                            !trialScreenPending() &&
                             preparedReview?.showIfReady(
                                 onAsked = { ReviewInvitation.recordAsk(this@MainActivity) },
                                 onDone = { leaveApp() },
@@ -190,6 +192,7 @@ class MainActivity : AppCompatActivity() {
     // requestReviewFlow answers asynchronously, so a second qualifying moment before recordAsk
     // lands would pass isEarned again. never reset: one hand-off per activity is plenty
     private var reviewRequested = false
+    private var reviewWaitingForConsent = false
 
     // fetched while an externally opened document is read: back must not wait on the network
     private var preparedReview: InAppReview.Prepared? = null
@@ -494,6 +497,17 @@ class MainActivity : AppCompatActivity() {
             // also after the privacy options form, which may have been over a due screen
             showTrialScreenIfDue()
 
+            if (reviewWaitingForConsent) {
+                reviewWaitingForConsent = false
+                if (
+                    documentFragment == null &&
+                        settingsFragment == null &&
+                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    askForReviewIfEarned()
+                }
+            }
+
             if (thankForAds) {
                 thankForAds = false
 
@@ -544,7 +558,11 @@ class MainActivity : AppCompatActivity() {
 
         crashManager.log("onNewIntent loadUri")
 
-        loadUri(data, true)
+        confirmLeavingEdits {
+            loadUri(data, true)
+            // The old editor or reader belongs to the document we just left.
+            currentActionMode?.finish()
+        }
 
         analyticsManager.report(
             AnalyticsConstants.EVENT_SELECT_CONTENT,
@@ -652,7 +670,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             DocumentActions.ACTION_SAVE -> {
-                documentFragment?.prepareSave({ requestSave() }, true)
+                documentFragment?.prepareSave { requestSave() }
 
                 analyticsManager.report("menu_save")
             }
@@ -702,17 +720,17 @@ class MainActivity : AppCompatActivity() {
                 confirmLeavingEdits { present() }
             }
 
-            DocumentActions.ACTION_NIGHT_MODE -> {
-                val night = !NightModeSetting.isNight(this)
+            DocumentActions.ACTION_NIGHT_MODE ->
+                confirmLeavingEdits {
+                    val night = !NightModeSetting.isNight(this)
 
-                analyticsManager.report(
-                    if (night) "menu_night_mode_enter" else "menu_night_mode_leave"
-                )
+                    analyticsManager.report(
+                        if (night) "menu_night_mode_enter" else "menu_night_mode_leave"
+                    )
 
-                // recreates the activity, the way a rotation does - and survives it the same way:
-                // the loader is a ViewModel, and the fragment saves the document
-                delegate.localNightMode = NightModeSetting.setNight(this, night)
-            }
+                    // Changing the theme recreates the WebView and loses any unsaved edits.
+                    delegate.localNightMode = NightModeSetting.setNight(this, night)
+                }
 
             DocumentActions.ACTION_DOCUMENT_DARKENING -> {
                 analyticsManager.report("menu_document_darkening")
@@ -720,17 +738,18 @@ class MainActivity : AppCompatActivity() {
                 documentFragment?.toggleDarkening()
             }
 
-            DocumentActions.ACTION_PAGE_MARGINS -> {
-                val margins = !PaginationSetting.isEnabled(this)
+            DocumentActions.ACTION_PAGE_MARGINS ->
+                confirmLeavingEdits {
+                    val margins = !PaginationSetting.isEnabled(this)
 
-                analyticsManager.report(
-                    if (margins) "menu_page_margins_on" else "menu_page_margins_off"
-                )
+                    analyticsManager.report(
+                        if (margins) "menu_page_margins_on" else "menu_page_margins_off"
+                    )
 
-                PaginationSetting.setEnabled(this, margins)
+                    PaginationSetting.setEnabled(this, margins)
 
-                documentFragment?.renderAgain()
-            }
+                    documentFragment?.renderAgain()
+                }
 
             DocumentActions.ACTION_PAGE_BY_PAGE -> {
                 analyticsManager.report("menu_page_by_page")
@@ -747,15 +766,9 @@ class MainActivity : AppCompatActivity() {
                     printingManager.print(this, original)
                 } else {
                     documentFragment?.pageView?.let { pageView ->
-                        // Keep the page light until the print adapter finishes; the document may
-                        // close meanwhile.
-                        pageView.suspendDarkening()
-
                         val pageSize = documentFragment.pageSize
-                        pageView.preparePrint {
-                            printingManager.print(this, pageView, pageSize) {
-                                documentFragment?.pageView?.resumeDarkening()
-                            }
+                        pageView.preparePrint { finished ->
+                            printingManager.print(this, pageView, pageSize, finished)
                         }
                     }
                 }
@@ -984,8 +997,7 @@ class MainActivity : AppCompatActivity() {
             !documentOpenedExternally ||
                 documentFragment?.isEditing() == true ||
                 trialScreenPending() ||
-                (::adManager.isInitialized &&
-                    (adManager.isConsentPending || adManager.askedThisLaunch)) ||
+                consentBlocksPrompts() ||
                 // the document's own bar, such as a sheet cut short or the offer to reopen it,
                 // came first and matters more; the hint waits for the next document
                 SnackbarHelper.isShowing() ||
@@ -1409,16 +1421,20 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.action_edit_save) { _, _ ->
                 analyticsManager.report("alert_unsaved_changes_yes")
 
-                documentFragment.prepareSave({ requestSave() }, false)
+                documentFragment.prepareSave { requestSave() }
             }
             .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
                 analyticsManager.report("alert_unsaved_changes_no")
 
+                documentFragment.forgetDiscardedEdits()
                 leave()
             }
             .setNeutralButton(android.R.string.cancel, null)
             .show()
     }
+
+    private fun consentBlocksPrompts() =
+        ::adManager.isInitialized && (adManager.isConsentPending || adManager.askedThisLaunch)
 
     /** The trial's start or end screen is up or still to come: no review prompt beside it. */
     private fun trialScreenPending(): Boolean =
@@ -1552,9 +1568,13 @@ class MainActivity : AppCompatActivity() {
             reviewRequested ||
                 whatsNewWaiting ||
                 trialScreenPending() ||
-                (::adManager.isInitialized && adManager.askedThisLaunch) ||
                 !ReviewInvitation.isEarned(this)
         ) {
+            return
+        }
+
+        if (consentBlocksPrompts()) {
+            reviewWaitingForConsent = adManager.isConsentPending && !adManager.askedThisLaunch
             return
         }
 

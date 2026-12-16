@@ -211,16 +211,25 @@ class DarkModeTests {
     fun printingGivesTheDarkeningBack() {
         val pageView = openPageView("test.odt")
 
-        onMainThread {
-            pageView.suspendDarkening()
-            pageView.suspendDarkening()
+        fun prepareJob(): () -> Unit {
+            val finish = AtomicReference<() -> Unit>()
+            onMainThread {
+                pageView.preparePrint { finish.set(it) }
+                // A second tap while waiting must not take another hold on the page.
+                pageView.preparePrint { Assert.fail("duplicate print") }
+            }
+            Assert.assertTrue("print not ready", waitFor(35000) { finish.get() != null })
+            return finish.get()
         }
+
+        val first = prepareJob()
+        val second = prepareJob()
         assertNotDarkened(pageView)
 
-        onMainThread { pageView.resumeDarkening() }
+        onMainThread(first)
         assertNotDarkened(pageView)
 
-        onMainThread { pageView.resumeDarkening() }
+        onMainThread(second)
         assertDarkened(pageView)
     }
 

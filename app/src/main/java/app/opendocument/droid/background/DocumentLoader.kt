@@ -241,11 +241,11 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         try {
             documentSaver.save(document, target, payload)
 
-            deliver { it.onSaveSuccess(target) }
+            deliver { it.onSaveSuccess(document, target) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
-            deliver { it.onSaveError() }
+            deliver { it.onSaveError(document) }
         }
     }
 
@@ -306,9 +306,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         /** [file] is null when the document could not be read at all. */
         fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable)
 
-        fun onSaveSuccess(target: Uri)
+        fun onSaveSuccess(document: LoadedDocument, target: Uri)
 
-        fun onSaveError()
+        fun onSaveError(document: LoadedDocument)
     }
 
     companion object {

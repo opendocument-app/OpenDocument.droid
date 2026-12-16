@@ -111,14 +111,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private val handler = Handler(Looper.getMainLooper())
 
-    private var freshOpenPending = false
-
-    /**
-     * Where the reader was, held from [renderAgain] until the document comes back. Any other load
-     * opens where the recent list says the reader left it, or at the top.
-     */
-    private var positionToRestore: ReadingPosition? = null
-
     /**
      * Whether the bar on show is [reportSheetCut]'s, so moving to a whole sheet takes that one down
      * and leaves any other alone.
@@ -149,10 +141,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         /** Whether the page holds edits or marks no save has written - see [hasUnsavedEdits]. */
         var editsDirty = false
 
-        // loads cannot be canceled once running, so results of abandoned loads
-        // (e.g. user navigated back while the document was still loading) are
-        // identified by their uri and dropped
-        var lastRequestedUri: Uri? = null
+        // The request and its restore target must survive recreation together. Two opens of the
+        // same URI are distinct requests, even if the first one has not finished yet.
+        class Load(
+            val request: DocumentRequest,
+            val fresh: Boolean,
+            val position: ReadingPosition? = null,
+        )
+
+        var pending: Load? = null
 
         var lastSelectedTab: Int = -1
 
@@ -316,6 +313,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
                 @Suppress("DEPRECATION")
                 state.lastDocument = savedInstanceState.getParcelable(SAVED_KEY_LAST_DOCUMENT)
+                // Parceling separately breaks the shared request identity.
+                state.lastDocument?.let { state.lastRequest = it.request }
             }
             if (state.currentEditPayload == null) {
                 state.currentEditPayload =
@@ -388,13 +387,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         handler.post(replay)
     }
 
-    private fun load(request: DocumentRequest) {
-        beforeLoad()
+    private fun beforeLoad(load: DocumentViewModel.Load) {
+        state.pending = load
+        state.currentEditPayload = null
 
-        documentLoader.load(request)
-    }
-
-    private fun beforeLoad() {
         // whatever comes next is rendered with the editing scope there is now
         renderWhenEditEnds = false
 
@@ -428,11 +424,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         initializePageView()
 
-        freshOpenPending = freshOpen
-
-        state.lastRequestedUri = uri
-
-        load(DocumentRequest(uri, persistentUri).apply { this.editable = editable })
+        val request = DocumentRequest(uri, persistentUri).apply { this.editable = editable }
+        beforeLoad(DocumentViewModel.Load(request, freshOpen))
+        documentLoader.load(request)
     }
 
     /** Turns the page's edit mode on or off, without a render - see `PageView.setEditing`. */
@@ -476,12 +470,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        if (isEditing()) {
+        if (isEditing() || hasUnsavedEdits()) {
             renderWhenEditEnds = true
 
             // the trial's strip already works, and only its chip and dots are stale
             val document = state.lastDocument
-            if (editingTools.showsTrial && document != null) {
+            if (isEditing() && editingTools.showsTrial && document != null) {
                 showEditingTools(document, true)
             }
 
@@ -491,16 +485,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         renderAgain()
     }
 
+    /** The old page is going away, but a theme change keeps the view model. */
+    fun forgetDiscardedEdits() {
+        state.currentEditPayload = null
+        state.editsDirty = false
+    }
+
     /** Drops the page's edits by rendering the cached copy again. */
     fun discardEdits() {
-        if (!isAdded || state.lastDocument == null || isReplaced(requireLastRequest())) {
-            return
-        }
-
-        // not a new document, and not one the user went and opened either
-        freshOpenPending = false
-
-        reload(requireLastRequest(), requireLastFile())
+        state.lastDocument?.let { reload(it) }
     }
 
     /**
@@ -776,19 +769,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * now says, or the editing scope that the pass brings.
      */
     fun renderAgain() {
-        if (!isAdded || isReplaced(requireLastRequest())) {
-            return
-        }
-
-        // the page is thrown away and translated again, so where the reader had got to is carried
-        // by hand - it is the same document, and they did not ask to be put back at the top
-        positionToRestore =
-            currentPosition() ?: ReadingPosition(maxOf(state.lastSelectedTab, 0), null)
-
-        // not a new document, and not one the user went and opened either
-        freshOpenPending = false
-
-        reload(requireLastRequest(), requireLastFile())
+        val document = state.lastDocument ?: return
+        val position = currentPosition() ?: ReadingPosition(maxOf(state.lastSelectedTab, 0), null)
+        reload(document, position)
     }
 
     /**
@@ -835,50 +818,28 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         pageView.evaluateJavascript("window.odr && odr.getPage ? odr.getPage() : null") { result ->
-            if (!isAdded || state.lastDocument !== document) {
+            if (!isAdded || state.lastDocument !== document || isReplaced(document.request)) {
                 return@evaluateJavascript
             }
 
             change()
-
-            if (isReplaced(requireLastRequest())) {
-                return@evaluateJavascript
-            }
-
-            positionToRestore =
+            val position =
                 ReadingPosition.atPage(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull())
-
-            freshOpenPending = false
-
-            reload(requireLastRequest(), requireLastFile())
+            reload(document, position)
         }
     }
 
-    /** The same document again, rendered differently - see [DocumentLoader.reload]. */
-    private fun reload(
-        request: DocumentRequest,
-        file: IdentifiedFile,
-        restorePosition: Boolean = false,
-    ) {
-        if (isReplaced(request)) {
-            return
-        }
+    /** Render the current document again without counting another open. */
+    private fun reload(document: LoadedDocument, position: ReadingPosition? = null) {
+        if (!isAdded || isReplaced(document.request)) return
 
-        beforeLoad()
-
-        documentLoader.reload(request, file, restorePosition)
+        beforeLoad(DocumentViewModel.Load(document.request, fresh = false, position = position))
+        documentLoader.reload(document.request, document.file)
     }
 
-    /**
-     * Whether another document was asked for since [request]. Rendering [request] would take that
-     * one off the server, which serves one render at a time, and the position and fresh open set up
-     * for a render would go to it.
-     */
-    private fun isReplaced(request: DocumentRequest): Boolean {
-        val lastRequestedUri = state.lastRequestedUri
-
-        return lastRequestedUri != null && lastRequestedUri != request.uri
-    }
+    /** A stale reload would replace the current document on the core's server. */
+    private fun isReplaced(request: DocumentRequest): Boolean =
+        (state.pending?.request ?: state.lastRequest) !== request
 
     /** Where the reader is in the document on screen, or null while it is not on screen. */
     private fun currentPosition(): ReadingPosition? {
@@ -905,25 +866,28 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     /**
-     * Collects whatever the save needs and runs [callback] - exactly once. A full save writes the
-     * file as it is on disk, so it has nothing to ask the page for.
+     * Edits can remain on the page after the editor closes. Both Save buttons must include them.
      */
-    fun prepareSave(callback: Runnable, fullSave: Boolean) {
-        val pageView = this.pageView
-        val document = state.lastDocument
-
-        if (fullSave || pageView == null || document == null) {
+    fun prepareSave(callback: () -> Unit) {
+        val page = pageView ?: return
+        val document = state.lastDocument ?: return
+        if (!hasUnsavedEdits() && !isEditing()) {
             state.currentEditPayload = null
-
-            callback.run()
-
+            callback()
             return
         }
 
-        pageView.requestEditPayload(document.editing) { payload ->
-            state.currentEditPayload = payload
+        page.requestEditPayload(document.editing) { payload ->
+            if (!isAdded || page !== pageView || document !== state.lastDocument) {
+                return@requestEditPayload
+            }
+            if (payload == null && hasUnsavedEdits()) {
+                onSaveError(document)
+                return@requestEditPayload
+            }
 
-            callback.run()
+            state.currentEditPayload = payload
+            callback()
         }
     }
 
@@ -1224,8 +1188,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // clears lastSelectedTab, so what renderAgain put aside is read after it
         resetTabs()
 
-        val restored = positionToRestore ?: position
-        positionToRestore = null
+        val load = state.pending
+        state.pending = null
+        val restored = load?.position ?: position
 
         // always, and not only when there is something to put back: a reload that failed on the
         // way here would otherwise leave its place waiting for the next document opened
@@ -1263,9 +1228,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // only a fresh open counts - reloadUri, the webview and the reload after a save reach here
         // with none pending. the ask itself waits for the document to be closed again, where
         // nothing is pending
-        if (freshOpenPending) {
-            freshOpenPending = false
-
+        if (load?.fresh == true) {
             ReviewInvitation.recordDocumentOpen(activity)
             (activity as? MainActivity)?.onDocumentShown()
 
@@ -1432,13 +1395,17 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         builder.setView(input)
 
         builder.setPositiveButton(getString(android.R.string.ok)) { dialog, _ ->
+            // A password continues the original open, including its review count and position.
+            val load = state.pending ?: return@setPositiveButton
+            if (!isAdded || load.request !== request) return@setPositiveButton
             request.password = input.text.toString()
 
             // close dialog before progress is shown again
             dialog.dismiss()
 
             // the file is already in the cache - only the key to it was missing
-            reload(request, file, restorePosition = true)
+            beforeLoad(load)
+            documentLoader.reload(request, file, restorePosition = true)
         }
         builder.setNegativeButton(getString(android.R.string.cancel), null)
         builder.show()
@@ -1463,7 +1430,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         state.endLoadIdling()
     }
 
-    override fun onSaveSuccess(target: Uri) {
+    override fun onSaveSuccess(document: LoadedDocument, target: Uri) {
+        if (document !== state.lastDocument || isReplaced(document.request)) return
+
         state.currentEditPayload = null
 
         SnackbarHelper.show(
@@ -1483,8 +1452,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
     }
 
-    override fun onSaveError() {
-        state.currentEditPayload = null
+    override fun onSaveError(document: LoadedDocument) {
+        // said over another document too: nothing else tells that the edits were not written
+        if (document === state.lastDocument && !isReplaced(document.request)) {
+            state.currentEditPayload = null
+        }
 
         SnackbarHelper.show(
             requireActivity(),
@@ -1843,9 +1815,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private fun requireLastRequest(): DocumentRequest =
         checkNotNull(state.lastRequest) { "nothing was loaded yet" }
-
-    private fun requireLastFile(): IdentifiedFile =
-        checkNotNull(state.lastFile) { "nothing was read yet" }
 
     private fun requireLastDocument(): LoadedDocument =
         checkNotNull(state.lastDocument) { "no document is open" }

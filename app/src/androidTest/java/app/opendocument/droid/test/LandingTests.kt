@@ -32,6 +32,7 @@ import androidx.test.rule.ActivityTestRule
 import app.opendocument.droid.R
 import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.activity.LandingFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import java.io.File
 import java.io.FileOutputStream
@@ -132,6 +133,25 @@ class LandingTests {
 
         onView(withText(R.string.landing_recent_removed)).check(matches(isDisplayed()))
         onView(withText(TEST_DOCUMENT)).check(doesNotExist())
+    }
+
+    @Test
+    fun anEmptyListClearsTheSearchAndBringsBackNew() {
+        seedRecentDocument()
+        val activity = launch()
+        onView(withId(R.id.landing_search)).perform(replaceText("test"), closeSoftKeyboard())
+
+        RecentDocumentsUtil.removeRecentDocument(context(), uriOf(requireTestFile()))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val landing =
+                activity.supportFragmentManager.findFragmentByTag(LandingFragment.FRAGMENT_TAG)
+            (landing as LandingFragment).refresh()
+        }
+        settle()
+
+        onView(withId(R.id.landing_search)).check(matches(not(isDisplayed())))
+        onView(withText(R.string.landing_new_document)).check(matches(isDisplayed()))
+        onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
     }
 
     @Test

@@ -411,7 +411,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         @StringRes label: Int,
         glyph: String? = null,
     ) {
-        val tool = addTool(icon, label, GROUP_TOOL)
+        val tool = addTool(icon, label, null)
         if (glyph != null) {
             tool.findViewById<View>(R.id.editing_tool_icon).visibility = View.GONE
             tool.findViewById<TextView>(R.id.editing_tool_glyph).apply {
@@ -459,12 +459,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         stepper.findViewById<View>(R.id.editing_stepper_larger).setOnClickListener {
             ifOffered(SIZE_TOOL) { step(1) }
         }
-        for (id in STEPPER_PARTS) {
-            stepper.findViewById<View>(id).let {
-                TooltipCompat.setTooltipText(it, it.contentDescription)
-            }
+        val parts = STEPPER_PARTS.map { stepper.findViewById<View>(it) }
+        for (part in parts) {
+            TooltipCompat.setTooltipText(part, part.contentDescription)
         }
-        markIfPro(stepper, SIZE_TOOL, spoken = STEPPER_PARTS.map { stepper.findViewById(it) })
+        markIfPro(stepper, SIZE_TOOL, spoken = parts)
 
         this.stepper = stepper
         row.addView(stepper)
@@ -672,11 +671,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
      * the views a screen reader reaches: the tool, or the stepper's parts one by one.
      */
     private fun markIfPro(tool: View, name: String?, spoken: List<View> = listOf(tool)) {
-        // a group opens to free and pro tools alike, which carry their own marks, as on ios
-        if (name == GROUP_TOOL) {
-            return
-        }
-
         if (marked && name != null && name !in FREE_TOOLS) {
             tool.findViewById<View>(R.id.editing_tool_pro_dot).visibility = View.VISIBLE
             // the dot is spoken with the name, "Bold, Pro" as on ios
@@ -882,7 +876,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private const val ALIGN_TOOL = "align"
         private const val STRUCTURE_TOOL = "structure"
         private const val SLIDE_TOOL = "slide"
-        private const val GROUP_TOOL = "group"
 
         /** What the button of the text group shows in place of an icon. */
         private const val GLYPH_TEXT_GROUP = "Aa"
