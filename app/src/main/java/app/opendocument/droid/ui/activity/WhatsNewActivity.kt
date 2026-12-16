@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import app.opendocument.droid.R
 import app.opendocument.droid.background.NightModeSetting
+import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.WhatsNew
 import app.opendocument.droid.nonfree.Features
 import com.google.android.material.R as MaterialR
@@ -97,6 +98,7 @@ class WhatsNewActivity : AppCompatActivity() {
         addAmounts()
         // the free way to help, beside the tip
         findViewById<View>(R.id.whats_new_star).setOnClickListener {
+            ReviewInvitation.stopAsking(this)
             open(Uri.parse(REPOSITORY))
             done()
         }

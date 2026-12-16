@@ -132,6 +132,8 @@ class MainActivity : AppCompatActivity() {
                     // the only moment a document opened from another app is put down again
                     val asked =
                         documentFragment != null &&
+                            !consentBlocksPrompts() &&
+                            !trialScreenPending() &&
                             preparedReview?.showIfReady(
                                 onAsked = { ReviewInvitation.recordAsk(this@MainActivity) },
                                 onDone = { leaveApp() },
@@ -190,6 +192,7 @@ class MainActivity : AppCompatActivity() {
     // requestReviewFlow answers asynchronously, so a second qualifying moment before recordAsk
     // lands would pass isEarned again. never reset: one hand-off per activity is plenty
     private var reviewRequested = false
+    private var reviewWaitingForConsent = false
 
     // fetched while an externally opened document is read: back must not wait on the network
     private var preparedReview: InAppReview.Prepared? = null
@@ -493,6 +496,17 @@ class MainActivity : AppCompatActivity() {
 
             // also after the privacy options form, which may have been over a due screen
             showTrialScreenIfDue()
+
+            if (reviewWaitingForConsent) {
+                reviewWaitingForConsent = false
+                if (
+                    documentFragment == null &&
+                        settingsFragment == null &&
+                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    askForReviewIfEarned()
+                }
+            }
 
             if (thankForAds) {
                 thankForAds = false
@@ -984,8 +998,7 @@ class MainActivity : AppCompatActivity() {
             !documentOpenedExternally ||
                 documentFragment?.isEditing() == true ||
                 trialScreenPending() ||
-                (::adManager.isInitialized &&
-                    (adManager.isConsentPending || adManager.askedThisLaunch)) ||
+                consentBlocksPrompts() ||
                 // the document's own bar, such as a sheet cut short or the offer to reopen it,
                 // came first and matters more; the hint waits for the next document
                 SnackbarHelper.isShowing() ||
@@ -1420,6 +1433,9 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun consentBlocksPrompts() =
+        ::adManager.isInitialized && (adManager.isConsentPending || adManager.askedThisLaunch)
+
     /** The trial's start or end screen is up or still to come: no review prompt beside it. */
     private fun trialScreenPending(): Boolean =
         trialDialog != null ||
@@ -1552,9 +1568,13 @@ class MainActivity : AppCompatActivity() {
             reviewRequested ||
                 whatsNewWaiting ||
                 trialScreenPending() ||
-                (::adManager.isInitialized && adManager.askedThisLaunch) ||
                 !ReviewInvitation.isEarned(this)
         ) {
+            return
+        }
+
+        if (consentBlocksPrompts()) {
+            reviewWaitingForConsent = adManager.isConsentPending && !adManager.askedThisLaunch
             return
         }
 
