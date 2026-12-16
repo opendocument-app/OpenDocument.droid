@@ -322,6 +322,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     savedInstanceState.getString(SAVED_KEY_CURRENT_EDIT_PAYLOAD)
             }
 
+            pageView?.restorePlace(savedInstanceState.getString(SAVED_KEY_PLACE))
+
             return pageView?.restoreState(savedInstanceState) != null
         } catch (e: Throwable) {
             crashManager.log(e)
@@ -362,6 +364,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         outState.putParcelable(SAVED_KEY_LAST_FILE, state.lastFile)
         outState.putParcelable(SAVED_KEY_LAST_DOCUMENT, state.lastDocument)
         outState.putString(SAVED_KEY_CURRENT_EDIT_PAYLOAD, state.currentEditPayload)
+
+        outState.putString(SAVED_KEY_PLACE, pageView?.place)
 
         pageView?.saveState(outState)
     }
@@ -1937,6 +1941,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         const val SAVED_KEY_LAST_FILE = "LAST_FILE"
         const val SAVED_KEY_LAST_DOCUMENT = "LAST_DOCUMENT"
         const val SAVED_KEY_CURRENT_EDIT_PAYLOAD = "CURRENT_HTML_DIFF"
+        const val SAVED_KEY_PLACE = "PLACE"
 
         /** What the analytics screen name is when nothing could name the bytes. */
         const val UNKNOWN_FILE_TYPE = "N/A"

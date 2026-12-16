@@ -1363,7 +1363,7 @@ class MainActivityTests {
     @Test
     fun theMarginSwitchKeepsTheReadingPosition() {
         val activity = mainActivityActivityTestRule.activity
-        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.docx"))
+        val documentFragment = loadDocument(activity, longDocument())
         val pageView = checkNotNull(documentFragment.pageView) { "no page view" }
 
         val before = readToTheMiddle(pageView)
@@ -1391,7 +1391,7 @@ class MainActivityTests {
     @Test
     fun aReopenedDocumentOpensWhereTheReaderLeftIt() {
         val activity = mainActivityActivityTestRule.activity
-        val long = requireTestFile("style-various-1.docx")
+        val long = longDocument()
         val other = requireTestFile("test.odt")
         val documentFragment = loadDocument(activity, other)
 
@@ -1405,6 +1405,29 @@ class MainActivityTests {
             pageView = loadRemembered(documentFragment, long)
 
             assertShowsAtTheTop(pageView, before)
+        } finally {
+            forgetRecent(long, other)
+        }
+    }
+
+    /** The night mode recreates the activity, whose page comes back without a load of ours. */
+    @Test
+    fun theReadingPositionSurvivesRecreation() {
+        val long = longDocument()
+        val other = requireTestFile("test.odt")
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, other)
+
+        try {
+            val before = readToTheMiddle(loadRemembered(documentFragment, long))
+
+            val recreated = requireNotNull(recreate(activity)) { "activity gone" }
+            val restored = requireNotNull(waitForDocumentFragment(recreated, 10000))
+            Assert.assertTrue(waitForLastResult(restored, 10000))
+            assertShowsAtTheTop(requireNotNull(restored.pageView), before)
+
+            loadRemembered(restored, other)
+            assertShowsAtTheTop(loadRemembered(restored, long), before)
         } finally {
             forgetRecent(long, other)
         }
@@ -1799,6 +1822,25 @@ class MainActivityTests {
         )
     }
 
+    /** Numbered paragraphs over many pages, so that every layout can scroll to the middle one. */
+    private fun longDocument(): File {
+        val file = File(requireTestFile("test.odt").parentFile, "long.fodt")
+        val paragraphs = (1..400).joinToString("") { "<text:p>Paragraph $it of the text</text:p>" }
+        file.writeText(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<office:document office:version=\"1.3\"" +
+                " office:mimetype=\"application/vnd.oasis.opendocument.text\"" +
+                " xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\"" +
+                " xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\">" +
+                "<office:body><office:text>$paragraphs</office:text></office:body>" +
+                "</office:document>"
+        )
+        // so that it is deleted with the others
+        testFiles[file.name] = file
+
+        return file
+    }
+
     /** Scrolls to the middle and answers the paragraph at the top, once that stands still. */
     private fun readToTheMiddle(pageView: PageView): String {
         var top: String? = null
@@ -1824,12 +1866,19 @@ class MainActivityTests {
     /** Asks for the paragraph itself: while the page is on its way, it names where it is going. */
     private fun assertShowsAtTheTop(pageView: PageView, paragraph: String) {
         var top: String? = null
-        Assert.assertTrue(
-            "the reader was put back at $top, not at $paragraph",
+        val there =
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 top = evaluateJavascript(pageView, TOP_PARAGRAPH)
                 top == paragraph
-            },
+            }
+        Assert.assertTrue(
+            "the reader was put back at $top, not at $paragraph. place=" +
+                evaluateJavascript(
+                    pageView,
+                    "JSON.stringify([odr.getPosition(), scrollY, innerHeight," +
+                        " document.documentElement.scrollHeight])",
+                ),
+            there,
         )
     }
 

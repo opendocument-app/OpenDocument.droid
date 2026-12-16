@@ -401,8 +401,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         get() = url?.substringBefore('#')
 
     /**
-     * Where the reader is, as `odr.getPosition()` last answered; null at the top. Kept up to date
-     * with every scroll, for the page cannot be asked any more once it is being left.
+     * Where the reader is, as `odr.getPosition()` last answered; null until it has. Asked for
+     * whenever a scroll ends, for the page cannot be asked any more once it is being left.
      */
     var place: String? = null
         private set
@@ -410,16 +410,26 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     /** What the next page loaded is put back to. */
     private var placeToRestore: String? = null
 
-    private var isPlaceRequested = false
+    /** Counts the pages loaded, to tell the answer of one that has been replaced. */
+    private var pageLoads = 0
+
+    private val placeRequest = Runnable { askForPlace() }
 
     /** Puts the next page loaded at [place], which is what [PageView.place] answered before. */
     fun restorePlace(place: String?) {
+        this.place = place
         placeToRestore = place
     }
 
     private fun applyPlaceToRestore() {
-        val place = placeToRestore ?: return
+        val place = placeToRestore
         placeToRestore = null
+
+        if (place == null) {
+            requestPlace()
+
+            return
+        }
 
         // the page waits for its layout, and holds the place until it stands still or is touched
         evaluateJavascript("void (window.odr && odr.setPosition && odr.setPosition($place))", null)
@@ -431,31 +441,24 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         requestPlace()
     }
 
-    /** Asks the page for its [place], at most once every [PLACE_INTERVAL_MS]. */
+    /** Not during a scroll: far down a long text the answer takes longer than a frame. */
     private fun requestPlace() {
-        if (isPlaceRequested || destroyed) {
+        removeCallbacks(placeRequest)
+        postDelayed(placeRequest, PLACE_DELAY_MS)
+    }
+
+    private fun askForPlace() {
+        // a page not put back yet would answer the top
+        if (destroyed || isAwaitingNewPage || placeToRestore != null) {
             return
         }
-        isPlaceRequested = true
 
-        postDelayed(
-            {
-                isPlaceRequested = false
-
-                // a page not put back yet would answer the top
-                val asked = loadedUrl
-                if (destroyed || isAwaitingNewPage || placeToRestore != null || asked == null) {
-                    return@postDelayed
-                }
-
-                evaluateJavascript("window.odr && odr.getPosition ? odr.getPosition() : null") {
-                    if (asked === loadedUrl && it != null && it != "null") {
-                        place = it
-                    }
-                }
-            },
-            PLACE_INTERVAL_MS,
-        )
+        val asked = pageLoads
+        evaluateJavascript("window.odr && odr.getPosition ? odr.getPosition() : null") {
+            if (asked == pageLoads && it != null && it != "null") {
+                place = it
+            }
+        }
     }
 
     /** What [setDarkeningAllowed] was last set to, whether or not printing has it suspended. */
@@ -568,6 +571,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             isAwaitingNewPage = false
 
             place = placeToRestore
+            pageLoads++
 
             readAloudListener?.onPageReplaced()
             searchListener?.onPageReplaced()
@@ -1016,7 +1020,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         private const val JAVASCRIPT_SCHEME = "javascript:"
 
-        private const val PLACE_INTERVAL_MS = 100L
+        private const val PLACE_DELAY_MS = 150L
 
         private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 
