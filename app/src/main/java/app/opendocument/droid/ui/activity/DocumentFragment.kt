@@ -1453,9 +1453,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     override fun onSaveError(document: LoadedDocument) {
-        if (document !== state.lastDocument || isReplaced(document.request)) return
-
-        state.currentEditPayload = null
+        // said over another document too: nothing else tells that the edits were not written
+        if (document === state.lastDocument && !isReplaced(document.request)) {
+            state.currentEditPayload = null
+        }
 
         SnackbarHelper.show(
             requireActivity(),

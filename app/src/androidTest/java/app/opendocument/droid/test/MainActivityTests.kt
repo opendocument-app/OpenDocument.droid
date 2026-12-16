@@ -1201,6 +1201,18 @@ class MainActivityTests {
         }
     }
 
+    @Test
+    fun aFailedSaveIsSaidOverTheNextDocumentToo() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("test.odt"))
+        val saved = checkNotNull(fragment.lastDocument)
+
+        loadRemembered(fragment, requireTestFile("dummy.pdf"))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { fragment.onSaveError(saved) }
+
+        onView(withText(R.string.toast_error_save_failed)).check(matches(isDisplayed()))
+    }
+
     /** A full save needs no diff from the page, and must not ask for one and then save twice. */
     @Test
     fun testSaveOpensOneCreateDocumentPicker() {
