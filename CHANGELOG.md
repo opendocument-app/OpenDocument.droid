@@ -7,6 +7,11 @@ release, a pull request cuts that heading to the version. The release run makes 
 section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
+## Unreleased
+
+- A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
+  there.
+
 ## 4.29.0
 
 - Save includes changes left on the page after closing the editor. Changing page borders or the
