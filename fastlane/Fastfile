@@ -26,10 +26,10 @@ ROOT = File.expand_path("..", __dir__).freeze
 # same thing, and the few places they differ are read over the shared text.
 STAGED_LISTING = File.join(ROOT, "fastlane", ".listing").freeze
 
-# The pictures, which unlike the copy are not written down here: they are taken
-# during the release run, from the build going out, framed, and handed to supply
-# from there. A picture of the app is worth what the build it came off is worth -
-# as true of the feature graphic drawn beside them as of a screenshot.
+# The pictures, which unlike the copy are not written down here: screenshots.yml
+# takes and frames them, and a release given that run as `screenshots_from_run`
+# puts its set here for supply. Without one this stays empty and the store keeps
+# the pictures it has - the feature graphic drawn beside them as much as a screenshot.
 SCREENSHOT_DIR = File.join(ROOT, "fastlane", "screenshots").freeze
 FRAMED_DIR = File.join(ROOT, "fastlane", "framed").freeze
 
