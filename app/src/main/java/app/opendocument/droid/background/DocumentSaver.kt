@@ -65,27 +65,8 @@ class DocumentSaver(
     }
 
     /** Copies [source] over [uri]. False if the provider would not truncate first. */
-    private fun writeTo(uri: Uri, source: File): Boolean {
-        // "wt", not the default "w": not every provider truncates for "w", and the tail of a
-        // longer previous document left behind is what stops an odt or docx opening
-        var truncated = true
-
-        val outputStream =
-            try {
-                context.contentResolver.openOutputStream(uri, "wt")
-            } catch (e: Exception) {
-                // a provider that rejects the mode outright - saving at all beats truncating
-                crashManager.log(e, uri)
-
-                truncated = false
-
-                context.contentResolver.openOutputStream(uri)
-            }
-
-        checkNotNull(outputStream) { "cannot write $uri" }.use { StreamUtil.copy(source, it) }
-
-        return truncated
-    }
+    private fun writeTo(uri: Uri, source: File): Boolean =
+        UriWriter.write(context, uri, source) { crashManager.log(it, uri) }
 
     /** What [uri] holds right now, so a half finished write can be rolled back. */
     private fun backUp(uri: Uri): File? {
