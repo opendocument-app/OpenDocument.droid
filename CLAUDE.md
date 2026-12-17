@@ -109,7 +109,8 @@ and `odr.setPosition` goes back there. Do not scroll the page from the app to re
 WebView owns fit and zoom through `useWideViewPort` and `loadWithOverviewMode`.
 Do not fix `HtmlConfig.viewportWidth` to the opening screen width.
 
-Declare no storage permission. Open one read-only file through SAF.
+Declare no storage permission. Open one file through SAF. Save writes edits back into it
+when the grant and the provider allow writing (`WritableUri`), and asks where otherwise.
 `PersistedUriPermissions` retains grants for recents and pending loads. Do not release
 one immediately after `loadUri`, which only queues the read.
 

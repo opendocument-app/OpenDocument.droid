@@ -245,7 +245,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
-            deliver { it.onSaveError(document) }
+            deliver { it.onSaveError(document, target) }
         }
     }
 
@@ -308,7 +308,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
         fun onSaveSuccess(document: LoadedDocument, target: Uri)
 
-        fun onSaveError(document: LoadedDocument)
+        /** [target] is null when the page could not hand over its edits. */
+        fun onSaveError(document: LoadedDocument, target: Uri?)
     }
 
     companion object {

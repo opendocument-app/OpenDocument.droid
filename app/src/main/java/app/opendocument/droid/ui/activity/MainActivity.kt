@@ -440,7 +440,9 @@ class MainActivity : AppCompatActivity() {
     fun requestSave() {
         val documentFragment = this.documentFragment ?: return
 
-        val lastSaveUri = this.lastSaveUri
+        // edits go back into the document they were made in, where it can be written. not kept
+        // in lastSaveUri: once that write fails, the next save asks where instead
+        val lastSaveUri = this.lastSaveUri ?: documentFragment.writableOriginal()
         if (lastSaveUri != null) {
             documentFragment.save(lastSaveUri)
 

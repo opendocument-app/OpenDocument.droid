@@ -10,11 +10,13 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
@@ -55,6 +57,7 @@ import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
+import app.opendocument.droid.background.UploadOnCloseProvider
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
@@ -680,8 +683,11 @@ class MainActivityTests {
             pageAnswers(page, "odr.sheet.cellAt(0, 2).classList.contains('odr-sheet-stale')")
 
     /** Opens the formula sheet for editing and types 7 into A1; answers what A1 and A3 show. */
-    private fun typeSevenIntoA1(): String {
-        respondToOpenDocumentWith(requireTestFile("test-formula.ods"))
+    private fun typeSevenIntoA1(
+        document: Uri = uriOf(requireTestFile("test-formula.ods")),
+        grants: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION,
+    ): String {
+        respondToOpenDocumentWith(document, grants)
         openDocumentThroughPicker()
         waitForDocumentActions()
         onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
@@ -1203,6 +1209,134 @@ class MainActivityTests {
         }
     }
 
+    private val uploadOnClose =
+        InstrumentationRegistry.getInstrumentation().context.packageName + ".uploadonclose"
+    private val uploadOnCloseControl = Uri.parse("content://$uploadOnClose.control")
+
+    /** The formula sheet at [path] in [UploadOnCloseProvider], granted as a picker would. */
+    private fun grantedFormulaSheet(path: String): Uri {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val document = Uri.parse("content://$uploadOnClose/$path")
+        val control = uploadOnCloseControl
+        instrumentation.targetContext.contentResolver.call(
+            control,
+            UploadOnCloseProvider.METHOD_PUT,
+            document.lastPathSegment,
+            Bundle().apply {
+                putByteArray(
+                    UploadOnCloseProvider.EXTRA_BYTES,
+                    requireTestFile("test-formula.ods").readBytes(),
+                )
+            },
+        )
+
+        instrumentation.targetContext.contentResolver.call(
+            control,
+            UploadOnCloseProvider.METHOD_GRANT,
+            document.toString(),
+            Bundle().apply {
+                putString(
+                    UploadOnCloseProvider.EXTRA_PACKAGE,
+                    instrumentation.targetContext.packageName,
+                )
+            },
+        )
+
+        return document
+    }
+
+    @Test
+    fun editsAreSavedBackIntoADocumentThatCanBeWritten() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val document = grantedFormulaSheet("files/writable.ods")
+        val control = uploadOnCloseControl
+
+        typeSevenIntoA1(document)
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        val edited = fragment.lastDocument
+
+        instrumentation.runOnMainSync {
+            fragment.setEditing(false)
+            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+        }
+
+        val written =
+            instrumentation.targetContext.contentResolver
+                .call(
+                    control,
+                    UploadOnCloseProvider.METHOD_AWAIT_CLOSE,
+                    document.lastPathSegment,
+                    null,
+                )!!
+                .getString(UploadOnCloseProvider.EXTRA_RESULT)
+        Assert.assertEquals(UploadOnCloseProvider.UPLOADED, written)
+        Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(0))
+
+        Assert.assertTrue(
+            "the saved document never reopened",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument.let { it != null && it !== edited }
+            },
+        )
+        val saved = checkNotNull(fragment.pageView)
+        Assert.assertTrue(
+            "the edit did not reach the document",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(saved, "odr.sheet.cellAt(0, 0).textContent.trim() === '7'")
+            },
+        )
+    }
+
+    @Test
+    fun aDocumentThatRefusedItsEditsIsSavedElsewhereNextTime() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        typeSevenIntoA1(grantedFormulaSheet("refuses-write/readonly.ods"))
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+
+        Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            .respondWith(Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null))
+
+        instrumentation.runOnMainSync {
+            fragment.setEditing(false)
+            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+        }
+
+        val failed = activity.getString(R.string.toast_error_save_failed)
+        Assert.assertTrue(
+            "the refused write was not reported",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val shown = AtomicReference<CharSequence?>()
+                instrumentation.runOnMainSync {
+                    shown.set(
+                        activity
+                            .findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+                            ?.text
+                    )
+                }
+                shown.get()?.toString() == failed
+            },
+        )
+        Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(0))
+
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_SAVE) }
+
+        Assert.assertTrue(
+            "the second save did not ask where",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                try {
+                    Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(1))
+                    true
+                } catch (e: AssertionError) {
+                    false
+                }
+            },
+        )
+    }
+
     @Test
     fun aFailedSaveIsSaidOverTheNextDocumentToo() {
         val activity = mainActivityActivityTestRule.activity
@@ -1210,7 +1344,9 @@ class MainActivityTests {
         val saved = checkNotNull(fragment.lastDocument)
 
         loadRemembered(fragment, requireTestFile("dummy.pdf"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { fragment.onSaveError(saved) }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            fragment.onSaveError(saved, null)
+        }
 
         onView(withText(R.string.toast_error_save_failed)).check(matches(isDisplayed()))
     }
@@ -1696,13 +1832,15 @@ class MainActivityTests {
     }
 
     private fun respondToOpenDocumentWith(testFile: File) {
+        respondToOpenDocumentWith(uriOf(testFile), Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    private fun respondToOpenDocumentWith(document: Uri, grants: Int) {
         Intents.intending(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             .respondWith(
                 Instrumentation.ActivityResult(
                     Activity.RESULT_OK,
-                    Intent()
-                        .setData(uriOf(testFile))
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                    Intent().setData(document).addFlags(grants),
                 )
             )
     }

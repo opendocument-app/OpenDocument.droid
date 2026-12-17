@@ -52,6 +52,7 @@ import app.opendocument.droid.background.PrintingManager
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.SheetCut
+import app.opendocument.droid.background.WritableUri
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
@@ -140,6 +141,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         /** Whether the page holds edits or marks no save has written - see [hasUnsavedEdits]. */
         var editsDirty = false
+
+        /** A document that failed to take its edits back: Save asks where for it instead. */
+        var refusedWriteBack: Uri? = null
 
         // The request and its restore target must survive recreation together. Two opens of the
         // same URI are distinct requests, even if the first one has not finished yet.
@@ -882,12 +886,23 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 return@requestEditPayload
             }
             if (payload == null && hasUnsavedEdits()) {
-                onSaveError(document)
+                onSaveError(document, null)
                 return@requestEditPayload
             }
 
             state.currentEditPayload = payload
             callback()
+        }
+    }
+
+    /** The open document, if the edits about to be saved can be written back into it. */
+    fun writableOriginal(): Uri? {
+        if (state.currentEditPayload == null) {
+            return null
+        }
+
+        return state.lastRequest?.uri?.takeIf {
+            it != state.refusedWriteBack && WritableUri.canWrite(requireContext(), it)
         }
     }
 
@@ -1452,7 +1467,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
     }
 
-    override fun onSaveError(document: LoadedDocument) {
+    override fun onSaveError(document: LoadedDocument, target: Uri?) {
+        if (target != null && target == document.request.uri) {
+            state.refusedWriteBack = target
+        }
+
         // said over another document too: nothing else tells that the edits were not written
         if (document === state.lastDocument && !isReplaced(document.request)) {
             state.currentEditPayload = null

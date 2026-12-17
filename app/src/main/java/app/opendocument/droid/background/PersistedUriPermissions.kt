@@ -11,6 +11,7 @@ import android.net.Uri
 object PersistedUriPermissions {
 
     private const val READ_FLAG = Intent.FLAG_GRANT_READ_URI_PERMISSION
+    private const val WRITE_FLAG = Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
     /**
      * Grants protected from pruning until their documents enter the recent list. Unfinished loads
@@ -19,7 +20,8 @@ object PersistedUriPermissions {
     private val pendingGrants = HashSet<String>()
 
     /**
-     * Takes a persistable read permission for [uri].
+     * Takes a persistable read permission for [uri], and the write permission too where the picker
+     * granted one, so edits can be saved back to a document reopened from recents.
      *
      * @return whether a persisted grant is held afterwards. False for providers that do not offer
      *   persistable permissions at all, and for uris that did not arrive on an intent of ours.
@@ -30,13 +32,17 @@ object PersistedUriPermissions {
         // persisted it, and that grant is exactly the one to hold on to
         markPending(uri.toString())
 
-        return try {
-            context.contentResolver.takePersistableUriPermission(uri, READ_FLAG)
+        for (flags in arrayOf(READ_FLAG or WRITE_FLAG, READ_FLAG)) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, flags)
 
-            true
-        } catch (e: Exception) {
-            false
+                return true
+            } catch (e: Exception) {
+                // no write grant to persist - read alone is still worth keeping
+            }
         }
+
+        return false
     }
 
     /**
@@ -77,7 +83,7 @@ object PersistedUriPermissions {
             flags = flags or READ_FLAG
         }
         if (permission.isWritePermission) {
-            flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            flags = flags or WRITE_FLAG
         }
 
         try {

@@ -9,6 +9,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
 
 ## Unreleased
 
+- Save writes your edits back into the file you opened, where the app or storage it came from
+  allows that. Elsewhere it still asks where to save.
 - A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
   there.
 
