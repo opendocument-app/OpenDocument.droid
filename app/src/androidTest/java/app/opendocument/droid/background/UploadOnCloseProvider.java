@@ -19,7 +19,8 @@ import java.util.Map;
 /**
  * Hands out files the way cloud providers such as Nextcloud do: a write is "uploaded" when the
  * descriptor is closed, unless the writer closed it with an error. Paths starting with {@code
- * /ignores-truncate/} open for writing without truncating.
+ * /ignores-truncate/} open for writing without truncating, and those starting with {@code
+ * /refuses-write/} do not open for writing at all.
  *
  * <p>Java, because it runs in the test package's own process, which has no Kotlin runtime.
  */
@@ -65,6 +66,10 @@ public class UploadOnCloseProvider extends ContentProvider {
         int bits = ParcelFileDescriptor.parseMode(mode);
         if (bits == ParcelFileDescriptor.MODE_READ_ONLY) {
             return ParcelFileDescriptor.open(file, bits);
+        }
+
+        if ("refuses-write".equals(uri.getPathSegments().get(0))) {
+            throw new FileNotFoundException("read-only: " + uri);
         }
 
         if ("ignores-truncate".equals(uri.getPathSegments().get(0))) {

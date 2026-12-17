@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
@@ -1208,12 +1209,15 @@ class MainActivityTests {
         }
     }
 
-    @Test
-    fun editsAreSavedBackIntoADocumentThatCanBeWritten() {
+    private val uploadOnClose =
+        InstrumentationRegistry.getInstrumentation().context.packageName + ".uploadonclose"
+    private val uploadOnCloseControl = Uri.parse("content://$uploadOnClose.control")
+
+    /** The formula sheet at [path] in [UploadOnCloseProvider], granted as a picker would. */
+    private fun grantedFormulaSheet(path: String): Uri {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val authority = instrumentation.context.packageName + ".uploadonclose"
-        val document = Uri.parse("content://$authority/files/writable.ods")
-        val control = Uri.parse("content://$authority.control")
+        val document = Uri.parse("content://$uploadOnClose/$path")
+        val control = uploadOnCloseControl
         instrumentation.targetContext.contentResolver.call(
             control,
             UploadOnCloseProvider.METHOD_PUT,
@@ -1237,6 +1241,15 @@ class MainActivityTests {
                 )
             },
         )
+
+        return document
+    }
+
+    @Test
+    fun editsAreSavedBackIntoADocumentThatCanBeWritten() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val document = grantedFormulaSheet("files/writable.ods")
+        val control = uploadOnCloseControl
 
         typeSevenIntoA1(document)
         val activity = mainActivityActivityTestRule.activity
@@ -1277,13 +1290,63 @@ class MainActivityTests {
     }
 
     @Test
+    fun aDocumentThatRefusedItsEditsIsSavedElsewhereNextTime() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        typeSevenIntoA1(grantedFormulaSheet("refuses-write/readonly.ods"))
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+
+        Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            .respondWith(Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null))
+
+        instrumentation.runOnMainSync {
+            fragment.setEditing(false)
+            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+        }
+
+        val failed = activity.getString(R.string.toast_error_save_failed)
+        Assert.assertTrue(
+            "the refused write was not reported",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val shown = AtomicReference<CharSequence?>()
+                instrumentation.runOnMainSync {
+                    shown.set(
+                        activity
+                            .findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+                            ?.text
+                    )
+                }
+                shown.get()?.toString() == failed
+            },
+        )
+        Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(0))
+
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_SAVE) }
+
+        Assert.assertTrue(
+            "the second save did not ask where",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                try {
+                    Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(1))
+                    true
+                } catch (e: AssertionError) {
+                    false
+                }
+            },
+        )
+    }
+
+    @Test
     fun aFailedSaveIsSaidOverTheNextDocumentToo() {
         val activity = mainActivityActivityTestRule.activity
         val fragment = loadDocument(activity, requireTestFile("test.odt"))
         val saved = checkNotNull(fragment.lastDocument)
 
         loadRemembered(fragment, requireTestFile("dummy.pdf"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { fragment.onSaveError(saved) }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            fragment.onSaveError(saved, null)
+        }
 
         onView(withText(R.string.toast_error_save_failed)).check(matches(isDisplayed()))
     }
