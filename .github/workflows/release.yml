@@ -279,15 +279,27 @@ jobs:
 
     # where the lane looks for them, and the same set both apps are given: the
     # checked set screenshots.yml archived. A run id that is not one, or whose
-    # artifact expired, fails here rather than writing a listing without them
+    # artifact expired, costs the pictures and not the text: a re-run keeps the
+    # same input, so failing here would leave the release without its notes
     - name: fetch the screenshots of run ${{ inputs.screenshots_from_run }}
+      id: pictures
       if: ${{ inputs.screenshots_from_run != '' }}
+      continue-on-error: true
       uses: actions/download-artifact@v8
       with:
         name: framed
         path: fastlane/framed
         run-id: ${{ inputs.screenshots_from_run }}
         github-token: ${{ github.token }}
+
+    - name: say the pictures could not be fetched
+      if: ${{ steps.pictures.outcome == 'failure' }}
+      env:
+        run_id: ${{ inputs.screenshots_from_run }}
+      run: |
+        rm -rf fastlane/framed
+        echo "::error::no framed set in run $run_id - the listing goes up with its text alone. Upload the pictures with the listingPro/listingLite lanes while the release is on the internal track"
+        echo "screenshots of run $run_id could not be fetched; the store keeps its pictures" >> "$GITHUB_STEP_SUMMARY"
 
     # said out loud, so a release does not look as if it had refreshed them
     - name: say the store keeps its pictures
