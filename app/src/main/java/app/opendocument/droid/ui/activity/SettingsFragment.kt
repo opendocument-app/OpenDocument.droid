@@ -18,8 +18,15 @@ import androidx.fragment.app.Fragment
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CatchAllSetting
 import app.opendocument.droid.background.PaginationSetting
+import app.opendocument.droid.background.SignatureStore
+import app.opendocument.droid.background.TextSizeSetting
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.widget.SignatureDialog
+import app.opendocument.droid.ui.widget.SignaturePad
+import app.opendocument.droid.ui.widget.TextSizeStepper
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 
 /** The app's settings, behind the home screen's gear: the same groups and rows as on iOS. */
@@ -69,6 +76,11 @@ class SettingsFragment : Fragment() {
         ) { enabled ->
             PaginationSetting.setEnabled(context, enabled)
             report(if (enabled) "pagination_enabled" else "pagination_disabled")
+        }
+        addTextSize()
+        addRow(getString(R.string.settings_signature), value = getString(signatureState())) {
+            report("settings_signature")
+            showSignature()
         }
         addSwitch(
             R.string.landing_catch_all_title,
@@ -131,6 +143,145 @@ class SettingsFragment : Fragment() {
             open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contact")))
         }
         addRow(getString(R.string.settings_version, versionName()), onClick = null)
+    }
+
+    /** The reading size, with the reader menu's stepper; the next document opens at it. */
+    private fun addTextSize() {
+        val context = requireContext()
+        val row =
+            addRow(
+                getString(R.string.settings_text_size),
+                body = getString(R.string.settings_text_size_body),
+                onClick = null,
+            )
+                as ViewGroup
+        val stepper = layoutInflater.inflate(R.layout.view_text_size_stepper, row, false)
+        (stepper.layoutParams as ViewGroup.MarginLayoutParams).marginStart =
+            (16 * resources.displayMetrics.density).toInt()
+        row.addView(stepper)
+        TextSizeStepper.bind(stepper, TextSizeSetting.scale(context)) { scale ->
+            report("settings_text_size_" + TextSizeSetting.percent(scale))
+            TextSizeSetting.setScale(context, scale)
+        }
+    }
+
+    @StringRes
+    private fun signatureState(): Int {
+        val context = requireContext()
+        return when {
+            SignatureStore.load(context) == null -> R.string.signature_none
+            SignatureStore.keep(context) == SignatureStore.Keep.BACKUP ->
+                R.string.signature_kept_backup
+            else -> R.string.signature_kept_device
+        }
+    }
+
+    /** The kept signature, where it is kept, and the ways to draw it anew or delete it. */
+    private fun showSignature() {
+        val context = requireContext()
+        val kept = SignatureStore.load(context)
+        val density = resources.displayMetrics.density
+
+        val content =
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                val padding = (24 * density).toInt()
+                setPadding(padding, (8 * density).toInt(), padding, 0)
+            }
+        val preview =
+            SignaturePad(context, null).apply {
+                preview = true
+                setStrokes(kept)
+                if (kept == null) {
+                    visibility = View.GONE
+                }
+            }
+        content.addView(
+            preview,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (120 * density).toInt(),
+            ),
+        )
+        val keep =
+            MaterialButton(
+                context,
+                null,
+                androidx.appcompat.R.attr.borderlessButtonStyle,
+            )
+        keep.setIconResource(R.drawable.ic_arrow_drop_down)
+        keep.iconGravity = MaterialButton.ICON_GRAVITY_END
+        fun showKeep() {
+            keep.text = getString(SignatureDialog.labelOf(SignatureStore.keep(context)))
+            keep.contentDescription = getString(R.string.signature_keep) + ", " + keep.text
+        }
+        showKeep()
+        content.addView(keep)
+
+        val builder =
+            MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.settings_signature)
+                .setView(content)
+                .setPositiveButton(R.string.signature_draw_new) { _, _ -> drawSignature() }
+                .setNegativeButton(R.string.signature_done, null)
+        if (kept == null) {
+            builder.setMessage(R.string.signature_none)
+        } else {
+            builder.setNeutralButton(R.string.signature_delete) { _, _ -> deleteSignature() }
+        }
+        val dialog = builder.show()
+
+        keep.setOnClickListener {
+            SignatureDialog.pickKeep(context, keep, SignatureStore.keep(context)) { picked ->
+                val change = {
+                    report("settings_signature_keep_" + picked.name.lowercase())
+                    SignatureStore.setKeep(context, picked)
+                    showKeep()
+                    render()
+                }
+                // keeping it in no file deletes the one kept, so it asks as Delete does
+                if (picked == SignatureStore.Keep.DOCUMENT && kept != null) {
+                    MaterialAlertDialogBuilder(context)
+                        .setMessage(R.string.signature_delete_question)
+                        .setPositiveButton(R.string.signature_delete_confirm) { _, _ ->
+                            change()
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    change()
+                }
+            }
+        }
+    }
+
+    private fun drawSignature() {
+        SignatureDialog(requireContext(), R.string.signature_draw_new) { strokes, keep ->
+                if (!isAdded) return@SignatureDialog
+                report("settings_signature_drawn")
+                // only a document can use one that is not kept
+                if (keep == SignatureStore.Keep.DOCUMENT) {
+                    SignatureStore.setKeep(requireContext(), keep)
+                } else {
+                    SignatureStore.save(requireContext(), strokes, keep)
+                }
+                render()
+            }
+            .show()
+    }
+
+    private fun deleteSignature() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.signature_delete_question)
+            .setPositiveButton(R.string.signature_delete_confirm) { _, _ ->
+                if (!isAdded) return@setPositiveButton
+                report("settings_signature_deleted")
+                SignatureStore.delete(requireContext())
+                render()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun addHeader(@StringRes title: Int) {

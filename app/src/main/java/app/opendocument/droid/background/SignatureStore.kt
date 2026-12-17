@@ -1,0 +1,90 @@
+package app.opendocument.droid.background
+
+import android.content.Context
+import androidx.core.content.edit
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * The one signature the reader draws, as strokes `[[x0, y0, x1, y1, ...], ...]`, and where it is
+ * kept. Android's backup rules are fixed in the app, so the choice is made by the folder: the
+ * no-backup folder for this device only, the normal one for its backups too.
+ */
+object SignatureStore {
+
+    enum class Keep {
+        /** Placed, then forgotten: nothing is written. */
+        DOCUMENT,
+        /** Never copied off the device, nor to a new one. */
+        DEVICE,
+        /** Taken by Android's backup and by a transfer to a new phone. */
+        BACKUP,
+    }
+
+    private const val PREF_KEEP = "signature_keep"
+    private const val FILENAME = "signature.json"
+
+    fun keep(context: Context): Keep =
+        AppPreferences.of(context).getString(PREF_KEEP, null)?.let { name ->
+            Keep.entries.firstOrNull { it.name == name }
+        } ?: Keep.DEVICE
+
+    /** The kept signature, or null where none is. */
+    fun load(context: Context): JSONArray? =
+        try {
+            fileOf(context, keep(context))
+                ?.takeIf { it.isFile }
+                ?.readText()
+                ?.let {
+                    JSONObject(it).getJSONArray("strokes").takeIf { strokes ->
+                        strokes.length() > 0
+                    }
+                }
+        } catch (_: Exception) {
+            null
+        }
+
+    /** Keeps [strokes] as [keep] says, and forgets any copy elsewhere. */
+    fun save(context: Context, strokes: JSONArray, keep: Keep) {
+        setKeep(context, keep)
+        val file = fileOf(context, keep) ?: return
+
+        val written = File(file.parentFile, "$FILENAME.new")
+        written.writeText(JSONObject().put("strokes", strokes).toString())
+        if (!written.renameTo(file)) {
+            written.delete()
+        }
+    }
+
+    /** Moves a kept signature to where [keep] keeps it, or deletes it. */
+    fun setKeep(context: Context, keep: Keep) {
+        val kept = load(context)
+        AppPreferences.of(context).edit { putString(PREF_KEEP, keep.name) }
+
+        for (other in Keep.entries) {
+            if (other != keep) {
+                fileOf(context, other)?.delete()
+            }
+        }
+
+        val file = fileOf(context, keep)
+        if (kept != null && file != null && !file.isFile) {
+            file.writeText(JSONObject().put("strokes", kept).toString())
+        }
+    }
+
+    /** Forgets the kept signature. Signatures placed in PDFs stay, as part of their files. */
+    fun delete(context: Context) {
+        for (keep in Keep.entries) {
+            fileOf(context, keep)?.delete()
+        }
+    }
+
+    private fun fileOf(context: Context, keep: Keep): File? =
+        when (keep) {
+            Keep.DOCUMENT -> null
+            Keep.DEVICE -> File(context.noBackupFilesDir, FILENAME)
+            Keep.BACKUP -> File(context.filesDir, FILENAME)
+        }
+}

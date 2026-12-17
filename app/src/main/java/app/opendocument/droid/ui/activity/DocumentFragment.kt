@@ -52,6 +52,8 @@ import app.opendocument.droid.background.PrintingManager
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.SheetCut
+import app.opendocument.droid.background.SignatureStore
+import app.opendocument.droid.background.TextSizeSetting
 import app.opendocument.droid.background.WritableUri
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
@@ -64,11 +66,14 @@ import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
 import app.opendocument.droid.ui.widget.ProgressDialogFragment
+import app.opendocument.droid.ui.widget.SignatureDialog
+import app.opendocument.droid.ui.widget.SignaturePad
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import java.io.File
 import java.io.FileNotFoundException
 import java.text.NumberFormat
+import org.json.JSONArray
 import org.json.JSONObject
 
 class DocumentFragment : Fragment(), DocumentLoader.Listener {
@@ -107,6 +112,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** How many formula cells the page last said were out of date - see `onCellsStale`. */
     private var staleCells = 0
 
+    /** Whether the menu was built with a text size, which the page tells after it loads. */
+    private var offeredTextScale = false
+
+    private var signatureDialog: SignatureDialog? = null
+
     /** A loader callback that arrived while the activity was stopped, replayed by [onStart]. */
     private var replayOnStart: (() -> Unit)? = null
 
@@ -144,6 +154,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         /** A document that failed to take its edits back: Save asks where for it instead. */
         var refusedWriteBack: Uri? = null
+
+        /** A signature drawn for the open document only - see [SignatureStore.Keep.DOCUMENT]. */
+        var documentSignature: JSONArray? = null
 
         // The request and its restore target must survive recreation together. Two opens of the
         // same URI are distinct requests, even if the first one has not finished yet.
@@ -219,6 +232,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             pageView.setDocumentFragment(this)
             pageView.editingListener = pageEditingListener
+            pageView.textScaleListener = { onTextScaleKnown() }
         } catch (t: Throwable) {
             // crashManager is not set yet: onViewCreated has not run
 
@@ -253,6 +267,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         actions.listener = DocumentActions.Listener { action ->
             mainActivity.onDocumentAction(action)
         }
+        actions.textScaleListener = { scale -> setTextScale(scale) }
 
         searchBar =
             SearchBar(view.findViewById(R.id.search_bar)) {
@@ -547,6 +562,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 editingTools.setSelectionStyle(style)
             }
 
+            override fun onMarkToolChanged(tool: String?) {
+                editingTools.setArmedTool(tool)
+            }
+
             override fun onMarksChanged(count: Int) {
                 // a mark is taken back one at a time and never put back, so there is no redo
                 setEditState(dirty = count > 0, canUndo = count > 0, canRedo = false)
@@ -623,6 +642,14 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 }
             }
 
+            override fun onSignatureTool(drawNew: Boolean) {
+                analyticsManager.report(
+                    if (drawNew) "edit_mark_signature_new" else "edit_mark_stamp"
+                )
+
+                useSignature(drawNew)
+            }
+
             override fun onLocked() {
                 // the trial's badge, which leads to the purchase sheet like the other counters
                 val mainActivity = requireActivity() as MainActivity
@@ -649,6 +676,57 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 )
             }
         }
+
+    /**
+     * Arms the signature for a tap on the page. Without one kept, or to [drawNew], the pad opens
+     * first, and the tool is armed once it is done.
+     */
+    private fun useSignature(drawNew: Boolean) {
+        val context = requireContext()
+        val kept = if (drawNew) null else state.documentSignature ?: SignatureStore.load(context)
+        if (kept != null) {
+            armSignature(kept, toggle = true)
+
+            return
+        }
+
+        signatureDialog?.dismiss()
+        signatureDialog =
+            SignatureDialog(
+                    context,
+                    if (drawNew) R.string.signature_draw_new else R.string.signature_draw,
+                ) { strokes, keep ->
+                    signatureDialog = null
+                    if (keep == SignatureStore.Keep.DOCUMENT) {
+                        SignatureStore.setKeep(context, keep)
+                        state.documentSignature = strokes
+                    } else {
+                        SignatureStore.save(context, strokes, keep)
+                        state.documentSignature = null
+                    }
+                    armSignature(strokes, toggle = false)
+                }
+                .also { it.show() }
+    }
+
+    private fun armSignature(strokes: JSONArray, toggle: Boolean) {
+        val pageView = pageView ?: return
+        pageView.armStamp(strokes, SignaturePad.INK, SignaturePad.INK_WIDTH, toggle) { armed ->
+            if (!isAdded) {
+                return@armStamp
+            }
+            editingTools.setArmedTool(armed)
+            if (armed == "stamp") {
+                SnackbarHelper.show(
+                    requireActivity(),
+                    R.string.signature_place,
+                    null,
+                    isIndefinite = false,
+                    isError = false,
+                )
+            }
+        }
+    }
 
     /** Adds a slide after the current one, asking for its layout where there is a choice. */
     private fun addSlide(layouts: List<String>) {
@@ -741,6 +819,22 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             isIndefinite = false,
             isError = false,
         )
+    }
+
+    /** Sets the reading size of every text document, and lays this one out anew at it. */
+    private fun setTextScale(scale: Float) {
+        analyticsManager.report("text_size_" + TextSizeSetting.percent(scale))
+
+        TextSizeSetting.setScale(requireContext(), scale)
+        pageView?.setTextScale(scale)
+    }
+
+    /** The page answered whether it has a text size: the menu offers one where it does. */
+    private fun onTextScaleKnown() {
+        val document = state.lastDocument ?: return
+        if (isAdded && offeredTextScale != (pageView?.textScale != null)) {
+            prepareActions(document)
+        }
     }
 
     /** Tells the page whether it may follow the app into night mode - see [DocumentDarkening]. */
@@ -1095,7 +1189,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         keepLight,
                     ),
                 support = support,
+                textScale = pageView?.textScale,
             )
+        offeredTextScale = menu.textScale != null
 
         // Edit above Search, not below it: Search is offered for every document and Edit is not,
         // so this is the order that keeps the button nearest the thumb the same one throughout
@@ -1244,6 +1340,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // with none pending. the ask itself waits for the document to be closed again, where
         // nothing is pending
         if (load?.fresh == true) {
+            state.documentSignature = null
+
             ReviewInvitation.recordDocumentOpen(activity)
             (activity as? MainActivity)?.onDocumentShown()
 
@@ -1899,6 +1997,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (::actions.isInitialized) {
             actions.dismissMenu()
         }
+        signatureDialog?.dismiss()
+        signatureDialog = null
 
         // the row outlives this view, and closing a document ends no edit mode here
         if (::editingTools.isInitialized) {

@@ -108,6 +108,7 @@ class CoreLoader(private val context: Context) {
                 singlePage = singlePage,
                 askEditing = true,
                 filename = file.filename,
+                textScale = TextSizeSetting.scale(context),
             )
 
         return LoadedDocument(
@@ -127,7 +128,8 @@ class CoreLoader(private val context: Context) {
 
     /**
      * Publishes [inputPath] under [prefix]. [singlePage] shows one page at a time; [askEditing]
-     * enables editor support; [filename] is the document's own name.
+     * enables editor support; [filename] is the document's own name. [textScale] is the size the
+     * text of a text document opens at.
      */
     fun host(
         prefix: String,
@@ -137,6 +139,7 @@ class CoreLoader(private val context: Context) {
         singlePage: Boolean = false,
         askEditing: Boolean = false,
         filename: String? = null,
+        textScale: Float = 1f,
     ): List<HostedView> {
         val server = startSharedServer(crashManager)
 
@@ -167,6 +170,8 @@ class CoreLoader(private val context: Context) {
         htmlConfig.relativeResourcePaths = false
         htmlConfig.textDocumentMargin = paging
         htmlConfig.textDocumentPagination = paging
+        // drawn once at the reader's size; the page's odr.setTextScale changes it after that
+        htmlConfig.textScale = textScale.toDouble()
         htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
         // a page at a time fills the view, without the column's gaps, margins and shadows
         htmlConfig.pageBorders = !singlePage

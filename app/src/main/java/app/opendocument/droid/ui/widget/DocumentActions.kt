@@ -48,13 +48,15 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     /**
      * The reader menu, in its groups: what to do with the file along the top, then reading, then
-     * the look of the page as switches, then the edition's own row.
+     * the look of the page as switches and the [textScale] stepper, then the edition's own row.
+     * Without a [textScale] the page has no text size to set.
      */
     class Menu(
         val file: List<Action>,
         val reading: List<Action>,
         val look: List<Action>,
         val support: Action?,
+        val textScale: Float? = null,
     )
 
     fun interface Listener {
@@ -62,6 +64,9 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     }
 
     var listener: Listener? = null
+
+    /** Hears the text size stepped to; the menu stays open, so the page shows each step. */
+    var textScaleListener: ((Float) -> Unit)? = null
 
     private val buttons: LinearLayout
     private val standingButtons: LinearLayout
@@ -158,6 +163,10 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
             for (action in group) {
                 content.addView(newRow(inflater, content, action, pick))
             }
+            // with the look of the page, which night mode always opens
+            if (group === menu.look && menu.textScale != null) {
+                content.addView(newTextSizeRow(inflater, content, menu.textScale))
+            }
         }
 
         content.setPadding(0, 0, 0, dp(16))
@@ -203,6 +212,17 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         }
 
         row.setOnClickListener { pick(action) }
+
+        return row
+    }
+
+    private fun newTextSizeRow(inflater: LayoutInflater, parent: ViewGroup, scale: Float): View {
+        val row = inflater.inflate(R.layout.item_reader_menu_text_size, parent, false)
+        TextSizeStepper.bind(row.findViewById(R.id.reader_menu_text_size_stepper), scale) { next ->
+            // the next time the menu opens, it shows this one
+            menu = menu?.let { Menu(it.file, it.reading, it.look, it.support, next) }
+            textScaleListener?.invoke(next)
+        }
 
         return row
     }
