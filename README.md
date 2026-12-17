@@ -97,6 +97,7 @@ The `release` workflow is dispatched by hand with the version to build. No tag t
 
 ```sh
 gh workflow run release.yml -f version=v4.14.0
+gh workflow run release.yml -f version=v4.14.0 -f screenshots_from_run=<run id>   # new pictures too
 ```
 
 Before the build it refuses a version that already shipped, a version with no `CHANGELOG.md`
@@ -105,16 +106,14 @@ section, and a version with release notes missing in any locale. Then it runs th
 | job | what it does |
 |---|---|
 | `build` | one gradle run, all three signed flavors |
-| `screenshots` | one emulator per device, six screens in twenty-seven locales |
-| `screenshot-set` | joins the two devices' pictures and checks the set |
 | `upload` | one job per Play flavor, bundle to the internal track |
-| `listing` | after the upload: title, descriptions, release notes, screenshots, per flavor |
+| `listing` | after the upload: title, descriptions, release notes, per flavor; the pictures of `screenshots_from_run` if given |
 | `record` | tags `build/<version>` and drafts the GitHub release |
 
 Lite and Pro always ship together. Foss is built in the same run and attached to the GitHub
 release. The `listing` job overwrites the Play Console listing; the console is not the source.
-A failed screenshot run costs the release its pictures and nothing else: the listing still
-uploads with the text alone. `dry_run` builds and signs without a version and uploads nothing.
+Without `screenshots_from_run` the store keeps the pictures it has; see Screenshots below.
+`dry_run` builds and signs without a version and uploads nothing.
 
 **If one flavor's upload fails, press "Re-run failed jobs".** Play refuses a version code it
 has already accepted, so re-running all jobs fails on the flavor that made it. After GitHub
@@ -171,9 +170,20 @@ and its listing, and takes an optional `track:`. It reads the service account ke
 
 ### Screenshots
 
-The release run takes the store screenshots from the build it ships. Nothing is committed.
-Six screens on a phone and a tablet in twenty-seven locales, plus a feature graphic per locale
-and app, drawn from the home and edit screenshots. The tablet set fills both tablet slots.
+The `screenshots` workflow takes the store pictures, apart from the release: six screens on a
+phone and a tablet in every listed locale, plus a feature graphic per locale and app, drawn
+from the home and edit screenshots. The tablet set fills both tablet slots. Nothing is
+committed and nothing is uploaded; the run archives the checked set as `framed` for 90 days.
+
+Run it after a change to the app's screens or its languages, then release with its id:
+
+```sh
+gh workflow run screenshots.yml                 # about 40 minutes, phone and tablet at once
+gh run list --workflow screenshots.yml          # the run id
+gh workflow run release.yml -f version=v4.30.0 -f screenshots_from_run=<run id>
+```
+
+A release without `screenshots_from_run` leaves the pictures on Play as they are.
 
 To take them by hand you need one emulator on adb running **Android 15 or newer**,
 [storeframe](https://github.com/andiwand/storeframe) for the frames and

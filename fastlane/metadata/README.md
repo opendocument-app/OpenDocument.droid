@@ -55,8 +55,9 @@ locale lacks.
 
 ## Screenshots and the feature graphic
 
-Not committed. The release run takes them from the build it ships, and
-`scripts/store_screenshots.py` stages them under `<locale>/images/phoneScreenshots/`,
+Not committed. The `screenshots` workflow takes them, apart from the release, and a release
+given that run as `screenshots_from_run` uploads them; without it Play keeps the pictures it
+has. `scripts/store_screenshots.py` stages them under `<locale>/images/phoneScreenshots/`,
 `tenInchScreenshots/`, `sevenInchScreenshots/` and `featureGraphic.png`. The tablet set fills
 both tablet slots, because Play falls back to the phone set only where a slot is empty. See
 the README's Screenshots section to take them by hand.
