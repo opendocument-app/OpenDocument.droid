@@ -57,4 +57,10 @@
 
     <style name="MainTheme" parent="Base.MainTheme" />
 
+    <!-- the signature pad given the whole screen, for room to sign -->
+    <style name="FullScreenDialog" parent="MainTheme">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
+    </style>
+
 </resources>

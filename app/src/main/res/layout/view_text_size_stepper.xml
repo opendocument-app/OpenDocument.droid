@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the reading text size: smaller, the size, which goes back to 100%, and larger -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_editing_stepper"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+    <ImageView
+            android:id="@+id/text_size_smaller"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tool_size_smaller"
+            android:padding="10dp"
+            android:src="@drawable/ic_remove"
+            app:tint="?attr/colorOnSurface" />
+
+    <TextView
+            android:id="@+id/text_size_value"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minWidth="52dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface" />
+
+    <ImageView
+            android:id="@+id/text_size_larger"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tool_size_larger"
+            android:padding="10dp"
+            android:src="@drawable/ic_add"
+            app:tint="?attr/colorOnSurface" />
+</LinearLayout>

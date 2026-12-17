@@ -91,6 +91,9 @@ use the unsupported callback, reopen offer, and contact dialog.
 - Gate individual tools, not the entire edit mode. Highlighting and sheet fill remain free.
 - Undo, redo, and save belong to the action bar; formatting belongs to `EditingTools`.
 - Let the page arm PDF tools through `odr.annotation.press` and `markOnSelection`.
+- The signature is a stamp: `odr.annotation.setStamp`, then the `stamp` tool. `SignatureStore`
+  keeps it by folder, `noBackupFilesDir` for this device and `filesDir` for backups; add no
+  backup rules for it.
 - Reopen the cached original for each save attempt; partially applied edits cannot be retried.
 
 ## Display and storage
@@ -102,6 +105,11 @@ Translate both schemes with `HtmlColorScheme.SYSTEM`; toggle darkening without r
 `PaginationSetting` sets `textDocumentMargin` and `textDocumentPagination`, for text documents
 only. Re-render while retaining the selected tab and the place. Keep the existing
 landing-screen margins setting.
+
+`TextSizeSetting` is one reading size for every text document, in ten steps, following the
+phone's font size until the reader picks one. Pass it as `HtmlConfig.textScale`; change the
+open page with `odr.setTextScale`, without re-rendering. Offer it where the page answers
+`odr.getTextScale`. The WebView's own text zoom stays at 100.
 
 The core knows where the reader is: `PageView.place` is what `odr.getPosition()` last answered,
 and `odr.setPosition` goes back there. Do not scroll the page from the app to restore a place.

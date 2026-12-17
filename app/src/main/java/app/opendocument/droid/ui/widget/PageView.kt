@@ -58,6 +58,16 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     /** Told what the page's `odr.readAloud` sends, on the main thread - see [postMessage]. */
     var readAloudListener: ReadAloudListener? = null
 
+    /**
+     * The text size of the page on screen, or null where it has none: odrcore scales the text of a
+     * text document only. Asked as each page finishes loading.
+     */
+    var textScale: Float? = null
+        private set
+
+    /** Told when the page's answer to [textScale] arrives, or changes. */
+    var textScaleListener: ((Float?) -> Unit)? = null
+
     /** What [preparePrint] calls once the page has answered; null while none is waiting. */
     private var onPrintReady: (() -> Unit)? = null
     private val printTimeout = Runnable { finishPrintPreparation() }
@@ -204,6 +214,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
                     if (isOwnContent(url)) {
                         applyColorScheme()
+                        askForTextScale()
                     }
 
                     buggyWebViewHandler.postDelayed(
@@ -643,6 +654,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
             place = placeToRestore
             pageLoads++
+            textScale = null
 
             readAloudListener?.onPageReplaced()
             searchListener?.onPageReplaced()
@@ -767,6 +779,25 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         if (!destroyed) {
             then()
         }
+    }
+
+    private fun askForTextScale() {
+        val loads = pageLoads
+        evaluateJavascript("window.odr && odr.getTextScale ? odr.getTextScale() : null") {
+            if (destroyed || loads != pageLoads) {
+                return@evaluateJavascript
+            }
+            textScale = it?.toFloatOrNull()
+            textScaleListener?.invoke(textScale)
+        }
+    }
+
+    /** Lays the text out anew at [scale], keeping the place; the file keeps its own sizes. */
+    fun setTextScale(scale: Float) {
+        if (textScale == null) {
+            return
+        }
+        evaluateJavascript("window.odr && odr.setTextScale && odr.setTextScale($scale)", null)
     }
 
     /** Turns the page's edit mode on or off. A pdf has no mode, so leaving only disarms. */
@@ -927,6 +958,34 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         }
     }
 
+    /**
+     * Arms the stamp tool with [strokes], `[[x0, y0, x1, y1, ...], ...]`: a tap places them as ink
+     * of [color] and [width]. [toggle] disarms it instead where it is armed already, as the other
+     * tools do. [callback] gets the tool left armed.
+     */
+    fun armStamp(
+        strokes: JSONArray,
+        color: Int,
+        width: Float,
+        toggle: Boolean,
+        callback: (armed: String?) -> Unit,
+    ) {
+        val rgb =
+            "[${android.graphics.Color.red(color) / 255f}," +
+                "${android.graphics.Color.green(color) / 255f}," +
+                "${android.graphics.Color.blue(color) / 255f}]"
+        val arm =
+            if (toggle) "a.press('stamp', {color: $rgb, width: $width});"
+            else "a.setColor($rgb); a.setWidth($width); a.setTool('stamp');"
+
+        evaluateJavascript(
+            "(function () { var a = window.odr && odr.annotation; if (!a) return null;" +
+                "a.setStamp({strokes: $strokes}); $arm return a.getTool(); })()"
+        ) {
+            callback(decodeString(it))
+        }
+    }
+
     /** Marks every hit of [text] and selects the first; [searchListener] hears the count. */
     fun search(text: String) {
         evaluateJavascript(
@@ -1018,6 +1077,15 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 "editRefused" -> editingListener?.onEditRefused(detail.optString("reason"))
                 "selectionChange" -> editingListener?.onSelectionChanged(detail)
                 "annotationChange" -> editingListener?.onMarksChanged(detail.optInt("count"))
+                // a placed stamp lets go of its tool by itself
+                "annotationToolChange" ->
+                    editingListener?.onMarkToolChanged(
+                        detail.optString("tool").takeIf { !detail.isNull("tool") }
+                    )
+                "textScaleChange" -> {
+                    textScale = message.optDouble("detail").toFloat().takeIf { !it.isNaN() }
+                    textScaleListener?.invoke(textScale)
+                }
                 "cellsStale" ->
                     editingListener?.onCellsStale(detail.optJSONArray("cells")?.length() ?: 0)
             }
@@ -1036,6 +1104,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         /** How many marks the pdf holds that no save has written. */
         fun onMarksChanged(count: Int)
+
+        /** The marking tool armed now, or null. */
+        fun onMarkToolChanged(tool: String?)
 
         /** How many formula cells an edit left showing an old result. */
         fun onCellsStale(count: Int)

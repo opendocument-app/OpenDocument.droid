@@ -52,6 +52,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** A marking tool was pressed, or given a new [color] where [recolor]. */
         fun onMarkTool(tool: String, @ColorInt color: Int, recolor: Boolean)
 
+        /** The signature tool: places the kept signature, or [drawNew] opens the pad first. */
+        fun onSignatureTool(drawNew: Boolean)
+
         /** Authored colours available on the displayed document page or sheet. */
         fun requestDocumentColors(callback: (List<Int>) -> Unit)
 
@@ -177,7 +180,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         show(kind, locked, trialDays)
     }
 
-    /** The five marking tools of a pdf, each with a colour of its own. */
+    /** The five marking tools of a pdf, each with a colour of its own, and the signature. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
         show(Kind.PDF, locked, trialDays)
     }
@@ -532,6 +535,28 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
             markTools[mark.tool] = tool
         }
+
+        addSignature()
+    }
+
+    /** After Draw: a tap places the kept signature, a long press draws a new one. */
+    private fun addSignature() {
+        val tool = addTool(R.drawable.ic_signature, R.string.tool_mark_signature, SIGNATURE_TOOL)
+        tool.setOnClickListener { ifOffered(SIGNATURE_TOOL) { listener?.onSignatureTool(false) } }
+        tool.setOnLongClickListener {
+            ifOffered(SIGNATURE_TOOL) { listener?.onSignatureTool(true) }
+
+            true
+        }
+
+        ViewCompat.replaceAccessibilityAction(
+            tool,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+            context.getString(R.string.signature_draw_new),
+            null,
+        )
+
+        markTools[SIGNATURE_TOOL] = tool
     }
 
     private fun addDivider() {
@@ -876,6 +901,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private const val ALIGN_TOOL = "align"
         private const val STRUCTURE_TOOL = "structure"
         private const val SLIDE_TOOL = "slide"
+
+        /** The annotator's name for the tool that places a signature. */
+        private const val SIGNATURE_TOOL = "stamp"
 
         /** What the button of the text group shows in place of an icon. */
         private const val GLYPH_TEXT_GROUP = "Aa"
