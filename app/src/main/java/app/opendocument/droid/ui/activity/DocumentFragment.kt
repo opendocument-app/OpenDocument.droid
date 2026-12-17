@@ -897,11 +897,18 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         renderAgainAtPage { requireLastRequest().singlePage = presenting }
     }
 
-    /** A pdf one page at a time, or in one column again - see [PageByPageSetting]. */
+    /** A pdf or a text one page at a time, or in one column again - see [PageByPageSetting]. */
     fun togglePageByPage() {
-        val enabled = !PageByPageSetting.isEnabled(requireContext())
+        val mimeType = state.lastDocument?.file?.mimeType ?: return
+        val enabled = !PageByPageSetting.isEnabled(requireContext(), mimeType)
 
-        renderAgainAtPage { PageByPageSetting.setEnabled(requireContext(), enabled) }
+        // a page of a text is another one in the other layout, the text at the top is not
+        if (PaginationSetting.affects(mimeType)) {
+            PageByPageSetting.setEnabled(requireContext(), mimeType, enabled)
+            renderAgain()
+        } else {
+            renderAgainAtPage { PageByPageSetting.setEnabled(requireContext(), mimeType, enabled) }
+        }
     }
 
     /**
@@ -1090,9 +1097,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 )
 
         // odrcore applies them to a text document and nothing else, so anywhere else the switch
-        // would render the document again to show nothing new - see PaginationSetting.affects
+        // would render the document again to show nothing new - see PaginationSetting.affects. a
+        // page on its own has no borders to show
         val pageBorders =
-            if (!PaginationSetting.affects(document.file.mimeType)) null
+            if (!PaginationSetting.affects(document.file.mimeType) || document.singlePage) null
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_PAGE_MARGINS,
@@ -1109,7 +1117,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     DocumentActions.ACTION_PAGE_BY_PAGE,
                     R.string.menu_page_by_page,
                     R.drawable.ic_menu_book,
-                    checked = PageByPageSetting.isEnabled(context),
+                    checked = PageByPageSetting.isEnabled(context, document.file.mimeType),
                 )
 
         // lite's pass and foss's sponsors; pro has paid. during the trial it is one label that
