@@ -21,6 +21,7 @@ def load(path, name):
 
 listing = load(ROOT / "scripts" / "store-listing.py", "store_listing")
 changelog = load(ROOT / ".github" / "scripts" / "changelog-section.py", "changelog_section")
+fragments = load(ROOT / "scripts" / "changelog.py", "changelog_fragments")
 
 SOURCE = "en-US"
 
@@ -212,12 +213,12 @@ def english(version, code, model, attempts):
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     try:
         section = changelog.section(text, version)
-        wrote = version
+        wrote = f"the {version} section of CHANGELOG.md"
     except ValueError:
-        # the heading is still open, which is where a version being cut sits
-        section = changelog.section(text, "Unreleased")
-        wrote = "Unreleased"
-    print(f"writing the English from the {wrote} section of CHANGELOG.md")
+        # not cut yet: the entries are still in changelog.d
+        section = fragments.unreleased()
+        wrote = "changelog.d"
+    print(f"writing the English from {wrote}")
 
     return produce(
         ENGLISH_PROMPT.format(

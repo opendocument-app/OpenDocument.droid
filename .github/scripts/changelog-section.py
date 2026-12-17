@@ -31,8 +31,8 @@ def section(text, version):
 
     if not found:
         raise ValueError(
-            f"CHANGELOG.md has no '## {wanted}' section. Cut the Unreleased heading "
-            f"to '## {wanted}' before releasing it - that copy is the release body."
+            f"CHANGELOG.md has no '## {wanted}' section. Run 'scripts/changelog.py cut "
+            f"{wanted}' before releasing it - that copy is the release body."
         )
 
     body = "\n".join(body).strip("\n")

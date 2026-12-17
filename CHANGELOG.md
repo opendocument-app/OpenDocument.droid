@@ -2,9 +2,10 @@
 
 User-facing changes since 4.6, including what the app takes from the OpenDocument core.
 
-Add an entry under `Unreleased` in the pull request that makes the change. Before a
-release, a pull request cuts that heading to the version. The release run makes the
-section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
+Add an entry to [`changelog.d`](changelog.d/README.md) in the pull request that makes the
+change. Before a release, a pull request runs `scripts/changelog.py cut <version>`, which
+writes the entries here under the version. The release run makes the section the body of the
+GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
 ## Unreleased

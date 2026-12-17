@@ -70,7 +70,7 @@ repository.
 |---|---|---|
 | the app | `app/src/main/res/values/strings.xml` | `scripts/translate-app.py` |
 | the listing | `fastlane/metadata/android/en-US/` | by hand |
-| the release notes | `CHANGELOG.md` | `scripts/store-copy.py` |
+| the release notes | `changelog.d/`, cut into `CHANGELOG.md` | `scripts/store-copy.py` |
 
 Both scripts run `claude -p` once per language, then a second pass reads the draft back and
 rejects an answer that lost a key, a paragraph or an address. Neither script uploads.
@@ -99,6 +99,9 @@ The `release` workflow is dispatched by hand with the version to build. No tag t
 gh workflow run release.yml -f version=v4.14.0
 gh workflow run release.yml -f version=v4.14.0 -f screenshots_from_run=<run id>   # new pictures too
 ```
+
+In the pull request before it, `scripts/changelog.py cut <version>` writes the `changelog.d`
+entries into `CHANGELOG.md`, and `scripts/store-copy.py <version>` writes the release notes.
 
 Before the build it refuses a version that already shipped, a version with no `CHANGELOG.md`
 section, and a version with release notes missing in any locale. Then it runs these jobs:
