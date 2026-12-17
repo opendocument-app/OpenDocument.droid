@@ -63,7 +63,7 @@ No version number is checked in. The release run passes its `version` input to g
 
 ## Translations
 
-English plus 19 translations of the app, and 15 locales of the Play listing, all in this
+English plus 27 translations of the app, and 27 locales of the Play listing, all in this
 repository.
 
 | | source | translated by |
@@ -81,10 +81,13 @@ scripts/store-copy.py v4.15.0                # write the release notes of a vers
 scripts/store-listing.py --version v4.15.0   # check every locale has them
 ```
 
-Resource directories carry no region: `values-de` serves every German region. A new app
-language is added to `LANGUAGES` in `scripts/translate-app.py`. A new store locale is added
-to `LOCALES` in `scripts/store-listing.py`, and the release checks the directories against
-that list. See `fastlane/metadata/README.md` for the listing layout.
+Resource directories carry no region: `values-de` serves every German region. Two differ:
+`values-b+zh+Hant` is Traditional Chinese, because `values-zh` is read as Simplified and
+serves no one in Taiwan or Hong Kong, and `values-in` is Indonesian, the code Android's
+resources match it by. A new app language is added to `LANGUAGES` in
+`scripts/translate-app.py`. A new store locale is added to `LOCALES` in
+`scripts/store-listing.py`, and the release checks the directories against that list. See
+`fastlane/metadata/README.md` for the listing layout.
 
 Corrections in a pull request are welcome.
 
@@ -102,7 +105,7 @@ section, and a version with release notes missing in any locale. Then it runs th
 | job | what it does |
 |---|---|
 | `build` | one gradle run, all three signed flavors |
-| `screenshots` | one emulator per device, six screens in fifteen locales |
+| `screenshots` | one emulator per device, six screens in twenty-five locales |
 | `screenshot-set` | joins the two devices' pictures and checks the set |
 | `upload` | one job per Play flavor, bundle to the internal track |
 | `listing` | after the upload: title, descriptions, release notes, screenshots, per flavor |
@@ -169,7 +172,7 @@ and its listing, and takes an optional `track:`. It reads the service account ke
 ### Screenshots
 
 The release run takes the store screenshots from the build it ships. Nothing is committed.
-Six screens on a phone and a tablet in fifteen locales, plus a feature graphic per locale
+Six screens on a phone and a tablet in twenty-five locales, plus a feature graphic per locale
 and app, drawn from the home and edit screenshots. The tablet set fills both tablet slots.
 
 To take them by hand you need one emulator on adb running **Android 15 or newer**,
@@ -192,8 +195,9 @@ screen and the edit, so Lite's is drawn apart, with `storeframe banners --only f
 --swap 04-edit=04-edit-lite`, as `featureGraphic-lite.png`. Below API 35 the status bar has a white clock on
 a white bar, so `ScreenshotTests` refuses to run there.
 
-`hi-IN`, `ja-JP` and `zh-CN` are set in a system font. On Debian install `fonts-noto-core`
-and `fonts-noto-cjk`, or the framing stops and says so.
+`hi-IN`, `ja-JP`, `zh-CN` and `zh-TW` are set in a system font. On Debian install
+`fonts-noto-core` and `fonts-noto-cjk`, or the framing stops and says so. `el-GR` and `ko-KR`
+show the English pictures for now: storeframe's Nunito has no Greek and no Hangul.
 
 ### Promo video
 
