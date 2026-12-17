@@ -2,19 +2,11 @@
 
 User-facing changes since 4.6, including what the app takes from the OpenDocument core.
 
-Add an entry under `Unreleased` in the pull request that makes the change. Before a
-release, a pull request cuts that heading to the version. The release run makes the
-section the body of the GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
+Add an entry to [`changelog.d`](changelog.d/README.md) in the pull request that makes the
+change. Before a release, a pull request runs `scripts/changelog.py cut <version>`, which
+writes the entries here under the version. The release run makes the section the body of the
+GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
-
-## Unreleased
-
-- Save writes your edits back into the file you opened, where the app or storage it came from
-  allows that. Elsewhere it still asks where to save.
-- A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
-  there.
-- The app is now also in Traditional Chinese, Dutch, Greek, Finnish, Indonesian, Hungarian,
-  Ukrainian and Romanian.
 
 ## 4.29.0
 
