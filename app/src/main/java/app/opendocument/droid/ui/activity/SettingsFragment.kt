@@ -216,17 +216,6 @@ class SettingsFragment : Fragment() {
             keep.contentDescription = getString(R.string.signature_keep) + ", " + keep.text
         }
         showKeep()
-        keep.setOnClickListener {
-            SignatureDialog.pickKeep(context, keep, SignatureStore.keep(context)) { picked ->
-                report("settings_signature_keep_" + picked.name.lowercase())
-                SignatureStore.setKeep(context, picked)
-                if (picked == SignatureStore.Keep.DOCUMENT) {
-                    preview.visibility = View.GONE
-                }
-                showKeep()
-                render()
-            }
-        }
         content.addView(keep)
 
         val builder =
@@ -240,7 +229,31 @@ class SettingsFragment : Fragment() {
         } else {
             builder.setNeutralButton(R.string.signature_delete) { _, _ -> deleteSignature() }
         }
-        builder.show()
+        val dialog = builder.show()
+
+        keep.setOnClickListener {
+            SignatureDialog.pickKeep(context, keep, SignatureStore.keep(context)) { picked ->
+                val change = {
+                    report("settings_signature_keep_" + picked.name.lowercase())
+                    SignatureStore.setKeep(context, picked)
+                    showKeep()
+                    render()
+                }
+                // keeping it in no file deletes the one kept, so it asks as Delete does
+                if (picked == SignatureStore.Keep.DOCUMENT && kept != null) {
+                    MaterialAlertDialogBuilder(context)
+                        .setMessage(R.string.signature_delete_question)
+                        .setPositiveButton(R.string.signature_delete_confirm) { _, _ ->
+                            change()
+                            dialog.dismiss()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    change()
+                }
+            }
+        }
     }
 
     private fun drawSignature() {

@@ -43,7 +43,7 @@ class SignaturePad(context: Context, attributeSet: AttributeSet?) : View(context
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = INK
             style = Paint.Style.STROKE
-            strokeWidth = 2.5f * density
+            strokeWidth = INK_DP * density
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -144,9 +144,10 @@ class SignaturePad(context: Context, attributeSet: AttributeSet?) : View(context
         }
 
         updateMatrix()
+        // the same width on screen however the drawing is scaled; set outside withMatrix, where
+        // `density` would be the canvas's
+        ink.strokeWidth = INK_DP * density / toView.mapRadius(1f)
         canvas.withMatrix(toView) {
-            val scale = toView.mapRadius(1f)
-            ink.strokeWidth = 2.5f * density / scale
             for (stroke in strokes) {
                 path.rewind()
                 path.moveTo(stroke[0], stroke[1])
@@ -211,6 +212,9 @@ class SignaturePad(context: Context, attributeSet: AttributeSet?) : View(context
 
         /** Its width, in pdf points. */
         const val INK_WIDTH: Float = 1.5f
+
+        /** How wide the ink is drawn on the pad. */
+        private const val INK_DP = 2.5f
 
         private const val PAPER = Color.WHITE
         private const val GUIDE = 0xff9aa0a6.toInt()

@@ -92,8 +92,11 @@ class SignatureDialog(
         fullScreenButton.visibility = if (isPhone) View.VISIBLE else View.GONE
         fullScreenButton.setOnClickListener { present(!fullScreen) }
         pad.onConfigurationChange = { configuration ->
-            if (isPhone) {
-                present(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            // after the change is dispatched, which the pad is still part of
+            pad.post {
+                if (isPhone && dialog != null) {
+                    present(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+                }
             }
         }
 
