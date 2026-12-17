@@ -1,0 +1,7 @@
+Suuret vanhemmat Word-, Excel- ja PowerPoint-tiedostot avautuvat nyt paljon nopeammin, samoin salasanalla suojatut.
+
+Jos sinulla on tallentamattomia muutoksia, sovellus kysyy nyt niistä ennen kuin vaihdat teemaa tai avaat tiedoston toisesta sovelluksesta.
+
+Tekstiasiakirjat avautuvat siltä riviltä, jolle jäit.
+
+Kaksoisnapautus lähentää ja loitontaa pehmeästi, ja yksinään näytetty sivu asettuu näytön keskelle.

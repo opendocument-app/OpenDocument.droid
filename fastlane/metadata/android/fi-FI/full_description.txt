@@ -1,0 +1,34 @@
+<h2><b>Katsele ja muokkaa LibreOfficella tai OpenOfficella luotuja asiakirjoja tien päällä asiakirjojen lukijalla ja muokkaimella!</b></h2>📄🚶
+
+Asiakirjojen lukijalla ja muokkaimella avaat LibreOfficella tai OpenOfficella luodut ODF-asiakirjat (Open Document Format) missä tahansa. Istut bussissa matkalla kouluun ja haluat vilkaista muistiinpanojasi ennen isoa koetta? Ei hätää! Asiakirjojen lukijalla avaat ja luet asiakirjojasi missä vain ja haet niistä tekstiä – selkeästi ja helposti. Onko asiakirjassa vielä yksi kirjoitusvirhe korjattavana ennen kuin lähetät sen kollegoille? Tiedostomuokkain tukee nyt asiakirjojen muokkaamista! Nopea, yksinkertainen ja hyvin integroitu. ${editing}
+
+Voit avata LibreOfficella tai OpenOfficella luomiasi ODF-tiedostoja (ODT, ODS ja monet muut) myös muista sovelluksista. Tuettuja sovelluksia ovat muun muassa GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox ja monet muut! Voit myös valita asiakirjan suoraan laitteeltasi Androidin omalla tiedostovalitsimella.
+
+<b>KAIKKI YHDESSÄ: ASIAKIRJOJEN LUKIJA JA MUOKKAIN</b> 📄
+
+➡️avaa ODF-tiedostoja vaivatta: ODT (Writer), ODS (Calc), ODP ja ODG
+➡️korjaa kirjoitusvirheitä, muokkaa taulukon soluja ja korosta tekstiä asiakirjoissa ja PDF-tiedostoissa
+➡️avaa salasanalla suojattuja asiakirjoja turvallisesti
+➡️etsi hakusanoja ODT- (Writer), ODS- (Calc) tai ODG-tiedostoista ja korosta ne
+➡️tulosta asiakirjoja, kun laitteesi on yhdistetty tulostimeen
+➡️lue asiakirjoja koko näytön tilassa ilman häiriöitä
+➡️valitse ja kopioi tekstiä asiakirjoistasi
+➡️käytä asiakirjojasi myös ilman internetyhteyttä – toimii täysin offline-tilassa
+➡️kuuntele asiakirjasi ääneen luettuina
+
+<b>ASIAKIRJAT MUKANA – MISSÄ IKINÄ HALUAT</b> 🚶
+
+Lisäksi asiakirjojen lukija ja muokkain pyrkii tukemaan mahdollisimman hyvin myös muita tiedostomuotoja:
+- Portable Document Format (PDF)
+- Arkistot: ZIP, RAR, TAR, GZIP
+- Kuvat: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG jne.
+- Videot: MP4, WEBM jne.
+- Ääni: MP3, OGG jne.
+- Tekstitiedostot: CSV, TXT, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- LibreOffice ja OpenOffice ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Tämä sovellus on avointa lähdekoodia. Emme ole sidoksissa OpenOfficeen, LibreOfficeen tai vastaaviin. Tehty Itävallassa. Asiakirjasi avataan omalla laitteellasi, eikä niitä lähetetä koskaan minnekään. ${ads} Arvostamme suuresti kaikenlaista palautetta sähköpostitse.
+
+ODF on tiedostomuoto, jota käyttävät esimerkiksi OpenOffice- ja LibreOffice-toimisto-ohjelmistot. Tuettuja ovat tekstiasiakirjat (Writer, ODT), laskentataulukot (Calc, ODS) ja esitykset (Impress, ODP), monimutkaiset muotoilut ja upotetut kuvat mukaan lukien. Myöskään kaaviot eivät ole ongelma. Jos haluat suojata tietosi, voit jopa avata salasanalla suojattuja asiakirjoja. Muita tätä muotoa käyttäviä sovelluksia ovat NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Collabora Office ja 602Office.

@@ -1,0 +1,7 @@
+Velike starejše datoteke Word, Excel in PowerPoint se odprejo veliko hitreje, prav tako tiste, zaščitene z geslom.
+
+Če imate neshranjene spremembe, vas aplikacija zdaj vpraša o njih, preden zamenjate temo ali odprete datoteko iz druge aplikacije.
+
+Besedilni dokumenti se odprejo v vrstici, kjer ste ostali.
+
+Dvojni dotik gladko poveča in pomanjša prikaz, posamično prikazana stran pa je na sredini zaslona.

@@ -1,7 +1,8 @@
 # The Play listing
 
-What the two apps say on the Play Store, in fifteen locales. The release run uploads it and
-overwrites the console, so this tree is the source.
+What the two apps say on the Play Store, in twenty-seven locales: every language the app is in
+but Irish, which Play has no listing for. The release run uploads it and overwrites the
+console, so this tree is the source.
 
 ## Layout
 
@@ -25,7 +26,7 @@ fastlane/metadata-lite/android/
 
 `scripts/store-listing.py` reads three passes per app: the shared locale directory, the
 app's `all/`, then the app's own `<locale>/`. The last pass that holds a file wins. `LOCALES`
-there names the fifteen locales and their languages. The release fails on a locale directory
+there names the twenty-seven locales and their languages. The release fails on a locale directory
 missing or unlisted, and on a locale with no title, short or full description.
 
 ## What the apps do not share

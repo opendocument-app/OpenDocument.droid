@@ -1,0 +1,34 @@
+<h2><b>LibreOffice나 OpenOffice로 만든 문서를 문서 리더 & 문서 편집기로 언제 어디서나 보고 수정하세요!</b></h2>📄🚶
+
+파일 리더 & 문서 편집기를 사용하면 LibreOffice나 OpenOffice로 만든 ODF(Open Document Format) 문서 같은 파일을 어디서든 열 수 있습니다. 큰 시험을 앞두고 등굣길 버스 안에서 노트를 한 번 더 보고 싶으신가요? 문제없습니다! 문서 리더로 원하는 곳 어디서나 파일을 열고, 깔끔하고 간단하게 문서를 읽고 검색할 수 있습니다. 동료에게 문서를 보내기 전에 마지막 오타 하나만 고치면 되나요? 이제 파일 편집기에서 문서를 수정할 수 있습니다! 빠르고 간단하며 매끄럽게 연동됩니다. ${editing}
+
+LibreOffice나 OpenOffice로 만든 ODF 파일(ODT, ODS 등 다수)을 다른 앱에서도 바로 열 수 있습니다. GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox 등 다양한 앱을 지원합니다! Android 기본 파일 선택기로 기기에 있는 문서를 직접 선택할 수도 있습니다.
+
+<b>올인원 문서 리더 & 문서 편집기</b> 📄
+
+➡️ODF 파일을 간편하게 열기: ODT(Writer), ODS(Calc), ODP, ODG
+➡️오타 수정, 스프레드시트 셀 편집, 문서와 PDF의 텍스트 강조 표시
+➡️암호로 보호된 문서를 안전하게 열기
+➡️ODT(Writer), ODS(Calc), ODG에서 키워드를 검색하고 강조 표시
+➡️기기가 프린터에 연결되어 있으면 문서 인쇄
+➡️전체 화면으로 방해 없이 문서 읽기
+➡️문서의 텍스트 선택 및 복사
+➡️인터넷 연결 없이도 문서 이용 - 완벽한 오프라인 지원
+➡️문서를 소리 내어 읽어 주는 기능
+
+<b>원하는 곳 어디서나 - 내 손안의 문서</b> 🚶
+
+이 밖에도 문서 리더 & 문서 편집기는 다양한 파일 형식을 최대한 잘 지원하는 것을 목표로 합니다:
+- Portable Document Format (PDF)
+- 압축 파일: ZIP, RAR, TAR, GZIP
+- 이미지: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG 등
+- 동영상: MP4, WEBM 등
+- 오디오: MP3, OGG 등
+- 텍스트 파일: CSV, TXT, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- LibreOffice 및 OpenOffice ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+이 앱은 오픈 소스입니다. OpenOffice, LibreOffice 또는 유사한 프로젝트와는 관련이 없습니다. 오스트리아에서 만들었습니다. 문서는 사용자의 기기에서 열리며 어디에도 업로드되지 않습니다. ${ads} 이메일로 보내 주시는 모든 의견에 진심으로 감사드립니다.
+
+ODF는 OpenOffice, LibreOffice 같은 오피스 제품군에서 사용하는 형식입니다. 텍스트 문서(Writer, ODT), 스프레드시트(Calc, ODS), 프레젠테이션(Impress, ODP)을 지원하며, 복잡한 서식과 삽입된 이미지도 표시됩니다. 그래프도 문제없습니다. 데이터를 보호하고 싶다면 암호로 보호된 문서도 열 수 있습니다. 이 형식을 사용하는 다른 애플리케이션으로는 NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Collabora Office 및 602Office가 있습니다.

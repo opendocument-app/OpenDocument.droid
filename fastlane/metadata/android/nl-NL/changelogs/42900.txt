@@ -1,0 +1,7 @@
+Grote, oudere Word-, Excel- en PowerPoint-bestanden openen veel sneller, net als met een wachtwoord beveiligde bestanden.
+
+Heb je niet-opgeslagen wijzigingen, dan vraagt de app daar nu naar voordat je het thema wijzigt of een bestand uit een andere app opent.
+
+Tekstdocumenten openen op de regel waar je gebleven was.
+
+Dubbeltikken zoomt soepel in en uit, en een pagina die los wordt getoond, staat midden op het scherm.

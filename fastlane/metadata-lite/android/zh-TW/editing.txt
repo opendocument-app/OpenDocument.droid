@@ -1,0 +1,1 @@
+OpenDocument Reader Pro 提供新增段落、文字格式設定，以及更多 PDF 標示方式。

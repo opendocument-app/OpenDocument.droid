@@ -1,0 +1,7 @@
+Els fitxers antics i grans de Word, Excel i PowerPoint s'obren molt més ràpid, i també els protegits amb contrasenya.
+
+Si tens canvis sense desar, ara l'aplicació et pregunta què vols fer-ne abans de canviar el tema o d'obrir un fitxer des d'una altra aplicació.
+
+Els documents de text s'obren a la línia on els vas deixar.
+
+El doble toc amplia i redueix amb suavitat, i una pàgina que es mostra sola queda al centre de la pantalla.

@@ -53,7 +53,7 @@ Write the same release for the people who use the app:
 - no bullets, no dashes at the start of a line
 - the same text goes to both editions: the free OpenDocument Reader and the paid OpenDocument Reader Pro, which also adds new paragraphs, text formatting and more ways to mark PDFs. So say what changed, not who gets it - no "free", "Pro", "paid" or "upgrade". Where a change reaches only Pro, describe the part both editions have, or leave it out
 
-**The whole text must be under {budget} characters.** Play refuses 500, and this is translated into fifteen languages that are all longer than English. Count as you write and cut the least interesting paragraph rather than run over.
+**The whole text must be under {budget} characters.** Play refuses 500, and this is translated into twenty-six languages that are all longer than English. Count as you write and cut the least interesting paragraph rather than run over.
 
 Reply with those paragraphs and nothing else.
 

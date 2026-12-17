@@ -13,7 +13,7 @@ METADATA = ROOT / "fastlane" / "metadata" / "android"
 
 # What each app says instead. `<app>/all/` is read into every locale, `<app>/de-DE/`
 # into that one - so a title that is the same in every language is one file, and a
-# sentence that has to be translated is fifteen.
+# sentence that has to be translated is twenty-seven.
 APPS = ("pro", "lite")
 EVERY_LOCALE = "all"
 
@@ -23,23 +23,36 @@ EVERY_LOCALE = "all"
 # locale that lost its directory - or only its full_description.txt - would
 # otherwise drop out of the release without a word, and that storefront would go on
 # showing the listing of whatever version last reached it. Dropping a language is a
-# line deleted here.
+# line deleted here. Every language the app is in, except Irish: Play has no Irish
+# listing.
 LOCALES = {
+    "ca": "Catalan",
     "cs-CZ": "Czech",
+    "da-DK": "Danish",
     "de-DE": "German",
+    "el-GR": "Greek",
     "en-US": "English",
     "es-ES": "Spanish, as written in Spain",
     "et": "Estonian",
+    "fi-FI": "Finnish",
     "fr-FR": "French",
     "hi-IN": "Hindi",
+    "hu-HU": "Hungarian",
+    "id": "Indonesian",
     "it-IT": "Italian",
     "ja-JP": "Japanese",
+    "ko-KR": "Korean",
+    "nl-NL": "Dutch",
     "pl-PL": "Polish",
     "pt-BR": "Portuguese, as written in Brazil",
+    "ro": "Romanian",
     "ru-RU": "Russian",
+    "sl": "Slovenian",
     "sv-SE": "Swedish",
     "tr-TR": "Turkish",
+    "uk": "Ukrainian",
     "zh-CN": "Chinese, simplified",
+    "zh-TW": "Chinese, traditional, as written in Taiwan",
 }
 
 # what play takes in one locale's "What's new". Far below the App Store's 4000, and

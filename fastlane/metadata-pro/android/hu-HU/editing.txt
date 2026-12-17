@@ -1,0 +1,1 @@
+A Pro verzióval új bekezdéseket is beszúrhatsz, formázhatod a szöveget (félkövér, színek, méretek), és további módokon jelölheted a PDF-eket: aláhúzással, áthúzással és rajzolással.
