@@ -2,6 +2,7 @@ package app.opendocument.droid.background;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -26,13 +27,18 @@ public class UploadOnCloseProvider extends ContentProvider {
 
     public static final String METHOD_PUT = "put";
     public static final String METHOD_AWAIT_CLOSE = "awaitClose";
+
+    /** Grants the app under test read and write on a file, as a document picker does. */
+    public static final String METHOD_GRANT = "grant";
+
+    public static final String EXTRA_PACKAGE = "package";
     public static final String EXTRA_BYTES = "bytes";
     public static final String EXTRA_RESULT = "result";
 
     public static final String UPLOADED = "uploaded";
     public static final String DISCARDED = "discarded";
 
-    private final Map<String, String> results = new HashMap<>();
+    private static final Map<String, String> results = new HashMap<>();
     private Handler closes;
 
     @Override
@@ -44,8 +50,8 @@ public class UploadOnCloseProvider extends ContentProvider {
         return true;
     }
 
-    private File fileFor(String name) {
-        File file = new File(getContext().getFilesDir(), "uploadonclose/" + name);
+    private static File fileFor(android.content.Context context, String name) {
+        File file = new File(context.getFilesDir(), "uploadonclose/" + name);
         file.getParentFile().mkdirs();
 
         return file;
@@ -54,7 +60,7 @@ public class UploadOnCloseProvider extends ContentProvider {
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        File file = fileFor(name);
+        File file = fileFor(getContext(), name);
 
         int bits = ParcelFileDescriptor.parseMode(mode);
         if (bits == ParcelFileDescriptor.MODE_READ_ONLY) {
@@ -86,44 +92,6 @@ public class UploadOnCloseProvider extends ContentProvider {
     }
 
     @Override
-    public Bundle call(String method, String arg, Bundle extras) {
-        Bundle result = new Bundle();
-
-        if (METHOD_PUT.equals(method)) {
-            try (FileOutputStream out = new FileOutputStream(fileFor(arg))) {
-                out.write(extras.getByteArray(EXTRA_BYTES));
-            } catch (IOException e) {
-                throw new IllegalStateException(e);
-            }
-        } else if (METHOD_AWAIT_CLOSE.equals(method)) {
-            result.putString(EXTRA_RESULT, awaitClose(arg));
-        }
-
-        return result;
-    }
-
-    private String awaitClose(String name) {
-        long deadline = System.currentTimeMillis() + 5000;
-
-        synchronized (results) {
-            while (results.get(name) == null) {
-                long left = deadline - System.currentTimeMillis();
-                if (left <= 0) {
-                    break;
-                }
-
-                try {
-                    results.wait(left);
-                } catch (InterruptedException e) {
-                    break;
-                }
-            }
-
-            return results.get(name);
-        }
-    }
-
-    @Override
     public Cursor query(
             Uri uri, String[] projection, String selection, String[] args, String order) {
         return null;
@@ -147,5 +115,88 @@ public class UploadOnCloseProvider extends ContentProvider {
     @Override
     public int update(Uri uri, ContentValues values, String selection, String[] args) {
         return 0;
+    }
+
+    /**
+     * Sets files up, grants them and reports their closes. The files themselves need a grant, so
+     * this takes the calls a test makes without one.
+     */
+    public static class Control extends ContentProvider {
+
+        @Override
+        public boolean onCreate() {
+            return true;
+        }
+
+        @Override
+        public Bundle call(String method, String arg, Bundle extras) {
+            Bundle result = new Bundle();
+
+            if (METHOD_PUT.equals(method)) {
+                try (FileOutputStream out = new FileOutputStream(fileFor(getContext(), arg))) {
+                    out.write(extras.getByteArray(EXTRA_BYTES));
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            } else if (METHOD_GRANT.equals(method)) {
+                getContext()
+                        .grantUriPermission(
+                                extras.getString(EXTRA_PACKAGE),
+                                Uri.parse(arg),
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } else if (METHOD_AWAIT_CLOSE.equals(method)) {
+                result.putString(EXTRA_RESULT, awaitClose(arg));
+            }
+
+            return result;
+        }
+
+        private static String awaitClose(String name) {
+            long deadline = System.currentTimeMillis() + 5000;
+
+            synchronized (results) {
+                while (results.get(name) == null) {
+                    long left = deadline - System.currentTimeMillis();
+                    if (left <= 0) {
+                        break;
+                    }
+
+                    try {
+                        results.wait(left);
+                    } catch (InterruptedException e) {
+                        break;
+                    }
+                }
+
+                return results.get(name);
+            }
+        }
+
+        @Override
+        public Cursor query(
+                Uri uri, String[] projection, String selection, String[] args, String order) {
+            return null;
+        }
+
+        @Override
+        public String getType(Uri uri) {
+            return null;
+        }
+
+        @Override
+        public Uri insert(Uri uri, ContentValues values) {
+            return null;
+        }
+
+        @Override
+        public int delete(Uri uri, String selection, String[] args) {
+            return 0;
+        }
+
+        @Override
+        public int update(Uri uri, ContentValues values, String selection, String[] args) {
+            return 0;
+        }
     }
 }

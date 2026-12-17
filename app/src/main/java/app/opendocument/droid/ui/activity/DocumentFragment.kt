@@ -52,6 +52,7 @@ import app.opendocument.droid.background.PrintingManager
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.SheetCut
+import app.opendocument.droid.background.WritableUri
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
@@ -889,6 +890,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             state.currentEditPayload = payload
             callback()
         }
+    }
+
+    /** The open document, if the edits about to be saved can be written back into it. */
+    fun writableOriginal(): Uri? {
+        if (state.currentEditPayload == null) {
+            return null
+        }
+
+        return state.lastRequest?.uri?.takeIf { WritableUri.canWrite(requireContext(), it) }
     }
 
     fun save(outFile: Uri?) {

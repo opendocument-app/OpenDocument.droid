@@ -20,17 +20,26 @@ class UriWriterTest {
         sources.forEach { FileCache.deleteCacheFile(it) }
     }
 
+    private val control = Uri.parse("content://$authority.control")
+
     private fun uri(path: String): Uri = Uri.parse("content://$authority/$path")
 
     private fun provided(path: String, content: String): Uri {
         val uri = uri(path)
         context.contentResolver.call(
-            uri,
+            control,
             UploadOnCloseProvider.METHOD_PUT,
             uri.lastPathSegment,
             Bundle().apply {
                 putByteArray(UploadOnCloseProvider.EXTRA_BYTES, content.toByteArray())
             },
+        )
+
+        context.contentResolver.call(
+            control,
+            UploadOnCloseProvider.METHOD_GRANT,
+            uri.toString(),
+            Bundle().apply { putString(UploadOnCloseProvider.EXTRA_PACKAGE, context.packageName) },
         )
 
         return uri
@@ -47,7 +56,7 @@ class UriWriterTest {
 
     private fun closeOf(uri: Uri) =
         context.contentResolver
-            .call(uri, UploadOnCloseProvider.METHOD_AWAIT_CLOSE, uri.lastPathSegment, null)!!
+            .call(control, UploadOnCloseProvider.METHOD_AWAIT_CLOSE, uri.lastPathSegment, null)!!
             .getString(UploadOnCloseProvider.EXTRA_RESULT)
 
     @Test

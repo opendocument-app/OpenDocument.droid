@@ -5,6 +5,12 @@
         <provider
             android:name="app.opendocument.droid.background.UploadOnCloseProvider"
             android:authorities="${applicationId}.uploadonclose"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS" />
+        <provider
+            android:name="app.opendocument.droid.background.UploadOnCloseProvider$Control"
+            android:authorities="${applicationId}.uploadonclose.control"
             android:exported="true" />
     </application>
 </manifest>
