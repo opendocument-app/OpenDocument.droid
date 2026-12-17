@@ -17,10 +17,7 @@ SCREENSHOTS = ROOT / "fastlane" / "screenshots"
 # names and copies it into the test apk's assets, which is where
 # `ScreenshotTests` reads it rather than holding a table that could disagree.
 #
-# `None` means the locale reads the English pictures. `el-GR` and `ko-KR` do, for now:
-# storeframe sets its headlines in Nunito, which has no Greek and no Hangul, and would
-# draw them as squares. Their headlines are in `fastlane/frames/frames.json` already,
-# so photographing them is one line here once storeframe can set those scripts. The
+# `None` would mean the locale reads the English pictures; nothing is None today. The
 # keys are the locales `scripts/store-listing.py` names, and the same directories
 # `fastlane/metadata` has.
 LOCALES = {
@@ -28,7 +25,7 @@ LOCALES = {
     "cs-CZ": "cs",
     "da-DK": "da",
     "de-DE": "de",
-    "el-GR": None,
+    "el-GR": "el",
     "en-US": "en",
     "es-ES": "es",
     "et": "et",
@@ -39,7 +36,7 @@ LOCALES = {
     "id": "id",
     "it-IT": "it",
     "ja-JP": "ja",
-    "ko-KR": None,
+    "ko-KR": "ko",
     "nl-NL": "nl",
     "pl-PL": "pl",
     "pt-BR": "pt-BR",

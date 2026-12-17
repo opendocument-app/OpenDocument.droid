@@ -10,9 +10,8 @@
     "than inheriting the English one.",
     "",
     "Twenty-seven locales, the ones scripts/store-listing.py names. Nunito sets",
-    "twenty-one of them; hi-IN, ja-JP, zh-CN and zh-TW are set in a system font,",
-    "which is the one thing storeframe needs that does not come with it, and",
-    "el-GR and ko-KR are written but not drawn yet: see store_screenshots.py."
+    "twenty-one of them; el-GR, hi-IN, ja-JP, ko-KR, zh-CN and zh-TW are set in a",
+    "system font, which is the one thing storeframe needs that does not come with it."
   ],
   "backgrounds": {
     "orange": [

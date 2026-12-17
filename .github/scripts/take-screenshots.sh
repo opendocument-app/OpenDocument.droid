@@ -6,7 +6,7 @@ set -u
 adb logcat -c || true
 
 status=0
-# One device in twenty-five languages is a hundred and fifty launches, each opening a
+# One device in twenty-seven languages is a hundred and sixty-two launches, each opening a
 # document the core has to translate first; an hour is the honest budget and two is a wedged
 # emulator. It has to end as an ordinary failure so the logcat below is still
 # dumped and uploaded - that is the only view into what the guest was doing.

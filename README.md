@@ -105,7 +105,7 @@ section, and a version with release notes missing in any locale. Then it runs th
 | job | what it does |
 |---|---|
 | `build` | one gradle run, all three signed flavors |
-| `screenshots` | one emulator per device, six screens in twenty-five locales |
+| `screenshots` | one emulator per device, six screens in twenty-seven locales |
 | `screenshot-set` | joins the two devices' pictures and checks the set |
 | `upload` | one job per Play flavor, bundle to the internal track |
 | `listing` | after the upload: title, descriptions, release notes, screenshots, per flavor |
@@ -172,7 +172,7 @@ and its listing, and takes an optional `track:`. It reads the service account ke
 ### Screenshots
 
 The release run takes the store screenshots from the build it ships. Nothing is committed.
-Six screens on a phone and a tablet in twenty-five locales, plus a feature graphic per locale
+Six screens on a phone and a tablet in twenty-seven locales, plus a feature graphic per locale
 and app, drawn from the home and edit screenshots. The tablet set fills both tablet slots.
 
 To take them by hand you need one emulator on adb running **Android 15 or newer**,
@@ -195,9 +195,8 @@ screen and the edit, so Lite's is drawn apart, with `storeframe banners --only f
 --swap 04-edit=04-edit-lite`, as `featureGraphic-lite.png`. Below API 35 the status bar has a white clock on
 a white bar, so `ScreenshotTests` refuses to run there.
 
-`hi-IN`, `ja-JP`, `zh-CN` and `zh-TW` are set in a system font. On Debian install
-`fonts-noto-core` and `fonts-noto-cjk`, or the framing stops and says so. `el-GR` and `ko-KR`
-show the English pictures for now: storeframe's Nunito has no Greek and no Hangul.
+`el-GR`, `hi-IN`, `ja-JP`, `ko-KR`, `zh-CN` and `zh-TW` are set in a system font. On Debian
+install `fonts-noto-core` and `fonts-noto-cjk`, or the framing stops and says so.
 
 ### Promo video
 
