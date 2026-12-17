@@ -8,15 +8,6 @@ writes the entries here under the version. The release run makes the section the
 GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
-## Unreleased
-
-- Save writes your edits back into the file you opened, where the app or storage it came from
-  allows that. Elsewhere it still asks where to save.
-- A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
-  there.
-- The app is now also in Traditional Chinese, Dutch, Greek, Finnish, Indonesian, Hungarian,
-  Ukrainian and Romanian.
-
 ## 4.29.0
 
 - Save includes changes left on the page after closing the editor. Changing page borders or the

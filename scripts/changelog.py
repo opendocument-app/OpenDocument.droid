@@ -88,6 +88,11 @@ def cut(version, changelog=CHANGELOG):
     heading = HEADING.format(version=version)
     if re.search(rf"^## +\[?v?{re.escape(version)}\]?(\s|$)", text, re.MULTILINE):
         raise ValueError(f"CHANGELOG.md already has a section for {version}. Edit it there.")
+    if re.search(r"^## +Unreleased\s*$", text, re.MULTILINE | re.IGNORECASE):
+        raise ValueError(
+            "CHANGELOG.md has an 'Unreleased' section, which the cut would leave behind. "
+            "Move its entries into changelog.d first."
+        )
 
     body = unreleased()
     first = re.search(r"^## ", text, re.MULTILINE)
