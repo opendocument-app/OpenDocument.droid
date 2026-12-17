@@ -94,17 +94,16 @@ class CoreLoader(private val context: Context) {
                 "not a cached file: " + file.cacheUri
             }
 
-        // presenting asks for one page at a time, and so does the setting for a pdf
-        val singlePage =
-            request.singlePage ||
-                (PageByPageSetting.isEnabled(context) && PageByPageSetting.affects(file.mimeType))
+        // presenting asks for one page at a time, and so does the setting for a pdf or a text
+        val singlePage = request.singlePage || PageByPageSetting.isEnabled(context, file.mimeType)
 
         val views =
             host(
                 prefix = "odr" + renderCount++,
                 inputPath = cachedFile.path,
                 password = request.password,
-                paging = PaginationSetting.isEnabled(context),
+                // a text shown a page at a time needs its pages, whatever the borders say
+                paging = PaginationSetting.isEnabled(context) || singlePage,
                 singlePage = singlePage,
                 askEditing = true,
                 filename = file.filename,
@@ -175,6 +174,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
         // a page at a time fills the view, without the column's gaps, margins and shadows
         htmlConfig.pageBorders = !singlePage
+        htmlConfig.textDocumentPageBorders = !singlePage
 
         // the mode starts off; a pdf page carries odr.annotation without it
         htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)

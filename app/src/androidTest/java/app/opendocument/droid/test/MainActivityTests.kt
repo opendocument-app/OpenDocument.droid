@@ -1684,8 +1684,8 @@ class MainActivityTests {
     @Test
     fun aSwipeTurnsThePageOfAnEditedPdfUnlessItMarks() {
         val activity = mainActivityActivityTestRule.activity
-        val enabled = PageByPageSetting.isEnabled(activity)
-        PageByPageSetting.setEnabled(activity, true)
+        val enabled = PageByPageSetting.isEnabled(activity, PDF)
+        PageByPageSetting.setEnabled(activity, PDF, true)
 
         try {
             val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
@@ -1716,7 +1716,52 @@ class MainActivityTests {
                 waitFor(10000) { pageAnswers(pageView, "odr.getPage() === 1") },
             )
         } finally {
-            PageByPageSetting.setEnabled(activity, enabled)
+            PageByPageSetting.setEnabled(activity, PDF, enabled)
+        }
+    }
+
+    /** A text document page by page has pages even without borders, and keeps its own switch. */
+    @Test
+    fun aTextDocumentShowsPageByPage() {
+        val activity = mainActivityActivityTestRule.activity
+        val text = PageByPageSetting.isEnabled(activity, ODT)
+        val pdf = PageByPageSetting.isEnabled(activity, PDF)
+        val margins = PaginationSetting.isEnabled(activity)
+        PageByPageSetting.setEnabled(activity, ODT, true)
+        PageByPageSetting.setEnabled(activity, PDF, false)
+        PaginationSetting.setEnabled(activity, false)
+
+        try {
+            val documentFragment = loadDocument(activity, requireTestFile("test.odt"))
+            val pageView = requireNotNull(documentFragment.pageView)
+
+            Assert.assertTrue(requireNotNull(documentFragment.lastDocument).singlePage)
+            Assert.assertTrue(
+                "no page shows alone",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(
+                        pageView,
+                        "document.body.dataset.odrPageLayout === 'single' &&" +
+                            " !!document.querySelector('.odr-page-current')",
+                    )
+                },
+            )
+            Assert.assertFalse(PageByPageSetting.isEnabled(activity, PDF))
+
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                activity.onDocumentAction(DocumentActions.ACTION_PAGE_BY_PAGE)
+            }
+            Assert.assertFalse(PageByPageSetting.isEnabled(activity, ODT))
+            Assert.assertTrue(
+                "the column did not come back",
+                waitFor(RELOAD_TIMEOUT_MS) {
+                    documentFragment.lastDocument?.singlePage == false
+                },
+            )
+        } finally {
+            PageByPageSetting.setEnabled(activity, ODT, text)
+            PageByPageSetting.setEnabled(activity, PDF, pdf)
+            PaginationSetting.setEnabled(activity, margins)
         }
     }
 
@@ -2314,6 +2359,8 @@ class MainActivityTests {
 
         // a document already in the cache, translated a second time
         private const val RELOAD_TIMEOUT_MS = 10000L
+        private const val PDF = "application/pdf"
+        private const val ODT = "application/vnd.oasis.opendocument.text"
 
         /** Well down the document, and well clear of the last screenful - see the test. */
         private const val READING_POSITION = 0.5f

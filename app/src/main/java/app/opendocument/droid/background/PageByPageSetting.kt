@@ -6,20 +6,39 @@ import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 
 /**
- * Whether a pdf shows one page at a time, turned sideways like a book: odrcore's single-page
- * layout. Changes require re-rendering.
+ * Whether a pdf or a text document shows one page at a time, turned sideways like a book: odrcore's
+ * single-page layout. Kept apart for the two, as a book reads well this way and a form does not.
+ * Changes require re-rendering.
  */
 object PageByPageSetting {
 
-    private const val PREF_PAGE_BY_PAGE = "pdf_page_by_page"
+    private const val PREF_PDF = "pdf_page_by_page"
+    private const val PREF_TEXT = "text_page_by_page"
 
-    fun isEnabled(context: Context): Boolean =
-        AppPreferences.of(context).getBoolean(PREF_PAGE_BY_PAGE, false)
+    /**
+     * Whether [mimeType] is a pdf or a text document, the kinds a page at a time is offered for.
+     */
+    fun affects(mimeType: String?): Boolean = keyOf(mimeType) != null
 
-    fun setEnabled(context: Context, enabled: Boolean) {
-        AppPreferences.of(context).edit { putBoolean(PREF_PAGE_BY_PAGE, enabled) }
+    fun isEnabled(context: Context, mimeType: String?): Boolean {
+        val key = keyOf(mimeType) ?: return false
+
+        return AppPreferences.of(context).getBoolean(key, false)
     }
 
-    fun affects(mimeType: String?): Boolean =
+    fun setEnabled(context: Context, mimeType: String?, enabled: Boolean) {
+        val key = keyOf(mimeType) ?: return
+
+        AppPreferences.of(context).edit { putBoolean(key, enabled) }
+    }
+
+    private fun keyOf(mimeType: String?): String? =
+        when {
+            isPdf(mimeType) -> PREF_PDF
+            PaginationSetting.affects(mimeType) -> PREF_TEXT
+            else -> null
+        }
+
+    private fun isPdf(mimeType: String?): Boolean =
         mimeType?.let { Odr.fileTypeByMimetype(it) } == FileType.PORTABLE_DOCUMENT_FORMAT
 }
