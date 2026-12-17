@@ -6,8 +6,8 @@ set -u
 adb logcat -c || true
 
 status=0
-# One device in fifteen languages is ninety launches, each opening a document the
-# core has to translate first; an hour is the honest budget and two is a wedged
+# One device in twenty-five languages is a hundred and fifty launches, each opening a
+# document the core has to translate first; an hour is the honest budget and two is a wedged
 # emulator. It has to end as an ordinary failure so the logcat below is still
 # dumped and uploaded - that is the only view into what the guest was doing.
 timeout --kill-after=1m 120m bundle exec fastlane android screenshots || status=$?
