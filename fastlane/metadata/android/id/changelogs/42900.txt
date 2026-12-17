@@ -1,0 +1,7 @@
+File Word, Excel, dan PowerPoint lama yang besar kini terbuka jauh lebih cepat, begitu pula yang dilindungi kata sandi.
+
+Jika ada perubahan yang belum disimpan, aplikasi kini menanyakannya sebelum Anda mengganti tema atau membuka file dari aplikasi lain.
+
+Dokumen teks terbuka di baris tempat Anda terakhir berhenti.
+
+Ketuk dua kali kini memperbesar dan memperkecil dengan mulus, dan halaman yang ditampilkan tersendiri berada di tengah layar.

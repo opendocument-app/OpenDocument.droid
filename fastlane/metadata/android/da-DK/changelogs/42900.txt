@@ -1,0 +1,7 @@
+Store, ældre Word-, Excel- og PowerPoint-filer åbnes meget hurtigere, og det samme gør adgangskodebeskyttede filer.
+
+Har du ændringer, der ikke er gemt, spørger appen nu om dem, før du skifter tema eller åbner en fil fra en anden app.
+
+Tekstdokumenter åbnes ved den linje, hvor du slap.
+
+Dobbelttryk zoomer glidende ind og ud, og en side, der vises alene, står midt på skærmen.

@@ -1,0 +1,7 @@
+A nagy, régebbi Word-, Excel- és PowerPoint-fájlok sokkal gyorsabban nyílnak meg, ahogy a jelszóval védettek is.
+
+Ha nem mentett módosításaid vannak, az alkalmazás mostantól rákérdez, mielőtt témát váltasz, vagy másik alkalmazásból nyitsz meg egy fájlt.
+
+A szöveges dokumentumok annál a sornál nyílnak meg, ahol legutóbb abbahagytad.
+
+A dupla koppintás zökkenőmentesen nagyít és kicsinyít, az egyedül megjelenített oldal pedig a képernyő közepére kerül.

@@ -1,0 +1,34 @@
+<h2><b>Nézd meg és szerkeszd a LibreOffice-szal vagy OpenOffice-szal készült dokumentumokat útközben is a Dokumentumolvasóval és -szerkesztővel!</b></h2>📄🚶
+
+A fájlolvasóval és dokumentumszerkesztővel bárhol megnyithatod a LibreOffice-szal vagy OpenOffice-szal készült ODF (Open Document Format) dokumentumokat. A buszon ülsz iskolába menet, és a nagy vizsga előtt még átnéznéd a jegyzeteidet? Semmi gond! A Dokumentumolvasóval bárhol megnyithatod a fájljaidat, útközben is olvashatod őket, és kereshetsz bennük – letisztultan és egyszerűen. Már csak egy utolsó elírást kell kijavítanod, mielőtt elküldöd a dokumentumot a kollégáidnak? A Fájlszerkesztő már a dokumentumok módosítását is támogatja! Gyors, egyszerű és jól integrált. ${editing}
+
+A LibreOffice-szal vagy OpenOffice-szal létrehozott ODF-fájlokat (ODT, ODS és sok más) más alkalmazásokból is megnyithatod. A támogatott alkalmazások között van a GMail, a Google Drive, az iCloud, a OneDrive, a Nextcloud, a Box.net, a Dropbox és még sok más! Vagy válassz ki egy dokumentumot közvetlenül az eszközödről az Android saját fájlválasztójával.
+
+<b>MINDEN EGYBEN: DOKUMENTUMOLVASÓ ÉS -SZERKESZTŐ</b> 📄
+
+➡️ODF-fájlok megnyitása: ODT (Writer), ODS (Calc), ODP és ODG – gond nélkül
+➡️elírások javítása, táblázatcellák szerkesztése és szöveg kiemelése dokumentumokban és PDF-ekben
+➡️jelszóval védett dokumentumok biztonságos megnyitása
+➡️kulcsszavak keresése és kiemelése ODT (Writer), ODS (Calc) vagy ODG-fájlokban
+➡️dokumentumok nyomtatása, ha az eszközöd nyomtatóhoz csatlakozik
+➡️olvasás teljes képernyőn, zavaró tényezők nélkül
+➡️szöveg kijelölése és másolása a dokumentumokból
+➡️dokumentumok használata internetkapcsolat nélkül is – teljesen offline működik
+➡️dokumentumok felolvastatása
+
+<b>DOKUMENTUMOK ÚTKÖZBEN – BÁRHOL, AHOL CSAK SZERETNÉD</b> 🚶
+
+Ezenkívül a dokumentumolvasó és -szerkesztő a lehető legjobban igyekszik támogatni számos más fájlformátumot is:
+- Portable Document Format (PDF)
+- Archívumok: ZIP, RAR, TAR, GZIP
+- Képek: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG stb.
+- Videók: MP4, WEBM stb.
+- Hang: MP3, OGG stb.
+- Szöveges fájlok: CSV, TXT, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- LibreOffice és OpenOffice ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Ez az alkalmazás nyílt forráskódú. Nem állunk kapcsolatban az OpenOffice-szal, a LibreOffice-szal vagy hasonlókkal. Ausztriában készült. A dokumentumaid a saját eszközödön nyílnak meg, és soha nem töltődnek fel sehova. ${ads} Minden visszajelzést nagyon szívesen fogadunk e-mailben.
+
+Az ODF az OpenOffice és a LibreOffice irodai programcsomagok által használt formátum. Támogatottak a szöveges dokumentumok (Writer, ODT), a táblázatok (Calc, ODS) és a bemutatók (Impress, ODP) is, összetett formázással és beágyazott képekkel együtt. A diagramok sem jelentenek gondot. Ha védeni szeretnéd az adataidat, akár jelszóval védett dokumentumokat is megnyithatsz. További, ezt a formátumot használó alkalmazások: NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Collabora Office és 602Office.

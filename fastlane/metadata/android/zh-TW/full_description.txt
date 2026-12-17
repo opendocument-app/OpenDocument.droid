@@ -1,0 +1,34 @@
+<h2><b>使用文件閱讀器與文件編輯器，隨時隨地檢視及修改以 LibreOffice 或 OpenOffice 建立的文件！</b></h2>📄🚶
+
+這款檔案閱讀器與文件編輯器讓您無論身在何處，都能開啟以 LibreOffice 或 OpenOffice 建立的 ODF（Open Document Format）文件等檔案。搭公車上學途中，想在大考前再看一眼筆記？沒問題！有了文件閱讀器，您可以隨處開啟檔案，以簡潔俐落的方式隨身閱讀和搜尋文件。文件寄給同事前，只剩最後一個錯字要改？檔案編輯器現在支援修改文件了！快速、簡單，整合完善。${editing}
+
+您也可以從其他應用程式中，開啟以 LibreOffice 或 OpenOffice 建立的 ODF 檔案（ODT、ODS 等多種格式）。支援的應用程式包括 GMail、Google Drive、iCloud、OneDrive、Nextcloud、Box.net、Dropbox 等等！或者直接使用 Android 內建的檔案選擇器，從裝置中挑選文件。
+
+<b>文件閱讀與編輯，一個 App 全搞定</b> 📄
+
+➡️輕鬆開啟 ODF 檔案：ODT（Writer）、ODS（Calc）、ODP 和 ODG
+➡️在文件和 PDF 中修正錯字、編輯試算表儲存格、標示文字
+➡️安全開啟受密碼保護的文件
+➡️在 ODT（Writer）、ODS（Calc）或 ODG 中搜尋關鍵字並醒目標示
+➡️裝置連接印表機時即可列印文件
+➡️以全螢幕閱讀文件，不受干擾
+➡️選取並複製文件中的文字
+➡️沒有網路也能使用文件，完全支援離線
+➡️讓文件為您朗讀
+
+<b>隨身文件，走到哪看到哪</b> 🚶
+
+此外，文件閱讀器與文件編輯器也盡可能支援其他多種檔案格式：
+- Portable Document Format (PDF)
+- 壓縮檔：ZIP、RAR、TAR、GZIP
+- 圖片：JPG、JPEG、GIF、PNG、WEBP、TIFF、BMP、SVG 等
+- 影片：MP4、WEBM 等
+- 音訊：MP3、OGG 等
+- 文字檔：CSV、TXT、MD、RTF
+- Microsoft Office (OOXML)：Word (DOC, DOCX)、Excel (XLS, XLSX)、PowerPoint (PPT, PPTX)
+- Apple iWork：Pages、Numbers、Keynote
+- LibreOffice 與 OpenOffice ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+本應用程式為開放原始碼軟體。我們與 OpenOffice、LibreOffice 或類似產品並無關聯。奧地利製造。您的文件只會在您自己的裝置上開啟，絕不會上傳到任何地方。${ads} 非常歡迎您透過電子郵件提供任何意見回饋。
+
+ODF 是 OpenOffice 和 LibreOffice 等辦公室套裝軟體所使用的格式。本應用程式支援文字文件（Writer、ODT）、試算表（Calc、ODS）以及簡報（Impress、ODP），包括複雜的格式設定與內嵌圖片。圖表也沒問題。如果您想保護資料安全，甚至可以開啟受密碼保護的文件。其他使用此格式的應用程式還有 NeoOffice、StarOffice、Go-oo、IBM Workplace、IBM Lotus Symphony、ChinaOffice、AndrOpen Office、Co-Create Office、EuroOffice、KaiOffice、Jambo OpenOffice、MagyarOffice、MultiMedia Office、MYOffice、NextOffice、OfficeOne、OfficeTLE、OOo4Kids、OpenOfficePL、OpenOfficeT7、OxOffice、OxygenOffice、Pladao Office、PlusOffice、RedOffice、RomanianOffice、SunShine Office、ThizOffice、UP Office、White Label Office、WPS Office Storm、Collabora Office 及 602Office。

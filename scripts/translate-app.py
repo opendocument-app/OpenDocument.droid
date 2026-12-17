@@ -15,25 +15,35 @@ SOURCE = RES / "values" / "strings.xml"
 
 # What each `values-` directory is asking to be written in. A directory with no
 # language here is refused rather than guessed at, since the guess would ship.
+# `in` is Indonesian: the code Android's resources still match it by. `zh` has no
+# script, so it serves Simplified only; Traditional readers get `b+zh+Hant`.
 LANGUAGES = {
+    "b+zh+Hant": "Chinese, traditional, as written in Taiwan",
     "ca": "Catalan",
     "cs": "Czech",
     "da": "Danish",
     "de": "German",
+    "el": "Greek",
     "es": "Spanish",
     "et": "Estonian",
+    "fi": "Finnish",
     "fr": "French",
     "ga": "Irish",
     "hi": "Hindi",
+    "hu": "Hungarian",
+    "in": "Indonesian",
     "it": "Italian",
     "ja": "Japanese",
     "ko": "Korean",
+    "nl": "Dutch",
     "pl": "Polish",
     "pt": "Portuguese, as written in Brazil",
+    "ro": "Romanian",
     "ru": "Russian",
     "sl": "Slovenian",
     "sv": "Swedish",
     "tr": "Turkish",
+    "uk": "Ukrainian",
     "zh": "Chinese, simplified",
 }
 

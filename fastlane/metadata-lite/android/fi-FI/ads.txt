@@ -1,0 +1,1 @@
+Mainokset tukevat sovelluksen kehitystä. Vuositilaus poistaa ne ja ottaa käyttöön kaikki OpenDocument Reader Pro -sovelluksen ominaisuudet.

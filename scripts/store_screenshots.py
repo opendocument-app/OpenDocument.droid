@@ -17,26 +17,37 @@ SCREENSHOTS = ROOT / "fastlane" / "screenshots"
 # names and copies it into the test apk's assets, which is where
 # `ScreenshotTests` reads it rather than holding a table that could disagree.
 #
-# `None` would mean the app has no such language, so that locale reads the
-# English pictures; nothing is None today. The keys are the locales
-# `scripts/store-listing.py` names, and the same directories `fastlane/metadata`
-# has.
+# `None` would mean the locale reads the English pictures; nothing is None today. The
+# keys are the locales `scripts/store-listing.py` names, and the same directories
+# `fastlane/metadata` has.
 LOCALES = {
+    "ca": "ca",
     "cs-CZ": "cs",
+    "da-DK": "da",
     "de-DE": "de",
+    "el-GR": "el",
     "en-US": "en",
     "es-ES": "es",
     "et": "et",
+    "fi-FI": "fi",
     "fr-FR": "fr",
     "hi-IN": "hi",
+    "hu-HU": "hu",
+    "id": "id",
     "it-IT": "it",
     "ja-JP": "ja",
+    "ko-KR": "ko",
+    "nl-NL": "nl",
     "pl-PL": "pl",
     "pt-BR": "pt-BR",
+    "ro": "ro",
     "ru-RU": "ru",
+    "sl": "sl",
     "sv-SE": "sv",
     "tr-TR": "tr",
+    "uk": "uk",
     "zh-CN": "zh",
+    "zh-TW": "zh-Hant",
 }
 
 FALLBACK = "en-US"

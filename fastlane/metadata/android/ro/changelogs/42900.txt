@@ -1,0 +1,7 @@
+Fișierele Word, Excel și PowerPoint mari și vechi se deschid mult mai rapid, la fel și cele protejate prin parolă.
+
+Dacă aveți modificări nesalvate, aplicația vă întreabă acum ce faceți cu ele înainte de a schimba tema sau de a deschide un fișier din altă aplicație.
+
+Documentele text se deschid la rândul la care ați rămas.
+
+Atingerea dublă mărește și micșorează fără sacadări, iar o pagină afișată singură apare în centrul ecranului.

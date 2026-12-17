@@ -1,0 +1,34 @@
+<h2><b>Dokumente, ustvarjene v LibreOffice ali OpenOffice, si oglejte in urejajte na poti – z bralnikom in urejevalnikom dokumentov!</b></h2>📄🚶
+
+Z bralnikom datotek in urejevalnikom dokumentov odprete dokumente ODF (Open Document Format), ustvarjene v LibreOffice ali OpenOffice, kjer koli ste. Sedite na avtobusu na poti v šolo in bi si pred velikim izpitom še enkrat ogledali zapiske? Ni težav! Z bralnikom dokumentov odprete datoteke kjer koli, svoje dokumente pa na poti berete in v njih iščete – pregledno in preprosto. Vas pred pošiljanjem dokumenta sodelavcem čaka samo še zadnja tipkarska napaka? Urejevalnik datotek zdaj omogoča tudi urejanje dokumentov! Hitro, preprosto in dobro integrirano. ${editing}
+
+Datoteke ODF (ODT, ODS in številne druge), ki ste jih ustvarili v LibreOffice ali OpenOffice, lahko odprete tudi iz drugih aplikacij. Med podprtimi aplikacijami so GMail, Google Drive, iCloud, OneDrive, Nextcloud, Box.net, Dropbox in mnoge druge! Dokument pa lahko izberete tudi neposredno v napravi z Androidovim izbirnikom datotek.
+
+<b>BRALNIK IN UREJEVALNIK DOKUMENTOV VSE V ENEM</b> 📄
+
+➡️brez težav odprite datoteke ODF: ODT (Writer), ODS (Calc), ODP in ODG
+➡️popravite tipkarske napake, urejajte celice preglednic ter označujte besedilo v dokumentih in PDF-jih
+➡️varno odprite dokumente, zaščitene z geslom
+➡️poiščite ključne besede v datotekah ODT (Writer), ODS (Calc) ali ODG in jih označite
+➡️natisnite dokumente, če je vaša naprava povezana s tiskalnikom
+➡️berite dokumente v celozaslonskem načinu, brez motenj
+➡️izberite in kopirajte besedilo iz svojih dokumentov
+➡️uporabljajte dokumente tudi brez internetne povezave – aplikacija v celoti deluje brez povezave
+➡️naj vam aplikacija dokumente prebere na glas
+
+<b>DOKUMENTI ZA NA POT – KJER KOLI ŽELITE</b> 🚶
+
+Poleg tega si bralnik in urejevalnik dokumentov prizadeva čim bolje podpirati tudi različne druge oblike datotek:
+- Portable Document Format (PDF)
+- Arhivi: ZIP, RAR, TAR, GZIP
+- Slike: JPG, JPEG, GIF, PNG, WEBP, TIFF, BMP, SVG itd.
+- Videoposnetki: MP4, WEBM itd.
+- Zvok: MP3, OGG itd.
+- Besedilne datoteke: CSV, TXT, MD, RTF
+- Microsoft Office (OOXML): Word (DOC, DOCX), Excel (XLS, XLSX), PowerPoint (PPT, PPTX)
+- Apple iWork: Pages, Numbers, Keynote
+- LibreOffice in OpenOffice ODF (ODT, ODS, ODP, ODG, FODT, FODS, FODP, FODG)
+
+Ta aplikacija je odprtokodna. Nismo povezani z OpenOffice, LibreOffice ali podobnimi projekti. Narejeno v Avstriji. Vaši dokumenti se odprejo v vaši napravi in se nikoli nikamor ne naložijo. ${ads} Vsakršnih povratnih informacij po e-pošti smo zelo veseli.
+
+ODF je oblika zapisa, ki jo uporabljajo pisarniški paketi, kot sta OpenOffice in LibreOffice. Podprti so besedilni dokumenti (Writer, ODT), preglednice (Calc, ODS) in tudi predstavitve (Impress, ODP), vključno z zahtevnim oblikovanjem in vdelanimi slikami. Tudi grafikoni niso težava. Če želite zaščititi svoje podatke, lahko odprete celo dokumente, zaščitene z geslom. Druge aplikacije, ki uporabljajo to obliko zapisa, so NeoOffice, StarOffice, Go-oo, IBM Workplace, IBM Lotus Symphony, ChinaOffice, AndrOpen Office, Co-Create Office, EuroOffice, KaiOffice, Jambo OpenOffice, MagyarOffice, MultiMedia Office, MYOffice, NextOffice, OfficeOne, OfficeTLE, OOo4Kids, OpenOfficePL, OpenOfficeT7, OxOffice, OxygenOffice, Pladao Office, PlusOffice, RedOffice, RomanianOffice, SunShine Office, ThizOffice, UP Office, White Label Office, WPS Office Storm, Collabora Office in 602Office.
