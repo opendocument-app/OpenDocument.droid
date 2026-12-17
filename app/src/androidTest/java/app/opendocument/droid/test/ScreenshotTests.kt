@@ -309,8 +309,9 @@ class ScreenshotTests {
 
         Assert.assertTrue(
             "the app never came up in $locale",
+            // the whole tag, not the language: zh-TW follows zh-CN
             waitFor(LOCALE_TIMEOUT_MS) {
-                context.resources.configuration.locales[0].language == wanted.language
+                context.resources.configuration.locales[0].toLanguageTag() == wanted.toLanguageTag()
             },
         )
     }

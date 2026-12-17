@@ -13,6 +13,8 @@ section the body of the GitHub release, and refuses a version without one. `scri
   allows that. Elsewhere it still asks where to save.
 - A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
   there.
+- The app is now also in Traditional Chinese, Dutch, Greek, Finnish, Indonesian, Hungarian,
+  Ukrainian and Romanian.
 
 ## 4.29.0
 
