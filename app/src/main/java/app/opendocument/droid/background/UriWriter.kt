@@ -6,7 +6,6 @@ import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 
@@ -44,8 +43,7 @@ object UriWriter {
         try {
             // not closed: the descriptor owns the fd, and closing it twice aborts the process
             val output = FileOutputStream(descriptor.fileDescriptor)
-            FileInputStream(source).use { it.copyTo(output) }
-            output.flush()
+            StreamUtil.copy(source, output)
 
             // -1 for a pipe, whose reader sees nothing but what was written
             val size = descriptor.statSize
