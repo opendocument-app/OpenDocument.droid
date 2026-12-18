@@ -481,7 +481,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     /**
      * Where the reader is, as `odr.getPosition()` last answered; null until it has. Asked for
-     * whenever a scroll ends, for the page cannot be asked any more once it is being left.
+     * whenever a scroll or the layout ends, for the page cannot be asked any more once it is being
+     * left.
      */
     var place: String? = null
         private set
@@ -1067,6 +1068,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     }
                 // one page at a time turns without a scroll
                 "pageChange" -> requestPlace()
+                // laying a text out moves it without a scroll as well
+                "paginationChange" -> requestPlace()
                 "printReady" -> finishPrintPreparation()
                 "editChange" ->
                     editingListener?.onEditChanged(

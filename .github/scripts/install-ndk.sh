@@ -11,5 +11,4 @@ if [ -d "${ANDROID_HOME}/ndk/${version}" ]; then
     echo "ndk ${version} is already installed"
     exit 0
 fi
-"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${version}" > /dev/null
-echo "installed ndk ${version}"
+"$(dirname "$0")/install-sdk-packages.sh" "ndk;${version}"
