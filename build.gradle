@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
+    // only for its version: AGP applies Kotlin itself, with the newest on this classpath
+    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.spotless)
 }
 
