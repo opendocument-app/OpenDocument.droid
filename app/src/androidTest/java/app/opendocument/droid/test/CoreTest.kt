@@ -362,6 +362,19 @@ class CoreTest {
         Assert.assertFalse(coreLoader.editing.isEditable)
     }
 
+    /** The core calls a decrypted workbook savable, and would save it without its password. */
+    @Test
+    fun testDecryptedWorkbookIsNotEditable() {
+        coreLoader.host(
+            prefix = "password-xlsx",
+            inputPath = encryptedXlsxTestFile.absolutePath,
+            password = "password",
+            askEditing = true,
+        )
+
+        Assert.assertEquals(EditingKind.ENCRYPTED, coreLoader.editing)
+    }
+
     /**
      * An encrypted `.doc` says so rather than failing as a parse error, and odrcore has no way into
      * it, so [CoreLoader.host] refuses it instead of raising a prompt no password can close.
@@ -575,6 +588,7 @@ class CoreTest {
         private lateinit var pptTestFile: File
         private lateinit var xlsTestFile: File
         private lateinit var encryptedDocTestFile: File
+        private lateinit var encryptedXlsxTestFile: File
         private lateinit var pdfTestFile: File
 
         private val SLIDE_ID = Regex("""data-odr-page="(\d+)"""")
@@ -607,6 +621,7 @@ class CoreTest {
             pptTestFile = extract("style-various-1.ppt")
             xlsTestFile = extract("file_example_XLS_10.xls")
             encryptedDocTestFile = extract("encrypted.doc")
+            encryptedXlsxTestFile = extract("encrypted.xlsx")
             pdfTestFile = extract("dummy.pdf")
         }
 
