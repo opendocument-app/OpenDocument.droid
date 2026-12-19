@@ -357,9 +357,13 @@ class CoreLoader(private val context: Context) {
             return EditingKind.NONE
         }
 
+        // not left to isSavable: core 7.16 answers true for xlsx and pptx, and drops the password
+        if (file.encryptionState() == EncryptionState.DECRYPTED) {
+            return EditingKind.ENCRYPTED
+        }
+
         if (!document.isSavable) {
-            return if (file.encryptionState() == EncryptionState.DECRYPTED) EditingKind.ENCRYPTED
-            else EditingKind.NONE
+            return EditingKind.NONE
         }
 
         return when (document.documentType()) {
