@@ -1675,10 +1675,11 @@ class MainActivityTests {
 
             val before = pageView.place
             val scrolled = evaluateJavascript(pageView, "window.scrollY")
+            // down, for a page that gets shorter scrolls back to its new end
             evaluateJavascript(
                 pageView,
                 "document.documentElement.style.overflowAnchor = 'none';" +
-                    "document.body.style.marginTop = '-400px';" +
+                    "document.body.style.marginTop = '400px';" +
                     "odr.onPaginationChange(odr.pagination.getState())",
             )
 
