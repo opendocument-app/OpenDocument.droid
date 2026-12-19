@@ -1,0 +1,7 @@
+Modificările se salvează acum direct în fișierul deschis, dacă locul în care este stocat permite acest lucru. Altfel, aplicația vă întreabă în continuare unde să salveze.
+
+Cu „Dimensiunea textului” măriți sau micșorați literele dintr-un document text, iar rândurile se adaptează la lățimea ecranului.
+
+Prezentările rulează acum cu tranzițiile și animațiile din diapozitive.
+
+Documentele text pot fi afișate și pagină cu pagină.

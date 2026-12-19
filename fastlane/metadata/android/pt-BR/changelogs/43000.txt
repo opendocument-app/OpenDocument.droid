@@ -1,0 +1,7 @@
+Salvar agora grava as alterações no próprio arquivo que você abriu, quando o local de armazenamento permite. Nos demais casos, o aplicativo continua perguntando onde salvar.
+
+Ajuste o tamanho do texto para aumentar ou diminuir as letras de um documento de texto; as linhas se adaptam à tela.
+
+Ao apresentar, as transições e animações dos slides agora são reproduzidas.
+
+Os documentos de texto também podem ser exibidos uma página por vez.

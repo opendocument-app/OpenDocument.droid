@@ -1,0 +1,7 @@
+Beim Speichern landen Ihre Änderungen jetzt direkt in der geöffneten Datei, sofern deren Speicherort das zulässt. Andernfalls fragt die App weiterhin, wo gespeichert werden soll.
+
+Mit „Textgröße“ stellen Sie die Schrift in Textdokumenten größer oder kleiner, und der Zeilenumbruch passt sich Ihrem Bildschirm an.
+
+Beim Präsentieren werden jetzt die Übergänge und Animationen Ihrer Folien abgespielt.
+
+Textdokumente lassen sich auch Seite für Seite anzeigen.

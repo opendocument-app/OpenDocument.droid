@@ -1,0 +1,7 @@
+Tallennus vie muutokset nyt suoraan avaamaasi tiedostoon, jos sen tallennuspaikka sallii sen. Muulloin sovellus kysyy yhä, minne tallennetaan.
+
+Tekstin koko -toiminto suurentaa tai pienentää tekstiasiakirjan kirjaimia, ja rivit mukautuvat näytön leveyteen.
+
+Esitystilassa näkyvät nyt diojen siirtymät ja animaatiot.
+
+Tekstiasiakirjoja voi lukea myös sivu kerrallaan.

@@ -1,0 +1,7 @@
+Kaydet artık değişikliklerinizi, dosyanın bulunduğu konum izin veriyorsa doğrudan açtığınız dosyaya yazıyor. Diğer durumlarda yine nereye kaydedileceğini soruyor.
+
+Metin boyutu, metin belgelerindeki harfleri büyütüp küçültüyor; satırlar da ekranınıza sığacak şekilde yeniden bölünüyor.
+
+Sunum sırasında artık slaytlarınızdaki geçişler ve animasyonlar da oynatılıyor.
+
+Metin belgeleri artık sayfa sayfa da gösterilebiliyor.

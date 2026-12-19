@@ -1,1 +1,0 @@
-- The size shown under the text size tool is no longer cut off when your phone uses a large font.

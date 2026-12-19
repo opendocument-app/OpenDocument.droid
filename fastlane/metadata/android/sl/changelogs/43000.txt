@@ -1,0 +1,7 @@
+Pri shranjevanju se spremembe zdaj zapišejo nazaj v datoteko, ki ste jo odprli, če to omogoča mesto, kjer je shranjena. Drugje vas aplikacija še vedno vpraša, kam shraniti.
+
+Velikost besedila poveča ali pomanjša črke v besedilnem dokumentu, vrstice pa se prelomijo po širini zaslona.
+
+Med predstavitvijo se zdaj predvajajo prehodi in animacije na vaših diapozitivih.
+
+Besedilne dokumente lahko prikažete tudi po eno stran naenkrat.

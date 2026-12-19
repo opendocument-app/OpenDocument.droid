@@ -1,0 +1,7 @@
+Ara, en desar, els canvis es guarden al mateix fitxer que has obert, si el lloc on és ho permet. Si no, l'aplicació et continua preguntant on vols desar-lo.
+
+Amb la mida del text pots fer més grans o més petites les lletres d'un document de text, i les línies s'adapten a la pantalla.
+
+En presentar, ara es reprodueixen les transicions i animacions de les diapositives.
+
+Els documents de text també es poden mostrar pàgina a pàgina.
