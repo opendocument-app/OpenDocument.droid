@@ -497,6 +497,34 @@ class MainActivityTests {
 
     private fun showsSlide(slide: Int) = "(odr.presentation.state() || {}).slide === $slide"
 
+    /** Without it the reader is left on black, with no button to leave by. */
+    @Test
+    fun aSlideShowThatCannotStartEnds() {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+        val pageView = requireNotNull(documentFragment.pageView)
+        Assert.assertTrue(
+            "the page never loaded",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "!!(window.odr && odr.presentation)")
+            },
+        )
+        evaluateJavascript(
+            pageView,
+            "odr.presentation.start = function () { throw new Error('no show'); }",
+        )
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_PRESENT)
+            Assert.assertTrue(pageView.presenting)
+        }
+
+        Assert.assertTrue(
+            "the slide show should end",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { !pageView.presenting },
+        )
+    }
+
     /** A file opened just as a slide show ends is the one that stays open. */
     @Test
     fun aFileOpenedAsASlideShowEndsOpens() {
