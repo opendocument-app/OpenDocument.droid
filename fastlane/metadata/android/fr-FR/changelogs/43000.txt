@@ -1,0 +1,7 @@
+« Enregistrer » remet désormais vos modifications dans le fichier ouvert, si son emplacement de stockage le permet. Sinon, l'application vous demande toujours où enregistrer.
+
+« Taille du texte » agrandit ou réduit les lettres d'un document texte, et les lignes s'adaptent à votre écran.
+
+Le mode présentation affiche désormais les transitions et animations de vos diapositives.
+
+Les documents texte peuvent aussi s'afficher une page à la fois.

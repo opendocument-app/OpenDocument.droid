@@ -1,0 +1,7 @@
+När du sparar hamnar ändringarna nu direkt i filen du öppnade, om lagringsplatsen tillåter det. Annars frågar appen som tidigare var du vill spara.
+
+Textstorlek gör bokstäverna i ett textdokument större eller mindre, och raderna bryts så att de passar skärmen.
+
+När du presenterar spelas nu övergångarna och animationerna i dina bilder upp.
+
+Textdokument kan också visas en sida i taget.

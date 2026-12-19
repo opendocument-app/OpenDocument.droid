@@ -1,1 +1,0 @@
-- "Page by page" also shows text documents one page at a time.

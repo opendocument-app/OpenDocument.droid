@@ -1,0 +1,7 @@
+Save now puts your changes back into the file you opened, where its storage allows that. Elsewhere it still asks where to save.
+
+Text size makes the letters in a text document bigger or smaller, and the lines wrap to fit your screen.
+
+Presenting now plays the transitions and animations in your slides.
+
+Text documents can also be shown one page at a time.

@@ -1,1 +1,0 @@
-- A spreadsheet reopens at the sheet you left it on, even if you leave it right after switching.

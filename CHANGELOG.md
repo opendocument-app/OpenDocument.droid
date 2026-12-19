@@ -8,6 +8,34 @@ writes the entries here under the version. The release run makes the section the
 GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
+## 4.30.0
+
+- Save writes your edits back into the file you opened, where the app or storage it came from
+  allows that. Elsewhere it still asks where to save.
+- Text size in the reader's menu and in Settings makes the letters of a text document bigger
+  or smaller, and wraps the lines to fit the screen. It starts at your phone's font size.
+- Sign a PDF: draw your signature once, then place it with the Signature tool after Draw. You
+  choose whether it is kept on this device only, also in your backups, or not at all.
+- Present plays the transitions and animations of your slides, and no longer asks you to save
+  first.
+- "Page by page" also shows text documents one page at a time.
+- A text box button in the slide tools puts a new text box on the slide you are on.
+- The app is now also in Traditional Chinese, Dutch, Greek, Finnish, Indonesian, Hungarian,
+  Ukrainian and Romanian.
+- A save that fails in Nextcloud or another cloud storage app no longer leaves an empty file
+  there.
+- Password-protected xlsx and pptx files can no longer be edited for now, because saving one
+  removed its password.
+- Text typed on the on-screen keyboard into an empty line, or over a selection with mixed
+  formatting, is no longer missing from the saved file.
+- A text document left while its pages were still being laid out opens again where you were.
+- A spreadsheet reopens at the sheet you left it on, even if you leave it right after switching.
+- Adding or removing rows and columns keeps formulas on other sheets right.
+- A damaged PDF loses only its broken parts, not the whole page or document.
+- Line spacing set in percent is as wide as in office apps.
+- New documents open in OpenOffice without a warning.
+- The size shown under the text size tool is no longer cut off when your phone uses a large font.
+
 ## 4.29.0
 
 - Save includes changes left on the page after closing the editor. Changing page borders or the

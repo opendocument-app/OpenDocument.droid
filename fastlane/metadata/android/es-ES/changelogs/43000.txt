@@ -1,0 +1,7 @@
+Ahora, al guardar, los cambios se quedan en el mismo archivo que has abierto, si su ubicación lo permite. Si no, la aplicación te sigue preguntando dónde guardar.
+
+Con la opción de tamaño del texto puedes agrandar o reducir la letra en los documentos de texto, y las líneas se ajustan a la pantalla.
+
+Al presentar, ahora se reproducen las transiciones y animaciones de tus diapositivas.
+
+Los documentos de texto también se pueden ver página a página.

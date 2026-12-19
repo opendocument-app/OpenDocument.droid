@@ -1,1 +1,0 @@
-- A text document left while its pages were still being laid out opens again where you were.

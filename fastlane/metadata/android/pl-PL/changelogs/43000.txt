@@ -1,0 +1,7 @@
+Zmiany są teraz zapisywane w tym samym pliku, który został otwarty, jeśli pozwala na to miejsce, w którym jest przechowywany. W innych przypadkach aplikacja nadal pyta, gdzie zapisać.
+
+Rozmiar tekstu powiększa lub pomniejsza litery w dokumencie tekstowym, a wiersze zawijają się do szerokości ekranu.
+
+Podczas prezentacji odtwarzane są teraz przejścia i animacje ze slajdów.
+
+Dokumenty tekstowe można też wyświetlać po jednej stronie.

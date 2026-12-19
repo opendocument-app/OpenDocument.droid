@@ -1,0 +1,7 @@
+Saat Anda menyimpan, perubahan kini langsung masuk ke file yang Anda buka, jika tempat penyimpanannya mengizinkan. Jika tidak, aplikasi tetap menanyakan lokasi penyimpanan.
+
+Ukuran teks memperbesar atau memperkecil huruf di dokumen teks, dan barisnya menyesuaikan lebar layar Anda.
+
+Saat presentasi, transisi dan animasi di slide Anda kini ikut diputar.
+
+Dokumen teks juga dapat ditampilkan halaman demi halaman.

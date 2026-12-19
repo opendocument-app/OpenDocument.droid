@@ -1,0 +1,7 @@
+Når du gemmer, lægges ændringerne nu tilbage i den fil, du åbnede, hvis lagringsstedet tillader det. Ellers spørger appen stadig, hvor du vil gemme.
+
+Med Tekststørrelse gør du bogstaverne i et tekstdokument større eller mindre, og linjerne ombrydes, så de passer til din skærm.
+
+Når du præsenterer, afspilles nu også overgange og animationer i dine dias.
+
+Tekstdokumenter kan også vises én side ad gangen.

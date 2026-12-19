@@ -1,0 +1,7 @@
+Opslaan zet je wijzigingen nu terug in het bestand dat je hebt geopend, als de opslaglocatie dat toelaat. Anders vraagt de app nog steeds waar je wilt opslaan.
+
+Met Tekstgrootte maak je de letters in een tekstdocument groter of kleiner, en de regels passen zich aan je scherm aan.
+
+Bij het presenteren worden nu ook de overgangen en animaties in je dia's afgespeeld.
+
+Tekstdocumenten kun je ook pagina voor pagina bekijken.

@@ -1,0 +1,7 @@
+Salvestamisel lähevad muudatused nüüd tagasi samasse faili, mille avasid, kui selle asukoht seda lubab. Mujal küsib rakendus endiselt, kuhu salvestada.
+
+Teksti suuruse valik teeb tekstidokumendi tähed suuremaks või väiksemaks ja read murduvad ekraani laiuse järgi.
+
+Esitlemisel näidatakse nüüd ka slaidide üleminekuid ja animatsioone.
+
+Tekstidokumente saab vaadata ka ühe lehe kaupa.

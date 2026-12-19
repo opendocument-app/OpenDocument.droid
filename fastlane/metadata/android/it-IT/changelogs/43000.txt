@@ -1,0 +1,7 @@
+Ora il salvataggio riporta le modifiche nel file che hai aperto, se lo spazio di archiviazione lo permette. Altrimenti l'app continua a chiederti dove salvare.
+
+Con la dimensione del testo ingrandisci o riduci i caratteri di un documento di testo, e le righe vanno a capo per adattarsi allo schermo.
+
+Le presentazioni a schermo intero ora riproducono le transizioni e le animazioni delle diapositive.
+
+I documenti di testo si possono anche mostrare una pagina alla volta.

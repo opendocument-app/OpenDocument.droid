@@ -1,0 +1,7 @@
+A mentés mostantól a megnyitott fájlba írja vissza a módosításaidat, ha a tárhelye ezt engedi. Máshol az alkalmazás továbbra is megkérdezi, hova mentse a fájlt.
+
+A szövegméret beállításával nagyobbak vagy kisebbek lesznek a szöveges dokumentumok betűi, a sorok tördelése pedig a képernyőhöz igazodik.
+
+Vetítéskor mostantól a diák áttűnései és animációi is lejátszódnak.
+
+A szöveges dokumentumok oldalanként is megjeleníthetők.

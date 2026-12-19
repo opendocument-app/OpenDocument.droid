@@ -1,0 +1,7 @@
+Uložení nyní zapíše změny zpět do otevřeného souboru, pokud to jeho úložiště dovoluje. Jinde se aplikace i nadále zeptá, kam dokument uložit.
+
+Velikost textu zvětší nebo zmenší písmo v textovém dokumentu a řádky se zalomí podle šířky obrazovky.
+
+Při prezentování se nyní přehrávají přechody a animace ve snímcích.
+
+Textové dokumenty lze také zobrazit po jednotlivých stránkách.
