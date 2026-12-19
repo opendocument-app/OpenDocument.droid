@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Elimina diapositiva</string>
     <string name="tool_move_slide_earlier">Sposta diapositiva su</string>
     <string name="tool_move_slide_later">Sposta diapositiva giù</string>
+    <string name="tool_add_text_box">Aggiungi casella di testo</string>
     <string name="slide_layout_title">Layout della nuova diapositiva</string>
     <string name="tool_color_of">Colore: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

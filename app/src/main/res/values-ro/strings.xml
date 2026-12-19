@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Șterge diapozitivul</string>
     <string name="tool_move_slide_earlier">Mută diapozitivul mai sus</string>
     <string name="tool_move_slide_later">Mută diapozitivul mai jos</string>
+    <string name="tool_add_text_box">Adaugă casetă text</string>
     <string name="slide_layout_title">Aspectul diapozitivului nou</string>
     <string name="tool_color_of">Culoare pentru %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

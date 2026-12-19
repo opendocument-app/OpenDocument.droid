@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Dia törlése</string>
     <string name="tool_move_slide_earlier">Dia mozgatása feljebb</string>
     <string name="tool_move_slide_later">Dia mozgatása lejjebb</string>
+    <string name="tool_add_text_box">Szövegdoboz hozzáadása</string>
     <string name="slide_layout_title">Az új dia elrendezése</string>
     <string name="tool_color_of">%1$s színe</string>
     <string name="tool_font_size_points">%1$s pt</string>

@@ -14,6 +14,8 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.widget.ListView
@@ -973,7 +975,9 @@ class MainActivityTests {
         )
     }
 
-    /** The slide tools add a slide after the one on screen, and delete it again, in pro. */
+    /**
+     * The slide tools add a slide after the one on screen, delete it and add a text box, in pro.
+     */
     @Test
     fun aSlideIsAddedAndDeletedFromTheStrip() {
         respondToOpenDocumentWith(requireTestFile("style-various-1.pptx"))
@@ -1040,6 +1044,38 @@ class MainActivityTests {
             "the slide should be deleted",
             waitFor(EDIT_MODE_TIMEOUT_MS) { evaluateJavascript(pageView, slides) == before },
         )
+
+        onView(withTool(R.string.tool_add_text_box)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "a text box should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertTextBox') >= 0")
+            },
+        )
+        composeText(pageView, "Typed")
+        Assert.assertTrue(
+            "and take what is typed next",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('Typed') >= 0")
+            },
+        )
+    }
+
+    /** Types [text] as a keyboard does: a word still open, which the page cannot cancel. */
+    private fun composeText(pageView: PageView, text: String) {
+        var connection: InputConnection? = null
+        Assert.assertTrue(
+            "the page should take a keyboard",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    connection = pageView.onCreateInputConnection(EditorInfo())
+                }
+                connection != null
+            },
+        )
+        for (end in 1..text.length) {
+            requireNotNull(connection).setComposingText(text.substring(0, end), 1)
+        }
     }
 
     /** Lite edits a text document inside one paragraph, and the page itself holds it to that. */

@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Usuń slajd</string>
     <string name="tool_move_slide_earlier">Przenieś slajd wyżej</string>
     <string name="tool_move_slide_later">Przenieś slajd niżej</string>
+    <string name="tool_add_text_box">Dodaj pole tekstowe</string>
     <string name="slide_layout_title">Układ nowego slajdu</string>
     <string name="tool_color_of">Kolor: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
