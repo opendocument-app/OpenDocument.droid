@@ -5,7 +5,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -14,7 +13,9 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import app.opendocument.droid.R
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.divider.MaterialDivider
@@ -197,18 +198,23 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
                 isChecked = checked
             }
             // the row is what a screen reader focuses, so it says on or off
-            row.accessibilityDelegate =
-                object : AccessibilityDelegate() {
+            ViewCompat.setAccessibilityDelegate(
+                row,
+                object : AccessibilityDelegateCompat() {
                     override fun onInitializeAccessibilityNodeInfo(
                         host: View,
-                        info: AccessibilityNodeInfo,
+                        info: AccessibilityNodeInfoCompat,
                     ) {
                         super.onInitializeAccessibilityNodeInfo(host, info)
                         info.className = Switch::class.java.name
                         info.isCheckable = true
-                        info.isChecked = checked
+                        info.setChecked(
+                            if (checked) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                            else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
+                        )
                     }
-                }
+                },
+            )
         }
 
         row.setOnClickListener { pick(action) }
