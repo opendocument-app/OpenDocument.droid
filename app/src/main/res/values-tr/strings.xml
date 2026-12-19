@@ -275,8 +275,6 @@
         <item quantity="one">%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş bir sonuç gösteriyor. Kaydettiğinizde, mümkün olan yerlerde yeniden hesaplanır. Pro\'da toplamlar anında güncellenir.</item>
         <item quantity="other">%d formül hücresi, düzenlemeniz nedeniyle güncelliğini yitirmiş sonuçlar gösteriyor. Kaydettiğinizde bunlar, mümkün olan yerlerde yeniden hesaplanır. Pro\'da toplamlar anında güncellenir.</item>
     </plurals>
-    <string name="ok">Tamam</string>
-    <string name="cancel">İptal</string>
     <string name="alert_unsaved_changes">Kaydedilmemiş değişiklikler</string>
     <string name="alert_save_now">Bunları şimdi kaydetmek ister misiniz?</string>
     <string name="alert_discard_changes">Kaydetme</string>

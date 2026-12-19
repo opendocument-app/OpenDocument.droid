@@ -275,8 +275,6 @@
         <item quantity="one">%d formelcelle viser et resultat, som din ændring har gjort forældet. Når du gemmer, beregnes det igen, hvor det er muligt. Med Pro opdateres totaler med det samme.</item>
         <item quantity="other">%d formelceller viser resultater, som din ændring har gjort forældede. Når du gemmer, beregnes de igen, hvor det er muligt. Med Pro opdateres totaler med det samme.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Annuller</string>
     <string name="alert_unsaved_changes">Ikke-gemte ændringer</string>
     <string name="alert_save_now">Vil du gemme dem nu?</string>
     <string name="alert_discard_changes">Kassér</string>

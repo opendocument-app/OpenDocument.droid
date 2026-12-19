@@ -2,4 +2,23 @@
 <lint>
     <issue id="ExtraTranslation" severity="ignore" />
     <issue id="MissingTranslation" severity="ignore" />
+
+    <!-- taste, or a saving too small to see -->
+    <issue id="Overdraw" severity="ignore" />
+    <issue id="UseCompoundDrawables" severity="ignore" />
+    <issue id="UseKtx" severity="ignore" />
+
+    <!-- dependabot brings these -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+
+    <!-- lint looks at one edition at a time: Lite's ads and Foss's GitHub prompt -->
+    <issue id="UnusedResources">
+        <ignore regexp="house_ad|privacy_options|github_ask" />
+    </issue>
+
+    <!-- older versions do without -->
+    <issue id="UnusedAttribute">
+        <ignore regexp="accessibilityHeading|allowNativeHeapPointerTagging" />
+    </issue>
 </lint>

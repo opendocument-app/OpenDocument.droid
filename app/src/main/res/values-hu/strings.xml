@@ -275,8 +275,6 @@
         <item quantity="one">%d képletcella olyan eredményt mutat, amely a módosítása miatt elavult. Mentéskor lehetőség szerint újraszámolódik. A Pro azonnal frissíti az összegeket.</item>
         <item quantity="other">%d képletcella olyan eredményeket mutat, amelyek a módosítása miatt elavultak. Mentéskor lehetőség szerint újraszámolódnak. A Pro azonnal frissíti az összegeket.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Mégse</string>
     <string name="alert_unsaved_changes">Nem mentett módosítások</string>
     <string name="alert_save_now">Szeretné most menteni őket?</string>
     <string name="alert_discard_changes">Elvetés</string>

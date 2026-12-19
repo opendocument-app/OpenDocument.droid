@@ -270,8 +270,6 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">%d sel rumus menampilkan hasil yang sudah usang karena suntingan Anda. Saat disimpan, hasilnya dihitung ulang jika memungkinkan. Di Pro, total langsung diperbarui.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Batal</string>
     <string name="alert_unsaved_changes">Perubahan belum disimpan</string>
     <string name="alert_save_now">Simpan perubahan sekarang?</string>
     <string name="alert_discard_changes">Buang</string>

@@ -270,8 +270,6 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">%d 個の数式セルに、編集によって古くなった結果が表示されています。保存すると、可能な範囲で再計算されます。Pro では合計がすぐに更新されます。</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">キャンセル</string>
     <string name="alert_unsaved_changes">保存されていない変更</string>
     <string name="alert_save_now">今すぐ保存しますか？</string>
     <string name="alert_discard_changes">破棄</string>

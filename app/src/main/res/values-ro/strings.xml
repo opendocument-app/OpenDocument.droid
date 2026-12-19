@@ -280,8 +280,6 @@
         <item quantity="few">%d celule cu formule arată rezultate depășite după modificarea dvs. La salvare sunt recalculate, acolo unde se poate. În Pro, totalurile se actualizează imediat.</item>
         <item quantity="other">%d de celule cu formule arată rezultate depășite după modificarea dvs. La salvare sunt recalculate, acolo unde se poate. În Pro, totalurile se actualizează imediat.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Anulează</string>
     <string name="alert_unsaved_changes">Modificări nesalvate</string>
     <string name="alert_save_now">Vreți să le salvați acum?</string>
     <string name="alert_discard_changes">Renunță</string>

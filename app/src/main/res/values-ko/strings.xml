@@ -270,8 +270,6 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">수식 셀 %d개에 편집으로 인해 오래된 결과가 표시됩니다. 저장하면 가능한 경우 다시 계산됩니다. Pro에서는 합계가 바로 업데이트됩니다.</item>
     </plurals>
-    <string name="ok">확인</string>
-    <string name="cancel">취소</string>
     <string name="alert_unsaved_changes">저장하지 않은 변경 사항</string>
     <string name="alert_save_now">지금 저장하시겠습니까?</string>
     <string name="alert_discard_changes">저장 안 함</string>

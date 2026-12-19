@@ -53,7 +53,8 @@
                     android:background="@drawable/bg_color_bar"
                     android:visibility="gone" />
 
-            <!-- what the tool reads on the selection: the size the text is in -->
+            <!-- what the tool reads on the selection: the size the text is in. It shrinks to the
+                 slot, which does not grow with the font size of the phone -->
             <TextView
                     android:id="@+id/editing_tool_caption"
                     android:layout_width="match_parent"
@@ -62,7 +63,11 @@
                     android:includeFontPadding="false"
                     android:importantForAccessibility="no"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="10sp"
+                    android:autoSizeMaxTextSize="10sp"
+                    android:autoSizeMinTextSize="6dp"
+                    android:autoSizeStepGranularity="0.5dp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1"
                     android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>

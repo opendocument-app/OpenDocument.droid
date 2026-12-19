@@ -285,8 +285,6 @@
         <item quantity="many">%d ячеек с формулами показывают результаты, которые устарели после вашего изменения. При сохранении они по возможности пересчитываются. В Pro итоги обновляются сразу.</item>
         <item quantity="other">%d ячейки с формулами показывают результаты, которые устарели после вашего изменения. При сохранении они по возможности пересчитываются. В Pro итоги обновляются сразу.</item>
     </plurals>
-    <string name="ok">ОК</string>
-    <string name="cancel">Отмена</string>
     <string name="alert_unsaved_changes">Несохранённые изменения</string>
     <string name="alert_save_now">Сохранить их сейчас?</string>
     <string name="alert_discard_changes">Не сохранять</string>

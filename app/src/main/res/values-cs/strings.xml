@@ -285,8 +285,6 @@
         <item quantity="many">%d buňky se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
         <item quantity="other">%d buněk se vzorcem ukazuje výsledky, které po vaší úpravě už neplatí. Při uložení se tam, kde to jde, přepočítají. S Pro se součty aktualizují průběžně.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Zrušit</string>
     <string name="alert_unsaved_changes">Neuložené změny</string>
     <string name="alert_save_now">Chcete je nyní uložit?</string>
     <string name="alert_discard_changes">Zahodit</string>

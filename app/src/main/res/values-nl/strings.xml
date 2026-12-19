@@ -275,8 +275,6 @@
         <item quantity="one">%d formulecel toont een resultaat dat door je bewerking verouderd is. Bij opslaan wordt het waar mogelijk opnieuw berekend. Met Pro worden totalen meteen bijgewerkt.</item>
         <item quantity="other">%d formulecellen tonen resultaten die door je bewerking verouderd zijn. Bij opslaan worden ze waar mogelijk opnieuw berekend. Met Pro worden totalen meteen bijgewerkt.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Annuleren</string>
     <string name="alert_unsaved_changes">Niet-opgeslagen wijzigingen</string>
     <string name="alert_save_now">Wil je ze nu opslaan?</string>
     <string name="alert_discard_changes">Weggooien</string>

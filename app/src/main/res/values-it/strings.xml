@@ -280,8 +280,6 @@
         <item quantity="many">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile. Con Pro i totali si aggiornano subito.</item>
         <item quantity="other">%d celle con formula mostrano risultati che la tua modifica ha reso obsoleti. Al salvataggio vengono ricalcolati dove possibile. Con Pro i totali si aggiornano subito.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Annulla</string>
     <string name="alert_unsaved_changes">Modifiche non salvate</string>
     <string name="alert_save_now">Vuoi salvarle ora?</string>
     <string name="alert_discard_changes">Ignora</string>

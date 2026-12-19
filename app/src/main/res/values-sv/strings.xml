@@ -275,8 +275,6 @@
         <item quantity="one">%d formelcell visar ett resultat som din ändring har gjort inaktuellt. När du sparar beräknas det om där det går. Med Pro uppdateras summor direkt.</item>
         <item quantity="other">%d formelceller visar resultat som din ändring har gjort inaktuella. När du sparar beräknas de om där det går. Med Pro uppdateras summor direkt.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Avbryt</string>
     <string name="alert_unsaved_changes">Osparade ändringar</string>
     <string name="alert_save_now">Vill du spara dem nu?</string>
     <string name="alert_discard_changes">Spara inte</string>

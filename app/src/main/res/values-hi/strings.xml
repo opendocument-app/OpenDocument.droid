@@ -275,8 +275,6 @@
         <item quantity="one">सूत्र वाला %d सेल ऐसा परिणाम दिखाता है जो आपके बदलाव से पुराना हो गया है। सहेजने पर, जहाँ संभव हो, उसकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
         <item quantity="other">सूत्र वाले %d सेल ऐसे परिणाम दिखाते हैं जो आपके बदलाव से पुराने हो गए हैं। सहेजने पर, जहाँ संभव हो, उनकी फिर से गणना होती है। Pro में योग तुरंत अपडेट होते हैं।</item>
     </plurals>
-    <string name="ok">ठीक है</string>
-    <string name="cancel">रद्द करें</string>
     <string name="alert_unsaved_changes">सहेजे नहीं गए बदलाव</string>
     <string name="alert_save_now">क्या आप उन्हें अभी सहेजना चाहते हैं?</string>
     <string name="alert_discard_changes">छोड़ दें</string>

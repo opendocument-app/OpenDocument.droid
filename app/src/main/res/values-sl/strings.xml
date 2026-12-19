@@ -285,8 +285,6 @@
         <item quantity="few">%d celice s formulo prikazujejo rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo. S Pro se vsote posodobijo sproti.</item>
         <item quantity="other">%d celic s formulo prikazuje rezultate, ki jih je vaše urejanje naredilo zastarele. Ob shranjevanju se, kjer je mogoče, znova izračunajo. S Pro se vsote posodobijo sproti.</item>
     </plurals>
-    <string name="ok">V redu</string>
-    <string name="cancel">Prekliči</string>
     <string name="alert_unsaved_changes">Neshranjene spremembe</string>
     <string name="alert_save_now">Ali jih želite shraniti zdaj?</string>
     <string name="alert_discard_changes">Zavrzi</string>

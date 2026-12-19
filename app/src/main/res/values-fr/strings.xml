@@ -280,8 +280,6 @@
         <item quantity="many">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</item>
         <item quantity="other">%d cellules de formule affichent des résultats que votre modification a rendus obsolètes. L\'enregistrement les recalcule si possible. Avec Pro, les totaux se mettent à jour en direct.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Annuler</string>
     <string name="alert_unsaved_changes">Modifications non enregistrées</string>
     <string name="alert_save_now">Voulez-vous les enregistrer maintenant ?</string>
     <string name="alert_discard_changes">Ne pas enregistrer</string>

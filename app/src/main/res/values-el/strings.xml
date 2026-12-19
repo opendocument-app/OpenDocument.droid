@@ -275,8 +275,6 @@
         <item quantity="one">%d κελί τύπου δείχνει αποτέλεσμα που δεν ισχύει πια μετά την αλλαγή σας. Κατά την αποθήκευση υπολογίζεται ξανά όπου είναι δυνατό. Στο Pro τα σύνολα ενημερώνονται αμέσως.</item>
         <item quantity="other">%d κελιά τύπων δείχνουν αποτελέσματα που δεν ισχύουν πια μετά την αλλαγή σας. Κατά την αποθήκευση υπολογίζονται ξανά όπου είναι δυνατό. Στο Pro τα σύνολα ενημερώνονται αμέσως.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Ακύρωση</string>
     <string name="alert_unsaved_changes">Μη αποθηκευμένες αλλαγές</string>
     <string name="alert_save_now">Θέλετε να τις αποθηκεύσετε τώρα;</string>
     <string name="alert_discard_changes">Απόρριψη</string>
