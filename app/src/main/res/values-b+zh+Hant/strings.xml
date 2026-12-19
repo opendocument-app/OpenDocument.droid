@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">刪除投影片</string>
     <string name="tool_move_slide_earlier">投影片上移</string>
     <string name="tool_move_slide_later">投影片下移</string>
+    <string name="tool_add_text_box">新增文字方塊</string>
     <string name="slide_layout_title">新投影片的版面配置</string>
     <string name="tool_color_of">%1$s顏色</string>
     <string name="tool_font_size_points">%1$s pt</string>

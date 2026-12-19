@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Ta bort bild</string>
     <string name="tool_move_slide_earlier">Flytta bilden uppåt</string>
     <string name="tool_move_slide_later">Flytta bilden nedåt</string>
+    <string name="tool_add_text_box">Lägg till textruta</string>
     <string name="slide_layout_title">Layout för den nya bilden</string>
     <string name="tool_color_of">Färg för %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

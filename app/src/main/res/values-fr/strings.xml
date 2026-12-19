@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Supprimer la diapositive</string>
     <string name="tool_move_slide_earlier">Monter la diapositive</string>
     <string name="tool_move_slide_later">Descendre la diapositive</string>
+    <string name="tool_add_text_box">Ajouter une zone de texte</string>
     <string name="slide_layout_title">Mise en page de la nouvelle diapositive</string>
     <string name="tool_color_of">Couleur : %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

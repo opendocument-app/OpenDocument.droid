@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Slaytı sil</string>
     <string name="tool_move_slide_earlier">Slaytı yukarı taşı</string>
     <string name="tool_move_slide_later">Slaytı aşağı taşı</string>
+    <string name="tool_add_text_box">Metin kutusu ekle</string>
     <string name="slide_layout_title">Yeni slaytın düzeni</string>
     <string name="tool_color_of">%1$s rengi</string>
     <string name="tool_font_size_points">%1$s pt</string>

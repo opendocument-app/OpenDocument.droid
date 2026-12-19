@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Kustuta slaid</string>
     <string name="tool_move_slide_earlier">Liiguta slaid üles</string>
     <string name="tool_move_slide_later">Liiguta slaid alla</string>
+    <string name="tool_add_text_box">Lisa tekstikast</string>
     <string name="slide_layout_title">Uue slaidi paigutus</string>
     <string name="tool_color_of">%1$s: värv</string>
     <string name="tool_font_size_points">%1$s pt</string>

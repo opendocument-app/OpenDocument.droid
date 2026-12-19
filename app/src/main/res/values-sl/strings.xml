@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Izbriši diapozitiv</string>
     <string name="tool_move_slide_earlier">Premakni diapozitiv gor</string>
     <string name="tool_move_slide_later">Premakni diapozitiv dol</string>
+    <string name="tool_add_text_box">Dodaj besedilno polje</string>
     <string name="slide_layout_title">Postavitev novega diapozitiva</string>
     <string name="tool_color_of">Barva: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

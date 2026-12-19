@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">슬라이드 삭제</string>
     <string name="tool_move_slide_earlier">슬라이드 위로 이동</string>
     <string name="tool_move_slide_later">슬라이드 아래로 이동</string>
+    <string name="tool_add_text_box">텍스트 상자 추가</string>
     <string name="slide_layout_title">새 슬라이드 레이아웃</string>
     <string name="tool_color_of">%1$s 색상</string>
     <string name="tool_font_size_points">%1$s pt</string>

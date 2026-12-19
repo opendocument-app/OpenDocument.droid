@@ -1,0 +1,1 @@
+- A text box button in the slide tools puts a new text box on the slide you are on.

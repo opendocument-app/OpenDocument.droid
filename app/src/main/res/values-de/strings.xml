@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Folie löschen</string>
     <string name="tool_move_slide_earlier">Folie nach oben verschieben</string>
     <string name="tool_move_slide_later">Folie nach unten verschieben</string>
+    <string name="tool_add_text_box">Textfeld einfügen</string>
     <string name="slide_layout_title">Layout der neuen Folie</string>
     <string name="tool_color_of">Farbe für %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
