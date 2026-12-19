@@ -632,6 +632,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         }
                     EditingTools.SlideEdit.EARLIER -> pageView.moveSlide(-1)
                     EditingTools.SlideEdit.LATER -> pageView.moveSlide(1)
+                    EditingTools.SlideEdit.TEXT_BOX -> pageView.insertTextBox()
                 }
             }
 

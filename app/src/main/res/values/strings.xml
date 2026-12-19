@@ -188,6 +188,7 @@
     <string name="tool_delete_slide">Delete slide</string>
     <string name="tool_move_slide_earlier">Move slide up</string>
     <string name="tool_move_slide_later">Move slide down</string>
+    <string name="tool_add_text_box">Add text box</string>
     <!-- the title of the list of slide layouts a new slide can take, from the presentation -->
     <string name="slide_layout_title">Layout of the new slide</string>
     <!-- what a long press on a tool opens, which picks the color it uses: "Highlight color" -->

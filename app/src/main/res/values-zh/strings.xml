@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">删除幻灯片</string>
     <string name="tool_move_slide_earlier">上移幻灯片</string>
     <string name="tool_move_slide_later">下移幻灯片</string>
+    <string name="tool_add_text_box">添加文本框</string>
     <string name="slide_layout_title">新幻灯片的版式</string>
     <string name="tool_color_of">%1$s颜色</string>
     <string name="tool_font_size_points">%1$s 磅</string>

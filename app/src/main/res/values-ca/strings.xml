@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Suprimeix la diapositiva</string>
     <string name="tool_move_slide_earlier">Mou la diapositiva amunt</string>
     <string name="tool_move_slide_later">Mou la diapositiva avall</string>
+    <string name="tool_add_text_box">Afegeix un quadre de text</string>
     <string name="slide_layout_title">Disseny de la diapositiva nova</string>
     <string name="tool_color_of">Color: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Slet dias</string>
     <string name="tool_move_slide_earlier">Flyt dias op</string>
     <string name="tool_move_slide_later">Flyt dias ned</string>
+    <string name="tool_add_text_box">Tilføj tekstfelt</string>
     <string name="slide_layout_title">Layout til det nye dias</string>
     <string name="tool_color_of">Farve til %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Hapus slide</string>
     <string name="tool_move_slide_earlier">Pindahkan slide ke atas</string>
     <string name="tool_move_slide_later">Pindahkan slide ke bawah</string>
+    <string name="tool_add_text_box">Tambahkan kotak teks</string>
     <string name="slide_layout_title">Tata letak slide baru</string>
     <string name="tool_color_of">Warna %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

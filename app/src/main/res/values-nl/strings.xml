@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Dia verwijderen</string>
     <string name="tool_move_slide_earlier">Dia omhoog</string>
     <string name="tool_move_slide_later">Dia omlaag</string>
+    <string name="tool_add_text_box">Tekstvak toevoegen</string>
     <string name="slide_layout_title">Indeling van de nieuwe dia</string>
     <string name="tool_color_of">Kleur voor %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

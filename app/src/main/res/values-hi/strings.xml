@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">स्लाइड हटाएँ</string>
     <string name="tool_move_slide_earlier">स्लाइड ऊपर ले जाएँ</string>
     <string name="tool_move_slide_later">स्लाइड नीचे ले जाएँ</string>
+    <string name="tool_add_text_box">टेक्स्ट बॉक्स जोड़ें</string>
     <string name="slide_layout_title">नई स्लाइड का लेआउट</string>
     <string name="tool_color_of">%1$s का रंग</string>
     <string name="tool_font_size_points">%1$s pt</string>
