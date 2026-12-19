@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Удалить слайд</string>
     <string name="tool_move_slide_earlier">Переместить слайд вверх</string>
     <string name="tool_move_slide_later">Переместить слайд вниз</string>
+    <string name="tool_add_text_box">Добавить текстовое поле</string>
     <string name="slide_layout_title">Макет нового слайда</string>
     <string name="tool_color_of">Цвет: %1$s</string>
     <string name="tool_font_size_points">%1$s пт</string>

@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Poista dia</string>
     <string name="tool_move_slide_earlier">Siirrä diaa ylös</string>
     <string name="tool_move_slide_later">Siirrä diaa alas</string>
+    <string name="tool_add_text_box">Lisää tekstiruutu</string>
     <string name="slide_layout_title">Uuden dian asettelu</string>
     <string name="tool_color_of">%1$s: väri</string>
     <string name="tool_font_size_points">%1$s pt</string>

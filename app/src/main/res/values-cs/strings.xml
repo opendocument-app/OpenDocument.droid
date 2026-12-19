@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Odstranit snímek</string>
     <string name="tool_move_slide_earlier">Posunout snímek výš</string>
     <string name="tool_move_slide_later">Posunout snímek níž</string>
+    <string name="tool_add_text_box">Přidat textové pole</string>
     <string name="slide_layout_title">Rozložení nového snímku</string>
     <string name="tool_color_of">Barva: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>

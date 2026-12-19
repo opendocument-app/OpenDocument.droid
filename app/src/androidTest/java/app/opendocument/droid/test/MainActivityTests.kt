@@ -973,7 +973,9 @@ class MainActivityTests {
         )
     }
 
-    /** The slide tools add a slide after the one on screen, and delete it again, in pro. */
+    /**
+     * The slide tools add a slide after the one on screen, delete it and add a text box, in pro.
+     */
     @Test
     fun aSlideIsAddedAndDeletedFromTheStrip() {
         respondToOpenDocumentWith(requireTestFile("style-various-1.pptx"))
@@ -1039,6 +1041,25 @@ class MainActivityTests {
         Assert.assertTrue(
             "the slide should be deleted",
             waitFor(EDIT_MODE_TIMEOUT_MS) { evaluateJavascript(pageView, slides) == before },
+        )
+
+        onView(withTool(R.string.tool_add_text_box)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "a text box should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertTextBox') >= 0")
+            },
+        )
+        evaluateJavascript(
+            pageView,
+            "getSelection().anchorNode.dispatchEvent(new InputEvent('beforeinput'," +
+                " {inputType: 'insertText', data: 'Typed', bubbles: true, cancelable: true}))",
+        )
+        Assert.assertTrue(
+            "and take what is typed next",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('Typed') >= 0")
+            },
         )
     }
 

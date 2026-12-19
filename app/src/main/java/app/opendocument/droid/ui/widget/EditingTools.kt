@@ -46,7 +46,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** Call [function] of `odr.editing` on the selected rows or columns, with [where]. */
         fun onEditStructure(function: String, where: String?)
 
-        /** Add, delete or move the slide being edited. */
+        /** Add, delete or move the slide being edited, or put a text box on it. */
         fun onEditSlide(edit: SlideEdit)
 
         /** A marking tool was pressed, or given a new [color] where [recolor]. */
@@ -68,6 +68,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         DELETE,
         EARLIER,
         LATER,
+        TEXT_BOX,
     }
 
     private enum class Kind {
@@ -1017,6 +1018,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                     SlideEdit.LATER,
                     R.drawable.ic_slide_later,
                     R.string.tool_move_slide_later,
+                ),
+                SlideTool(
+                    SlideEdit.TEXT_BOX,
+                    R.drawable.ic_add_text_box,
+                    R.string.tool_add_text_box,
                 ),
             )
 

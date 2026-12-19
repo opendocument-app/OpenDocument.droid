@@ -15,6 +15,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
@@ -966,6 +967,16 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 "p.scrollIntoView({block: 'nearest'});" +
                 "return moved;"
         )
+    }
+
+    /** Puts an empty text box on the [CURRENT_SLIDE], ready to type into. */
+    fun insertTextBox() {
+        requestFocus()
+        evaluateSlideEdit("return i >= 0 && odr.editing.insertTextBox({page: i});") {
+            if (it == "true") {
+                context.getSystemService(InputMethodManager::class.java).showSoftInput(this, 0)
+            }
+        }
     }
 
     /** Runs [body] with `all`, `p` and `i` of [CURRENT_SLIDE] in scope. */

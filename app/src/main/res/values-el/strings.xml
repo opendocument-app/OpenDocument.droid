@@ -145,6 +145,7 @@
     <string name="tool_delete_slide">Διαγραφή διαφάνειας</string>
     <string name="tool_move_slide_earlier">Μετακίνηση διαφάνειας επάνω</string>
     <string name="tool_move_slide_later">Μετακίνηση διαφάνειας κάτω</string>
+    <string name="tool_add_text_box">Προσθήκη πλαισίου κειμένου</string>
     <string name="slide_layout_title">Διάταξη της νέας διαφάνειας</string>
     <string name="tool_color_of">Χρώμα: %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
