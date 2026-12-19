@@ -972,7 +972,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     /** Puts an empty text box on the [CURRENT_SLIDE], ready to type into. */
     fun insertTextBox() {
         requestFocus()
-        evaluateSlideEdit("return i >= 0 && odr.editing.insertTextBox({page: i});") {
+        // the caret can be placed before the page has the focus, and then takes no typing
+        evaluateSlideEdit(
+            "if (i < 0 || !odr.editing.insertTextBox({page: i})) return false;" +
+                "document.body.focus({preventScroll: true});" +
+                "return true;"
+        ) {
             if (it == "true") {
                 context.getSystemService(InputMethodManager::class.java).showSoftInput(this, 0)
             }
