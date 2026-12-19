@@ -477,9 +477,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         return true
     }
 
-    /** The url of the page on screen, without the page the core's script keeps in its hash. */
+    /**
+     * The url of the page last asked for, without the page the core's script keeps in its hash.
+     * [getUrl] can fall back to the page before while the next one loads.
+     */
     val shownPart: String?
-        get() = url?.substringBefore('#')
+        get() = (loadedUrl ?: url)?.substringBefore('#')
 
     /**
      * Where the reader is, as `odr.getPosition()` last answered; null until it has. Asked for
@@ -532,6 +535,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     private fun askForPlace() {
         // a page not put back yet would answer the top
         if (destroyed || isAwaitingNewPage || placeToRestore != null) {
+            return
+        }
+
+        // nor the page before, which can still be there
+        if (url?.substringBefore('#') != shownPart) {
             return
         }
 
