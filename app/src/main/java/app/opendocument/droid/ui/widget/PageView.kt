@@ -336,6 +336,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      * Zooms in on ([x], [y]), keeping it under the finger, or out to the fitted page when zoomed
      * in. Not while editing, where a double-tap belongs to the text or the pen.
      */
+    // onScaleChanged, the suggested replacement, does not tell the limits of the zoom
+    @Suppress("DEPRECATION")
     private fun toggleZoom(x: Float, y: Float) {
         if (canZoomOut()) {
             // the page is as wide as the screen once it fits

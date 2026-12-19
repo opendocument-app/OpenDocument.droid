@@ -80,7 +80,7 @@ class SearchBar(private val bar: View, private val onEnded: () -> Unit) : PageVi
 
         field.requestFocus()
         // once the bar is laid out, or the keyboard has nothing to attach to
-        field.post { input.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT) }
+        field.post { input.showSoftInput(field, 0) }
     }
 
     /** Takes the marks off the page and closes the bar and the keyboard. */

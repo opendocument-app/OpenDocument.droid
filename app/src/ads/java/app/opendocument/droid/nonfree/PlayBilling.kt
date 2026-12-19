@@ -88,7 +88,7 @@ class PlayBilling(
                             if (
                                 purchases.any {
                                     it.purchaseState == Purchase.PurchaseState.PENDING &&
-                                        Entitlement.PASS_PRODUCT in it.products
+                                        Entitlement.PASS_PRODUCT in productIds(it)
                                 }
                             ) {
                                 passPending = true
@@ -110,12 +110,12 @@ class PlayBilling(
 
                             onOwned(
                                 Entitlement.of(
-                                    owned.getValue(BillingClient.ProductType.INAPP).flatMap {
-                                        it.products
-                                    },
-                                    owned.getValue(BillingClient.ProductType.SUBS).flatMap {
-                                        it.products
-                                    },
+                                    owned
+                                        .getValue(BillingClient.ProductType.INAPP)
+                                        .flatMap(::productIds),
+                                    owned
+                                        .getValue(BillingClient.ProductType.SUBS)
+                                        .flatMap(::productIds),
                                 ),
                                 purchased,
                                 passPending,
@@ -126,6 +126,9 @@ class PlayBilling(
             }
         }
     }
+
+    private fun productIds(purchase: Purchase): List<String> =
+        purchase.productsList.map { it.productId }
 
     /** Calls [callback] with the yearly price in the local currency, or null if play has none. */
     fun queryPassPrice(callback: (String?) -> Unit) {
