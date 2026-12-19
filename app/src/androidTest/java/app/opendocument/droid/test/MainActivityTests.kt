@@ -16,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
+import android.widget.ListView
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
@@ -38,6 +39,8 @@ import androidx.test.espresso.intent.VerificationModes.times
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withClassName
@@ -964,7 +967,9 @@ class MainActivityTests {
         val layouts = evaluateJavascript(pageView, "odr.editing.slideLayouts().length")
         if (layouts != "1") {
             awaitViewWithText(R.string.slide_layout_title)
-            onView(withText(requireNotNull(first).removeSurrounding("\""))).perform(click())
+            onView(withText(requireNotNull(first).removeSurrounding("\"")))
+                .inRoot(isDialog())
+                .perform(chooseWithoutTouch())
         }
 
         Assert.assertTrue(
@@ -1657,6 +1662,39 @@ class MainActivityTests {
         }
     }
 
+    /** A text is laid out over many frames, which moves it under a scroll offset that stays. */
+    @Test
+    fun thePlaceFollowsALayoutThatDoesNotScroll() {
+        val long = longDocument()
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("test.odt"))
+
+        try {
+            val pageView = loadRemembered(documentFragment, long)
+            readToTheMiddle(pageView)
+
+            val before = pageView.place
+            val scrolled = evaluateJavascript(pageView, "window.scrollY")
+            evaluateJavascript(
+                pageView,
+                "document.documentElement.style.overflowAnchor = 'none';" +
+                    "document.body.style.marginTop = '-400px';" +
+                    "odr.onPaginationChange(odr.pagination.getState())",
+            )
+
+            Assert.assertTrue(
+                "the page did not move",
+                waitFor(PLACE_TIMEOUT_MS) {
+                    evaluateJavascript(pageView, "odr.getPosition()") != before
+                },
+            )
+            Assert.assertEquals(scrolled, evaluateJavascript(pageView, "window.scrollY"))
+            assertKeepsThePlace(pageView)
+        } finally {
+            forgetRecent(long)
+        }
+    }
+
     /** The night mode recreates the activity, whose page comes back without a load of ours. */
     @Test
     fun theReadingPositionSurvivesRecreation() {
@@ -2151,6 +2189,26 @@ class MainActivityTests {
             }
         }
 
+    /** [tapWithoutTouch] for a row of a dialog's list, which has no click of its own. */
+    private fun chooseWithoutTouch(): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> =
+                isDescendantOfA(isAssignableFrom(ListView::class.java))
+
+            override fun getDescription() = "choose the row"
+
+            override fun perform(uiController: UiController, view: View) {
+                var row = view
+                while (row.parent !is ListView) {
+                    row = row.parent as View
+                }
+                val list = row.parent as ListView
+                val position = list.getPositionForView(row)
+                list.performItemClick(row, position, list.getItemIdAtPosition(position))
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
+
     private fun enterEditMode(activity: MainActivity, documentFragment: DocumentFragment) {
         val started = AtomicReference(false)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -2219,8 +2277,20 @@ class MainActivityTests {
                     evaluateJavascript(pageView, "window.scrollY > 100") == "true"
             }
         Assert.assertTrue("the page did not scroll. dom=${describeDom(pageView)}", scrolled)
+        assertKeepsThePlace(pageView)
 
         return checkNotNull(top)
+    }
+
+    /** What the app would put the reader back to is where the page says the reader is. */
+    private fun assertKeepsThePlace(pageView: PageView) {
+        var reported: String? = null
+        val kept =
+            waitFor(PLACE_TIMEOUT_MS) {
+                reported = evaluateJavascript(pageView, "odr.getPosition()")
+                reported != null && reported == pageView.place
+            }
+        Assert.assertTrue("the page is at $reported, the app kept ${pageView.place}", kept)
     }
 
     /** Asks for the paragraph itself: while the page is on its way, it names where it is going. */
@@ -2401,6 +2471,9 @@ class MainActivityTests {
 
         // how long a scroll has to hold before the test counts it as the reading position
         private const val SCROLL_SETTLE_MS = 500L
+
+        /** How long the app may take to learn where the reader is. */
+        private const val PLACE_TIMEOUT_MS = 5000L
 
         private const val DIALOG_TIMEOUT_MS = 10000L
 
