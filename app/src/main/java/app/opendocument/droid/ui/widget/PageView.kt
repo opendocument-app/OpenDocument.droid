@@ -177,9 +177,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             requestFocus()
             // the show fills the window, not the part a zoomed page shows
             zoomBy(0.02f)
+            // null is a page still loading; a show that throws has covered the page already
             evaluateJavascript(
-                "window.odr && odr.presentation ?" +
-                    " odr.presentation.start(${from?.toIntOrNull()?.coerceAtLeast(0) ?: 0}) : null"
+                "(function () { if (!window.odr || !odr.presentation) return null;" +
+                    "try { return odr.presentation" +
+                    ".start(${from?.toIntOrNull()?.coerceAtLeast(0) ?: 0}); }" +
+                    "catch (e) { console.error(e); return false; } })()"
             ) {
                 if (it == "false") {
                     endSlideShow()
