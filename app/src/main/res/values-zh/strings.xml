@@ -270,8 +270,6 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">%d 个公式单元格显示的结果因您的编辑而过时。保存时会尽可能重新计算。Pro 中的合计会即时更新。</item>
     </plurals>
-    <string name="ok">确定</string>
-    <string name="cancel">取消</string>
     <string name="alert_unsaved_changes">有未保存的更改</string>
     <string name="alert_save_now">要现在保存吗？</string>
     <string name="alert_discard_changes">不保存</string>

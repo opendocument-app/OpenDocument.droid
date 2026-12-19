@@ -275,8 +275,6 @@
         <item quantity="one">%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird es, wo möglich, neu berechnet. Mit Pro werden Summen sofort aktualisiert.</item>
         <item quantity="other">%d Formelzellen zeigen Ergebnisse, die durch Ihre Änderung veraltet sind. Beim Speichern werden sie, wo möglich, neu berechnet. Mit Pro werden Summen sofort aktualisiert.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Abbrechen</string>
     <string name="alert_unsaved_changes">Nicht gespeicherte Änderungen</string>
     <string name="alert_save_now">Möchten Sie sie jetzt speichern?</string>
     <string name="alert_discard_changes">Verwerfen</string>

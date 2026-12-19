@@ -285,8 +285,6 @@
         <item quantity="many">%d клітинок з формулами показують результати, що застаріли після вашої зміни. Під час збереження їх буде, де можливо, обчислено знову. У Pro підсумки оновлюються одразу.</item>
         <item quantity="other">%d клітинки з формулами показують результати, що застаріли після вашої зміни. Під час збереження їх буде, де можливо, обчислено знову. У Pro підсумки оновлюються одразу.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Скасувати</string>
     <string name="alert_unsaved_changes">Незбережені зміни</string>
     <string name="alert_save_now">Зберегти їх зараз?</string>
     <string name="alert_discard_changes">Не зберігати</string>

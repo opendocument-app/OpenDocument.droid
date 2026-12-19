@@ -280,8 +280,6 @@
         <item quantity="many">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível. Com o Pro, os totais são atualizados na hora.</item>
         <item quantity="other">%d células com fórmula mostram resultados que a sua edição deixou desatualizados. Ao salvar, eles são recalculados onde for possível. Com o Pro, os totais são atualizados na hora.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Cancelar</string>
     <string name="alert_unsaved_changes">Alterações não salvas</string>
     <string name="alert_save_now">Deseja salvá-las agora?</string>
     <string name="alert_discard_changes">Descartar</string>

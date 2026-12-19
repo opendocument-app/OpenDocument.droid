@@ -290,8 +290,6 @@
         <item quantity="many">Taispeánann %d gcill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
         <item quantity="other">Taispeánann %d cill fhoirmle torthaí atá as dáta de bharr d\'eagarthóireachta. Ríomhtar arís iad nuair a shábhálann tú, más féidir. Le Pro, nuashonraítear na hiomláin láithreach.</item>
     </plurals>
-    <string name="ok">Tá go maith</string>
-    <string name="cancel">Cealaigh</string>
     <string name="alert_unsaved_changes">Athruithe gan sábháil</string>
     <string name="alert_save_now">Ar mhaith leat iad a shábháil anois?</string>
     <string name="alert_discard_changes">Ná sábháil</string>

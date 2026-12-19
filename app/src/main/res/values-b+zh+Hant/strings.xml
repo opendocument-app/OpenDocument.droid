@@ -270,8 +270,6 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">%d 個公式儲存格顯示的結果因您的編輯而過時。儲存時會盡可能重新計算。Pro 會即時更新總計。</item>
     </plurals>
-    <string name="ok">確定</string>
-    <string name="cancel">取消</string>
     <string name="alert_unsaved_changes">未儲存的變更</string>
     <string name="alert_save_now">要立即儲存變更嗎？</string>
     <string name="alert_discard_changes">捨棄</string>

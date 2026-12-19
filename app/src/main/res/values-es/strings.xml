@@ -280,8 +280,6 @@
         <item quantity="many">%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde sea posible. Con Pro, los totales se actualizan al instante.</item>
         <item quantity="other">%d celdas con fórmula muestran resultados que su edición dejó desactualizados. Al guardar, se vuelven a calcular donde sea posible. Con Pro, los totales se actualizan al instante.</item>
     </plurals>
-    <string name="ok">Aceptar</string>
-    <string name="cancel">Cancelar</string>
     <string name="alert_unsaved_changes">Cambios sin guardar</string>
     <string name="alert_save_now">¿Quiere guardarlos ahora?</string>
     <string name="alert_discard_changes">Descartar</string>

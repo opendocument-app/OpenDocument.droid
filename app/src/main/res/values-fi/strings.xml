@@ -275,8 +275,6 @@
         <item quantity="one">%d kaavasolu näyttää tuloksen, joka vanheni muokkauksesi takia. Tallennettaessa se lasketaan uudelleen, kun se on mahdollista. Prossa summat päivittyvät heti.</item>
         <item quantity="other">%d kaavasolua näyttää tuloksia, jotka vanhenivat muokkauksesi takia. Tallennettaessa ne lasketaan uudelleen, kun se on mahdollista. Prossa summat päivittyvät heti.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Peruuta</string>
     <string name="alert_unsaved_changes">Tallentamattomat muutokset</string>
     <string name="alert_save_now">Haluatko tallentaa ne nyt?</string>
     <string name="alert_discard_changes">Hylkää</string>

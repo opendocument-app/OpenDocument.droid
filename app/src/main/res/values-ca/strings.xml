@@ -280,8 +280,6 @@
         <item quantity="many">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot. Amb Pro, els totals s\'actualitzen en directe.</item>
         <item quantity="other">%d cel·les amb fórmula mostren resultats que la vostra edició ha deixat desfasats. En desar, es tornen a calcular on es pot. Amb Pro, els totals s\'actualitzen en directe.</item>
     </plurals>
-    <string name="ok">D\'acord</string>
-    <string name="cancel">Cancel·la</string>
     <string name="alert_unsaved_changes">Canvis sense desar</string>
     <string name="alert_save_now">Voleu desar-los ara?</string>
     <string name="alert_discard_changes">Descarta</string>

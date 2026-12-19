@@ -275,8 +275,6 @@
         <item quantity="one">%d valemiga lahter näitab tulemust, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse see võimaluse korral uuesti. Pro-ga uuenevad summad kohe.</item>
         <item quantity="other">%d valemiga lahtrit näitavad tulemusi, mille sinu muudatus aegunuks muutis. Salvestamisel arvutatakse need võimaluse korral uuesti. Pro-ga uuenevad summad kohe.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Tühista</string>
     <string name="alert_unsaved_changes">Salvestamata muudatused</string>
     <string name="alert_save_now">Kas soovid need nüüd salvestada?</string>
     <string name="alert_discard_changes">Loobu</string>

@@ -285,8 +285,6 @@
         <item quantity="many">%d komórek z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
         <item quantity="other">%d komórki z formułą pokazuje wyniki, które twoja zmiana zdezaktualizowała. Zapisanie przelicza je ponownie tam, gdzie to możliwe. W Pro sumy aktualizują się na bieżąco.</item>
     </plurals>
-    <string name="ok">OK</string>
-    <string name="cancel">Anuluj</string>
     <string name="alert_unsaved_changes">Niezapisane zmiany</string>
     <string name="alert_save_now">Czy chcesz je teraz zapisać?</string>
     <string name="alert_discard_changes">Odrzuć</string>
