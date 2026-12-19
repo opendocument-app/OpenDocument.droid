@@ -27,6 +27,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
+import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -137,29 +138,64 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      */
     var turnsPages = false
 
-    /** The page on black, as an audience sees a slide. The core already drops its borders. */
-    var bareSlides = false
+    /**
+     * Whether the page plays its slides over itself, with their transitions and builds, from the
+     * slide on screen. It takes its own taps and swipes then, and stays at the slide shown last.
+     */
+    var presenting = false
         set(value) {
+            if (field == value) {
+                return
+            }
             field = value
-            applyBareSlides()
+
+            // an audience sees the slides as they were made
+            applyDarkening()
+
+            if (value) {
+                cancelZoom()
+                startSlideShow()
+            } else {
+                evaluateJavascript(
+                    "window.odr && odr.presentation && void odr.presentation.stop()",
+                    null,
+                )
+            }
         }
 
-    private fun applyBareSlides() {
-        val css = if (bareSlides) BARE_SLIDES_CSS else ""
-        evaluateJavascript(
-            "(function(){var s=document.getElementById('odr-host-bare');" +
-                "if(!s){s=document.createElement('style');s.id='odr-host-bare';" +
-                "document.head.appendChild(s)}s.textContent=${JSONObject.quote(css)}})()",
-            null,
-        )
+    /** Told when the show ends by itself, as Escape does in the page, or has no slide to show. */
+    var slideShowEnded: (() -> Unit)? = null
+
+    /** From [slide], or the one on screen. A page still loading starts when it has finished. */
+    private fun startSlideShow(slide: Int? = null) {
+        evaluateJavascript(if (slide != null) "$slide" else FIRST_SLIDE_SHOWN) { from ->
+            if (destroyed || !presenting) {
+                return@evaluateJavascript
+            }
+
+            // for the keys of a keyboard or a presenter's remote
+            requestFocus()
+            // the show fills the window, not the part a zoomed page shows
+            zoomBy(0.02f)
+            // null is a page still loading; a show that throws has covered the page already
+            evaluateJavascript(
+                "(function () { if (!window.odr || !odr.presentation) return null;" +
+                    "try { return odr.presentation" +
+                    ".start(${from?.toIntOrNull()?.coerceAtLeast(0) ?: 0}); }" +
+                    "catch (e) { console.error(e); return false; } })()"
+            ) {
+                if (it == "false") {
+                    endSlideShow()
+                }
+            }
+        }
     }
 
-    /** Width over height to keep, centred in the space there is; null fills it. */
-    var aspectRatio: Float? = null
-        set(value) {
-            field = value
-            requestLayout()
+    private fun endSlideShow() {
+        if (presenting) {
+            slideShowEnded?.invoke()
         }
+    }
 
     init {
         settings.builtInZoomControls = true
@@ -196,7 +232,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         return
                     }
 
+                    val slide = ReadingPosition(0, placeToRestore).page
                     applyPlaceToRestore()
+
+                    if (isOwnContent(url) && presenting) {
+                        startSlideShow(slide)
+                    }
 
                     // the page that was asked is gone
                     if (onPrintReady != null) {
@@ -206,10 +247,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     // a sheet loads a page per tab, and each one is a page of its own to wire up
                     if (isOwnContent(url) && isEditing) {
                         applyEditing()
-                    }
-
-                    if (isOwnContent(url) && bareSlides) {
-                        applyBareSlides()
                     }
 
                     if (isOwnContent(url)) {
@@ -300,6 +337,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (presenting) {
+            return super.onTouchEvent(event)
+        }
+
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             secondTap = null
             cancelZoom()
@@ -434,32 +475,19 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         )
     }
 
-    /** Shows the page [by] pages on from the current one; past either end it stays. */
+    /**
+     * Shows the page [by] pages on from the current one; past either end it stays. A slide show
+     * goes one build or slide on, or back.
+     */
     fun turnPage(by: Int) {
-        evaluateJavascript("window.odr && odr.setPage && odr.setPage(odr.getPage() + $by)", null)
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val ratio = aspectRatio
-        if (ratio == null) {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        if (presenting) {
+            val step = if (by > 0) "next" else "previous"
+            evaluateJavascript("window.odr && odr.presentation && odr.presentation.$step()", null)
 
             return
         }
 
-        val width = MeasureSpec.getSize(widthMeasureSpec)
-        val height = MeasureSpec.getSize(heightMeasureSpec)
-        val fitsHeight = width > height * ratio
-        super.onMeasure(
-            MeasureSpec.makeMeasureSpec(
-                if (fitsHeight) (height * ratio).toInt() else width,
-                MeasureSpec.EXACTLY,
-            ),
-            MeasureSpec.makeMeasureSpec(
-                if (fitsHeight) height else (width / ratio).toInt(),
-                MeasureSpec.EXACTLY,
-            ),
-        )
+        evaluateJavascript("window.odr && odr.setPage && odr.setPage(odr.getPage() + $by)", null)
     }
 
     private fun openExternal(uri: Uri): Boolean {
@@ -593,9 +621,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         applyDarkening()
     }
 
+    private val darkens: Boolean
+        get() = isDarkeningAllowed && darkeningSuspensions == 0 && !presenting
+
     @Suppress("DEPRECATION") // setForceDarkAllowed and setForceDark are the pre-webkit-1.6 api
     private fun applyDarkening() {
-        val darken = isDarkeningAllowed && darkeningSuspensions == 0
+        val darken = darkens
 
         applyColorScheme()
 
@@ -632,7 +663,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
      * app's theme whatever darkening allows, so a document kept light has to be told.
      */
     private fun applyColorScheme() {
-        val scheme = if (isDarkeningAllowed && darkeningSuspensions == 0) "null" else "'light'"
+        val scheme = if (darkens) "null" else "'light'"
         evaluateJavascript("window.odr && odr.setColorScheme && odr.setColorScheme($scheme)", null)
     }
 
@@ -684,6 +715,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         readAloudListener?.onPageReplaced()
         readAloudListener = null
+        slideShowEnded = null
         editingListener = null
         searchListener = null
         removeCallbacks(placeRequest)
@@ -1099,6 +1131,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     textScale = message.optDouble("detail").toFloat().takeIf { !it.isNaN() }
                     textScaleListener?.invoke(textScale)
                 }
+                "presentationChange" -> if (!detail.optBoolean("running")) endSlideShow()
                 "cellsStale" ->
                     editingListener?.onCellsStale(detail.optJSONArray("cells")?.length() ?: 0)
             }
@@ -1173,6 +1206,18 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 "  || all.filter(shown)[0] || null; }" +
                 "var i = all.indexOf(p);"
 
+        /** The first slide shown to its middle, else the one across the middle of the screen. */
+        private const val FIRST_SLIDE_SHOWN =
+            "(function () { var v = window.visualViewport;" +
+                "var top = v ? v.offsetTop : 0, height = v ? v.height : innerHeight;" +
+                "var slides = Array.prototype.map.call(" +
+                "document.querySelectorAll('.odr-pages > [data-odr-page]')," +
+                " function (e) { return e.getBoundingClientRect(); });" +
+                "var i = slides.findIndex(function (r) { var middle = (r.top + r.bottom) / 2;" +
+                " return middle >= top && middle <= top + height; });" +
+                "return i >= 0 ? i : slides.findIndex(function (r) {" +
+                " return r.bottom >= top + height / 2; }); })()"
+
         private const val BRIDGE_NAME = "odrHost"
 
         /** [postMessage], as the page finds it from `window`. */
@@ -1181,8 +1226,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         private const val JAVASCRIPT_SCHEME = "javascript:"
 
         private const val PLACE_DELAY_MS = 150L
-
-        private const val BARE_SLIDES_CSS = "html,body{background:#000!important}"
 
         private const val DOUBLE_TAP_ZOOM = 2.5f
 

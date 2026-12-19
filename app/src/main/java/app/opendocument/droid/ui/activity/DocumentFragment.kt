@@ -232,6 +232,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             pageView.setDocumentFragment(this)
             pageView.editingListener = pageEditingListener
+            pageView.slideShowEnded = { (activity as? MainActivity)?.leavePresenting() }
             pageView.textScaleListener = { onTextScaleKnown() }
         } catch (t: Throwable) {
             // crashManager is not set yet: onViewCreated has not run
@@ -872,29 +873,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         reload(document, position)
     }
 
-    /**
-     * Shows the pages one at a time, or all in one column again, at the page the reader is on. A
-     * presentation is also letterboxed to its slides' shape on black. Without [render], only the
-     * letterbox changes, for a document about to be replaced.
-     */
-    fun setPresenting(presenting: Boolean, render: Boolean = true) {
-        val pageView = this.pageView
-        if (!isAdded || pageView == null) {
-            return
-        }
-
-        val document = state.lastDocument
-        val slide = document?.pageSize
-        pageView.aspectRatio =
-            if (presenting && slide != null) slide.widthMils.toFloat() / slide.heightMils else null
-        pageView.bareSlides = presenting
+    /** The page plays its slides over itself, on black - see [PageView.presenting]. */
+    fun setPresenting(presenting: Boolean) {
+        pageView?.presenting = presenting
         pageContainer.setBackgroundColor(if (presenting) Color.BLACK else Color.TRANSPARENT)
-
-        if (!render || document == null || requireLastRequest().singlePage == presenting) {
-            return
-        }
-
-        renderAgainAtPage { requireLastRequest().singlePage = presenting }
     }
 
     /** A pdf or a text one page at a time, or in one column again - see [PageByPageSetting]. */
