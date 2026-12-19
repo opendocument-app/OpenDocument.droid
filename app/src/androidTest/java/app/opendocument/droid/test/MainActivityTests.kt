@@ -453,9 +453,9 @@ class MainActivityTests {
         )
     }
 
-    /** A slide show runs the slide edge to edge, without the column's gutter and shadow. */
+    /** The page plays the show, which the app steps through, and keeps the slide shown last. */
     @Test
-    fun aSlideShowRunsTheSlideEdgeToEdge() {
+    fun aSlideShowPlaysInThePage() {
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
 
@@ -463,20 +463,39 @@ class MainActivityTests {
             documentFragment.setPresenting(true)
         }
 
+        val pageView = requireNotNull(documentFragment.pageView)
         Assert.assertTrue(
-            "the slide should fill the view's width",
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                val pageView = documentFragment.pageView ?: return@waitFor false
+            "the first slide should show",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(0)) },
+        )
+        Assert.assertTrue(
+            "the show should cover the view",
+            pageAnswers(
+                pageView,
+                "(function(){var r = document.querySelector('.odr-presentation')" +
+                    ".getBoundingClientRect(); return Math.abs(r.left) < 1 &&" +
+                    " Math.abs(r.width - innerWidth) < 1})()",
+            ),
+        )
 
-                pageAnswers(
-                    pageView,
-                    "document.body.dataset.odrPageLayout === 'single' && (function(){" +
-                        "var r = document.querySelector('.odr-page').getBoundingClientRect();" +
-                        "return Math.abs(r.left) < 1 && Math.abs(r.width - innerWidth) < 1})()",
-                )
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.turnPage(1) }
+        Assert.assertTrue(
+            "the next slide should show",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(1)) },
+        )
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(false)
+        }
+        Assert.assertTrue(
+            "the page should stay at the slide shown last",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "!odr.presentation.state() && odr.getPage() === 1")
             },
         )
     }
+
+    private fun showsSlide(slide: Int) = "(odr.presentation.state() || {}).slide === $slide"
 
     /** A file opened just as a slide show ends is the one that stays open. */
     @Test
@@ -492,7 +511,7 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 val pageView = documentFragment.pageView ?: return@waitFor false
 
-                pageAnswers(pageView, "document.body.dataset.odrPageLayout === 'single'")
+                pageAnswers(pageView, showsSlide(0))
             },
         )
 

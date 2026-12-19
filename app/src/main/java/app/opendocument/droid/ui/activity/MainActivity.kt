@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -368,11 +369,7 @@ class MainActivity : AppCompatActivity() {
      * zoom: the page has no room of its own to give. The keyboard insets the document too.
      */
     private fun applyWindowInsets() {
-        // the action mode's bar is the parent's, beside the content view
-        val content: View = findViewById(android.R.id.content)
-        val root = content.parent as? View ?: content
-
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(insetRoot) { view, windowInsets ->
             val bars =
                 windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -387,6 +384,14 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
     }
+
+    /** What the insets pad: the action mode's bar is the parent's, beside the content view. */
+    private val insetRoot: View
+        get() {
+            val content: View = findViewById(android.R.id.content)
+
+            return content.parent as? View ?: content
+        }
 
     override fun onStart() {
         super.onStart()
@@ -592,7 +597,7 @@ class MainActivity : AppCompatActivity() {
     private fun loadUri(uri: Uri, openedExternally: Boolean) {
         adManager.onDocumentClosed()
         // a document opened from another app comes in as a column, over a slide show
-        leavePresenting(render = false)
+        leavePresenting()
         // the new document is rendered with the trial's phase as it stands now
         if (documentFragment?.isEditing() != true) {
             recheckTrial()
@@ -718,8 +723,7 @@ class MainActivity : AppCompatActivity() {
             DocumentActions.ACTION_PRESENT -> {
                 analyticsManager.report("menu_present")
 
-                // presenting translates the document again, which the page's edits do not survive
-                confirmLeavingEdits { present() }
+                present()
             }
 
             DocumentActions.ACTION_NIGHT_MODE ->
@@ -1309,8 +1313,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The slides one at a time, landscape, with no bars and no buttons. Back leaves; a swipe from
-     * an edge brings the bars back for a moment.
+     * The slides one at a time as the page plays them, landscape, with no bars and no buttons. Back
+     * leaves; a swipe from an edge brings the bars back for a moment.
      */
     private fun present() {
         val documentFragment = this.documentFragment ?: return
@@ -1327,11 +1331,12 @@ class MainActivity : AppCompatActivity() {
 
         updateDocumentActionsVisible()
 
+        // beside a camera cutout, where the page does not reach
+        insetRoot.setBackgroundColor(Color.BLACK)
         documentFragment.setPresenting(true)
     }
 
-    /** [render] is false for a document about to be closed or replaced. */
-    private fun leavePresenting(render: Boolean = true) {
+    fun leavePresenting() {
         if (!presenting) {
             return
         }
@@ -1344,12 +1349,13 @@ class MainActivity : AppCompatActivity() {
 
         updateDocumentActionsVisible()
 
-        documentFragment?.setPresenting(false, render)
+        insetRoot.setBackgroundColor(Color.TRANSPARENT)
+        documentFragment?.setPresenting(false)
     }
 
     /**
-     * The volume keys turn the pages of a render shown one page at a time, as a presenter's remote
-     * does - not while an action mode, such as reading aloud, has the screen.
+     * The volume keys turn the pages of a slide show or of a render shown one page at a time, as a
+     * presenter's remote does - not while an action mode, such as reading aloud, has the screen.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val by =
@@ -1359,7 +1365,10 @@ class MainActivity : AppCompatActivity() {
                 else -> 0
             }
         val pageView = documentFragment?.pageView
-        if (by == 0 || pageView?.turnsPages != true || actionModes > 0) {
+        if (by == 0 || pageView == null || actionModes > 0) {
+            return super.dispatchKeyEvent(event)
+        }
+        if (!pageView.turnsPages && !pageView.presenting) {
             return super.dispatchKeyEvent(event)
         }
 
@@ -1586,7 +1595,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeDocument(keepMessage: Boolean = false) {
         adManager.onDocumentClosed()
-        leavePresenting(render = false)
+        leavePresenting()
         editWhenShown = false
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving

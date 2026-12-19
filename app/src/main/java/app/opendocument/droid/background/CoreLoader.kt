@@ -94,8 +94,7 @@ class CoreLoader(private val context: Context) {
                 "not a cached file: " + file.cacheUri
             }
 
-        // presenting asks for one page at a time, and so does the setting for a pdf or a text
-        val singlePage = request.singlePage || PageByPageSetting.isEnabled(context, file.mimeType)
+        val singlePage = PageByPageSetting.isEnabled(context, file.mimeType)
 
         val views =
             host(
