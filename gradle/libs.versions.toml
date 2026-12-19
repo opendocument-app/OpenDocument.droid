@@ -15,10 +15,10 @@ ndk = "28.2.13676358"
 
 androidxAnnotation = "1.11.0"
 androidxAppcompat = "1.8.0"
-androidxCore = "1.19.1"
+androidxCore = "1.20.0"
 androidxWebkit = "1.18.0"
 androidxRecyclerview = "1.4.0"
-androidxLifecycle = "2.9.4"
+androidxLifecycle = "2.11.1"
 material = "1.14.0"
 
 playBilling = "9.2.1"
