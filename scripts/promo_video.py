@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Cuts the store's promo video out of the clips `PromoVideoTests` records.
 
-Each clip is set in the device and background the store pictures use, with the
-beat's caption above it: `storeframe video` draws these overlays and the logo
-cards that open and close the video from `fastlane/frames/frames.json`, whose
-`video` section holds the beats, their lengths and captions.
+Each clip is set in the phone and background the store pictures use, centred
+and without chips, with the beat's caption above it: `storeframe video` draws
+these overlays and the logo cards that open and close the video from
+`fastlane/frames/frames.json`, whose `video` section holds the beats, their
+lengths and captions.
 
 Two cuts of the same footage: Pro's, and Lite's, whose end card adds a quiet line
 about Pro, since the free listing shows the same video.
@@ -130,7 +131,7 @@ def overlays(clip: tuple[int, int], locale: str, lite: bool, out: Path) -> dict:
     """storeframe's overlays for a recording this size, its cards, and where each screen is."""
     subprocess.run(
         [sys.executable, "-m", "storeframe", "video", str(FRAMES), "--out", str(out),
-         "--platform", "android", "--device", "none", "--recording-size", f"{clip[0]}x{clip[1]}", "--locale", locale,
+         "--platform", "android", "--kind", "video", "--device", "pixel-pro", "--recording-size", f"{clip[0]}x{clip[1]}", "--locale", locale,
          *(["--lite"] if lite else
            ["--app-name", PRO_TITLE.read_text(encoding="utf-8").strip()])],
         check=True, stdout=subprocess.DEVNULL,

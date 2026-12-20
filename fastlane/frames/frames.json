@@ -760,17 +760,23 @@
     ],
     "background": "blue"
   },
+  "layouts": {
+    "video": {
+      "screen_left": null
+    }
+  },
   "video": {
     "_comment": [
       "The store's promo video, cut by scripts/promo_video.py from the clips",
-      "PromoVideoTests records: as on iOS, each beat's footage fills the picture",
-      "under a caption band in the background of the screenshot `screen` names",
-      "(storeframe video --device none). The captions are the iOS app's, word",
-      "for word. `seconds` is how long the beat runs; a clip is sped up or slowed",
-      "down to fit. The brand's card opens the video for `start.seconds` and",
-      "closes it for `end.seconds`. `pro_line` is on Lite's end card only: the",
-      "free listing shows the same video, which is Pro's. The cards, and the Pro",
-      "line's look, are iOS's."
+      "PromoVideoTests records: each beat's footage sits in the store pictures'",
+      "phone, under its caption, in the background of the screenshot `screen`",
+      "names. Its chips would cover the zoomed line, so a beat has none, and",
+      "layouts.video centres the phone (storeframe video --kind video). The",
+      "captions are the iOS app's, word for word. `seconds` is how long the",
+      "beat runs; a clip is sped up or slowed down to fit. The brand's card",
+      "opens the video for `start.seconds` and closes it for `end.seconds`.",
+      "`pro_line` is on Lite's end card only: the free listing shows the same",
+      "video, which is Pro's. The cards, and the Pro line's look, are iOS's."
     ],
     "size": [
       1080,
@@ -785,6 +791,7 @@
         "name": "01-home",
         "screen": "01-recents",
         "seconds": 2.8,
+        "chips": [],
         "caption": {
           "en-US": "All your documents"
         }
@@ -793,6 +800,7 @@
         "name": "02-edit",
         "screen": "04-edit",
         "seconds": 4.5,
+        "chips": [],
         "caption": {
           "en-US": "Mark what matters"
         }
@@ -801,6 +809,7 @@
         "name": "03-tools",
         "screen": "04-edit",
         "seconds": 3.5,
+        "chips": [],
         "caption": {
           "en-US": "Edit right on the page"
         }
@@ -809,6 +818,7 @@
         "name": "04-listen",
         "screen": "02-text",
         "seconds": 4,
+        "chips": [],
         "caption": {
           "en-US": "Have it read to you"
         }
@@ -817,6 +827,7 @@
         "name": "05-sheet",
         "screen": "03-sheet",
         "seconds": 3.2,
+        "chips": [],
         "caption": {
           "en-US": "Totals update as you type"
         }
@@ -825,6 +836,7 @@
         "name": "06-new",
         "screen": "01-recents",
         "seconds": 4.5,
+        "chips": [],
         "caption": {
           "en-US": "Start a new document"
         }
