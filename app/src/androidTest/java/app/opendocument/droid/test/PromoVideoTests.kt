@@ -216,7 +216,11 @@ class PromoVideoTests {
 
         record("05-sheet") {
             pause(700)
-            javascript(page, "odr.editing.editAt($TYPED_COLUMN, $TYPED_ROW)")
+            javascript(
+                page,
+                "odr.sheet.cellAt($TYPED_COLUMN, $TYPED_ROW)" +
+                    ".dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))",
+            )
             Assert.assertTrue(
                 "the cell never opened its editor",
                 ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {

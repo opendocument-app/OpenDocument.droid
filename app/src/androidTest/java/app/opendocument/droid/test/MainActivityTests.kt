@@ -640,7 +640,7 @@ class MainActivityTests {
         Assert.assertTrue("the formatting strip should come up", awaitEditingTools())
         Assert.assertTrue(
             "the first cell should take the pin",
-            pageAnswers(pageView, "odr.sheet.pin({column: 0, row: 0})"),
+            pageAnswers(pageView, "odr.goToCell(0, 0)"),
         )
 
         onView(withTool(R.string.tool_fill)).perform(tapWithoutTouch())
@@ -680,7 +680,7 @@ class MainActivityTests {
         Assume.assumeTrue(Features.advancedEditing)
 
         val shown = typeSevenIntoA1()
-        if (pageAnswers(page(), "odr.editing.hasModule()")) {
+        if (pageComputes(page())) {
             Assert.assertTrue(
                 "the sum should read 10: $shown",
                 waitFor(EDIT_MODE_TIMEOUT_MS) { sumReads(page(), "10") },
@@ -727,6 +727,21 @@ class MainActivityTests {
             waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)?.pageView
         )
 
+    /** Whether the page has the formula module, which it answers once it tried to load it. */
+    private fun pageComputes(page: PageView): Boolean {
+        evaluateJavascript(
+            page,
+            "odr.editing.loadFormulas().then(function(computes){window.testComputes=computes})",
+        )
+        Assert.assertTrue(
+            "the page should say whether it computes",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "typeof window.testComputes === 'boolean'")
+            },
+        )
+        return pageAnswers(page, "window.testComputes")
+    }
+
     private fun sumReads(page: PageView, value: String) =
         pageAnswers(page, "odr.sheet.cellAt(0, 2).textContent.trim() === '$value'")
 
@@ -752,7 +767,11 @@ class MainActivityTests {
             },
         )
 
-        evaluateJavascript(page, "odr.editing.editAt(0, 0)")
+        evaluateJavascript(
+            page,
+            "odr.sheet.cellAt(0, 0)" +
+                ".dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))",
+        )
         Assert.assertTrue(
             "the cell should open its editor",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -787,7 +806,7 @@ class MainActivityTests {
         val page = requireNotNull(fragment.pageView)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         Assert.assertTrue(awaitEditingTools())
-        Assert.assertTrue(pageAnswers(page, "odr.sheet.pin({column: 0, row: 0})"))
+        Assert.assertTrue(pageAnswers(page, "odr.goToCell(0, 0)"))
         onView(withTool(R.string.tool_fill)).perform(openPalette())
         tapSwatch("#6A1B9A")
         Assert.assertTrue(
@@ -947,7 +966,7 @@ class MainActivityTests {
         Assert.assertTrue("the formatting strip should come up", awaitEditingTools())
         Assert.assertTrue(
             "the first cell should take the pin",
-            pageAnswers(pageView, "odr.sheet.pin({column: 0, row: 0})"),
+            pageAnswers(pageView, "odr.goToCell(0, 0)"),
         )
 
         // a phone opens the table's tools from their button; a wide screen shows them already
