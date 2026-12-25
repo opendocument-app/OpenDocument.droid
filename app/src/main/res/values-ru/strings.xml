@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dialog_broken_file_title">Не удалось открыть этот файл</string>
-    <string name="dialog_broken_file">Возможно, файл повреждён или что-то пошло не так на нашей стороне. Если вы считаете, что с файлом всё в порядке, напишите нам на support@opendocument.app</string>
+    <string name="dialog_broken_file">Возможно, файл повреждён или что-то пошло не так с нашей стороны. Если вы считаете, что с файлом всё в порядке, напишите нам на support@opendocument.app</string>
     <string name="dialog_network_denied_title">Доступ к сети отключён</string>
     <string name="dialog_network_denied">Приложение показывает документы через соединение, которое не выходит за пределы вашего устройства, поэтому ему нужно разрешение «Сеть». Ваши файлы никуда не отправляются. Включите «Сеть» в настройках приложения, а затем снова откройте файл.</string>
     <string name="dialog_network_denied_settings">Открыть настройки</string>
@@ -46,9 +46,9 @@
     <string name="menu_fullscreen">Полноэкранный режим</string>
     <string name="menu_present">Показ слайдов</string>
     <string name="menu_night_mode">Ночной режим</string>
-    <string name="menu_documents_light">Не затемнять документы</string>
-    <string name="menu_pdfs_light">Не затемнять PDF</string>
-    <string name="menu_images_light">Не затемнять изображения</string>
+    <string name="menu_documents_light">Оставить документы светлыми</string>
+    <string name="menu_pdfs_light">Оставить PDF светлыми</string>
+    <string name="menu_images_light">Оставить изображения светлыми</string>
     <string name="menu_page_borders">Показывать границы страниц</string>
     <string name="menu_page_by_page">По одной странице</string>
     <string name="menu_text_size">Размер текста</string>
@@ -63,14 +63,14 @@
     <string name="action_tts_previous">Предыдущий</string>
     <string name="action_edit_save">Сохранить</string>
     <string name="action_contact">Связаться</string>
-    <string name="landing_intro_open_all">Другие приложения, например «Мои файлы» Samsung, смогут открывать документы в этом приложении.</string>
+    <string name="landing_intro_open_all">Другие приложения, например «Мои файлы» Samsung, смогут открывать документы здесь.</string>
     <string name="landing_intro_view">Открывайте текстовые документы, таблицы, презентации и PDF. Форматы OpenDocument и Office.</string>
     <string name="landing_intro_search">Ищите в документе и читайте его на любом экране.</string>
-    <string name="landing_intro_edit">Исправьте опечатку, выделите строку цветом и сохраните.</string>
+    <string name="landing_intro_edit">Исправьте опечатку, выделите строку и сохраните.</string>
     <string name="landing_section_intro">Возможности</string>
     <string name="landing_pagination_title">Показывать границы страниц</string>
     <string name="landing_pagination_body">Оставлять боковые поля печатной страницы, а не заполнять весь экран.</string>
-    <string name="landing_catch_all_title">Предлагать для открытия любых файлов</string>
+    <string name="landing_catch_all_title">Предлагать открывать любые файлы</string>
     <string name="landing_sponsor">Поддержите нас на GitHub</string>
     <string name="landing_recent_removed">Удалено из недавних</string>
     <string name="landing_undo">Отменить</string>
@@ -103,7 +103,7 @@
     <string name="signature_delete_question">Удалить сохранённую подпись? Подписи, уже поставленные в PDF, останутся.</string>
     <string name="signature_delete_confirm">Удалить</string>
     <string name="landing_open_hint">Не можете найти файл? Нажмите ☰ в окне выбора файлов или откройте его из файлового менеджера.</string>
-    <string name="document_actions_more">Другие действия</string>
+    <string name="document_actions_more">Ещё действия</string>
     <string name="tts_status_reading">Чтение…</string>
     <string name="tts_status_initializing">Подготовка голоса…</string>
     <string name="tts_status_failed">Чтение вслух недоступно.</string>
@@ -114,7 +114,7 @@
     <string name="crouton_pass">Нужно больше места для чтения? Нажмите «ОК», чтобы узнать, как убрать рекламу.</string>
     <string name="reopen_chooser_title">Открыть с помощью другого приложения, установленного на устройстве:</string>
     <string name="menu_annotate">Разметить PDF</string>
-    <string name="action_annotate_banner">Чтобы сделать пометку, выделите текст и выберите инструмент</string>
+    <string name="action_annotate_banner">Выделите текст, затем выберите инструмент, чтобы его отметить</string>
     <string name="action_undo">Отменить</string>
     <string name="action_redo">Повторить</string>
     <string name="tool_group_text">Другие инструменты для текста</string>
@@ -228,7 +228,7 @@
     <string name="whats_new_home_body">Теперь у каждого документа видна его первая страница. Нажмите на документ и удерживайте, чтобы добавить его в избранное.</string>
     <string name="whats_new_tip_title">Оставить чаевые?</string>
     <string name="whats_new_tip_body">Это приложение бесплатное и без рекламы. Чаевые идут на его разработку.</string>
-    <string name="whats_new_tip_note">Чаевые — по желанию, это разовый платёж на GitHub Sponsors. Нужен аккаунт GitHub.</string>
+    <string name="whats_new_tip_note">Чаевые необязательны и оплачиваются один раз на GitHub Sponsors. Нужен аккаунт GitHub.</string>
     <string name="whats_new_star">Поставить звезду на GitHub</string>
     <string name="github_ask_title">Нравится приложение?</string>
     <string name="github_ask_body">Звезда на GitHub помогает другим его найти. Что-то не работает? Расскажите нам об этом на GitHub.</string>
@@ -253,7 +253,7 @@
     <string name="menu_support">Поддержать приложение</string>
     <string name="trial_start_title">7 дней Pro бесплатно</string>
     <string name="trial_start_body">Все инструменты редактирования и никакой рекламы в течение 7 дней. Без оплаты и без регистрации.</string>
-    <string name="trial_start_after">Затем приложение останется бесплатным. Его разработка оплачивается за счёт рекламы или покупок.</string>
+    <string name="trial_start_after">Затем приложение останется бесплатным. Его разработку оплачивают реклама или покупка.</string>
     <string name="trial_privacy">То, что вы читаете и редактируете, не отслеживается. Ваши документы никогда не покидают устройство.</string>
     <string name="trial_got_it">Понятно</string>
     <string name="trial_row">Pro бесплатно</string>
@@ -275,9 +275,9 @@
         <item quantity="many">Pro · %d дней</item>
         <item quantity="other">Pro · %d дня</item>
     </plurals>
-    <string name="trial_pass_line">Если хотите сохранить Pro, когда закончатся бесплатные дни, можно подписаться сейчас. Год подписки начнётся сегодня.</string>
+    <string name="trial_pass_line">Если хотите сохранить Pro, когда закончатся бесплатные дни, можно подписаться сейчас. Ваш год начнётся сегодня.</string>
     <string name="trial_end_title">Бесплатные дни Pro закончились</string>
-    <string name="trial_end_body">С вас ничего не спишут. Приложение остаётся бесплатным, а его разработка оплачивается за счёт рекламы или покупок.</string>
+    <string name="trial_end_body">С вас ничего не списывается. Приложение остаётся бесплатным, а его разработку оплачивают реклама или покупка.</string>
     <string name="trial_choose_ads">Поддержать рекламой</string>
     <string name="trial_ads_note">Бесплатно. Один небольшой баннер, никогда не на весь экран. Рекламу показывают Google и его партнёры, которые могут затем запросить ваше согласие.</string>
     <string name="trial_end_close">Закрыть</string>
@@ -288,9 +288,9 @@
     <string name="edit_refused_formula">В этой ячейке формула, и она останется без изменений.</string>
     <string name="edit_refused_formula_input">Ввод формул пока не поддерживается.</string>
     <string name="edit_refused_formula_invalid">Не удалось прочитать эту формулу. Проверьте её и попробуйте ещё раз.</string>
-    <string name="edit_refused_rich">В этой ячейке не только простой текст, поэтому она останется без изменений.</string>
+    <string name="edit_refused_rich">В этой ячейке больше чем простой текст, и она останется без изменений.</string>
     <string name="edit_refused_read_only">Этот документ нельзя редактировать.</string>
-    <string name="edit_refused_range">Нельзя изменить фрагмент, в который входит изображение или таблица.</string>
+    <string name="edit_refused_range">Правка не может охватывать изображение или таблицу.</string>
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>
     <string name="edit_refused_array">Эта ячейка входит в формулу массива и не будет изменена.</string>
     <string name="edit_refused_last_slide">В презентации должен быть хотя бы один слайд.</string>

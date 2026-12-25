@@ -39,8 +39,8 @@
     <string name="house_ad_ad_free_subline_wide">ODR Pro je stejná čtečka, jen bez reklamy.</string>
     <string name="house_ad_open_source_headline">Open source a zdarma</string>
     <string name="house_ad_open_source_headline_short">Open source</string>
-    <string name="house_ad_open_source_subline">Verze Pro platí vývoj — a odstraní reklamy</string>
-    <string name="house_ad_open_source_subline_wide">Nákupem verze Pro podpoříte vývoj a odstraníte reklamu.</string>
+    <string name="house_ad_open_source_subline">Vývoj platí verze Pro — a odstraní reklamy</string>
+    <string name="house_ad_open_source_subline_wide">Koupí Pro podpoříte vývoj a odstraníte reklamu.</string>
     <string name="house_ad_cta_go_pro">Přejít na Pro</string>
     <string name="house_ad_cta_get_pro">Pořídit Pro</string>
     <string name="menu_fullscreen">Celá obrazovka</string>
@@ -73,7 +73,7 @@
     <string name="landing_catch_all_title">Nabízet otevření jakéhokoli souboru</string>
     <string name="landing_sponsor">Podpořte nás na GitHubu</string>
     <string name="landing_recent_removed">Odebráno z nedávných</string>
-    <string name="landing_undo">Vrátit zpět</string>
+    <string name="landing_undo">Zpět</string>
     <string name="landing_open_file">Otevřít soubor</string>
     <string name="landing_new_document">Nový dokument</string>
     <string name="landing_search">Hledat</string>
@@ -113,8 +113,8 @@
     <string name="crouton_printing">Probíhá tisk…</string>
     <string name="crouton_pass">Potřebujete při čtení víc místa? Klepnutím na OK zjistíte, jak odstranit reklamy.</string>
     <string name="reopen_chooser_title">Otevřít pomocí jiné aplikace nainstalované v zařízení:</string>
-    <string name="menu_annotate">Vyznačovat v PDF</string>
-    <string name="action_annotate_banner">Vyberte text a pak nástroj, kterým ho vyznačíte</string>
+    <string name="menu_annotate">Označit PDF</string>
+    <string name="action_annotate_banner">Vyberte text a pak nástroj, kterým ho označíte</string>
     <string name="action_undo">Zpět</string>
     <string name="action_redo">Znovu</string>
     <string name="tool_group_text">Další nástroje pro text</string>
@@ -243,7 +243,7 @@
     <string name="pass_buy">Předplatit za %1$s ročně</string>
     <string name="pass_buy_no_price">Předplatit</string>
     <string name="pass_terms">Bez reklam a se všemi funkcemi Pro na 1 rok. Obnovuje se každý rok. Zrušit můžete kdykoli v Google Play.</string>
-    <string name="pass_get_pro">Jednorázový nákup aplikace Pro</string>
+    <string name="pass_get_pro">Zaplaťte jednou: získejte aplikaci Pro</string>
     <string name="pass_unavailable">Google Play není k dispozici. Přihlaste se do Google Play a zkuste to znovu.</string>
     <string name="pass_unlocked">Děkujeme! Funkce Pro jsou nyní zapnuté.</string>
     <string name="pass_unlocked_editing">Děkujeme! Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
@@ -251,12 +251,12 @@
     <string name="pass_restored_editing">Váš nákup byl obnoven. Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
     <string name="pass_on_editing">Funkce Pro jsou zapnuté. Ukončete režim úprav, abyste mohli používat všechny nástroje Pro.</string>
     <string name="menu_support">Podpořit aplikaci</string>
-    <string name="trial_start_title">7 dní verze Pro zdarma</string>
+    <string name="trial_start_title">7 dní Pro zdarma</string>
     <string name="trial_start_body">Všechny nástroje pro úpravy a žádné reklamy po dobu 7 dní. Bez platby a bez registrace.</string>
-    <string name="trial_start_after">Potom zůstane aplikace zdarma. Její vývoj se platí z reklam nebo z nákupů.</string>
+    <string name="trial_start_after">Potom zůstane aplikace zdarma. Její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_privacy">To, co čtete a upravujete, se nesleduje. Vaše dokumenty nikdy neopustí vaše zařízení.</string>
     <string name="trial_got_it">Rozumím</string>
-    <string name="trial_row">Verze Pro zdarma</string>
+    <string name="trial_row">Pro zdarma</string>
     <plurals name="trial_days_left">
         <item quantity="one">Zbývá %d den</item>
         <item quantity="few">Zbývají %d dny</item>
@@ -277,13 +277,13 @@
     </plurals>
     <string name="trial_pass_line">Pokud si chcete funkce Pro ponechat i po bezplatných dnech, můžete si je teď předplatit. Roční předplatné začne běžet dnes.</string>
     <string name="trial_end_title">Bezplatné dny s Pro skončily</string>
-    <string name="trial_end_body">Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj se platí z reklam nebo z nákupů.</string>
+    <string name="trial_end_body">Nic se vám neúčtuje. Aplikace zůstává zdarma a její vývoj platí reklamy nebo nákup.</string>
     <string name="trial_choose_ads">Podpořit nás reklamami</string>
     <string name="trial_ads_note">Zdarma. Jeden malý banner, nikdy přes celou obrazovku. Reklamy pocházejí od Googlu a jeho partnerů, kteří vás mohou následně požádat o souhlas.</string>
     <string name="trial_end_close">Zavřít</string>
     <string name="trial_ads_thanks">Děkujeme! Aplikaci nyní podporují reklamy.</string>
     <string name="privacy_options_unavailable">Nastavení soukromí u reklam teď není k dispozici. Zkuste to později.</string>
-    <string name="privacy_options_none">Ve vaší oblasti nejsou u reklam žádné volby soukromí.</string>
+    <string name="privacy_options_none">Tam, kde jste, není u reklam co nastavovat.</string>
     <string name="edit_refused_new_line">Zalomení řádku uvnitř odstavce nelze uložit. Pro nový odstavec stiskněte Enter.</string>
     <string name="edit_refused_formula">Tato buňka obsahuje vzorec a zůstane beze změny.</string>
     <string name="edit_refused_formula_input">Psaní vzorců zatím není podporováno.</string>

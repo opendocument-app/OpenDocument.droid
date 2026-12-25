@@ -21,14 +21,14 @@
     <string name="menu_search">Cuardaigh sa cháipéis</string>
     <string name="search_count">%1$d as %2$d</string>
     <string name="search_no_match">Gan mheaitseáil</string>
-    <string name="search_previous">An mheaitseáil roimhe seo</string>
+    <string name="search_previous">Meaitseáil roimhe seo</string>
     <string name="search_next">An chéad mheaitseáil eile</string>
     <string name="search_close">Dún an cuardach</string>
     <string name="menu_open_with">Oscail le</string>
     <string name="menu_share">Comhroinn</string>
     <string name="landing_share">Comhroinn an cháipéis</string>
     <string name="menu_edit">Cuir an cháipéis in eagar</string>
-    <string name="action_unavailable">Níl sé ar fáil</string>
+    <string name="action_unavailable">Níl ar fáil</string>
     <string name="menu_privacy_options">Socruithe príobháideachta fógraí</string>
     <string name="house_ad_support_headline">Tabhair tacaíocht d\'OpenDocument Reader</string>
     <string name="house_ad_support_headline_short">Tacaigh linn</string>
@@ -37,7 +37,7 @@
     <string name="house_ad_ad_free_headline">Léigh gan fógraí</string>
     <string name="house_ad_ad_free_subline">ODR Pro — ceannach aonuaire</string>
     <string name="house_ad_ad_free_subline_wide">Is é ODR Pro an léitheoir céanna, gan an fógra.</string>
-    <string name="house_ad_open_source_headline">Foinse oscailte, saor in aisce i gcónaí</string>
+    <string name="house_ad_open_source_headline">Foinse oscailte, saor i gcónaí</string>
     <string name="house_ad_open_source_headline_short">Foinse oscailte</string>
     <string name="house_ad_open_source_subline">Íocann Pro as — agus cuireann sé deireadh leis na fógraí</string>
     <string name="house_ad_open_source_subline_wide">Maoiníonn ceannach Pro an obair agus cuireann sé deireadh leis an bhfógra.</string>
@@ -69,7 +69,7 @@
     <string name="landing_intro_edit">Ceartaigh botún clóscríofa, aibhsigh líne, agus sábháil.</string>
     <string name="landing_section_intro">Na rudaí is féidir leat a dhéanamh</string>
     <string name="landing_pagination_title">Taispeáin imlínte an leathanaigh</string>
-    <string name="landing_pagination_body">Coinnigh imill taoibh an leathanaigh chlóite in ionad an scáileán ar fad a líonadh.</string>
+    <string name="landing_pagination_body">Coinnigh imill an leathanaigh chlóite in ionad an scáileán ar fad a líonadh.</string>
     <string name="landing_catch_all_title">Tairg gach comhad a oscailt</string>
     <string name="landing_sponsor">Tacaigh linn ar GitHub</string>
     <string name="landing_recent_removed">Baineadh den liosta é</string>
@@ -111,7 +111,7 @@
     <string name="tts_status_finished">Críochnaithe.</string>
     <string name="toast_edit_status_saved">Sábháladh an cháipéis.</string>
     <string name="crouton_printing">Ag priontáil…</string>
-    <string name="crouton_pass">An bhfuil níos mó spáis uait chun léamh? Brúigh OK le feiceáil cén chaoi ar féidir na fógraí a bhaint.</string>
+    <string name="crouton_pass">An bhfuil níos mó spáis uait le léamh? Brúigh “Tá go maith” le feiceáil cén chaoi ar féidir na fógraí a bhaint.</string>
     <string name="reopen_chooser_title">Oscail le haip eile atá suiteáilte ar do ghléas:</string>
     <string name="menu_annotate">Marcáil an PDF</string>
     <string name="action_annotate_banner">Roghnaigh téacs, ansin uirlis, chun é a mharcáil</string>
@@ -199,7 +199,7 @@
     <string name="color_none">Gan aibhsiú</string>
     <string name="color_no_fill">Gan líonadh</string>
     <string name="color_palette">Dathanna</string>
-    <string name="color_recent">Dathanna is déanaí</string>
+    <string name="color_recent">Dathanna le déanaí</string>
     <string name="color_document">Dathanna ar an leathanach seo</string>
     <string name="color_white">Bán</string>
     <string name="color_gray">Liath</string>
@@ -227,7 +227,7 @@
     <string name="whats_new_home_title">Réamhamhairc agus ceanáin</string>
     <string name="whats_new_home_body">Taispeánann cáipéisí a gcéad leathanach. Coinnigh do mhéar ar cheann acu chun é a chur le do cheanáin.</string>
     <string name="whats_new_tip_title">An bhfágfaidh tú síntiús láimhe?</string>
-    <string name="whats_new_tip_body">Tá an aip seo saor in aisce agus níl fógraí inti. Íocann síntiúis láimhe as a forbairt.</string>
+    <string name="whats_new_tip_body">Tá an aip seo saor in aisce agus níl fógraí ann. Íocann síntiúis láimhe as a forbairt.</string>
     <string name="whats_new_tip_note">Níl síntiús láimhe éigeantach, agus ní íoctar ach uair amháin é, ar GitHub Sponsors. Teastaíonn cuntas GitHub uait.</string>
     <string name="whats_new_star">Tabhair réalta di ar GitHub</string>
     <string name="github_ask_title">An dtaitníonn an aip leat?</string>
@@ -254,7 +254,7 @@
     <string name="trial_start_title">7 lá de Pro, saor in aisce</string>
     <string name="trial_start_body">Gach uirlis eagarthóireachta agus gan fógraí ar feadh 7 lá. Gan íocaíocht, gan chlárú.</string>
     <string name="trial_start_after">Ina dhiaidh sin, fanann an aip saor in aisce. Íocann fógraí nó ceannach as a forbairt.</string>
-    <string name="trial_privacy">Ní rianaítear an méid a léann tú agus a chuireann tú in eagar. Ní fhágann do chuid cáipéisí do ghléas riamh.</string>
+    <string name="trial_privacy">Ní rianaítear an méid a léann tú agus a chuireann tú in eagar. Ní fhágann do chuid cáipéisí do ghléas go deo.</string>
     <string name="trial_got_it">Tuigim</string>
     <string name="trial_row">Pro saor in aisce</string>
     <plurals name="trial_days_left">
@@ -282,7 +282,7 @@
     <string name="trial_end_title">Tá do laethanta Pro saor in aisce thart</string>
     <string name="trial_end_body">Ní ghearrtar aon táille ort. Fanann an aip saor in aisce, agus íocann fógraí nó ceannach as a forbairt.</string>
     <string name="trial_choose_ads">Tacaigh linn le fógraí</string>
-    <string name="trial_ads_note">Saor in aisce. Meirge beag amháin, gan aon fhógra lánscáileáin riamh. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.</string>
+    <string name="trial_ads_note">Saor in aisce. Meirge beag amháin, ní fógra lánscáileáin go deo. Is ó Google agus a chomhpháirtithe a thagann na fógraí, agus seans go n-iarrfaidh siad do thoiliú ina dhiaidh seo.</string>
     <string name="trial_end_close">Dún</string>
     <string name="trial_ads_thanks">Go raibh maith agat! Tacaíonn fógraí leis an aip anois.</string>
     <string name="privacy_options_unavailable">Níl socruithe príobháideachta fógraí ar fáil faoi láthair. Bain triail eile as ar ball.</string>
@@ -293,8 +293,8 @@
     <string name="edit_refused_formula_invalid">Ní féidir an fhoirmle sin a léamh. Seiceáil í agus bain triail eile as.</string>
     <string name="edit_refused_rich">Tá níos mó ná gnáth-théacs sa chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_read_only">Ní féidir an cháipéis seo a chur in eagar.</string>
-    <string name="edit_refused_range">Ní féidir le hathrú dul thar phictiúr ná thar thábla.</string>
-    <string name="edit_refused_unsupported">Ní féidir an t-athrú sin a dhéanamh anseo.</string>
+    <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar thábla.</string>
+    <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_last_slide">Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.</string>
     <string name="edit_refused_encrypted">Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.</string>

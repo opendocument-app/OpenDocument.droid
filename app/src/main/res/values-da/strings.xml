@@ -20,9 +20,9 @@
     <string name="dialog_generic_loading_message">Vent venligst, det kan tage et par minutter.</string>
     <string name="menu_search">Søg i dokument</string>
     <string name="search_count">%1$d af %2$d</string>
-    <string name="search_no_match">Ingen resultater</string>
-    <string name="search_previous">Forrige resultat</string>
-    <string name="search_next">Næste resultat</string>
+    <string name="search_no_match">Intet match</string>
+    <string name="search_previous">Forrige match</string>
+    <string name="search_next">Næste match</string>
     <string name="search_close">Luk søgning</string>
     <string name="menu_open_with">Åbn med</string>
     <string name="menu_share">Del</string>
@@ -69,7 +69,7 @@
     <string name="landing_intro_edit">Ret en tastefejl, fremhæv en linje, og gem.</string>
     <string name="landing_section_intro">Det kan du gøre</string>
     <string name="landing_pagination_title">Vis sidekanter</string>
-    <string name="landing_pagination_body">Behold sidemargenerne fra en udskrevet side i stedet for at fylde skærmen ud.</string>
+    <string name="landing_pagination_body">Behold margenerne fra en udskrevet side i stedet for at fylde skærmen ud.</string>
     <string name="landing_catch_all_title">Tilbyd at åbne alle filer</string>
     <string name="landing_sponsor">Støt os på GitHub</string>
     <string name="landing_recent_removed">Fjernet fra seneste</string>
@@ -102,7 +102,7 @@
     <string name="signature_delete">Slet underskrift</string>
     <string name="signature_delete_question">Vil du slette den gemte underskrift? Underskrifter, der allerede er i PDF\'er, bliver stående.</string>
     <string name="signature_delete_confirm">Slet</string>
-    <string name="landing_open_hint">Kan du ikke finde din fil? Tryk på ☰ i filvælgeren, eller åbn den fra din filhåndteringsapp.</string>
+    <string name="landing_open_hint">Kan du ikke finde din fil? Tryk på ☰ i filvælgeren, eller åbn den fra din filhåndtering.</string>
     <string name="document_actions_more">Flere handlinger</string>
     <string name="tts_status_reading">Læser op…</string>
     <string name="tts_status_initializing">Gør stemmen klar…</string>
@@ -113,7 +113,7 @@
     <string name="crouton_printing">Udskriver…</string>
     <string name="crouton_pass">Vil du have mere plads til at læse? Tryk på OK for at se, hvordan du fjerner reklamerne.</string>
     <string name="reopen_chooser_title">Åbn med en anden app, der er installeret på din enhed:</string>
-    <string name="menu_annotate">Markér i PDF</string>
+    <string name="menu_annotate">Markér PDF</string>
     <string name="action_annotate_banner">Vælg tekst og derefter et værktøj for at markere den</string>
     <string name="action_undo">Fortryd</string>
     <string name="action_redo">Gentag</string>
@@ -153,7 +153,7 @@
     <string name="tool_font_size">Tekststørrelse</string>
     <string name="tool_size_smaller">Mindre tekst</string>
     <string name="tool_size_larger">Større tekst</string>
-    <string name="tool_fill">Fyldfarve</string>
+    <string name="tool_fill">Fyld</string>
     <string name="tool_align_left">Venstre</string>
     <string name="tool_align_center">Centreret</string>
     <string name="tool_align_right">Højre</string>
@@ -170,7 +170,7 @@
     <string name="tool_move_slide_later">Flyt dias ned</string>
     <string name="tool_add_text_box">Tilføj tekstfelt</string>
     <string name="slide_layout_title">Layout til det nye dias</string>
-    <string name="tool_color_of">Farve: %1$s</string>
+    <string name="tool_color_of">Farve til %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Fremhæv</string>
     <string name="tool_mark_underline">Understreg</string>
@@ -185,7 +185,7 @@
     <string name="signature_done">Færdig</string>
     <string name="signature_full_screen">Fuld skærm</string>
     <string name="signature_ink_note">Blæk på siden, ikke en digital signatur.</string>
-    <string name="signature_place">Tryk der, hvor underskriften skal stå.</string>
+    <string name="signature_place">Tryk, hvor underskriften skal stå.</string>
     <string name="signature_keep">Gem den</string>
     <string name="signature_keep_document">Brug kun i dette dokument</string>
     <string name="signature_keep_device">Gem kun på denne enhed</string>
@@ -197,7 +197,7 @@
     <string name="color_blue">Blå</string>
     <string name="color_pink">Lyserød</string>
     <string name="color_none">Ingen fremhævning</string>
-    <string name="color_no_fill">Ingen fyldfarve</string>
+    <string name="color_no_fill">Intet fyld</string>
     <string name="color_palette">Farver</string>
     <string name="color_recent">Seneste farver</string>
     <string name="color_document">Farver på denne side</string>
@@ -223,7 +223,7 @@
     <string name="whats_new_tools_title">Redigeringsværktøjer, der passer til skærmen</string>
     <string name="whats_new_tools_body">Fed, kursiv og understreget ruller ikke længere væk. Aa åbner gennemstreget, tekststørrelse og justering.</string>
     <string name="whats_new_new_title">Nye dokumenter</string>
-    <string name="whats_new_new_body">Opret et tekstdokument, et regneark eller en præsentation med Nyt dokument på startskærmen.</string>
+    <string name="whats_new_new_body">Start et tekstdokument, et regneark eller en præsentation med Nyt dokument på startskærmen.</string>
     <string name="whats_new_home_title">Forhåndsvisninger og favoritter</string>
     <string name="whats_new_home_body">Dokumenter viser deres første side. Hold fingeren på et dokument for at føje det til dine favoritter.</string>
     <string name="whats_new_tip_title">Vil du give et bidrag?</string>
@@ -239,7 +239,7 @@
     <string name="pro_offer_markup">Understregning, gennemstregning, tegning og underskrift på en PDF er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="not_now">Ikke nu</string>
     <string name="pass_title">Støt OpenDocument Reader</string>
-    <string name="pass_why">Et lille team står bag OpenDocument Reader. Appen sporer dig ikke, men det kan reklamerne i den gratis version. Dit køb fjerner reklamerne og betaler for opdateringer og nye funktioner.</string>
+    <string name="pass_why">Et lille team laver OpenDocument Reader. Appen sporer dig ikke, men det kan reklamerne i den gratis version. Dit køb fjerner reklamerne og betaler for opdateringer og nye funktioner.</string>
     <string name="pass_buy">Abonner for %1$s om året</string>
     <string name="pass_buy_no_price">Abonner</string>
     <string name="pass_terms">Ingen reklamer og alle Pro-funktioner i 1 år. Fornyes hvert år. Opsig når som helst i Google Play.</string>
@@ -273,12 +273,12 @@
     <string name="trial_end_title">Dine gratis Pro-dage er slut</string>
     <string name="trial_end_body">Du bliver ikke opkrævet noget. Appen forbliver gratis, og reklamer eller et køb betaler for udviklingen.</string>
     <string name="trial_choose_ads">Støt os med reklamer</string>
-    <string name="trial_ads_note">Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og Googles partnere, som derefter kan bede om dit samtykke.</string>
+    <string name="trial_ads_note">Gratis. Ét lille banner, aldrig i fuld skærm. Reklamerne kommer fra Google og deres partnere, som derefter kan bede om dit samtykke.</string>
     <string name="trial_end_close">Luk</string>
     <string name="trial_ads_thanks">Tak! Reklamer støtter nu appen.</string>
     <string name="privacy_options_unavailable">Privatlivsindstillinger for reklamer er ikke tilgængelige lige nu. Prøv igen senere.</string>
     <string name="privacy_options_none">Der er ingen privatlivsvalg for reklamer, hvor du er.</string>
-    <string name="edit_refused_new_line">Et linjeskift inde i et afsnit kan ikke gemmes. Tryk på Enter for at starte et nyt afsnit.</string>
+    <string name="edit_refused_new_line">Et linjeskift inde i et afsnit kan ikke gemmes. Tryk på Enter for et nyt afsnit.</string>
     <string name="edit_refused_formula">Cellen indeholder en formel og forbliver, som den er.</string>
     <string name="edit_refused_formula_input">Indtastning af formler understøttes endnu ikke.</string>
     <string name="edit_refused_formula_invalid">Formlen kan ikke læses. Tjek den, og prøv igen.</string>

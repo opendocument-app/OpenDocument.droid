@@ -3,7 +3,7 @@
     <string name="dialog_broken_file_title">Kan dit bestand niet openen</string>
     <string name="dialog_broken_file">Het bestand is mogelijk beschadigd, of er ging bij ons iets mis. Denk je dat het bestand in orde is? Laat het ons weten via support@opendocument.app</string>
     <string name="dialog_network_denied_title">Netwerktoegang staat uit</string>
-    <string name="dialog_network_denied">Deze app toont documenten via een verbinding die op je apparaat blijft en heeft daarom netwerkrechten nodig. Je bestanden worden nergens naartoe gestuurd. Zet Netwerk aan in de instellingen van de app en open het bestand opnieuw.</string>
+    <string name="dialog_network_denied">Deze app toont documenten via een verbinding die op je apparaat blijft, dus heeft hij de netwerkrechten nodig. Je bestanden worden nergens naartoe gestuurd. Zet Netwerk aan in de instellingen van de app en open het bestand opnieuw.</string>
     <string name="dialog_network_denied_settings">Instellingen openen</string>
     <string name="toast_error_find_file">Kan het bestand niet vinden. Bestaat het misschien niet meer?</string>
     <string name="toast_error_illegal_file_reopen">Bestandsindeling niet ondersteund. Probeer het in een andere app te openen.</string>
@@ -15,7 +15,7 @@
     <string name="toast_error_save_failed">Bestand kon niet worden opgeslagen. Neem contact op met support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Onvoldoende geheugen op het apparaat! Te veel afbeeldingen of het bestand is te groot.</string>
     <string name="toast_error_password_protected">Dit document is beveiligd met een wachtwoord</string>
-    <string name="toast_error_cannot_decrypt">Dit document is beveiligd op een manier die deze app niet ondersteunt. Probeer het in een andere app te openen.</string>
+    <string name="toast_error_cannot_decrypt">Dit document is beveiligd op een manier die deze app niet kan openen. Probeer het in een andere app te openen.</string>
     <string name="dialog_loading_title">Laden…</string>
     <string name="dialog_generic_loading_message">Even geduld, dit kan een paar minuten duren.</string>
     <string name="menu_search">Zoeken in document</string>
@@ -36,7 +36,7 @@
     <string name="house_ad_support_subline_wide">De app is open source en wordt betaald met advertenties. Pro haalt de advertenties weg.</string>
     <string name="house_ad_ad_free_headline">Lezen zonder advertenties</string>
     <string name="house_ad_ad_free_subline">ODR Pro — een eenmalige aankoop</string>
-    <string name="house_ad_ad_free_subline_wide">ODR Pro is dezelfde app, maar zonder advertenties.</string>
+    <string name="house_ad_ad_free_subline_wide">ODR Pro is dezelfde lezer, maar zonder advertenties.</string>
     <string name="house_ad_open_source_headline">Open source, en blijft gratis</string>
     <string name="house_ad_open_source_headline_short">Open source</string>
     <string name="house_ad_open_source_subline">Pro betaalt het werk — en haalt de advertenties weg</string>
@@ -70,7 +70,7 @@
     <string name="landing_section_intro">Wat je kunt doen</string>
     <string name="landing_pagination_title">Paginaranden tonen</string>
     <string name="landing_pagination_body">Houd de zijmarges van een afgedrukte pagina aan in plaats van het scherm te vullen.</string>
-    <string name="landing_catch_all_title">Aanbieden om elk bestand te openen</string>
+    <string name="landing_catch_all_title">Aanbieden voor elk bestand</string>
     <string name="landing_sponsor">Steun ons op GitHub</string>
     <string name="landing_recent_removed">Verwijderd uit recente bestanden</string>
     <string name="landing_undo">Ongedaan maken</string>
@@ -85,7 +85,7 @@
     <string name="new_text_document">Tekstdocument</string>
     <string name="new_spreadsheet">Spreadsheet</string>
     <string name="new_presentation">Presentatie</string>
-    <string name="new_failed">Het document kon niet worden gemaakt.</string>
+    <string name="new_failed">Het document kan niet worden gemaakt.</string>
     <string name="landing_section_settings">Instellingen</string>
     <string name="settings_back">Terug</string>
     <string name="settings_documents">Documenten</string>
@@ -223,15 +223,15 @@
     <string name="whats_new_tools_title">Bewerktools die op het scherm passen</string>
     <string name="whats_new_tools_body">Vet, cursief en onderstrepen scrollen niet meer weg. Aa opent doorhalen, tekstgrootte en uitlijning.</string>
     <string name="whats_new_new_title">Nieuwe documenten</string>
-    <string name="whats_new_new_body">Maak een tekstdocument, een spreadsheet of een presentatie met Nieuw document op het startscherm.</string>
-    <string name="whats_new_home_title">Voorbeeldweergaven en favorieten</string>
-    <string name="whats_new_home_body">Documenten tonen hun eerste pagina. Houd een document ingedrukt om het aan je favorieten toe te voegen.</string>
+    <string name="whats_new_new_body">Begin een tekstdocument, een spreadsheet of een presentatie met Nieuw document op het startscherm.</string>
+    <string name="whats_new_home_title">Voorbeelden en favorieten</string>
+    <string name="whats_new_home_body">Documenten tonen hun eerste pagina. Houd er een vast om het aan je favorieten toe te voegen.</string>
     <string name="whats_new_tip_title">Een fooi geven?</string>
     <string name="whats_new_tip_body">Deze app is gratis en heeft geen advertenties. Fooien betalen de ontwikkeling.</string>
     <string name="whats_new_tip_note">Een fooi is vrijwillig en wordt eenmalig betaald via GitHub Sponsors. Je hebt een GitHub-account nodig.</string>
     <string name="whats_new_star">Geef een ster op GitHub</string>
     <string name="github_ask_title">Bevalt de app?</string>
-    <string name="github_ask_body">Een ster op GitHub helpt anderen de app te vinden. Werkt er iets niet? Meld het ons op GitHub.</string>
+    <string name="github_ask_body">Een ster op GitHub helpt anderen de app te vinden. Werkt er iets niet? Laat het ons weten in een issue.</string>
     <string name="github_ask_star">Ster geven op GitHub</string>
     <string name="github_ask_issue">Probleem melden</string>
     <string name="pro_offer_slides">Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tekenen, nieuwe of samengevoegde alinea\'s en het toevoegen, verwijderen of verplaatsen van dia\'s zijn Pro-functies. De markeerstift is gratis.</string>
@@ -239,7 +239,7 @@
     <string name="pro_offer_markup">Onderstrepen, doorhalen, tekenen en ondertekenen in een PDF zijn Pro-functies. De markeerstift is gratis.</string>
     <string name="not_now">Niet nu</string>
     <string name="pass_title">Steun OpenDocument Reader</string>
-    <string name="pass_why">Een klein team maakt OpenDocument Reader. De app volgt je niet, maar de advertenties in de gratis versie kunnen dat wel. Met je aankoop verdwijnen de advertenties en betaal je mee aan updates en nieuwe functies.</string>
+    <string name="pass_why">Een klein team maakt OpenDocument Reader. De app volgt je niet, maar de advertenties in de gratis versie kunnen dat wel. Met je aankoop verdwijnen de advertenties en betaal je updates en nieuwe functies.</string>
     <string name="pass_buy">Abonneren voor %1$s per jaar</string>
     <string name="pass_buy_no_price">Abonneren</string>
     <string name="pass_terms">Geen advertenties en alle Pro-functies voor 1 jaar. Wordt elk jaar verlengd. Altijd op te zeggen in Google Play.</string>
@@ -254,7 +254,7 @@
     <string name="trial_start_title">7 dagen Pro, gratis</string>
     <string name="trial_start_body">Alle bewerktools en geen advertenties, 7 dagen lang. Geen betaling, geen registratie.</string>
     <string name="trial_start_after">Daarna blijft de app gratis. Advertenties of een aankoop betalen de ontwikkeling.</string>
-    <string name="trial_privacy">Er wordt niet bijgehouden wat je leest en bewerkt. Je documenten verlaten nooit je apparaat.</string>
+    <string name="trial_privacy">Wat je leest en bewerkt wordt niet gevolgd. Je documenten verlaten nooit je apparaat.</string>
     <string name="trial_got_it">Begrepen</string>
     <string name="trial_row">Gratis Pro</string>
     <plurals name="trial_days_left">
@@ -275,7 +275,7 @@
     <string name="trial_choose_ads">Steun ons met advertenties</string>
     <string name="trial_ads_note">Gratis. Eén kleine banner, nooit schermvullend. Advertenties komen van Google en zijn partners, die je daarna mogelijk om toestemming vragen.</string>
     <string name="trial_end_close">Sluiten</string>
-    <string name="trial_ads_thanks">Bedankt! Je steunt de app nu met advertenties.</string>
+    <string name="trial_ads_thanks">Bedankt! Advertenties steunen nu de app.</string>
     <string name="privacy_options_unavailable">Privacyinstellingen voor advertenties zijn nu niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="privacy_options_none">Waar je nu bent, hoef je geen privacykeuzes voor advertenties te maken.</string>
     <string name="edit_refused_new_line">Een regeleinde binnen een alinea kan niet worden opgeslagen. Druk op Enter voor een nieuwe alinea.</string>

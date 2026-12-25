@@ -15,7 +15,7 @@
     <string name="toast_error_save_failed">A fájlt nem sikerült menteni. Kérjük, írjon a support@opendocument.app címre.</string>
     <string name="toast_error_out_of_memory">Elfogyott az eszköz memóriája! Túl sok a kép, vagy túl nagy a fájl.</string>
     <string name="toast_error_password_protected">Ez a dokumentum jelszóval védett</string>
-    <string name="toast_error_cannot_decrypt">A dokumentum védelmét ez az alkalmazás nem tudja feloldani. Próbálja megnyitni egy másik alkalmazásban.</string>
+    <string name="toast_error_cannot_decrypt">Ez a dokumentum olyan módon védett, amelyet ez az alkalmazás nem tud megnyitni. Próbálja megnyitni egy másik alkalmazásban.</string>
     <string name="dialog_loading_title">Betöltés…</string>
     <string name="dialog_generic_loading_message">Kérjük, várjon, ez néhány percig is eltarthat.</string>
     <string name="menu_search">Keresés a dokumentumban</string>
@@ -36,7 +36,7 @@
     <string name="house_ad_support_subline_wide">Nyílt forráskódú, és hirdetésekből tartja fenn magát. A Pro verzióban nincsenek hirdetések.</string>
     <string name="house_ad_ad_free_headline">Olvasás hirdetések nélkül</string>
     <string name="house_ad_ad_free_subline">ODR Pro — egyszeri vásárlás</string>
-    <string name="house_ad_ad_free_subline_wide">Az ODR Pro ugyanaz az alkalmazás, csak hirdetések nélkül.</string>
+    <string name="house_ad_ad_free_subline_wide">Az ODR Pro ugyanaz az olvasó, csak hirdetések nélkül.</string>
     <string name="house_ad_open_source_headline">Nyílt forráskódú, és ingyenes marad</string>
     <string name="house_ad_open_source_headline_short">Nyílt forráskód</string>
     <string name="house_ad_open_source_subline">A Pro fedezi a költségeket — és eltünteti a hirdetéseket</string>
@@ -44,12 +44,12 @@
     <string name="house_ad_cta_go_pro">Váltás Pro-ra</string>
     <string name="house_ad_cta_get_pro">Pro beszerzése</string>
     <string name="menu_fullscreen">Teljes képernyős mód</string>
-    <string name="menu_present">Vetítés</string>
+    <string name="menu_present">Bemutatás</string>
     <string name="menu_night_mode">Éjszakai mód</string>
     <string name="menu_documents_light">Dokumentumok világosan</string>
     <string name="menu_pdfs_light">PDF-ek világosan</string>
     <string name="menu_images_light">Képek világosan</string>
-    <string name="menu_page_borders">Oldalmargók megjelenítése</string>
+    <string name="menu_page_borders">Oldalszegélyek megjelenítése</string>
     <string name="menu_page_by_page">Oldalanként</string>
     <string name="menu_text_size">Szövegméret</string>
     <string name="text_size_percent">%d%%</string>
@@ -68,7 +68,7 @@
     <string name="landing_intro_search">Keressen a dokumentumban, és olvassa bármilyen képernyőn.</string>
     <string name="landing_intro_edit">Javítson ki egy elírást, emeljen ki egy sort, és mentse.</string>
     <string name="landing_section_intro">Mire használhatja</string>
-    <string name="landing_pagination_title">Oldalmargók megjelenítése</string>
+    <string name="landing_pagination_title">Oldalszegélyek megjelenítése</string>
     <string name="landing_pagination_body">A nyomtatott oldal oldalsó margóinak megtartása a képernyő kitöltése helyett.</string>
     <string name="landing_catch_all_title">Megnyitás felajánlása minden fájlhoz</string>
     <string name="landing_sponsor">Támogasson minket a GitHubon</string>
@@ -77,7 +77,7 @@
     <string name="landing_open_file">Fájl megnyitása</string>
     <string name="landing_new_document">Új dokumentum</string>
     <string name="landing_search">Keresés</string>
-    <string name="landing_no_match">Itt nincs ilyen nevű dokumentum.</string>
+    <string name="landing_no_match">Nincs ilyen nevű dokumentum.</string>
     <string name="landing_favorite">Hozzáadás a kedvencekhez</string>
     <string name="landing_unfavorite">Eltávolítás a kedvencek közül</string>
     <string name="landing_favorite_state">Kedvenc</string>
@@ -94,7 +94,7 @@
     <string name="settings_help">Súgó</string>
     <string name="settings_version">Verzió: %s</string>
     <string name="settings_text_size">Szövegméret olvasáshoz</string>
-    <string name="settings_text_size_body">A szöveges dokumentumok ebben a méretben nyílnak meg. A fájlban tárolt szövegméret nem változik.</string>
+    <string name="settings_text_size_body">A szöveges dokumentumok ebben a méretben nyílnak meg. A fájl saját mérete nem változik.</string>
     <string name="settings_signature">Aláírás</string>
     <string name="signature_kept_device">Csak ezen az eszközön tárolva</string>
     <string name="signature_kept_backup">Tárolva, a biztonsági mentésekben is</string>
@@ -184,7 +184,7 @@
     <string name="signature_clear">Törlés</string>
     <string name="signature_done">Kész</string>
     <string name="signature_full_screen">Teljes képernyő</string>
-    <string name="signature_ink_note">Az oldalra rajzolt aláírás, nem digitális aláírás.</string>
+    <string name="signature_ink_note">Tintával rajzolt aláírás az oldalon, nem digitális aláírás.</string>
     <string name="signature_place">Koppintson oda, ahová az aláírás kerüljön.</string>
     <string name="signature_keep">Tárolás</string>
     <string name="signature_keep_document">Csak ebben a dokumentumban</string>
@@ -217,21 +217,21 @@
     <string name="whats_new">Újdonságok</string>
     <string name="whats_new_next">Tovább</string>
     <string name="whats_new_done">Kész</string>
-    <string name="whats_new_page">Oldal: %1$d / %2$d</string>
+    <string name="whats_new_page">%1$d. oldal / %2$d</string>
     <string name="whats_new_hint">Az alkalmazás frissült</string>
     <string name="whats_new_hint_see">Újdonságok megtekintése</string>
     <string name="whats_new_tools_title">A képernyőhöz igazodó szerkesztőeszközök</string>
     <string name="whats_new_tools_body">A félkövér, a dőlt és az aláhúzás már nem gördül el. Az Aa gomb megnyitja az áthúzást, a betűméretet és az igazítást.</string>
     <string name="whats_new_new_title">Új dokumentumok</string>
-    <string name="whats_new_new_body">Hozzon létre szöveges dokumentumot, táblázatot vagy bemutatót a kezdőképernyő Új dokumentum gombjával.</string>
+    <string name="whats_new_new_body">Kezdjen szöveges dokumentumot, táblázatot vagy bemutatót a kezdőképernyő Új dokumentum gombjával.</string>
     <string name="whats_new_home_title">Előnézetek és kedvencek</string>
-    <string name="whats_new_home_body">A dokumentumoknak látható az első oldala. Tartson lenyomva egy dokumentumot, ha hozzá szeretné adni a kedvencekhez.</string>
+    <string name="whats_new_home_body">A dokumentumok az első oldalukat mutatják. Tartsa lenyomva az egyiket, hogy a kedvencekhez adja.</string>
     <string name="whats_new_tip_title">Adna borravalót?</string>
     <string name="whats_new_tip_body">Ez az alkalmazás ingyenes, és nincsenek benne hirdetések. A borravalók fedezik a fejlesztését.</string>
     <string name="whats_new_tip_note">A borravaló önkéntes és egyszeri, a GitHub Sponsors oldalon fizethető. Ehhez GitHub-fiók szükséges.</string>
     <string name="whats_new_star">Adjon csillagot a GitHubon</string>
     <string name="github_ask_title">Tetszik az alkalmazás?</string>
-    <string name="github_ask_body">Egy csillag a GitHubon segít, hogy mások is rátaláljanak. Valami nem működik? Írja meg nekünk a GitHubon.</string>
+    <string name="github_ask_body">Egy csillag a GitHubon segít másoknak megtalálni. Valami nem működik? Írja meg nekünk egy hibajegyben.</string>
     <string name="github_ask_star">Csillag a GitHubon</string>
     <string name="github_ask_issue">Probléma jelentése</string>
     <string name="pro_offer_slides">A félkövér, a dőlt, a színek, a betűméret, a listák, a képek, a rajzolás, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és mozgatása Pro funkciók. A kiemelő ingyenes.</string>
@@ -239,7 +239,7 @@
     <string name="pro_offer_markup">Az aláhúzás, az áthúzás, valamint a rajzolás és az aláírás PDF-en Pro funkciók. A kiemelő ingyenes.</string>
     <string name="not_now">Most nem</string>
     <string name="pass_title">Az OpenDocument Reader támogatása</string>
-    <string name="pass_why">Az OpenDocument Reader alkalmazást egy kis csapat készíti. Az alkalmazás nem követi Önt, az ingyenes verzió hirdetései azonban követhetik. A vásárlás eltávolítja a hirdetéseket, és fedezi a frissítéseket és az új funkciókat.</string>
+    <string name="pass_why">Az OpenDocument Reader alkalmazást egy kis csapat készíti. Az alkalmazás nem követi Önt, de az ingyenes verzió hirdetései igen. A vásárlás eltávolítja a hirdetéseket, és fedezi a frissítéseket és az új funkciókat.</string>
     <string name="pass_buy">Előfizetés: %1$s/év</string>
     <string name="pass_buy_no_price">Előfizetés</string>
     <string name="pass_terms">Hirdetések nélkül és minden Pro funkcióval 1 évig. Évente megújul. Bármikor lemondható a Google Playen.</string>
@@ -253,7 +253,7 @@
     <string name="menu_support">Az alkalmazás támogatása</string>
     <string name="trial_start_title">7 nap Pro, ingyen</string>
     <string name="trial_start_body">Minden szerkesztőeszköz, hirdetések nélkül, 7 napig. Nincs fizetés, nincs regisztráció.</string>
-    <string name="trial_start_after">Ezután az alkalmazás ingyenes marad. A fejlesztését hirdetések vagy vásárlások fedezik.</string>
+    <string name="trial_start_after">Ezután az alkalmazás ingyenes marad. A fejlesztését hirdetések vagy egy vásárlás fedezik.</string>
     <string name="trial_privacy">Nem követjük, mit olvas és szerkeszt. A dokumentumai sosem hagyják el az eszközt.</string>
     <string name="trial_got_it">Értem</string>
     <string name="trial_row">Ingyenes Pro</string>
@@ -271,7 +271,7 @@
     </plurals>
     <string name="trial_pass_line">Ha az ingyenes napok után is meg szeretné tartani a Pro funkciókat, most előfizethet. Az előfizetési év ma kezdődik.</string>
     <string name="trial_end_title">Lejártak az ingyenes Pro napok</string>
-    <string name="trial_end_body">Nem számítunk fel semmit. Az alkalmazás ingyenes marad, a fejlesztését hirdetések vagy vásárlások fedezik.</string>
+    <string name="trial_end_body">Nem számítunk fel semmit. Az alkalmazás ingyenes marad, a fejlesztését hirdetések vagy egy vásárlás fedezik.</string>
     <string name="trial_choose_ads">Támogatás hirdetésekkel</string>
     <string name="trial_ads_note">Ingyenes. Egy kis szalaghirdetés, soha nem teljes képernyős. A hirdetések a Google-tól és partnereitől származnak, akik ezután a hozzájárulását kérhetik.</string>
     <string name="trial_end_close">Bezárás</string>
@@ -281,7 +281,7 @@
     <string name="edit_refused_new_line">Bekezdésen belüli sortörés nem menthető. Új bekezdéshez nyomja meg az Enter billentyűt.</string>
     <string name="edit_refused_formula">Ez a cella képletet tartalmaz, és változatlan marad.</string>
     <string name="edit_refused_formula_input">Képlet beírása még nem támogatott.</string>
-    <string name="edit_refused_formula_invalid">Ez a képlet nem értelmezhető. Ellenőrizze, és próbálja újra.</string>
+    <string name="edit_refused_formula_invalid">Ez a képlet nem olvasható. Ellenőrizze, és próbálja újra.</string>
     <string name="edit_refused_rich">Ez a cella nem csak egyszerű szöveget tartalmaz, és változatlan marad.</string>
     <string name="edit_refused_read_only">Ez a dokumentum nem szerkeszthető.</string>
     <string name="edit_refused_range">A szerkesztés nem nyúlhat át képen vagy táblázaton.</string>
