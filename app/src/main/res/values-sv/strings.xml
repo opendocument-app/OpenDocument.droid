@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Borttagen från listan</string>
     <string name="landing_undo">Ångra</string>
     <string name="landing_open_file">Öppna en fil</string>
+    <string name="open_documents">Öppnade dokument</string>
+    <string name="open_another">Öppna en annan fil</string>
+    <string name="open_document_state">Öppet</string>
+    <string name="open_documents_now">Nu</string>
+    <string name="close_document">Stäng</string>
+    <string name="side_by_side">Sida vid sida</string>
     <string name="landing_new_document">Nytt dokument</string>
     <string name="landing_search">Sök</string>
     <string name="landing_no_match">Inget dokument med det här namnet finns här.</string>

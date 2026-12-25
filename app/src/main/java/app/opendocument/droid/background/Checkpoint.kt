@@ -123,9 +123,9 @@ class CheckpointStore(private val root: File) {
         root.deleteRecursively()
     }
 
-    /** Deletes what nobody asked for in [MAX_AGE_MS]. */
-    fun expire(now: Long) {
-        for (directory in root.listFiles().orEmpty()) {
+    /** Deletes what nobody asked for in [MAX_AGE_MS], but not [except]. */
+    fun expire(now: Long, except: Collection<String> = emptyList()) {
+        for (directory in root.listFiles().orEmpty().filter { it.name !in except }) {
             val time = read(directory.name)?.time ?: directory.lastModified()
             if (now - time > MAX_AGE_MS) {
                 directory.deleteRecursively()
@@ -153,9 +153,6 @@ class CheckpointStore(private val root: File) {
             .put("place", checkpoint.position?.place ?: JSONObject.NULL)
             .put("time", checkpoint.time)
             .put("document", checkpoint.document.name)
-
-    private fun JSONObject.stringOrNull(name: String): String? =
-        if (isNull(name)) null else getString(name)
 
     companion object {
         const val MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000

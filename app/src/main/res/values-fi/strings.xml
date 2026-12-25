@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Poistettu viimeisimmistä</string>
     <string name="landing_undo">Kumoa</string>
     <string name="landing_open_file">Avaa tiedosto</string>
+    <string name="open_documents">Avoimet asiakirjat</string>
+    <string name="open_another">Avaa toinen tiedosto</string>
+    <string name="open_document_state">Avoinna</string>
+    <string name="open_documents_now">Nyt</string>
+    <string name="close_document">Sulje</string>
+    <string name="side_by_side">Vierekkäin</string>
     <string name="landing_new_document">Uusi asiakirja</string>
     <string name="landing_search">Hae</string>
     <string name="landing_no_match">Tämännimistä asiakirjaa ei ole täällä.</string>

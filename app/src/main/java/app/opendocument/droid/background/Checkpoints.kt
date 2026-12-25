@@ -78,10 +78,11 @@ object Checkpoints {
     /** What a finished checkpoint tells, on the main thread. */
     class Outcome(val error: Throwable?, val millis: Long)
 
-    /** Deletes what is too old. */
+    /** Deletes what is too old. A document that is still open keeps its edits. */
     fun expire(context: Context) {
         val store = CheckpointStore.of(context)
-        worker.execute { store.expire(System.currentTimeMillis()) }
+        val open = OpenDocuments.all(context).mapNotNull { it.checkpoint }
+        worker.execute { store.expire(System.currentTimeMillis(), open) }
     }
 
     /** Applies [payload] to [document] as it was opened, and keeps the result. */
@@ -230,7 +231,7 @@ object Checkpoints {
         context: Context,
         uri: Uri? = null,
         opened: Uri? = null,
-        except: String? = null,
+        except: Collection<String?> = emptyList(),
         onFound: (Checkpoint) -> Unit,
     ) {
         if (expected > 0) {
@@ -240,7 +241,7 @@ object Checkpoints {
 
         val app = context.applicationContext
         worker.execute {
-            val kept = CheckpointStore.of(app).list().filter { it.id != except }
+            val kept = CheckpointStore.of(app).list().filter { it.id !in except }
             if (kept.isEmpty()) {
                 return@execute
             }

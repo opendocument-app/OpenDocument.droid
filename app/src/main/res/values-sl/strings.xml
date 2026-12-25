@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Odstranjeno iz nedavnih</string>
     <string name="landing_undo">Razveljavi</string>
     <string name="landing_open_file">Odpri datoteko</string>
+    <string name="open_documents">Odprti dokumenti</string>
+    <string name="open_another">Odpri drugo datoteko</string>
+    <string name="open_document_state">Odprt</string>
+    <string name="open_documents_now">Zdaj</string>
+    <string name="close_document">Zapri</string>
+    <string name="side_by_side">Eno ob drugem</string>
     <string name="landing_new_document">Nov dokument</string>
     <string name="landing_search">Iskanje</string>
     <string name="landing_no_match">Tukaj ni dokumenta s tem imenom.</string>

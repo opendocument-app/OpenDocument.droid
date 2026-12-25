@@ -38,10 +38,11 @@ import app.opendocument.droid.background.CatchAllSetting
 import app.opendocument.droid.background.Checkpoint
 import app.opendocument.droid.background.Checkpoints
 import app.opendocument.droid.background.DocumentLoader
-import app.opendocument.droid.background.DocumentRequest
 import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.background.NewDocument
 import app.opendocument.droid.background.NightModeSetting
+import app.opendocument.droid.background.OpenDocument
+import app.opendocument.droid.background.OpenDocuments
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.PersistedUriPermissions
 import app.opendocument.droid.background.PrintingManager
@@ -58,23 +59,59 @@ import app.opendocument.droid.nonfree.InAppReview
 import app.opendocument.droid.nonfree.PlayServices
 import app.opendocument.droid.ui.CheckpointTime
 import app.opendocument.droid.ui.EditActionModeCallback
+import app.opendocument.droid.ui.OpenDocumentsSheet
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.DocumentHalf
+import app.opendocument.droid.ui.widget.DocumentTabs
 import app.opendocument.droid.ui.widget.EditingTools
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
     private lateinit var handler: Handler
 
     private lateinit var landingContainer: View
     private lateinit var documentContainer: View
     private lateinit var adContainer: LinearLayout
+
+    /**
+     * The document the bar, the buttons and the keys act on: side by side, the one last touched.
+     */
     private var documentFragment: DocumentFragment? = null
+
+    /** The document in the other half, or null where there is one half. */
+    private val otherFragment: DocumentFragment?
+        get() = documentFragments.firstOrNull { it !== documentFragment }
+
+    private val documentFragments: List<DocumentFragment>
+        get() =
+            listOf(DOCUMENT_FRAGMENT_TAG, SECOND_FRAGMENT_TAG).mapNotNull {
+                supportFragmentManager.findFragmentByTag(it) as DocumentFragment?
+            }
+
+    /** The open documents on this screen. */
+    val shownIds: List<String>
+        get() = documentFragments.mapNotNull { it.openId }
+
+    private lateinit var documentTabs: DocumentTabs
+
+    /** The same tabs in the bar of the edit mode, while that is up. */
+    private var tabsInBar: DocumentTabs? = null
+
+    private var openDocumentsSheet: OpenDocumentsSheet? = null
+    private val followOpenDocuments: () -> Unit = { showOpenDocuments() }
+
+    /** The document on screen is being left, and what comes after it. */
+    private var isLeaving = false
+    private var afterLeaving: (() -> Unit)? = null
+
+    /** An open document to save as soon as it is shown. */
+    private var saveWhenShown: String? = null
 
     private val landingFragment: LandingFragment?
         get() =
@@ -117,7 +154,9 @@ class MainActivity : AppCompatActivity() {
                     return
                 }
 
-                if (documentFragment != null && !documentOpenedExternally) {
+                if (
+                    documentFragment != null && (!documentOpenedExternally || otherFragment != null)
+                ) {
                     analyticsManager.report("back_to_landing")
 
                     confirmLeavingEdits {
@@ -126,7 +165,9 @@ class MainActivity : AppCompatActivity() {
                         // a document read and put down again: the best moment there is to ask, and
                         // the reason onLoadSuccess does not - that one lands on a document the user
                         // just asked for and is about to read
-                        askForReviewIfEarned()
+                        if (documentFragment == null) {
+                            askForReviewIfEarned()
+                        }
                     }
 
                     return
@@ -135,6 +176,8 @@ class MainActivity : AppCompatActivity() {
                 // an externally opened document leaves the app rather than the document, and
                 // carries unsaved edits out just the same
                 confirmLeavingEdits {
+                    OpenDocuments.remove(this@MainActivity, documentFragment?.openId)
+
                     // the only moment a document opened from another app is put down again
                     val asked =
                         documentFragment != null &&
@@ -165,6 +208,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var checkpointDialog: AlertDialog? = null
+    private var nextOffer: (() -> Unit)? = null
 
     // kept because onPause has to stop it
     private var ttsActionMode: TtsActionModeCallback? = null
@@ -230,6 +274,15 @@ class MainActivity : AppCompatActivity() {
     lateinit var documentLoader: DocumentLoader
         private set
 
+    /** Each half has a loader, and a server, of its own. */
+    fun loaderOf(fragment: DocumentFragment): DocumentLoader =
+        if (fragment.tag == SECOND_FRAGMENT_TAG)
+            ViewModelProvider(this)[SECOND_FRAGMENT_TAG, DocumentLoader::class.java]
+        else documentLoader
+
+    fun isFocused(fragment: DocumentFragment): Boolean =
+        documentFragment == null || documentFragment === fragment
+
     // ACTION_OPEN_DOCUMENT, dispatched to a file manager the user picked
     private val openDocumentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -279,6 +332,15 @@ class MainActivity : AppCompatActivity() {
         adContainer = findViewById(R.id.ad_container)
         landingContainer = findViewById(R.id.landing_container)
         documentContainer = findViewById(R.id.document_container)
+        documentTabs = findViewById(R.id.open_document_tabs)
+        documentTabs.listener = tabsListener
+        for (tag in HALVES.keys) {
+            findViewById<DocumentHalf>(HALVES.getValue(tag)).onTouched = {
+                (supportFragmentManager.findFragmentByTag(tag) as DocumentFragment?)?.let {
+                    focus(it)
+                }
+            }
+        }
 
         applyWindowInsets()
 
@@ -312,8 +374,7 @@ class MainActivity : AppCompatActivity() {
 
         crashManager.log("onCreate")
 
-        documentFragment =
-            supportFragmentManager.findFragmentByTag(DOCUMENT_FRAGMENT_TAG) as DocumentFragment?
+        documentFragment = focusedFragment(savedInstanceState?.getString(SAVED_KEY_FOCUSED))
 
         if (savedInstanceState != null) {
             documentOpenedExternally =
@@ -404,8 +465,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
 
-        documentFragment =
-            supportFragmentManager.findFragmentByTag(DOCUMENT_FRAGMENT_TAG) as DocumentFragment?
+        documentFragment = focusedFragment(documentFragment?.tag)
 
         if (documentFragment != null) {
             landingContainer.visibility = View.GONE
@@ -413,6 +473,15 @@ class MainActivity : AppCompatActivity() {
 
             landingFragment?.setLandingVisible(false)
         }
+
+        for (id in shownIds) {
+            OpenDocuments.byId(this, id)?.window = this
+        }
+        if (!isTablet) {
+            OpenDocuments.expire(this, System.currentTimeMillis())
+        }
+        OpenDocuments.addListener(followOpenDocuments)
+        showHalves()
 
         crashManager.log("onStart")
 
@@ -434,8 +503,22 @@ class MainActivity : AppCompatActivity() {
         this.loadOnStart = null
     }
 
+    override fun onStop() {
+        super.onStop()
+
+        OpenDocuments.removeListener(followOpenDocuments)
+        val now = System.currentTimeMillis()
+        val shown = shownIds.mapNotNull { OpenDocuments.byId(this, it) }
+        shown.forEach { it.seen = now }
+        if (shown.isNotEmpty()) {
+            OpenDocuments.changed(this)
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+
+        outState.putString(SAVED_KEY_FOCUSED, documentFragment?.tag)
 
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
@@ -450,6 +533,12 @@ class MainActivity : AppCompatActivity() {
         adManager.refreshAds()
 
         editActionMode?.layOut()
+
+        val other = otherFragment
+        if (other != null && !hasRoomForTwo) {
+            leaveHalf(other)
+        }
+        showOpenDocuments()
     }
 
     /**
@@ -457,6 +546,12 @@ class MainActivity : AppCompatActivity() {
      */
     val isWide: Boolean
         get() = resources.configuration.screenWidthDp >= EditingTools.WIDE_DP
+
+    private val isTablet: Boolean
+        get() = resources.configuration.smallestScreenWidthDp >= EditingTools.WIDE_DP
+
+    private val hasRoomForTwo: Boolean
+        get() = resources.configuration.screenWidthDp >= SIDE_BY_SIDE_DP
 
     /** [asCopy] asks for a place also where the edits could go back into the document. */
     fun requestSave(asCopy: Boolean = false) {
@@ -582,11 +677,7 @@ class MainActivity : AppCompatActivity() {
 
         crashManager.log("onNewIntent loadUri")
 
-        confirmLeavingEdits {
-            loadUri(data, true)
-            // The old editor or reader belongs to the document we just left.
-            currentActionMode?.finish()
-        }
+        loadUri(data, true)
 
         analyticsManager.report(
             AnalyticsConstants.EVENT_SELECT_CONTENT,
@@ -613,10 +704,18 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Asks what to do with edits an earlier run left behind. Closing the question keeps them, and
-     * asks again at the next start.
+     * asks again at the next start. [fragment] is the half that shows the document, if one does.
      */
-    fun offerCheckpoint(checkpoint: Checkpoint) {
-        if (isFinishing || isDestroyed || checkpointDialog?.isShowing == true) {
+    fun offerCheckpoint(checkpoint: Checkpoint, fragment: DocumentFragment? = null) {
+        if (isFinishing || isDestroyed) {
+            return
+        }
+        if (checkpointDialog?.isShowing == true) {
+            // the other half has lost edits too
+            if (fragment != null) {
+                nextOffer = { offerCheckpoint(checkpoint, fragment) }
+            }
+
             return
         }
 
@@ -634,13 +733,23 @@ class MainActivity : AppCompatActivity() {
                 .setPositiveButton(R.string.checkpoint_restore) { _, _ ->
                     analyticsManager.report("checkpoint_restore")
 
+                    if (fragment != null) {
+                        focus(fragment)
+                    }
                     currentActionMode?.finish()
-                    loadUri(checkpoint.uri, documentOpenedExternally, checkpoint)
+                    restore(checkpoint)
                 }
                 .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
                     analyticsManager.report("checkpoint_discard")
 
                     Checkpoints.delete(this, checkpoint.id)
+                    OpenDocuments.forgetCheckpoint(this, checkpoint.id)
+                }
+                .setOnDismissListener {
+                    val next = nextOffer
+                    nextOffer = null
+                    // posted: the answer to this one comes first
+                    handler.post { next?.invoke() }
                 }
                 .show()
     }
@@ -651,30 +760,94 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        Checkpoints.find(this) {
+        // those of the other open documents wait in the list
+        Checkpoints.find(this, except = OpenDocuments.checkpoints(this)) {
             if (documentFragment == null && offeredCheckpoints.add(it.id)) {
                 offerCheckpoint(it)
             }
         }
     }
 
-    /** The restored document goes on being edited, as that is how it was left. */
-    fun onCheckpointRestored(request: DocumentRequest) {
-        onDocumentAction(DocumentActions.ACTION_EDIT)
+    /** An open document is shown again, and goes on being edited if that is how it was left. */
+    fun onDocumentReopened(fragment: DocumentFragment, edit: Boolean, saysChanged: Boolean) {
+        val isFocused = fragment === documentFragment
+        if (edit && isFocused) {
+            onDocumentAction(DocumentActions.ACTION_EDIT)
+        } else {
+            fragment.editWhenFocused = edit
+        }
 
-        if (request.originChanged) {
+        if (saysChanged) {
             SnackbarHelper.show(
                 this,
                 getString(R.string.action_save_copy),
                 getString(R.string.checkpoint_original_changed),
-                { documentFragment?.prepareSave { requestSave(asCopy = true) } },
+                { fragment.prepareSave { requestSave(asCopy = true) } },
                 isIndefinite = true,
                 isError = false,
             )
         }
+
+        if (isFocused && saveWhenShown == fragment.openId) {
+            fragment.prepareSave { requestSave() }
+        }
+        saveWhenShown = null
     }
 
-    private fun loadUri(uri: Uri, openedExternally: Boolean, checkpoint: Checkpoint? = null) {
+    /**
+     * Opens the document at [uri] next to the ones that are open, in place of the one on screen.
+     * One that is on screen is only shown.
+     */
+    private fun loadUri(uri: Uri, openedExternally: Boolean, edit: Boolean = false) {
+        val open = OpenDocuments.find(this, uri)
+        if (open != null && open.id in shownIds) {
+            showOpenDocument(open.id)
+
+            return
+        }
+        // with edits it comes back as it was left. those of a crash are asked about
+        if (open != null && (open.window != null || (open.checkpoint != null && !open.isLost))) {
+            if (documentFragment == null) {
+                documentOpenedExternally = openedExternally
+            }
+            showOpenDocument(open.id)
+
+            return
+        }
+
+        leaveShown {
+            val fragment = prepareToShow(uri, openedExternally)
+            fragment.openId = open?.id
+            editWhenShown = edit
+
+            crashManager.log("loading document at: $uri")
+            analyticsManager.report(
+                AnalyticsConstants.EVENT_VIEW_ITEM,
+                AnalyticsConstants.PARAM_ITEM_NAME,
+                uri.toString(),
+            )
+
+            // Keep grants through asynchronous loads. isRetained covers documents opened from
+            // recents.
+            val isPersistentUri =
+                PersistedUriPermissions.takeRead(this, uri) ||
+                    PersistedUriPermissions.isRetained(this, uri)
+            fragment.loadUri(uri, isPersistentUri)
+        }
+    }
+
+    /** [checkpoint] takes the place of the document it is of, on screen or not. */
+    private fun restore(checkpoint: Checkpoint) {
+        val open = OpenDocuments.all(this).firstOrNull { it.checkpoint == checkpoint.id }
+        val fragment = prepareToShow(checkpoint.uri, documentOpenedExternally)
+        if (fragment.openId == null) {
+            fragment.openId = (open ?: OpenDocuments.find(this, checkpoint.uri))?.id
+        }
+        fragment.restore(checkpoint)
+    }
+
+    /** Puts up the half a document is about to be loaded into. */
+    private fun prepareToShow(uri: Uri, openedExternally: Boolean): DocumentFragment {
         adManager.onDocumentClosed()
         // a document opened from another app comes in as a column, over a slide show
         leavePresenting()
@@ -699,35 +872,336 @@ class MainActivity : AppCompatActivity() {
 
             // the manager can still be holding one the field has not been handed yet, e.g. after
             // the process was recreated - taking that one keeps whatever it had already loaded
-            documentFragment =
-                supportFragmentManager.findFragmentByTag(DOCUMENT_FRAGMENT_TAG) as DocumentFragment?
-                    ?: DocumentFragment().also {
-                        supportFragmentManager
-                            .beginTransaction()
-                            .replace(R.id.document_container, it, DOCUMENT_FRAGMENT_TAG)
-                            .commitNow()
-                    }
+            documentFragment = focusedFragment(null) ?: addHalf(DOCUMENT_FRAGMENT_TAG)
 
             this.documentFragment = documentFragment
+            showHalves()
         }
 
-        crashManager.log("loading document at: $uri")
-        analyticsManager.report(
-            AnalyticsConstants.EVENT_VIEW_ITEM,
-            AnalyticsConstants.PARAM_ITEM_NAME,
-            uri.toString(),
+        return documentFragment
+    }
+
+    /** The document on screen makes room, unless there are edits that could not be kept. */
+    private fun leaveShown(then: () -> Unit) {
+        if (isLeaving) {
+            afterLeaving = then
+
+            return
+        }
+
+        val fragment = documentFragment
+        if (fragment == null) {
+            then()
+
+            return
+        }
+
+        isLeaving = true
+        afterLeaving = then
+        fragment.leave(fragment.isEditing()) { left ->
+            isLeaving = false
+            val next = afterLeaving
+            afterLeaving = null
+            if (left && !isFinishing && !isDestroyed) {
+                next?.invoke()
+            }
+        }
+    }
+
+    /** Shows the open document [id], in place of the one on screen where it is not itself there. */
+    fun showOpenDocument(id: String) {
+        val open = OpenDocuments.byId(this, id) ?: return
+        val shown = documentFragments.firstOrNull { it.openId == id }
+        if (shown != null) {
+            focus(shown)
+
+            return
+        }
+
+        val window = open.window
+        if (window != null && window !== this) {
+            window.handOver(id, discard = false) { left ->
+                open.window = null
+                if (left) showOpenDocument(id)
+            }
+
+            return
+        }
+
+        analyticsManager.report("open_document_shown")
+        leaveShown {
+            val external = documentOpenedExternally && documentFragment != null
+            prepareToShow(open.uri, external).reopen(open)
+        }
+    }
+
+    /** The one shown before, of those that are not on screen. */
+    private fun previousDocument(): OpenDocument? =
+        OpenDocuments.all(this).filter { it.id !in shownIds }.maxByOrNull { it.seen }
+
+    /** Closes the open document [id], which asks about edits no save has written. */
+    fun closeOpenDocument(id: String) {
+        val open = OpenDocuments.byId(this, id) ?: return
+        analyticsManager.report("open_document_closed")
+
+        val shown = documentFragments.firstOrNull { it.openId == id }
+        if (shown != null) {
+            focus(shown)
+            confirmLeavingEdits { closeShown(shown) }
+
+            return
+        }
+
+        if (!open.hasUnsavedEdits) {
+            discardOpenDocument(open)
+
+            return
+        }
+
+        askAboutEdits(
+            open.file.filename,
+            save = {
+                saveWhenShown = id
+                showOpenDocument(id)
+            },
+            discard = { discardOpenDocument(open) },
         )
+    }
 
-        // Keep grants through asynchronous loads. isRetained covers documents opened from recents.
-        val isPersistentUri =
-            PersistedUriPermissions.takeRead(this, uri) ||
-                PersistedUriPermissions.isRetained(this, uri)
-
-        if (checkpoint != null) {
-            documentFragment.restore(checkpoint)
-        } else {
-            documentFragment.loadUri(uri, isPersistentUri)
+    private fun discardOpenDocument(open: OpenDocument) {
+        val checkpoint = open.checkpoint
+        val window = open.window
+        OpenDocuments.remove(this, open.id)
+        if (window != null) {
+            window.handOver(open.id, discard = true) {}
+        } else if (checkpoint != null) {
+            Checkpoints.delete(this, checkpoint)
         }
+    }
+
+    /** The document shown before takes the place of the closed one. */
+    private fun closeShown(fragment: DocumentFragment) {
+        val previous = previousDocument()
+        if (otherFragment != null || previous == null) {
+            closeDocument()
+
+            return
+        }
+
+        OpenDocuments.remove(this, fragment.openId)
+        fragment.letGo()
+        showOpenDocument(previous.id)
+    }
+
+    override fun handOver(id: String, discard: Boolean, onLeft: (Boolean) -> Unit) {
+        val fragment = documentFragments.firstOrNull { it.openId == id }
+        if (fragment == null) {
+            onLeft(true)
+
+            return
+        }
+        if (discard) {
+            fragment.letGo()
+            removeHalf(fragment)
+            onLeft(true)
+
+            return
+        }
+
+        fragment.leave(fragment.isEditing()) { left ->
+            if (left && !isDestroyed) {
+                removeHalf(fragment)
+            }
+            onLeft(left)
+        }
+    }
+
+    private val tabsListener =
+        object : DocumentTabs.Listener {
+            override fun onTabClicked(id: String) = showOpenDocument(id)
+
+            override fun onTabClosed(id: String) = closeOpenDocument(id)
+
+            override fun onListClicked() = listOpenDocuments()
+
+            override fun onSideBySideClicked() = toggleSideBySide()
+        }
+
+    private fun listOpenDocuments() {
+        analyticsManager.report("open_documents")
+
+        openDocumentsSheet?.dismiss()
+        openDocumentsSheet = OpenDocumentsSheet(this).also { it.show() }
+    }
+
+    /** The tabs for the bar of the edit mode, where there are any. */
+    fun newTabsForBar(): DocumentTabs? {
+        tabsInBar =
+            if (hasTabs)
+                DocumentTabs(this).also {
+                    it.layoutParams =
+                        ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
+                    it.listener = tabsListener
+                }
+            else null
+        handler.post { showOpenDocuments() }
+
+        return tabsInBar
+    }
+
+    private val hasTabs: Boolean
+        get() = isWide && documentFragment != null && OpenDocuments.all(this).size > 1
+
+    /** The tabs or the number, the dots and the home screen follow the open documents. */
+    private fun showOpenDocuments() {
+        val documents = OpenDocuments.all(this)
+        val count = if (isWide) 0 else documents.size
+        documentFragments.forEach { it.setOpenDocuments(count) }
+
+        val inBar = tabsInBar
+        documentTabs.visibility =
+            if (hasTabs && inBar == null && !fullscreen && !presenting) View.VISIBLE else View.GONE
+        if (hasTabs) {
+            val state =
+                DocumentTabs.State(
+                    documents,
+                    documentFragment?.openId,
+                    shownIds.toSet(),
+                    if (hasRoomForTwo) otherFragment != null else null,
+                )
+            (inBar ?: documentTabs).show(state)
+        }
+
+        if (documentFragment == null) {
+            landingFragment?.refresh()
+
+            // a window that was just closed may let go of its document after this one is up
+            if (
+                documents.any { it.isLost && it.checkpoint !in offeredCheckpoints } &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
+                offerCheckpointAtStart()
+            }
+        }
+    }
+
+    /** The half of [preferred], or whichever there is. */
+    private fun focusedFragment(preferred: String?): DocumentFragment? {
+        val fragments = documentFragments
+
+        return fragments.firstOrNull { it.tag == preferred } ?: fragments.firstOrNull()
+    }
+
+    private fun addHalf(tag: String): DocumentFragment {
+        val fragment = DocumentFragment()
+        supportFragmentManager
+            .beginTransaction()
+            .replace(HALVES.getValue(tag), fragment, tag)
+            .commitNow()
+
+        return fragment
+    }
+
+    /** Takes [fragment] off the screen; the other half fills it, or else the home screen. */
+    private fun removeHalf(fragment: DocumentFragment) {
+        val other = documentFragments.firstOrNull { it !== fragment }
+        if (other == null) {
+            showLanding(keepMessage = false)
+
+            return
+        }
+
+        endModeOf(fragment)
+        // the window may be in the background, where another one took the document over
+        supportFragmentManager.beginTransaction().remove(fragment).commitNowAllowingStateLoss()
+        documentFragment = null
+        focus(other)
+        showHalves()
+    }
+
+    private fun leaveHalf(fragment: DocumentFragment) {
+        fragment.leave(fragment.editWhenFocused || fragment.isEditing()) { left ->
+            if (left && !isDestroyed) {
+                removeHalf(fragment)
+            }
+        }
+    }
+
+    /** Next to the document on screen goes the one shown before it. */
+    private fun toggleSideBySide() {
+        val other = otherFragment
+        analyticsManager.report(if (other == null) "side_by_side" else "side_by_side_end")
+        if (other != null) {
+            leaveHalf(other)
+
+            return
+        }
+
+        val shown = documentFragment ?: return
+        val open = previousDocument() ?: return
+        val window = open.window
+        if (window != null && window !== this) {
+            window.handOver(open.id, discard = false) { left ->
+                open.window = null
+                if (left) toggleSideBySide()
+            }
+
+            return
+        }
+
+        val free = HALVES.keys.first { it != shown.tag }
+        addHalf(free).reopen(open)
+        showHalves()
+    }
+
+    private fun showHalves() {
+        val isSplit = otherFragment != null
+        for (fragmentTag in HALVES.keys) {
+            val fragment = documentFragments.firstOrNull { it.tag == fragmentTag }
+            val half: ViewGroup = findViewById(HALVES.getValue(fragmentTag))
+            half.visibility = if (fragment == null) View.GONE else View.VISIBLE
+            half.getChildAt(0).visibility =
+                if (isSplit && fragment === documentFragment) View.VISIBLE else View.GONE
+        }
+        findViewById<View>(R.id.document_halves_divider).visibility =
+            if (isSplit) View.VISIBLE else View.GONE
+        updateDocumentActionsVisible()
+        showOpenDocuments()
+    }
+
+    /** The bar and the strip go over to [fragment], the document last touched. */
+    private fun focus(fragment: DocumentFragment) {
+        val last = documentFragment
+        if (last === fragment) {
+            return
+        }
+
+        if (last != null) {
+            last.editWhenFocused = last.isEditing()
+            endModeOf(last)
+        }
+        documentFragment = fragment
+        lastSaveUri = null
+        lastUri = OpenDocuments.byId(this, fragment.openId)?.uri
+        fragment.takeTools()
+        if (fragment.editWhenFocused) {
+            fragment.editWhenFocused = false
+            onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+        showHalves()
+    }
+
+    /** Ends the edit mode, or the reading aloud, of [fragment], which keeps its edits. */
+    fun endModeOf(fragment: DocumentFragment) {
+        if (fragment !== documentFragment) {
+            return
+        }
+
+        editActionMode?.asksAboutEdits = false
+        currentActionMode?.finish()
     }
 
     /**
@@ -803,6 +1277,17 @@ class MainActivity : AppCompatActivity() {
 
                 updateDocumentActionsVisible()
             }
+
+            DocumentActions.ACTION_OPEN_ANOTHER -> {
+                analyticsManager.report("menu_open_another")
+
+                findDocument()
+            }
+
+            DocumentActions.ACTION_OPEN_DOCUMENTS -> listOpenDocuments()
+
+            DocumentActions.ACTION_PREVIOUS_DOCUMENT ->
+                previousDocument()?.let { showOpenDocument(it.id) }
 
             DocumentActions.ACTION_OVERVIEW -> {
                 analyticsManager.report("menu_overview")
@@ -946,7 +1431,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateDocumentActionsVisible() {
-        documentFragment?.setActionsVisible(actionModes == 0 && !fullscreen && !presenting)
+        val isVisible = actionModes == 0 && !fullscreen && !presenting
+        for (fragment in documentFragments) {
+            // side by side, the buttons are on the half they act on
+            fragment.setActionsVisible(isVisible && fragment === documentFragment)
+        }
+        showOpenDocuments()
     }
 
     // the appcompat ones, which is what startSupportActionMode() raises: find, tts and edit
@@ -968,6 +1458,8 @@ class MainActivity : AppCompatActivity() {
         currentActionMode = null
         ttsActionMode = null
         editActionMode = null
+        tabsInBar = null
+        showOpenDocuments()
 
         // what waited for the edit or the reading to end; posted, as the fragment hears of it too
         handler.post { showTrialScreenIfDue() }
@@ -1517,21 +2009,33 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        askAboutEdits(
+            null,
+            save = { documentFragment.prepareSave { requestSave() } },
+            discard = {
+                documentFragment.forgetDiscardedEdits()
+                leave()
+            },
+        )
+    }
+
+    /** [name] says which document it is about, where that is not the one on screen. */
+    private fun askAboutEdits(name: String?, save: () -> Unit, discard: () -> Unit) {
         analyticsManager.report("show_alert_unsaved_changes")
 
+        val question = getString(R.string.alert_save_now)
         AlertDialog.Builder(this)
             .setTitle(R.string.alert_unsaved_changes)
-            .setMessage(R.string.alert_save_now)
+            .setMessage(if (name == null) question else name + "\n\n" + question)
             .setPositiveButton(R.string.action_edit_save) { _, _ ->
                 analyticsManager.report("alert_unsaved_changes_yes")
 
-                documentFragment.prepareSave { requestSave() }
+                save()
             }
             .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
                 analyticsManager.report("alert_unsaved_changes_no")
 
-                documentFragment.forgetDiscardedEdits()
-                leave()
+                discard()
             }
             .setNeutralButton(android.R.string.cancel, null)
             .show()
@@ -1662,8 +2166,7 @@ class MainActivity : AppCompatActivity() {
                 return
             }
 
-        loadUri(uri)
-        editWhenShown = true
+        loadUri(uri, openedExternally = false, edit = true)
     }
 
     /** Deliberately not from [closeFailedDocument], the last moment on earth to ask for stars. */
@@ -1686,7 +2189,25 @@ class MainActivity : AppCompatActivity() {
         InAppReview.request(this, analyticsManager) { ReviewInvitation.recordAsk(this) }
     }
 
+    /** Closes the document last touched, for the other half or else the home screen. */
     private fun closeDocument(keepMessage: Boolean = false) {
+        val fragment = documentFragment
+        val open = OpenDocuments.byId(this, fragment?.openId)
+        // one that failed to come back still has its edits
+        if (open?.checkpoint == null) {
+            OpenDocuments.remove(this, open?.id)
+        } else {
+            open.window = null
+        }
+
+        if (fragment != null && otherFragment != null) {
+            removeHalf(fragment)
+        } else {
+            showLanding(keepMessage)
+        }
+    }
+
+    private fun showLanding(keepMessage: Boolean) {
         adManager.onDocumentClosed()
         leavePresenting()
         editWhenShown = false
@@ -1698,7 +2219,7 @@ class MainActivity : AppCompatActivity() {
 
         // the fragment goes first, so finishing the edit mode does not ask about its edits again
         documentFragment?.let { fragment ->
-            supportFragmentManager.beginTransaction().remove(fragment).commitNow()
+            supportFragmentManager.beginTransaction().remove(fragment).commitNowAllowingStateLoss()
 
             documentFragment = null
         }
@@ -1710,6 +2231,7 @@ class MainActivity : AppCompatActivity() {
 
         documentContainer.visibility = View.GONE
         landingContainer.visibility = View.VISIBLE
+        showHalves()
 
         // the fragment is only hidden, not stopped, so it has to be told to pick the document
         // that was just closed up into the recently opened list
@@ -1804,8 +2326,10 @@ class MainActivity : AppCompatActivity() {
         trialDialog?.setOnDismissListener(null)
         trialDialog?.dismiss()
         trialDialog = null
+        nextOffer = null
         checkpointDialog?.dismiss()
         checkpointDialog = null
+        openDocumentsSheet?.dismiss()
 
         // appcompat does not finish it for us, and TtsActionModeCallback only shuts its
         // engine down when the mode is destroyed
@@ -1834,6 +2358,18 @@ class MainActivity : AppCompatActivity() {
         const val SAVED_KEY_PRESENTING = "PRESENTING"
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"
         const val GOOGLE_REQUEST_CODE = 1993
+        const val SAVED_KEY_FOCUSED = "FOCUSED"
         const val DOCUMENT_FRAGMENT_TAG = "document_fragment"
+        const val SECOND_FRAGMENT_TAG = "second_document_fragment"
+
+        /** The view each document is in, from the start side. */
+        val HALVES =
+            mapOf(
+                DOCUMENT_FRAGMENT_TAG to R.id.document_half_first,
+                SECOND_FRAGMENT_TAG to R.id.document_half_second,
+            )
+
+        /** From this width on, two documents fit side by side. */
+        const val SIDE_BY_SIDE_DP = 800
     }
 }

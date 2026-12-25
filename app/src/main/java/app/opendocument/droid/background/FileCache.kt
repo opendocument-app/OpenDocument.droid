@@ -16,6 +16,9 @@ object FileCache {
 
     private const val CACHE_DIRECTORY_PREFIX = "cache."
 
+    /** A document this new may not be among the open ones yet. */
+    private const val OPENING_MS = 60_000L
+
     private var providerAuthority: String? = null
 
     private fun getProviderAuthority(context: Context): String {
@@ -126,16 +129,21 @@ object FileCache {
         file.parentFile?.takeIf { it.name.startsWith(CACHE_DIRECTORY_PREFIX) }?.delete()
     }
 
-    /** Drops every cache directory but the newest, which is the document still open. */
+    /** Drops every cache directory but those of the open documents and of any just being opened. */
     private fun cleanup(context: Context) {
+        val open = OpenDocuments.all(context).mapNotNull { getCacheFile(context, it.file.cacheUri) }
+        val kept = open.map { getCacheDirectory(it).name }.toSet()
+        val now = System.currentTimeMillis()
         val cache = getRootCacheDirectory(context)
         val directories =
             cache.list { _, name -> name.startsWith(CACHE_DIRECTORY_PREFIX) } ?: return
 
         directories.sort()
-        // delete all but the last cache directories!
-        for (i in 0 until directories.size - 1) {
-            cleanup(File(cache, directories[i]))
+        for (name in directories.dropLast(1)) {
+            val created = name.removePrefix(CACHE_DIRECTORY_PREFIX).substringBefore('.')
+            if (name !in kept && now - (created.toLongOrNull() ?: 0) > OPENING_MS) {
+                cleanup(File(cache, name))
+            }
         }
     }
 

@@ -21,7 +21,8 @@ sealed class LandingItem {
 
     /**
      * A recently opened document. [time] is when it was last opened, or null for an entry stored
-     * before that was recorded. [picture] is the path of its picture and when it was taken.
+     * before that was recorded. [picture] is the path of its picture and when it was taken. An
+     * [open] one is not closed yet, and [unsaved] with edits; a [closable] one has a cross.
      */
     data class Document(
         val filename: String,
@@ -30,6 +31,9 @@ sealed class LandingItem {
         val fileType: FileType?,
         val favorite: Boolean,
         val picture: String?,
+        val open: String? = null,
+        val unsaved: Boolean = false,
+        val closable: Boolean = false,
     ) : LandingItem() {
         override val id: String = "document:$uri"
         override val fullWidth: Boolean = false

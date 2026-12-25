@@ -65,15 +65,22 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundHandler.post { renderSync(request, file, restorePosition) }
     }
 
-    /** Opens [checkpoint] as the document [request] names. */
-    fun restore(request: DocumentRequest, checkpoint: Checkpoint) {
-        backgroundHandler.post { restoreSync(request, checkpoint) }
+    /**
+     * Opens [checkpoint] as the document [request] names. [originChanged] is what became of the
+     * original, or null to look: that reads it all, wherever it is.
+     */
+    fun restore(request: DocumentRequest, checkpoint: Checkpoint, originChanged: Boolean? = null) {
+        backgroundHandler.post { restoreSync(request, checkpoint, originChanged) }
     }
 
-    private fun restoreSync(request: DocumentRequest, checkpoint: Checkpoint) {
+    private fun restoreSync(
+        request: DocumentRequest,
+        checkpoint: Checkpoint,
+        originChanged: Boolean?,
+    ) {
         val file =
             try {
-                request.originChanged = isChanged(checkpoint)
+                request.originChanged = originChanged ?: isChanged(checkpoint)
                 IdentifiedFile(
                     FileCache.getCacheFileUri(
                         context,

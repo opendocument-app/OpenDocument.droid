@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Fjernet fra seneste</string>
     <string name="landing_undo">Fortryd</string>
     <string name="landing_open_file">Åbn en fil</string>
+    <string name="open_documents">Åbne dokumenter</string>
+    <string name="open_another">Åbn en anden fil</string>
+    <string name="open_document_state">Åbent</string>
+    <string name="open_documents_now">Nu</string>
+    <string name="close_document">Luk</string>
+    <string name="side_by_side">Side om side</string>
     <string name="landing_new_document">Nyt dokument</string>
     <string name="landing_search">Søg</string>
     <string name="landing_no_match">Der er intet dokument med dette navn her.</string>

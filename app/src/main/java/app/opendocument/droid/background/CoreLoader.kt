@@ -25,24 +25,24 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Loads documents through odrcore and publishes them on a local http server.
  *
- * Owns the single http server of the process.
+ * Each has an http server of its own while it lives, so that two documents show side by side.
  */
 class CoreLoader(private val context: Context) {
 
     private lateinit var crashManager: CrashManager
+
+    private var hosted: SharedServer? = null
 
     /** The file type core actually opened. */
     var fileType: FileType = FileType.UNKNOWN
         private set
 
     private var lastDocumentType: DocumentType = DocumentType.UNKNOWN
-
-    /** Counts the renders, so each one publishes under a prefix of its own - see [render]. */
-    private var renderCount = 0
 
     /** What the user can change in the document [host] last opened with `askEditing`. */
     var editing: EditingKind = EditingKind.NONE
@@ -84,7 +84,7 @@ class CoreLoader(private val context: Context) {
         Log.i(TAG, "odrcore " + Odr.identify())
 
         try {
-            startSharedServer(crashManager)
+            server()
         } catch (e: NetworkDenied) {
             // the first document asks again, and says so if it is still refused
             Log.w(TAG, "core server denied a socket", e)
@@ -105,7 +105,7 @@ class CoreLoader(private val context: Context) {
 
         val views =
             host(
-                prefix = "odr" + renderCount++,
+                prefix = "odr" + renderCount.getAndIncrement(),
                 inputPath = cachedFile.path,
                 password = request.password,
                 // a text shown a page at a time needs its pages, whatever the borders say
@@ -149,7 +149,7 @@ class CoreLoader(private val context: Context) {
         filename: String? = null,
         textScale: Float = 1f,
     ): List<HostedView> {
-        val server = startSharedServer(crashManager)
+        val server = server().server
 
         Log.i(TAG, "host file")
 
@@ -252,7 +252,7 @@ class CoreLoader(private val context: Context) {
     }
 
     private fun urlOf(prefix: String, view: HtmlView): String =
-        "http://$SERVER_URL_HOST:$sharedServerPort/file/$prefix/" + view.path()
+        "http://$SERVER_URL_HOST:${server().port}/file/$prefix/" + view.path()
 
     /** Whether all sheets of [workbook] together stay within what one page can hold. */
     private fun fitsOnePage(workbook: Document): Boolean {
@@ -408,14 +408,16 @@ class CoreLoader(private val context: Context) {
             else -> null
         }
 
+    private fun server(): SharedServer = hosted ?: takeServer(crashManager).also { hosted = it }
+
     /**
-     * Drops what this loader published and leaves the server itself running - see [sharedServer]
-     * for why it is never stopped.
+     * Drops what this loader published and leaves its server, which is never stopped, to the next.
      *
      * Belongs on the thread the loads run on, so it cannot race one in flight.
      */
     fun close() {
-        sharedServer?.clear()
+        hosted?.let { giveServerBack(it) }
+        hosted = null
     }
 
     /**
@@ -467,19 +469,23 @@ class CoreLoader(private val context: Context) {
         /** The core's name for the view of everything. */
         private const val DOCUMENT_VIEW = "document"
 
-        /**
-         * Process-wide server. [close] clears its published content; process exit releases the
-         * socket.
-         */
-        private var sharedServer: HttpServer? = null
+        /** A server and the port it got. Process exit releases the socket. */
+        private class SharedServer(val server: HttpServer, val port: Int)
 
-        // written on the loader thread, read by PageView on the main thread
-        @Volatile private var sharedServerPort = PREFERRED_SERVER_PORT
+        /** Counts the renders, so each one publishes under a prefix of its own - see [render]. */
+        private val renderCount = AtomicInteger()
 
-        /** Only the active core server may receive the document bridge. */
+        /** The servers no loader has at the moment. */
+        private val idleServers = ArrayDeque<SharedServer>()
+
+        // written on a loader's thread, read by PageView on the main thread
+        @Volatile private var serverPorts = emptySet<Int>()
+
+        /** Only an active core server may receive the document bridge. */
         fun isHostedUri(uri: Uri): Boolean =
             uri.scheme == "http" &&
-                uri.authority == "$SERVER_URL_HOST:$sharedServerPort" &&
+                uri.host == SERVER_URL_HOST &&
+                uri.port in serverPorts &&
                 uri.path?.startsWith("/file/") == true
 
         /**
@@ -488,7 +494,8 @@ class CoreLoader(private val context: Context) {
          */
         private fun bind(server: HttpServer, crashManager: CrashManager): Int {
             try {
-                return server.bind(SERVER_BIND_ADDRESS, PREFERRED_SERVER_PORT)
+                val port = if (serverPorts.isEmpty()) PREFERRED_SERVER_PORT else ANY_PORT
+                return server.bind(SERVER_BIND_ADDRESS, port)
             } catch (e: OdrException.ServerSocketDenied) {
                 // no other port is going to be granted either
                 throw NetworkDenied(e)
@@ -512,20 +519,24 @@ class CoreLoader(private val context: Context) {
             return PREFERRED_SERVER_PORT
         }
 
+        @Synchronized
+        private fun giveServerBack(shared: SharedServer) {
+            shared.server.clear()
+            idleServers += shared
+        }
+
         /**
-         * Starts [sharedServer] if this is the first loader to ask, or the last one was refused a
-         * socket. Throws [NetworkDenied] while the system refuses one.
+         * An idle server, or a new one. Throws [NetworkDenied] while the system refuses a socket.
          */
         @Synchronized
-        private fun startSharedServer(crashManager: CrashManager): HttpServer {
-            sharedServer?.let {
+        private fun takeServer(crashManager: CrashManager): SharedServer {
+            idleServers.removeFirstOrNull()?.let {
                 return it
             }
 
             val server = HttpServer()
-
-            sharedServerPort = bind(server, crashManager)
-            sharedServer = server
+            val port = bind(server, crashManager)
+            serverPorts = serverPorts + port
 
             Thread {
                 try {
@@ -541,7 +552,7 @@ class CoreLoader(private val context: Context) {
                     it.start()
                 }
 
-            return server
+            return SharedServer(server, port)
         }
 
         /** The loopback address the server binds to. */

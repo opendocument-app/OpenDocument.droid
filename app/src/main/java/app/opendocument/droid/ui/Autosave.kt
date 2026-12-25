@@ -9,6 +9,7 @@ import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.widget.PageView
+import java.io.IOException
 
 /**
  * Decides when the edits of the open document are kept as a checkpoint: soon after the last one,
@@ -64,6 +65,50 @@ class Autosave(
     fun onLeave() {
         if (unkeptSince != null || source.document?.request?.editable == true) {
             keep(leaving = true)
+        }
+    }
+
+    /**
+     * Another document takes the place of this one, whose page goes on to [onKept] with the
+     * checkpoint of its edits: null where there are none, and an error where they are not kept.
+     */
+    fun keepNow(onKept: (String?, Throwable?) -> Unit) {
+        val document = source.document
+        val pageView = source.pageView
+        val session = source.session
+        // an open cell editor may hold the first edit, of which the page has not told
+        val mayHoldEdits = source.isDirty || document?.request?.editable == true
+        if (document == null || pageView == null || session == null || !mayHoldEdits) {
+            onKept(null, null)
+            return
+        }
+
+        var isAnswered = false
+        val answer = { id: String?, error: Throwable? ->
+            if (!isAnswered) {
+                isAnswered = true
+                if (error != null) {
+                    source.onNotKept(session.lastGood)
+                }
+                onKept(id, error)
+            }
+        }
+        handler.postDelayed({ answer(null, IOException("the page does not answer")) }, ANSWER_MS)
+
+        val position = source.position
+        pageView.requestEditsToKeep(document.editing, evenIfBusy = true) { payload ->
+            val isEmpty = payload?.endsWith(NO_OPERATIONS) == true
+            when {
+                payload == null && !source.isDirty -> answer(null, null)
+                payload == null -> answer(null, IOException("the page has no answer"))
+                isEmpty && !session.isRestored -> answer(null, null)
+                // as it was restored, which its checkpoint still holds
+                isEmpty && unkeptSince == null -> answer(session.id, null)
+                else ->
+                    Checkpoints.keep(context, session, document, payload, position, crashManager) {
+                        answer(session.id.takeIf { _ -> it.error == null }, it.error)
+                    }
+            }
         }
     }
 
@@ -171,6 +216,9 @@ class Autosave(
 
         /** How long a page that is gone from the screen may take to hand over its edits. */
         const val LEAVE_MS = 5_000L
+
+        /** How long another document waits for the edits of this one. */
+        const val ANSWER_MS = 20_000L
         const val NO_OPERATIONS = "\"ops\":[]}"
 
         /** Ten: a checkpoint takes at most about a tenth of the time. */

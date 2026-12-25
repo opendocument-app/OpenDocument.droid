@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Odebráno z nedávných</string>
     <string name="landing_undo">Zpět</string>
     <string name="landing_open_file">Otevřít soubor</string>
+    <string name="open_documents">Otevřené dokumenty</string>
+    <string name="open_another">Otevřít další soubor</string>
+    <string name="open_document_state">Otevřený</string>
+    <string name="open_documents_now">Nyní</string>
+    <string name="close_document">Zavřít</string>
+    <string name="side_by_side">Vedle sebe</string>
     <string name="landing_new_document">Nový dokument</string>
     <string name="landing_search">Hledat</string>
     <string name="landing_no_match">Žádný dokument s tímto názvem tu není.</string>
