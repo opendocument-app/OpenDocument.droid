@@ -256,7 +256,6 @@
     <string name="edit_refused_formula_input">目前尚不支援輸入公式。</string>
     <string name="edit_refused_formula_invalid">無法讀取該公式。請檢查後再試一次。</string>
     <string name="edit_refused_rich">該儲存格含有純文字以外的內容，將保持不變。</string>
-    <string name="edit_refused_shapes">該儲存格含有繪圖，將保持不變。</string>
     <string name="edit_refused_read_only">這份文件無法編輯。</string>
     <string name="edit_refused_range">編輯範圍無法跨越圖片或表格。</string>
     <string name="edit_refused_unsupported">這裡無法進行這項編輯。</string>

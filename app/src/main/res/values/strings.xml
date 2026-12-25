@@ -342,7 +342,6 @@
     <string name="edit_refused_formula_input">Typing a formula is not supported yet.</string>
     <string name="edit_refused_formula_invalid">That formula cannot be read. Check it and try again.</string>
     <string name="edit_refused_rich">That cell holds more than plain text and stays as it is.</string>
-    <string name="edit_refused_shapes">That cell holds a drawing and stays as it is.</string>
     <string name="edit_refused_read_only">This document cannot be edited.</string>
     <string name="edit_refused_range">An edit cannot reach over a picture or a table.</string>
     <string name="edit_refused_unsupported">That edit is not possible here.</string>

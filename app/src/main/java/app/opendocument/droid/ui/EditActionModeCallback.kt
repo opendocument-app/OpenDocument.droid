@@ -35,7 +35,6 @@ class EditActionModeCallback(
 
         undoItem = menu.findItem(R.id.edit_undo)
         redoItem = menu.findItem(R.id.edit_redo)
-        redoItem?.isVisible = !annotating
 
         setUndoState(canUndo = false, canRedo = false)
 

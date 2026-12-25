@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">सूत्र टाइप करना अभी समर्थित नहीं है।</string>
     <string name="edit_refused_formula_invalid">यह सूत्र पढ़ा नहीं जा सकता। इसे जाँचें और फिर से कोशिश करें।</string>
     <string name="edit_refused_rich">इस सेल में सादे टेक्स्ट से अधिक है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
-    <string name="edit_refused_shapes">इस सेल में एक ड्रॉइंग है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
     <string name="edit_refused_read_only">यह दस्तावेज़ संपादित नहीं किया जा सकता।</string>
     <string name="edit_refused_range">कोई संपादन किसी चित्र या तालिका के पार नहीं जा सकता।</string>
     <string name="edit_refused_unsupported">यह संपादन यहाँ संभव नहीं है।</string>

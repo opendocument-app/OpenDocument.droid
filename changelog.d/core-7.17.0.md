@@ -1,0 +1,2 @@
+- Password-protected documents can be edited, and keep their password when saved.
+- What you undo in a PDF can be redone.

@@ -875,7 +875,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     }
 
     fun redo() {
-        evaluateJavascript("window.odr && odr.editing && odr.editing.redo()", null)
+        evaluateJavascript(
+            if (editingKind == EditingKind.ANNOTATION)
+                "window.odr && odr.annotation && odr.annotation.redo()"
+            else "window.odr && odr.editing && odr.editing.redo()",
+            null,
+        )
     }
 
     /** Flips `bold`, `italic`, `underline` or `strikethrough` on the selection. */
@@ -1137,7 +1142,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     )
                 "editRefused" -> editingListener?.onEditRefused(detail.optString("reason"))
                 "selectionChange" -> editingListener?.onSelectionChanged(detail)
-                "annotationChange" -> editingListener?.onMarksChanged(detail.optInt("count"))
+                "annotationChange" ->
+                    editingListener?.onEditChanged(
+                        detail.optInt("count") > 0,
+                        detail.optBoolean("canUndo"),
+                        detail.optBoolean("canRedo"),
+                    )
                 // a placed stamp lets go of its tool by itself
                 "annotationToolChange" ->
                     editingListener?.onMarkToolChanged(
@@ -1163,9 +1173,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         /** What the selection shows, a key per property the runs under it agree on. */
         fun onSelectionChanged(style: JSONObject)
-
-        /** How many marks the pdf holds that no save has written. */
-        fun onMarksChanged(count: Int)
 
         /** The marking tool armed now, or null. */
         fun onMarkToolChanged(tool: String?)

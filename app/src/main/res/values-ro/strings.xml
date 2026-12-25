@@ -262,7 +262,6 @@
     <string name="edit_refused_formula_input">Introducerea formulelor nu este acceptată încă.</string>
     <string name="edit_refused_formula_invalid">Formula nu poate fi citită. Verificați-o și încercați din nou.</string>
     <string name="edit_refused_rich">Celula conține mai mult decât text simplu și rămâne neschimbată.</string>
-    <string name="edit_refused_shapes">Celula conține un desen și rămâne neschimbată.</string>
     <string name="edit_refused_read_only">Acest document nu poate fi editat.</string>
     <string name="edit_refused_range">O editare nu poate trece peste o imagine sau un tabel.</string>
     <string name="edit_refused_unsupported">Această editare nu este posibilă aici.</string>

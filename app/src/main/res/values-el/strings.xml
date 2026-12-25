@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Η πληκτρολόγηση τύπων δεν υποστηρίζεται ακόμα.</string>
     <string name="edit_refused_formula_invalid">Αυτός ο τύπος δεν μπορεί να διαβαστεί. Ελέγξτε τον και δοκιμάστε ξανά.</string>
     <string name="edit_refused_rich">Αυτό το κελί περιέχει περισσότερα από απλό κείμενο και παραμένει ως έχει.</string>
-    <string name="edit_refused_shapes">Αυτό το κελί περιέχει σχέδιο και παραμένει ως έχει.</string>
     <string name="edit_refused_read_only">Δεν είναι δυνατή η επεξεργασία αυτού του εγγράφου.</string>
     <string name="edit_refused_range">Μια επεξεργασία δεν μπορεί να εκτείνεται πάνω από εικόνα ή πίνακα.</string>
     <string name="edit_refused_unsupported">Αυτή η επεξεργασία δεν είναι δυνατή εδώ.</string>

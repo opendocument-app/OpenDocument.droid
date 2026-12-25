@@ -292,7 +292,7 @@ class CoreLoader(private val context: Context) {
     /**
      * Opens [inputPath] again, applies [payload] with the call [kind] takes and writes the result
      * to [outputPathPrefix] plus the file type's extension. Never a document held open since the
-     * render: a failed edit can leave it half changed.
+     * render: a failed edit can leave it half changed. What [password] opened is encrypted with it.
      */
     fun writeEdits(
         inputPath: String,
@@ -322,7 +322,11 @@ class CoreLoader(private val context: Context) {
                     checkNotNull(documentOf(file)) { "not a document: $inputPath" }
                         .use { document ->
                             document.edit(payload)
-                            document.save(outputFile.path)
+                            if (isDecrypted(file)) {
+                                document.save(outputFile.path, checkNotNull(password))
+                            } else {
+                                document.save(outputFile.path)
+                            }
                         }
             }
 
@@ -357,12 +361,12 @@ class CoreLoader(private val context: Context) {
             return EditingKind.NONE
         }
 
-        // not left to isSavable: core 7.16 answers true for xlsx and pptx, and drops the password
-        if (file.encryptionState() == EncryptionState.DECRYPTED) {
-            return EditingKind.ENCRYPTED
-        }
-
-        if (!document.isSavable) {
+        // a file opened with its password is only ever written with it again
+        if (isDecrypted(file)) {
+            if (!document.isSavable(true)) {
+                return EditingKind.ENCRYPTED
+            }
+        } else if (!document.isSavable) {
             return EditingKind.NONE
         }
 
@@ -372,6 +376,9 @@ class CoreLoader(private val context: Context) {
             else -> EditingKind.DOCUMENT
         }
     }
+
+    private fun isDecrypted(file: DecodedFile): Boolean =
+        file.encryptionState() == EncryptionState.DECRYPTED
 
     private fun thumbnailOf(file: DecodedFile): ByteArray? =
         try {

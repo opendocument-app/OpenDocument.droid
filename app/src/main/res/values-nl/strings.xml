@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Een formule typen wordt nog niet ondersteund.</string>
     <string name="edit_refused_formula_invalid">Die formule kan niet worden gelezen. Controleer hem en probeer het opnieuw.</string>
     <string name="edit_refused_rich">Die cel bevat meer dan platte tekst en blijft zoals hij is.</string>
-    <string name="edit_refused_shapes">Die cel bevat een tekening en blijft zoals hij is.</string>
     <string name="edit_refused_read_only">Dit document kan niet worden bewerkt.</string>
     <string name="edit_refused_range">Een bewerking kan niet over een afbeelding of tabel heen gaan.</string>
     <string name="edit_refused_unsupported">Die bewerking is hier niet mogelijk.</string>

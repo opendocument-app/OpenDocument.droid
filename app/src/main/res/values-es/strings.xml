@@ -262,7 +262,6 @@
     <string name="edit_refused_formula_input">Todavía no se admite escribir fórmulas.</string>
     <string name="edit_refused_formula_invalid">No se puede leer esa fórmula. Revísela y vuelva a intentarlo.</string>
     <string name="edit_refused_rich">Esa celda contiene más que texto sin formato y se queda como está.</string>
-    <string name="edit_refused_shapes">Esa celda contiene un dibujo y se queda como está.</string>
     <string name="edit_refused_read_only">Este documento no se puede editar.</string>
     <string name="edit_refused_range">Una edición no puede abarcar una imagen o una tabla.</string>
     <string name="edit_refused_unsupported">Esa edición no es posible aquí.</string>

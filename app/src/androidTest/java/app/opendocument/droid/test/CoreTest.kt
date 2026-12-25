@@ -42,15 +42,22 @@ class CoreTest {
         assertEditRoundTrips("docx-edit", docxTestFile)
     }
 
+    /** What a password opened is written with it again, and never in the clear. */
+    @Test
+    fun testPasswordProtectedOdtEdit() {
+        assertEditRoundTrips("password-odt-edit", passwordTestFile, "passwort")
+    }
+
     @Test
     fun testPptxEdit() {
         assertEditRoundTrips("pptx-edit", pptxTestFile)
     }
 
     /** Writes one run of [file] as the page's editor does, and reads the saved file back. */
-    private fun assertEditRoundTrips(prefix: String, file: File) {
+    private fun assertEditRoundTrips(prefix: String, file: File, password: String? = null) {
         val html =
-            URL(coreLoader.host(prefix, file.absolutePath, askEditing = true)[0].url).readText()
+            URL(coreLoader.host(prefix, file.absolutePath, password, askEditing = true)[0].url)
+                .readText()
 
         val id =
             checkNotNull(RUN_ID.find(html)) { "the editable render of ${file.name} names no run" }
@@ -62,7 +69,7 @@ class CoreTest {
         val result =
             coreLoader.writeEdits(
                 file.absolutePath,
-                null,
+                password,
                 null,
                 coreLoader.editing,
                 payload,
@@ -70,7 +77,16 @@ class CoreTest {
             )
         Assert.assertTrue("the edited document should have been saved", result.isFile)
 
-        val saved = URL(coreLoader.host("$prefix-saved", result.absolutePath)[0].url).readText()
+        Odr.open(result.absolutePath).use {
+            Assert.assertEquals(
+                "the saved file's password",
+                password != null,
+                it.passwordEncrypted(),
+            )
+        }
+
+        val saved =
+            URL(coreLoader.host("$prefix-saved", result.absolutePath, password)[0].url).readText()
         Assert.assertTrue("the saved ${file.name} should carry the edit", saved.contains(EDITED))
 
         result.delete()
@@ -344,13 +360,8 @@ class CoreTest {
         Assert.assertFalse("the decrypted document should produce a view", views.isEmpty())
     }
 
-    /**
-     * A document only held decrypted is read only: saving it would write the content back out
-     * without the protection its author asked for. The same odt without a password is editable -
-     * see [testEditableFormats] - so the Edit button stays, dimmed, to say why.
-     */
     @Test
-    fun testDecryptedDocumentIsNotEditable() {
+    fun testDecryptedDocumentIsEditable() {
         coreLoader.host(
             prefix = "password-test-editable",
             inputPath = passwordTestFile.absolutePath,
@@ -358,13 +369,11 @@ class CoreTest {
             askEditing = true,
         )
 
-        Assert.assertEquals(EditingKind.ENCRYPTED, coreLoader.editing)
-        Assert.assertFalse(coreLoader.editing.isEditable)
+        Assert.assertEquals(EditingKind.DOCUMENT, coreLoader.editing)
     }
 
-    /** The core calls a decrypted workbook savable, and would save it without its password. */
     @Test
-    fun testDecryptedWorkbookIsNotEditable() {
+    fun testDecryptedWorkbookIsSavedWithItsPassword() {
         coreLoader.host(
             prefix = "password-xlsx",
             inputPath = encryptedXlsxTestFile.absolutePath,
@@ -372,7 +381,20 @@ class CoreTest {
             askEditing = true,
         )
 
-        Assert.assertEquals(EditingKind.ENCRYPTED, coreLoader.editing)
+        Assert.assertEquals(EditingKind.SHEET, coreLoader.editing)
+
+        val result =
+            coreLoader.writeEdits(
+                encryptedXlsxTestFile.absolutePath,
+                "password",
+                null,
+                EditingKind.SHEET,
+                """{"version":3,"ops":[{"op":"insertRows","sheet":0,"row":0,"count":1}]}""",
+                File(cacheDir(), "password-xlsx-result").path,
+            )
+        Odr.open(result.absolutePath).use { Assert.assertTrue(it.passwordEncrypted()) }
+
+        result.delete()
     }
 
     /**

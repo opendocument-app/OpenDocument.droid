@@ -268,7 +268,6 @@
     <string name="edit_refused_formula_input">Ní thacaítear le foirmle a chlóscríobh fós.</string>
     <string name="edit_refused_formula_invalid">Ní féidir an fhoirmle sin a léamh. Seiceáil í agus bain triail eile as.</string>
     <string name="edit_refused_rich">Tá níos mó ná gnáth-théacs sa chill sin agus fanfaidh sí mar atá.</string>
-    <string name="edit_refused_shapes">Tá líníocht sa chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_read_only">Ní féidir an cháipéis seo a chur in eagar.</string>
     <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar thábla.</string>
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>

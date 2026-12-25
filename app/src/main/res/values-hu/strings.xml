@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Képlet beírása még nem támogatott.</string>
     <string name="edit_refused_formula_invalid">Ez a képlet nem olvasható. Ellenőrizze, és próbálja újra.</string>
     <string name="edit_refused_rich">Ez a cella nem csak egyszerű szöveget tartalmaz, és változatlan marad.</string>
-    <string name="edit_refused_shapes">Ez a cella rajzot tartalmaz, és változatlan marad.</string>
     <string name="edit_refused_read_only">Ez a dokumentum nem szerkeszthető.</string>
     <string name="edit_refused_range">A szerkesztés nem nyúlhat át képen vagy táblázaton.</string>
     <string name="edit_refused_unsupported">Ez a szerkesztés itt nem lehetséges.</string>
