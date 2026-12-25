@@ -1203,6 +1203,8 @@ class MainActivityTests {
             "and be shown",
             waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 1") },
         )
+        // only the tab of the sheet shown has a menu
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 1 })
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             tabs.getTabAt(1)!!.view.performClick()
@@ -1213,6 +1215,7 @@ class MainActivityTests {
             "the sheet should move",
             waitFor(EDIT_MODE_TIMEOUT_MS) { names().firstOrNull() == added },
         )
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 0 })
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             tabs.getTabAt(0)!!.view.performClick()

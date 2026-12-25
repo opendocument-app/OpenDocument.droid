@@ -249,23 +249,28 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         presentation: Boolean = false,
         offers: Offers? = null,
     ) {
-        this.offers = offers
         val kind =
             when {
                 sheet -> Kind.SHEET
                 presentation -> Kind.PRESENTATION
                 else -> Kind.DOCUMENT
             }
-        show(kind, locked, trialDays)
+        show(kind, locked, trialDays, offers)
     }
 
     /** The marking tools of a pdf, each with a colour of its own, the eraser and the signature. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
-        offers = null
-        show(Kind.PDF, locked, trialDays)
+        show(Kind.PDF, locked, trialDays, null)
     }
 
-    private fun show(kind: Kind, locked: Boolean, trialDays: Int?) {
+    private fun show(kind: Kind, locked: Boolean, trialDays: Int?, offers: Offers?) {
+        // the page repeats its answer, which must not close an open palette
+        val same = this.kind == kind && this.locked == locked && this.trialDays == trialDays
+        if (visibility == View.VISIBLE && same && this.offers == offers) {
+            return
+        }
+        this.offers = offers
+
         // the page can answer again while a group is open
         if (this.kind != kind) {
             group = null
