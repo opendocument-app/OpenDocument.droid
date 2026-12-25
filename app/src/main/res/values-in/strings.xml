@@ -256,7 +256,6 @@
     <string name="edit_refused_formula_input">Mengetik rumus belum didukung.</string>
     <string name="edit_refused_formula_invalid">Rumus itu tidak dapat dibaca. Periksa, lalu coba lagi.</string>
     <string name="edit_refused_rich">Sel itu berisi lebih dari teks biasa dan tidak diubah.</string>
-    <string name="edit_refused_shapes">Sel itu berisi gambar dan tidak diubah.</string>
     <string name="edit_refused_read_only">Dokumen ini tidak dapat diedit.</string>
     <string name="edit_refused_range">Pengeditan tidak dapat melintasi gambar atau tabel.</string>
     <string name="edit_refused_unsupported">Pengeditan itu tidak dapat dilakukan di sini.</string>

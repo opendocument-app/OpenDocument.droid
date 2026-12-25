@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Formeln eingeben wird noch nicht unterstützt.</string>
     <string name="edit_refused_formula_invalid">Diese Formel kann nicht gelesen werden. Überprüfen Sie sie und versuchen Sie es erneut.</string>
     <string name="edit_refused_rich">Diese Zelle enthält mehr als reinen Text und bleibt, wie sie ist.</string>
-    <string name="edit_refused_shapes">Diese Zelle enthält eine Zeichnung und bleibt, wie sie ist.</string>
     <string name="edit_refused_read_only">Dieses Dokument kann nicht bearbeitet werden.</string>
     <string name="edit_refused_range">Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.</string>
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>

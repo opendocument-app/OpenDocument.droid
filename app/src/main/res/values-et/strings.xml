@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Valemite sisestamist veel ei toetata.</string>
     <string name="edit_refused_formula_invalid">Seda valemit ei saa lugeda. Kontrolli seda ja proovi uuesti.</string>
     <string name="edit_refused_rich">Selles lahtris on rohkem kui lihttekst ja see jääb nii, nagu on.</string>
-    <string name="edit_refused_shapes">Selles lahtris on joonis ja see jääb nii, nagu on.</string>
     <string name="edit_refused_read_only">Seda dokumenti ei saa muuta.</string>
     <string name="edit_refused_range">Muudatus ei saa ulatuda üle pildi ega tabeli.</string>
     <string name="edit_refused_unsupported">See muudatus pole siin võimalik.</string>

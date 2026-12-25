@@ -12,7 +12,6 @@
             app:showAsAction="always"
             android:title="@string/action_undo" />
 
-    <!-- hidden over a pdf: a mark is taken back one at a time and never put back -->
     <item
             android:id="@+id/edit_redo"
             android:icon="@drawable/ic_redo"

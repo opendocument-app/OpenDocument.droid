@@ -438,13 +438,18 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         persistentUri: Boolean,
         editable: Boolean = false,
         freshOpen: Boolean = true,
+        password: String? = null,
     ) {
         // the document on screen is being left for another
         rememberPosition()
 
         initializePageView()
 
-        val request = DocumentRequest(uri, persistentUri).apply { this.editable = editable }
+        val request =
+            DocumentRequest(uri, persistentUri).apply {
+                this.editable = editable
+                this.password = password
+            }
         beforeLoad(DocumentViewModel.Load(request, freshOpen))
         documentLoader.load(request)
     }
@@ -565,11 +570,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun onMarkToolChanged(tool: String?) {
                 editingTools.setArmedTool(tool)
-            }
-
-            override fun onMarksChanged(count: Int) {
-                // a mark is taken back one at a time and never put back, so there is no redo
-                setEditState(dirty = count > 0, canUndo = count > 0, canRedo = false)
             }
 
             override fun onCellsStale(count: Int) {
@@ -795,11 +795,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 "formulaInput" -> R.string.edit_refused_formula_input
                 "formulaInvalid" -> R.string.edit_refused_formula_invalid
                 "rich" -> R.string.edit_refused_rich
-                "shapes" -> R.string.edit_refused_shapes
                 "readOnly" -> R.string.edit_refused_read_only
                 "range" -> R.string.edit_refused_range
                 "array" -> R.string.edit_refused_array
                 "sheetCut" -> R.string.edit_refused_sheet_cut
+                "lastPage",
                 "lastSlide" -> R.string.edit_refused_last_slide
                 else -> R.string.edit_refused_unsupported
             }
@@ -1553,6 +1553,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             PersistedUriPermissions.isRetained(requireContext(), target),
             requireLastRequest().editable,
             freshOpen = false,
+            // written with the password it was opened with
+            password = document.request.password,
         )
     }
 

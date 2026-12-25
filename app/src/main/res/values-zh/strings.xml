@@ -256,7 +256,6 @@
     <string name="edit_refused_formula_input">尚不支持输入公式。</string>
     <string name="edit_refused_formula_invalid">无法读取该公式。请检查后重试。</string>
     <string name="edit_refused_rich">该单元格包含的不只是纯文本，将保持不变。</string>
-    <string name="edit_refused_shapes">该单元格包含绘图，将保持不变。</string>
     <string name="edit_refused_read_only">此文档无法编辑。</string>
     <string name="edit_refused_range">编辑不能跨越图片或表格。</string>
     <string name="edit_refused_unsupported">此处无法进行该编辑。</string>

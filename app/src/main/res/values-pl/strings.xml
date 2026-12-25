@@ -265,7 +265,6 @@
     <string name="edit_refused_formula_input">Wpisywanie formuł nie jest jeszcze obsługiwane.</string>
     <string name="edit_refused_formula_invalid">Nie można odczytać tej formuły. Sprawdź ją i spróbuj ponownie.</string>
     <string name="edit_refused_rich">Ta komórka zawiera więcej niż zwykły tekst i pozostaje bez zmian.</string>
-    <string name="edit_refused_shapes">Ta komórka zawiera rysunek i pozostaje bez zmian.</string>
     <string name="edit_refused_read_only">Tego dokumentu nie można edytować.</string>
     <string name="edit_refused_range">Edycja nie może obejmować obrazu ani tabeli.</string>
     <string name="edit_refused_unsupported">Ta edycja nie jest tu możliwa.</string>

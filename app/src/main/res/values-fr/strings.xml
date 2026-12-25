@@ -262,7 +262,6 @@
     <string name="edit_refused_formula_input">La saisie de formules n\'est pas encore prise en charge.</string>
     <string name="edit_refused_formula_invalid">Cette formule ne peut pas être lue. Vérifiez-la et réessayez.</string>
     <string name="edit_refused_rich">Cette cellule contient plus que du texte brut et reste telle quelle.</string>
-    <string name="edit_refused_shapes">Cette cellule contient un dessin et reste telle quelle.</string>
     <string name="edit_refused_read_only">Ce document ne peut pas être modifié.</string>
     <string name="edit_refused_range">Une modification ne peut pas s\'étendre sur une image ou un tableau.</string>
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
