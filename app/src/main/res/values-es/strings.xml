@@ -148,6 +148,11 @@
     <string name="sheet_move_left">Mover hoja a la izquierda</string>
     <string name="sheet_move_right">Mover hoja a la derecha</string>
     <string name="sheet_delete">Eliminar hoja</string>
+    <string name="checkpoint_offer">Se han conservado cambios sin guardar (%s).</string>
+    <string name="checkpoint_restore">Restaurar</string>
+    <string name="checkpoint_failed">No se han podido conservar los cambios (desde: %s). Guarde una copia ahora.</string>
+    <string name="checkpoint_original_changed">El original ha cambiado desde entonces. Guarde una copia para conservar ambos.</string>
+    <string name="action_save_copy">Guardar una copia</string>
     <string name="overview_pages">Páginas</string>
     <string name="overview_slides">Diapositivas</string>
     <string name="overview_sheets">Hojas</string>

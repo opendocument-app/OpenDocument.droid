@@ -65,6 +65,51 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundHandler.post { renderSync(request, file, restorePosition) }
     }
 
+    /** Opens [checkpoint] as the document [request] names. */
+    fun restore(request: DocumentRequest, checkpoint: Checkpoint) {
+        backgroundHandler.post { restoreSync(request, checkpoint) }
+    }
+
+    private fun restoreSync(request: DocumentRequest, checkpoint: Checkpoint) {
+        val file =
+            try {
+                request.originChanged = isChanged(checkpoint)
+                IdentifiedFile(
+                    FileCache.getCacheFileUri(
+                        context,
+                        FileCache.storeCopy(context, checkpoint.document),
+                    ),
+                    checkpoint.filename,
+                    checkpoint.mimeType,
+                    checkpoint.extension,
+                )
+            } catch (e: Throwable) {
+                failed("restore_error", null, request, e)
+                deliver { it.onError(request, null, e) }
+
+                return
+            }
+
+        renderSync(request, file, restorePosition = false)
+    }
+
+    /** False as well where the original cannot be read: there is nothing to overwrite then. */
+    private fun isChanged(checkpoint: Checkpoint): Boolean {
+        val origin = checkpoint.origin
+        val modified = CheckpointStore.lastModified(context, checkpoint.uri)
+        val copy = File.createTempFile("original", null, context.cacheDir)
+        try {
+            val input = context.contentResolver.openInputStream(checkpoint.uri) ?: return false
+            StreamUtil.copy(input, copy)
+
+            return copy.length() != origin.size || CheckpointStore.sha256(copy) != origin.sha256
+        } catch (_: Exception) {
+            return modified != null && origin.modified != null && modified != origin.modified
+        } finally {
+            copy.delete()
+        }
+    }
+
     /** Remembers [position] with [request]'s recent entry, for when it is opened again. */
     fun rememberPosition(request: DocumentRequest, position: ReadingPosition) {
         if (!request.persistentUri) {

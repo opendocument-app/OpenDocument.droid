@@ -148,6 +148,11 @@
     <string name="sheet_move_left">Flyt ark til venstre</string>
     <string name="sheet_move_right">Flyt ark til højre</string>
     <string name="sheet_delete">Slet ark</string>
+    <string name="checkpoint_offer">Ikke-gemte ændringer fra %s er bevaret.</string>
+    <string name="checkpoint_restore">Gendan</string>
+    <string name="checkpoint_failed">Ændringer siden %s kunne ikke bevares. Gem en kopi nu.</string>
+    <string name="checkpoint_original_changed">Originalen er ændret siden da. Gem en kopi for at beholde begge.</string>
+    <string name="action_save_copy">Gem en kopi</string>
     <string name="overview_pages">Sider</string>
     <string name="overview_slides">Dias</string>
     <string name="overview_sheets">Ark</string>

@@ -8,7 +8,7 @@ import android.os.Parcelable
  * What the user asked for: a document to open, and how.
  *
  * [password] and [editable] are answered after the fact - by the password dialog, by entering edit
- * mode - and the request is re-issued, which is why they are the only mutable fields.
+ * mode - and the request is re-issued, which is why they are mutable.
  */
 class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
 
@@ -16,6 +16,12 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     var editable: Boolean = false
 
     var password: String? = null
+
+    /** The checkpoint this opens in place of what is at [uri]: the document starts unsaved. */
+    var checkpoint: String? = null
+
+    /** What is at [uri] is no longer what the edits of [checkpoint] were made in. */
+    var originChanged: Boolean = false
 
     @Suppress("DEPRECATION") // the typed readParcelable overload only exists since API 33
     private constructor(
@@ -26,6 +32,8 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     ) {
         editable = ParcelUtil.readBoolean(parcel)
         password = parcel.readString()
+        checkpoint = parcel.readString()
+        originChanged = ParcelUtil.readBoolean(parcel)
     }
 
     override fun describeContents(): Int = 0
@@ -35,6 +43,8 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         ParcelUtil.writeBoolean(parcel, persistentUri)
         ParcelUtil.writeBoolean(parcel, editable)
         parcel.writeString(password)
+        parcel.writeString(checkpoint)
+        ParcelUtil.writeBoolean(parcel, originChanged)
     }
 
     companion object {

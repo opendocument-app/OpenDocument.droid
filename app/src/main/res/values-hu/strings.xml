@@ -148,6 +148,11 @@
     <string name="sheet_move_left">Munkalap mozgatása balra</string>
     <string name="sheet_move_right">Munkalap mozgatása jobbra</string>
     <string name="sheet_delete">Munkalap törlése</string>
+    <string name="checkpoint_offer">Megőriztük a nem mentett módosításokat (%s).</string>
+    <string name="checkpoint_restore">Visszaállítás</string>
+    <string name="checkpoint_failed">A(z) %s óta végzett módosításokat nem sikerült megőrizni. Mentsen most egy másolatot.</string>
+    <string name="checkpoint_original_changed">Az eredeti azóta megváltozott. Mentsen egy másolatot, hogy mindkettő megmaradjon.</string>
+    <string name="action_save_copy">Másolat mentése</string>
     <string name="overview_pages">Oldalak</string>
     <string name="overview_slides">Diák</string>
     <string name="overview_sheets">Munkalapok</string>

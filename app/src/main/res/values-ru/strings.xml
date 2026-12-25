@@ -148,6 +148,11 @@
     <string name="sheet_move_left">Переместить лист влево</string>
     <string name="sheet_move_right">Переместить лист вправо</string>
     <string name="sheet_delete">Удалить лист</string>
+    <string name="checkpoint_offer">Несохранённые изменения (%s) не потеряны.</string>
+    <string name="checkpoint_restore">Восстановить</string>
+    <string name="checkpoint_failed">Не удалось сохранить изменения, сделанные после %s. Сохраните копию сейчас.</string>
+    <string name="checkpoint_original_changed">С тех пор исходный файл изменился. Сохраните копию, чтобы не потерять ни одну из версий.</string>
+    <string name="action_save_copy">Сохранить копию</string>
     <string name="overview_pages">Страницы</string>
     <string name="overview_slides">Слайды</string>
     <string name="overview_sheets">Листы</string>

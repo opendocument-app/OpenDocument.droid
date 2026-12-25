@@ -148,6 +148,11 @@
     <string name="sheet_move_left">シートを左へ移動</string>
     <string name="sheet_move_right">シートを右へ移動</string>
     <string name="sheet_delete">シートを削除</string>
+    <string name="checkpoint_offer">%s の保存されていない変更が残っています。</string>
+    <string name="checkpoint_restore">復元</string>
+    <string name="checkpoint_failed">%s 以降の変更を保持できませんでした。今すぐコピーを保存してください。</string>
+    <string name="checkpoint_original_changed">その後、元のファイルが変更されました。両方を残すには、コピーを保存してください。</string>
+    <string name="action_save_copy">コピーを保存</string>
     <string name="overview_pages">ページ</string>
     <string name="overview_slides">スライド</string>
     <string name="overview_sheets">シート</string>

@@ -148,6 +148,11 @@
     <string name="sheet_move_left">Sayfayı sola taşı</string>
     <string name="sheet_move_right">Sayfayı sağa taşı</string>
     <string name="sheet_delete">Sayfayı sil</string>
+    <string name="checkpoint_offer">Kaydedilmemiş değişiklikler saklandı (%s).</string>
+    <string name="checkpoint_restore">Geri yükle</string>
+    <string name="checkpoint_failed">Son değişiklikler saklanamadı (%s sonrası). Şimdi bir kopya kaydedin.</string>
+    <string name="checkpoint_original_changed">Özgün belge bu arada değişti. İkisini de korumak için bir kopya kaydedin.</string>
+    <string name="action_save_copy">Kopya kaydet</string>
     <string name="overview_pages">Sayfalar</string>
     <string name="overview_slides">Slaytlar</string>
     <string name="overview_sheets">Çalışma sayfaları</string>

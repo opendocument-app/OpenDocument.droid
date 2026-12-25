@@ -148,6 +148,11 @@
     <string name="sheet_move_left">शीट बाईं ओर ले जाएँ</string>
     <string name="sheet_move_right">शीट दाईं ओर ले जाएँ</string>
     <string name="sheet_delete">शीट हटाएँ</string>
+    <string name="checkpoint_offer">%s के बिना सहेजे बदलाव सुरक्षित रखे गए हैं।</string>
+    <string name="checkpoint_restore">वापस लाएँ</string>
+    <string name="checkpoint_failed">%s के बाद के बदलाव सुरक्षित नहीं रखे जा सके। अभी एक कॉपी सहेजें।</string>
+    <string name="checkpoint_original_changed">इस बीच मूल फ़ाइल बदल गई है। दोनों को रखने के लिए एक कॉपी सहेजें।</string>
+    <string name="action_save_copy">कॉपी सहेजें</string>
     <string name="overview_pages">पृष्ठ</string>
     <string name="overview_slides">स्लाइड</string>
     <string name="overview_sheets">शीट</string>

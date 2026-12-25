@@ -1,0 +1,1 @@
+- Edits are kept every few seconds: after a crash the app offers to restore them.
