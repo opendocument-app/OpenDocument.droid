@@ -56,6 +56,13 @@ class CoreLoader(private val context: Context) {
     var locale: String? = null
         private set
 
+    /**
+     * The sheets of the workbook [host] last opened, where one page holds all of them: an editable
+     * one, so that sheets can be added, moved and deleted. Null where each has a page of its own.
+     */
+    var workbook: List<HostedView>? = null
+        private set
+
     /** Whether what [host] last opened has text to read aloud, which an image has not. */
     var hasText: Boolean = false
         private set
@@ -109,18 +116,21 @@ class CoreLoader(private val context: Context) {
                 textScale = TextSizeSetting.scale(context),
             )
 
+        val parts = workbook ?: views
+
         return LoadedDocument(
             request,
             file,
-            views.map { it.name },
+            parts.map { it.name },
             views.map { Uri.parse(it.url) },
-            views.map { it.sheetCut },
+            parts.map { it.sheetCut },
             editing,
             readsAsDocument,
             hasText,
             pageSize,
             locale,
             singlePage,
+            workbook != null,
         )
     }
 
@@ -157,9 +167,12 @@ class CoreLoader(private val context: Context) {
 
         // one decode for every question
         val document = if (askEditing) documentOf(file) else null
+        var wholeWorkbook = false
         document.use {
             editing = if (askEditing) editingOf(file, it) else EditingKind.NONE
             locale = it?.locale()
+            wholeWorkbook =
+                it != null && editing == EditingKind.SHEET && file.isDocumentFile && fitsOnePage(it)
         }
 
         val htmlConfig = HtmlConfig()
@@ -170,7 +183,8 @@ class CoreLoader(private val context: Context) {
         htmlConfig.textDocumentPagination = paging
         // drawn once at the reader's size; the page's odr.setTextScale changes it after that
         htmlConfig.textScale = textScale.toDouble()
-        htmlConfig.pageLayout = if (singlePage) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
+        htmlConfig.pageLayout =
+            if (singlePage || wholeWorkbook) HtmlPageLayout.SINGLE else HtmlPageLayout.CONTINUOUS
         // a page at a time fills the view, without the column's gaps, margins and shadows
         htmlConfig.pageBorders = !singlePage
         htmlConfig.textDocumentPageBorders = !singlePage
@@ -213,24 +227,47 @@ class CoreLoader(private val context: Context) {
         val service = Html.translate(file, htmlConfig)
         server.connectService(service, prefix)
 
-        val views = selectViews(file, service.listViews())
-        pageSize = views.firstOrNull()?.pageSize()?.let { PageSize.ofPoints(it.width, it.height) }
+        val views = service.listViews()
+        val parts = selectViews(file, views)
+        pageSize = parts.firstOrNull()?.pageSize()?.let { PageSize.ofPoints(it.width, it.height) }
 
-        return views.map { view ->
-            Log.i(TAG, "view name=" + view.name() + " path=" + view.path())
-            HostedView(
-                view.name(),
-                "http://$SERVER_URL_HOST:$sharedServerPort/file/$prefix/" + view.path(),
-                view.sheetCut()?.let {
-                    SheetCut(
-                        it.content.rows,
-                        it.content.columns,
-                        it.rendered.rows,
-                        it.rendered.columns,
-                    )
-                },
-            )
+        val hosted = parts.map { hosted(prefix, it) }
+        val whole = views.firstOrNull { it.name() == DOCUMENT_VIEW }
+        workbook = if (wholeWorkbook && whole != null) hosted else null
+
+        return if (workbook == null) hosted
+        else listOf(HostedView(DOCUMENT_VIEW, urlOf(prefix, checkNotNull(whole)), null))
+    }
+
+    private fun hosted(prefix: String, view: HtmlView): HostedView {
+        Log.i(TAG, "view name=" + view.name() + " path=" + view.path())
+
+        return HostedView(
+            view.name(),
+            urlOf(prefix, view),
+            view.sheetCut()?.let {
+                SheetCut(it.content.rows, it.content.columns, it.rendered.rows, it.rendered.columns)
+            },
+        )
+    }
+
+    private fun urlOf(prefix: String, view: HtmlView): String =
+        "http://$SERVER_URL_HOST:$sharedServerPort/file/$prefix/" + view.path()
+
+    /** Whether all sheets of [workbook] together stay within what one page can hold. */
+    private fun fitsOnePage(workbook: Document): Boolean {
+        val budget = SpreadsheetBudget.cells(context)
+        val limit = TableDimensions(SpreadsheetBudget.ROWS, SpreadsheetBudget.COLUMNS)
+        var cells = 0L
+        for (sheet in workbook.rootElement().children()) {
+            val content = sheet.asSheet().content(limit)
+            cells += content.rows.toLong() * content.columns
+            if (cells > budget) {
+                return false
+            }
         }
+
+        return true
     }
 
     /**
@@ -427,6 +464,9 @@ class CoreLoader(private val context: Context) {
     companion object {
         private const val TAG = "CoreLoader"
 
+        /** The core's name for the view of everything. */
+        private const val DOCUMENT_VIEW = "document"
+
         /**
          * Process-wide server. [close] clears its published content; process exit releases the
          * socket.
@@ -533,12 +573,12 @@ class CoreLoader(private val context: Context) {
                 file.isDocumentFile &&
                     file.asDocumentFile().documentType() == DocumentType.SPREADSHEET
             if (isSpreadsheet) {
-                return views.filter { it.name() != "document" }
+                return views.filter { it.name() != DOCUMENT_VIEW }
             }
 
-            val hasDocumentView = views.any { it.name() == "document" }
+            val hasDocumentView = views.any { it.name() == DOCUMENT_VIEW }
             if (hasDocumentView) {
-                return views.filter { it.name() == "document" }
+                return views.filter { it.name() == DOCUMENT_VIEW }
             }
 
             return views

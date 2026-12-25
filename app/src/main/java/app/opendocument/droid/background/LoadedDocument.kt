@@ -7,7 +7,8 @@ import android.os.Parcelable
 /**
  * A rendered document with one URI per part. [partCuts] identifies truncated sheets; [editing],
  * [readsAsDocument], [hasText], [pageSize] and [locale] come from the core. [singlePage] is the
- * layout it was rendered with: one page at a time.
+ * layout it was rendered with: one page at a time. With [wholeWorkbook] there is one URI for all
+ * the sheets [partTitles] names, and the page shows one of them.
  */
 class LoadedDocument(
     val request: DocumentRequest,
@@ -21,6 +22,7 @@ class LoadedDocument(
     val pageSize: PageSize?,
     val locale: String?,
     val singlePage: Boolean,
+    val wholeWorkbook: Boolean = false,
 ) : Parcelable {
 
     override fun describeContents(): Int = 0
@@ -39,6 +41,7 @@ class LoadedDocument(
         parcel.writeInt(pageSize?.heightMils ?: 0)
         parcel.writeString(locale)
         ParcelUtil.writeBoolean(parcel, singlePage)
+        ParcelUtil.writeBoolean(parcel, wholeWorkbook)
     }
 
     companion object {
@@ -70,6 +73,7 @@ class LoadedDocument(
                     val heightMils = parcel.readInt()
                     val locale = parcel.readString()
                     val singlePage = ParcelUtil.readBoolean(parcel)
+                    val wholeWorkbook = ParcelUtil.readBoolean(parcel)
 
                     return LoadedDocument(
                         request,
@@ -84,6 +88,7 @@ class LoadedDocument(
                         else null,
                         locale,
                         singlePage,
+                        wholeWorkbook,
                     )
                 }
 

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the family the text is in, which opens the others -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_editing_tool"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+    <TextView
+            android:id="@+id/editing_tool_font_name"
+            android:layout_width="112dp"
+            android:layout_height="match_parent"
+            android:drawablePadding="2dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:paddingStart="10dp"
+            android:paddingEnd="4dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurface"
+            app:drawableEndCompat="@drawable/ic_arrow_drop_down"
+            app:drawableTint="?attr/colorOnSurface" />
+
+    <View
+            android:id="@+id/editing_tool_pro_dot"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="7dp"
+            android:background="@drawable/bg_pro_dot"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+</FrameLayout>

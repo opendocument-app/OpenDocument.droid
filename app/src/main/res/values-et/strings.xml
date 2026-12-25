@@ -3,9 +3,9 @@
     <string name="dialog_broken_file_title">Faili ei õnnestunud avada</string>
     <string name="dialog_broken_file">Fail võib olla kahjustatud või läks midagi meie poolel valesti. Kui arvad, et fail on korras, anna meile teada aadressil support@opendocument.app</string>
     <string name="dialog_network_denied_title">Võrgujuurdepääs on välja lülitatud</string>
-    <string name="dialog_network_denied">See rakendus kuvab dokumente ühenduse kaudu, mis jääb sinu seadmesse, seega vajab see luba \"Võrk\". Rakendus ei saada sinu faile kuhugi. Lülita rakenduse seadetes sisse \"Võrk\" ja ava fail uuesti.</string>
+    <string name="dialog_network_denied">See rakendus kuvab dokumente ühenduse kaudu, mis jääb sinu seadmesse, seega vajab see luba „Võrk“. Rakendus ei saada sinu faile kuhugi. Lülita rakenduse seadetes sisse „Võrk“ ja ava fail uuesti.</string>
     <string name="dialog_network_denied_settings">Ava seaded</string>
-    <string name="toast_error_find_file">Faili ei leitud. Võib-olla seda enam ei ole?</string>
+    <string name="toast_error_find_file">Faili ei leitud. Võib-olla pole seda enam olemas?</string>
     <string name="toast_error_illegal_file_reopen">Seda failivormingut ei toetata. Proovi fail avada mõnes teises rakenduses.</string>
     <string name="toast_hint_sheet_cut_rows">See tööleht on liiga suur, et seda tervikuna kuvada. Kuvatakse %2$s reast esimesed %1$s.</string>
     <string name="toast_hint_sheet_cut_columns">See tööleht on liiga suur, et seda tervikuna kuvada. Kuvatakse %2$s veerust esimesed %1$s.</string>
@@ -46,9 +46,9 @@
     <string name="menu_fullscreen">Täisekraanirežiim</string>
     <string name="menu_present">Esitle</string>
     <string name="menu_night_mode">Öörežiim</string>
-    <string name="menu_documents_light">Hoia dokumendid heledad</string>
-    <string name="menu_pdfs_light">Hoia PDF-id heledad</string>
-    <string name="menu_images_light">Hoia pildid heledad</string>
+    <string name="menu_documents_light">Hoia dokumendid heledana</string>
+    <string name="menu_pdfs_light">Hoia PDF-id heledana</string>
+    <string name="menu_images_light">Hoia pildid heledana</string>
     <string name="menu_page_borders">Kuva lehe piirid</string>
     <string name="menu_page_by_page">Lehekülgede kaupa</string>
     <string name="menu_text_size">Teksti suurus</string>
@@ -112,12 +112,15 @@
     <string name="toast_edit_status_saved">Dokument salvestatud.</string>
     <string name="crouton_printing">Printimine…</string>
     <string name="crouton_pass">Vajad lugemiseks rohkem ruumi? Puuduta OK, et näha, kuidas reklaamid eemaldada.</string>
-    <string name="reopen_chooser_title">Ava mõne teise rakendusega, mis on seadmesse paigaldatud:</string>
+    <string name="reopen_chooser_title">Ava mõne teise seadmesse installitud rakendusega:</string>
     <string name="menu_annotate">Märgista PDF</string>
     <string name="action_annotate_banner">Vali tekst ja siis tööriist, et see märgistada</string>
     <string name="action_undo">Võta tagasi</string>
     <string name="action_redo">Tee uuesti</string>
     <string name="tool_group_text">Rohkem tekstitööriistu</string>
+    <string name="tool_group_lists">Loendid ja taanded</string>
+    <string name="tool_group_insert">Lisa</string>
+    <string name="tool_group_lines">Allajoonimine ja läbikriipsutus</string>
     <string name="tool_group_table">Tabel</string>
     <string name="tool_group_slides">Slaidid</string>
     <string name="tool_group_back">Tagasi kõigi tööriistade juurde</string>
@@ -125,6 +128,26 @@
     <string name="tool_italic">Kaldkiri</string>
     <string name="tool_underline">Allajoonitud</string>
     <string name="tool_strikethrough">Läbikriipsutatud</string>
+    <string name="tool_superscript">Ülaindeks</string>
+    <string name="tool_subscript">Alaindeks</string>
+    <string name="tool_font">Font</string>
+    <string name="tool_bulleted_list">Täpploend</string>
+    <string name="tool_numbered_list">Nummerdatud loend</string>
+    <string name="tool_less_indent">Vähenda taanet</string>
+    <string name="tool_more_indent">Suurenda taanet</string>
+    <string name="tool_list_style">Nummerduse laad</string>
+    <string name="tool_restart_numbering">Alusta nummerdust uuesti</string>
+    <string name="tool_insert_picture">Lisa pilt</string>
+    <string name="tool_insert_table">Lisa tabel</string>
+    <string name="tool_insert_comment">Lisa kommentaar</string>
+    <string name="tool_delete_table">Kustuta tabel</string>
+    <string name="comment_text">Kommentaar</string>
+    <string name="comment_author">Sinu nimi</string>
+    <string name="picture_failed">Pilti ei õnnestunud lisada.</string>
+    <string name="sheet_new">Uus tööleht</string>
+    <string name="sheet_move_left">Liiguta tööleht vasakule</string>
+    <string name="sheet_move_right">Liiguta tööleht paremale</string>
+    <string name="sheet_delete">Kustuta tööleht</string>
     <string name="tool_text_color">Teksti värv</string>
     <string name="tool_highlight">Esiletõst</string>
     <string name="tool_font_size">Teksti suurus</string>
@@ -154,6 +177,7 @@
     <string name="tool_mark_strike_out">Läbikriipsutus</string>
     <string name="tool_mark_squiggly">Lainjas allajoonimine</string>
     <string name="tool_mark_draw">Joonista</string>
+    <string name="tool_eraser">Kustutuskumm</string>
     <string name="tool_mark_signature">Allkiri</string>
     <string name="signature_draw">Joonista oma allkiri</string>
     <string name="signature_draw_new">Joonista uus allkiri</string>
@@ -188,8 +212,8 @@
     <string name="tool_pro_badge">Pro</string>
     <string name="tool_pro_label">%1$s, Pro</string>
     <string name="pro_offer_title">Pro-funktsioon</string>
-    <string name="pro_offer_formatting">Paks kiri, kaldkiri, värvid, teksti suurus ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
-    <string name="pro_offer_sheet">Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid ning ridade ja veergude lisamine või kustutamine on Pro-funktsioonid. Täide on tasuta.</string>
+    <string name="pro_offer_formatting">Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, tabelid, kommentaarid, joonistamine ning uued või ühendatud lõigud on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
+    <string name="pro_offer_sheet">Paks kiri, kaldkiri, värvid, teksti suurus, joondus, valemid, joonistamine ning ridade, veergude ja töölehtede muutmine on Pro-funktsioonid. Täide on tasuta.</string>
     <string name="whats_new">Mis on uut</string>
     <string name="whats_new_next">Edasi</string>
     <string name="whats_new_done">Valmis</string>
@@ -210,7 +234,7 @@
     <string name="github_ask_body">Täht GitHubis aitab teistel seda leida. Midagi ei tööta? Anna meile sellest probleemiteates teada.</string>
     <string name="github_ask_star">Anna GitHubis täht</string>
     <string name="github_ask_issue">Teata probleemist</string>
-    <string name="pro_offer_slides">Paks kiri, kaldkiri, värvid, teksti suurus, uued või ühendatud lõigud ning slaidide lisamine, kustutamine või liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
+    <string name="pro_offer_slides">Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, joonistamine, uued või ühendatud lõigud ning slaidide lisamine, kustutamine ja liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="pro_offer_new_document">Uued dokumendid on Pro-funktsioon. Avamine ja lugemine jäävad tasuta.</string>
     <string name="pro_offer_markup">Allajoonimine, läbikriipsutus, joonistamine ja allkirjastamine PDF-is on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="not_now">Mitte praegu</string>
@@ -227,7 +251,7 @@
     <string name="pass_restored_editing">Sinu ost on taastatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>
     <string name="pass_on_editing">Pro-funktsioonid on sisse lülitatud. Kõigi Pro-tööriistade kasutamiseks välju muutmisrežiimist.</string>
     <string name="menu_support">Toeta rakendust</string>
-    <string name="trial_start_title">7 päeva Pro\'t tasuta</string>
+    <string name="trial_start_title">Pro 7 päeva tasuta</string>
     <string name="trial_start_body">Kõik muutmistööriistad ja reklaamivaba kasutus 7 päeva jooksul. Ei mingit makset ega registreerumist.</string>
     <string name="trial_start_after">Pärast seda jääb rakendus tasuta. Selle arendust rahastavad reklaamid või ost.</string>
     <string name="trial_privacy">Seda, mida loed ja muudad, ei jälgita. Sinu dokumendid ei lahku kunagi sinu seadmest.</string>
@@ -277,5 +301,5 @@
     </plurals>
     <string name="alert_unsaved_changes">Salvestamata muudatused</string>
     <string name="alert_save_now">Kas soovid need nüüd salvestada?</string>
-    <string name="alert_discard_changes">Loobu</string>
+    <string name="alert_discard_changes">Ära salvesta</string>
 </resources>

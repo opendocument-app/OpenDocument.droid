@@ -10,7 +10,8 @@ import app.opendocument.droid.ui.activity.MainActivity
 
 /**
  * The edit mode: the bar with undo, redo and save. The tools that change the text itself are
- * `EditingTools`, in the strip under the bar.
+ * `EditingTools`, in the strip under the bar. In a wide window undo and redo are at the end of the
+ * strip, and Save and Done are words.
  */
 class EditActionModeCallback(
     private val activity: MainActivity,
@@ -21,6 +22,8 @@ class EditActionModeCallback(
 
     private var undoItem: MenuItem? = null
     private var redoItem: MenuItem? = null
+    private var saveItem: MenuItem? = null
+    private var doneItem: MenuItem? = null
 
     private var canUndo = false
     private var canRedo = false
@@ -35,6 +38,9 @@ class EditActionModeCallback(
 
         undoItem = menu.findItem(R.id.edit_undo)
         redoItem = menu.findItem(R.id.edit_redo)
+        saveItem = menu.findItem(R.id.edit_save)
+        doneItem = menu.findItem(R.id.edit_done)
+        layOut()
 
         setUndoState(canUndo = false, canRedo = false)
 
@@ -55,6 +61,18 @@ class EditActionModeCallback(
     }
 
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
+
+    /** Moves what a wide window has elsewhere, or as words. Again whenever the width changes. */
+    fun layOut() {
+        val wide = activity.isWide
+        val inStrip = wide && documentFragment.editingKind != EditingKind.TEXT
+
+        undoItem?.isVisible = !inStrip
+        redoItem?.isVisible = !inStrip
+        doneItem?.isVisible = wide
+        // without an icon the bar shows the title
+        saveItem?.icon = if (wide) null else activity.getDrawable(R.drawable.ic_save)
+    }
 
     /** What the page says can be taken back and put back. */
     fun setUndoState(canUndo: Boolean, canRedo: Boolean) {
@@ -92,6 +110,8 @@ class EditActionModeCallback(
                 documentFragment.prepareSave { activity.requestSave() }
             }
 
+            R.id.edit_done -> mode.finish()
+
             else -> return false
         }
 
@@ -101,6 +121,8 @@ class EditActionModeCallback(
     override fun onDestroyActionMode(mode: ActionMode) {
         undoItem = null
         redoItem = null
+        saveItem = null
+        doneItem = null
 
         documentFragment.setEditing(false)
 
