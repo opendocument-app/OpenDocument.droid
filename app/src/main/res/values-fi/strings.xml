@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Kaavojen kirjoittamista ei vielä tueta.</string>
     <string name="edit_refused_formula_invalid">Kaavaa ei voi lukea. Tarkista se ja yritä uudelleen.</string>
     <string name="edit_refused_rich">Solussa on muutakin kuin pelkkää tekstiä, joten se pysyy ennallaan.</string>
-    <string name="edit_refused_shapes">Solussa on piirros, joten se pysyy ennallaan.</string>
     <string name="edit_refused_read_only">Tätä asiakirjaa ei voi muokata.</string>
     <string name="edit_refused_range">Muokkaus ei voi ulottua kuvan tai taulukon yli.</string>
     <string name="edit_refused_unsupported">Tätä muokkausta ei voi tehdä tässä.</string>

@@ -265,7 +265,6 @@
     <string name="edit_refused_formula_input">Psaní vzorců zatím není podporováno.</string>
     <string name="edit_refused_formula_invalid">Tento vzorec nelze přečíst. Zkontrolujte jej a zkuste to znovu.</string>
     <string name="edit_refused_rich">Tato buňka obsahuje víc než prostý text a zůstane beze změny.</string>
-    <string name="edit_refused_shapes">Tato buňka obsahuje kresbu a zůstane beze změny.</string>
     <string name="edit_refused_read_only">Tento dokument nelze upravit.</string>
     <string name="edit_refused_range">Úprava nemůže zasahovat přes obrázek nebo tabulku.</string>
     <string name="edit_refused_unsupported">Tato úprava zde není možná.</string>

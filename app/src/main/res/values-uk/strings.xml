@@ -265,7 +265,6 @@
     <string name="edit_refused_formula_input">Введення формул поки не підтримується.</string>
     <string name="edit_refused_formula_invalid">Не вдається прочитати цю формулу. Перевірте її та спробуйте ще раз.</string>
     <string name="edit_refused_rich">У цій клітинці не лише звичайний текст, тож вона залишиться без змін.</string>
-    <string name="edit_refused_shapes">У цій клітинці малюнок, тож вона залишиться без змін.</string>
     <string name="edit_refused_read_only">Цей документ не можна редагувати.</string>
     <string name="edit_refused_range">Зміна не може охоплювати зображення чи таблицю.</string>
     <string name="edit_refused_unsupported">Тут таку зміну зробити не можна.</string>

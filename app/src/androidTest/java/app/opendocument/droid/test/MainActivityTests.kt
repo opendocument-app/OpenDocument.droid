@@ -56,6 +56,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.background.PageByPageSetting
 import app.opendocument.droid.background.PaginationSetting
@@ -923,7 +924,7 @@ class MainActivityTests {
                     document.body.appendChild(span);
                     var style = document.createElement('style');
                     style.textContent = '.palette-fixture {color:#abcdef!important}' +
-                        '.cpal.cpal.cpal {background-color:#246813}';
+                        '.odr-document .cpal.cpal.cpal {background-color:#246813}';
                     document.head.appendChild(style);
                     return true;
                 })()
@@ -1145,9 +1146,73 @@ class MainActivityTests {
         // Check if the document buttons become available (indicating successful load)
         waitForDocumentActions()
 
-        // the core cannot save it encrypted again, so Edit only says why
         onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
-        awaitViewWithText(R.string.edit_refused_encrypted)
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
+        val pageView = checkNotNull(fragment.pageView)
+        assertBecomesEditable("the decrypted document", pageView, fragment)
+
+        val target = File.createTempFile("saved", ".odt", activity.cacheDir)
+        val uri = uriOf(target)
+        try {
+            Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+                .respondWith(
+                    Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uri))
+                )
+
+            // the highlighter, which every edition offers
+            Assert.assertTrue(pageAnswers(pageView, HIGHLIGHT_FIRST_RUN))
+            Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+            }
+
+            Assert.assertTrue(
+                "the saved document should open again without asking for its password",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uri },
+            )
+            Odr.open(target.path).use {
+                Assert.assertTrue("the password is gone", it.passwordEncrypted())
+            }
+        } finally {
+            target.delete()
+        }
+    }
+
+    /** What is taken back in a pdf can be put back, and the bar offers what the page can. */
+    @Test
+    fun aMarkIsUndoneAndRedone() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        val pageView = checkNotNull(fragment.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.annotation") })
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { selectPageText(pageView).isNotEmpty() })
+        onView(withTool(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.annotation.list().length === 1")
+            }
+        )
+
+        for ((item, marks) in listOf(R.id.edit_undo to 0, R.id.edit_redo to 1)) {
+            Assert.assertTrue(
+                "the bar should offer it",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    holds { onView(withId(item)).check(matches(isEnabled())) }
+                },
+            )
+            onView(withId(item)).perform(tapWithoutTouch())
+            Assert.assertTrue(
+                "the page should hold $marks marks",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(pageView, "odr.annotation.list().length === $marks") &&
+                        fragment.hasUnsavedEdits() == (marks > 0)
+                },
+            )
+        }
     }
 
     /** No password opens an encrypted `.doc`, so the bar says why it asks for none. */
@@ -2524,6 +2589,19 @@ class MainActivityTests {
          */
         private const val EDITABLE_AND_LOADED =
             "document.readyState === 'complete' && odr.editing.isEnabled()"
+
+        /** Marks the first run of text, inside one paragraph as lite's scope wants it. */
+        private const val HIGHLIGHT_FIRST_RUN =
+            "(function () {" +
+                "var run = Array.prototype.find.call(document.querySelectorAll('x-s')," +
+                "  function (e) { return e.textContent.trim(); });" +
+                "var range = document.createRange();" +
+                "range.selectNodeContents(run);" +
+                "var selection = getSelection();" +
+                "selection.removeAllRanges();" +
+                "selection.addRange(range);" +
+                "return odr.editing.format({highlight: '#ffe633'});" +
+                "})()"
 
         // one round trip to the webview, not the state the test waits for: the poll owns that
         private const val JS_ANSWER_TIMEOUT_MS = 10000L

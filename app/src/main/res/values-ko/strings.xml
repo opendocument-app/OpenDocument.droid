@@ -256,7 +256,6 @@
     <string name="edit_refused_formula_input">수식 입력은 아직 지원되지 않습니다.</string>
     <string name="edit_refused_formula_invalid">이 수식을 읽을 수 없습니다. 수식을 확인한 후 다시 시도하세요.</string>
     <string name="edit_refused_rich">이 셀에는 일반 텍스트 이상의 내용이 있어 그대로 유지됩니다.</string>
-    <string name="edit_refused_shapes">이 셀에는 그림이 있어 그대로 유지됩니다.</string>
     <string name="edit_refused_read_only">이 문서는 편집할 수 없습니다.</string>
     <string name="edit_refused_range">편집 범위에 그림이나 표를 포함할 수 없습니다.</string>
     <string name="edit_refused_unsupported">여기서는 그렇게 편집할 수 없습니다.</string>

@@ -265,7 +265,6 @@
     <string name="edit_refused_formula_input">Ввод формул пока не поддерживается.</string>
     <string name="edit_refused_formula_invalid">Не удалось прочитать эту формулу. Проверьте её и попробуйте ещё раз.</string>
     <string name="edit_refused_rich">В этой ячейке больше чем простой текст, и она останется без изменений.</string>
-    <string name="edit_refused_shapes">В этой ячейке рисунок, и она останется без изменений.</string>
     <string name="edit_refused_read_only">Этот документ нельзя редактировать.</string>
     <string name="edit_refused_range">Правка не может охватывать изображение или таблицу.</string>
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>

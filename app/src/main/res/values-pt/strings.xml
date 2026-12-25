@@ -262,7 +262,6 @@
     <string name="edit_refused_formula_input">Digitar fórmulas ainda não é suportado.</string>
     <string name="edit_refused_formula_invalid">Não é possível ler essa fórmula. Verifique-a e tente novamente.</string>
     <string name="edit_refused_rich">Essa célula contém mais do que texto simples e fica como está.</string>
-    <string name="edit_refused_shapes">Essa célula contém um desenho e fica como está.</string>
     <string name="edit_refused_read_only">Este documento não pode ser editado.</string>
     <string name="edit_refused_range">Uma edição não pode abranger uma imagem ou uma tabela.</string>
     <string name="edit_refused_unsupported">Essa edição não é possível aqui.</string>

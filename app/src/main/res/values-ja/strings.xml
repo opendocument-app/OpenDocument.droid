@@ -256,7 +256,6 @@
     <string name="edit_refused_formula_input">数式の入力にはまだ対応していません。</string>
     <string name="edit_refused_formula_invalid">この数式を読み取れません。確認してもう一度お試しください。</string>
     <string name="edit_refused_rich">このセルにはプレーンテキスト以外の内容があるため、そのままになります。</string>
-    <string name="edit_refused_shapes">このセルには図形があるため、そのままになります。</string>
     <string name="edit_refused_read_only">このドキュメントは編集できません。</string>
     <string name="edit_refused_range">画像や表をまたいで編集することはできません。</string>
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>

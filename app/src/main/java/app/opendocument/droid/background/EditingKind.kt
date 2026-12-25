@@ -21,7 +21,7 @@ enum class EditingKind {
     PRESENTATION,
 
     /**
-     * An editable format, but opened with its password: the core cannot save it encrypted. Last,
+     * An editable format, but opened with its password and not one the core can encrypt. Last,
      * since a parcel carries the ordinal.
      */
     ENCRYPTED;

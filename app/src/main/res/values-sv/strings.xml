@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Att skriva formler stöds inte ännu.</string>
     <string name="edit_refused_formula_invalid">Formeln kan inte läsas. Kontrollera den och försök igen.</string>
     <string name="edit_refused_rich">Cellen innehåller mer än vanlig text och förblir som den är.</string>
-    <string name="edit_refused_shapes">Cellen innehåller en ritning och förblir som den är.</string>
     <string name="edit_refused_read_only">Det här dokumentet kan inte redigeras.</string>
     <string name="edit_refused_range">En redigering kan inte sträcka sig över en bild eller en tabell.</string>
     <string name="edit_refused_unsupported">Den redigeringen är inte möjlig här.</string>

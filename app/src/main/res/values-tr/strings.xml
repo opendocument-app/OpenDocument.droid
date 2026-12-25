@@ -259,7 +259,6 @@
     <string name="edit_refused_formula_input">Formül yazmak henüz desteklenmiyor.</string>
     <string name="edit_refused_formula_invalid">Bu formül okunamıyor. Kontrol edip tekrar deneyin.</string>
     <string name="edit_refused_rich">Bu hücre düz metinden fazlasını içeriyor ve olduğu gibi kalıyor.</string>
-    <string name="edit_refused_shapes">Bu hücre bir çizim içeriyor ve olduğu gibi kalıyor.</string>
     <string name="edit_refused_read_only">Bu belge düzenlenemez.</string>
     <string name="edit_refused_range">Bir düzenleme bir resmin veya tablonun üzerinden geçemez.</string>
     <string name="edit_refused_unsupported">Bu düzenleme burada mümkün değil.</string>

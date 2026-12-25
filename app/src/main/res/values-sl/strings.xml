@@ -265,7 +265,6 @@
     <string name="edit_refused_formula_input">Vnašanje formul še ni podprto.</string>
     <string name="edit_refused_formula_invalid">Te formule ni mogoče prebrati. Preverite jo in poskusite znova.</string>
     <string name="edit_refused_rich">Ta celica vsebuje več kot navadno besedilo in ostane nespremenjena.</string>
-    <string name="edit_refused_shapes">Ta celica vsebuje risbo in ostane nespremenjena.</string>
     <string name="edit_refused_read_only">Tega dokumenta ni mogoče urejati.</string>
     <string name="edit_refused_range">Urejanje ne more segati prek slike ali tabele.</string>
     <string name="edit_refused_unsupported">To urejanje tukaj ni mogoče.</string>
