@@ -5,7 +5,7 @@
     <string name="dialog_network_denied_title">L\'accès au réseau est désactivé</string>
     <string name="dialog_network_denied">Cette application affiche les documents grâce à une connexion qui reste sur votre appareil. Elle a donc besoin de l\'autorisation Réseau. Elle n\'envoie vos fichiers nulle part. Activez Réseau dans les paramètres de l\'application, puis ouvrez de nouveau le fichier.</string>
     <string name="dialog_network_denied_settings">Ouvrir les paramètres</string>
-    <string name="toast_error_find_file">Impossible de trouver le fichier. Il n\'existe peut-être plus.</string>
+    <string name="toast_error_find_file">Impossible de trouver le fichier. Il n\'existe peut-être plus ?</string>
     <string name="toast_error_illegal_file_reopen">Le format de ce fichier n\'est pas pris en charge. Essayez de l\'ouvrir avec une autre application.</string>
     <string name="toast_hint_sheet_cut_rows">Cette feuille est trop grande pour être affichée en entier. Affichage des %1$s premières lignes sur %2$s.</string>
     <string name="toast_hint_sheet_cut_columns">Cette feuille est trop grande pour être affichée en entier. Affichage des %1$s premières colonnes sur %2$s.</string>
@@ -15,7 +15,7 @@
     <string name="toast_error_save_failed">Le fichier n\'a pas pu être enregistré. Veuillez contacter support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Mémoire de l\'appareil insuffisante ! Trop d\'images, ou fichier trop volumineux.</string>
     <string name="toast_error_password_protected">Ce document est protégé par mot de passe</string>
-    <string name="toast_error_cannot_decrypt">Ce document utilise une protection que cette application ne prend pas en charge. Essayez de l\'ouvrir avec une autre application.</string>
+    <string name="toast_error_cannot_decrypt">Ce document est protégé d\'une manière que cette application ne peut pas ouvrir. Essayez de l\'ouvrir avec une autre application.</string>
     <string name="dialog_loading_title">Chargement en cours…</string>
     <string name="dialog_generic_loading_message">Veuillez patienter. Cette action peut prendre quelques minutes.</string>
     <string name="menu_search">Rechercher dans le document</string>
@@ -40,7 +40,7 @@
     <string name="house_ad_open_source_headline">Open source et gratuit</string>
     <string name="house_ad_open_source_headline_short">Open source</string>
     <string name="house_ad_open_source_subline">Pro le finance — et supprime les publicités</string>
-    <string name="house_ad_open_source_subline_wide">Acheter Pro finance le développement et supprime la publicité.</string>
+    <string name="house_ad_open_source_subline_wide">Acheter Pro finance le travail et supprime la publicité.</string>
     <string name="house_ad_cta_go_pro">Passer à Pro</string>
     <string name="house_ad_cta_get_pro">Obtenir Pro</string>
     <string name="menu_fullscreen">Mode plein écran</string>
@@ -184,7 +184,7 @@
     <string name="signature_clear">Effacer</string>
     <string name="signature_done">Terminé</string>
     <string name="signature_full_screen">Plein écran</string>
-    <string name="signature_ink_note">Un simple tracé sur la page, pas une signature numérique.</string>
+    <string name="signature_ink_note">De l\'encre sur la page, pas une signature numérique.</string>
     <string name="signature_place">Appuyez à l\'endroit où placer la signature.</string>
     <string name="signature_keep">Conserver</string>
     <string name="signature_keep_document">Utiliser uniquement dans ce document</string>
@@ -254,7 +254,7 @@
     <string name="trial_start_title">7 jours de Pro offerts</string>
     <string name="trial_start_body">Tous les outils de modification et aucune publicité pendant 7 jours. Sans paiement, sans inscription.</string>
     <string name="trial_start_after">Ensuite, l\'application reste gratuite. La publicité ou un achat financent son développement.</string>
-    <string name="trial_privacy">Nous ne suivons pas ce que vous lisez ou modifiez. Vos documents ne quittent jamais votre appareil.</string>
+    <string name="trial_privacy">Ce que vous lisez et modifiez n\'est pas pisté. Vos documents ne quittent jamais votre appareil.</string>
     <string name="trial_got_it">J\'ai compris</string>
     <string name="trial_row">Pro offert</string>
     <plurals name="trial_days_left">

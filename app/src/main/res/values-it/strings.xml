@@ -15,7 +15,7 @@
     <string name="toast_error_save_failed">Impossibile salvare il file. Scrivici a support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Memoria del dispositivo esaurita! Troppe immagini oppure file troppo grande.</string>
     <string name="toast_error_password_protected">Questo documento è protetto da password</string>
-    <string name="toast_error_cannot_decrypt">Questo documento ha un tipo di protezione che questa app non può aprire. Prova ad aprirlo in un\'altra app.</string>
+    <string name="toast_error_cannot_decrypt">Questo documento è protetto in un modo che questa app non può aprire. Prova ad aprirlo in un\'altra app.</string>
     <string name="dialog_loading_title">Caricamento in corso…</string>
     <string name="dialog_generic_loading_message">Attendi, potrebbe volerci qualche minuto.</string>
     <string name="menu_search">Cerca nel documento</string>
@@ -70,7 +70,7 @@
     <string name="landing_section_intro">Cosa puoi fare</string>
     <string name="landing_pagination_title">Mostra i bordi della pagina</string>
     <string name="landing_pagination_body">Mantieni i margini laterali di una pagina stampata invece di riempire lo schermo.</string>
-    <string name="landing_catch_all_title">Proponi l\'app per aprire qualsiasi file</string>
+    <string name="landing_catch_all_title">Proponi di aprire qualsiasi file</string>
     <string name="landing_sponsor">Sostienici su GitHub</string>
     <string name="landing_recent_removed">Rimosso dai recenti</string>
     <string name="landing_undo">Annulla</string>
@@ -102,7 +102,7 @@
     <string name="signature_delete">Elimina firma</string>
     <string name="signature_delete_question">Eliminare la firma salvata? Le firme già inserite nei PDF restano.</string>
     <string name="signature_delete_confirm">Elimina</string>
-    <string name="landing_open_hint">Non trovi il tuo file? Tocca ☰ nella schermata di scelta del file oppure aprilo dal tuo file manager.</string>
+    <string name="landing_open_hint">Non trovi il tuo file? Tocca ☰ nel selettore di file oppure aprilo dal tuo file manager.</string>
     <string name="document_actions_more">Altre azioni</string>
     <string name="tts_status_reading">Lettura in corso…</string>
     <string name="tts_status_initializing">Preparazione della voce…</string>
@@ -174,7 +174,7 @@
     <string name="tool_font_size_points">%1$s pt</string>
     <string name="tool_mark_highlight">Evidenzia</string>
     <string name="tool_mark_underline">Sottolinea</string>
-    <string name="tool_mark_strike_out">Barrato</string>
+    <string name="tool_mark_strike_out">Barra</string>
     <string name="tool_mark_squiggly">Sottolineatura ondulata</string>
     <string name="tool_mark_draw">Disegna</string>
     <string name="tool_eraser">Gomma</string>
@@ -184,8 +184,8 @@
     <string name="signature_clear">Cancella</string>
     <string name="signature_done">Fine</string>
     <string name="signature_full_screen">Schermo intero</string>
-    <string name="signature_ink_note">Un tratto disegnato sulla pagina, non una firma digitale.</string>
-    <string name="signature_place">Tocca il punto in cui inserire la firma.</string>
+    <string name="signature_ink_note">Inchiostro sulla pagina, non una firma digitale.</string>
+    <string name="signature_place">Tocca dove va la firma.</string>
     <string name="signature_keep">Salvala</string>
     <string name="signature_keep_document">Usa solo in questo documento</string>
     <string name="signature_keep_device">Salva solo su questo dispositivo</string>
@@ -220,8 +220,8 @@
     <string name="whats_new_page">Pagina %1$d di %2$d</string>
     <string name="whats_new_hint">L\'app è stata aggiornata</string>
     <string name="whats_new_hint_see">Scopri le novità</string>
-    <string name="whats_new_tools_title">Strumenti di modifica a misura di schermo</string>
-    <string name="whats_new_tools_body">Grassetto, corsivo e sottolineato ora restano sempre visibili. Aa apre barrato, dimensione del testo e allineamento.</string>
+    <string name="whats_new_tools_title">Strumenti di modifica che stanno nello schermo</string>
+    <string name="whats_new_tools_body">Grassetto, corsivo e sottolineato non escono più dallo schermo scorrendo. Aa apre barrato, dimensione del testo e allineamento.</string>
     <string name="whats_new_new_title">Nuovi documenti</string>
     <string name="whats_new_new_body">Crea un documento di testo, un foglio di calcolo o una presentazione con Nuovo documento nella schermata iniziale.</string>
     <string name="whats_new_home_title">Anteprime e preferiti</string>
@@ -235,7 +235,7 @@
     <string name="github_ask_star">Metti una stella su GitHub</string>
     <string name="github_ask_issue">Segnala un problema</string>
     <string name="pro_offer_slides">Grassetto, corsivo, colori, dimensione del testo, elenchi, immagini, disegno, paragrafi nuovi o uniti e aggiunta, eliminazione o spostamento di diapositive sono funzioni Pro. L\'evidenziatore è gratuito.</string>
-    <string name="pro_offer_new_document">Creare nuovi documenti è una funzione Pro. Aprire e leggere restano gratuiti.</string>
+    <string name="pro_offer_new_document">I nuovi documenti sono una funzione Pro. Aprire e leggere restano gratuiti.</string>
     <string name="pro_offer_markup">Sottolineare, barrare, disegnare e firmare su un PDF sono funzioni Pro. L\'evidenziatore è gratuito.</string>
     <string name="not_now">Non ora</string>
     <string name="pass_title">Sostieni OpenDocument Reader</string>
@@ -283,7 +283,7 @@
     <string name="privacy_options_none">Nel tuo Paese non ci sono opzioni sulla privacy della pubblicità.</string>
     <string name="edit_refused_new_line">Un\'interruzione di riga all\'interno di un paragrafo non può essere salvata. Premi Invio per un nuovo paragrafo.</string>
     <string name="edit_refused_formula">Questa cella contiene una formula e resta così com\'è.</string>
-    <string name="edit_refused_formula_input">Non è ancora possibile digitare formule.</string>
+    <string name="edit_refused_formula_input">Digitare una formula non è ancora supportato.</string>
     <string name="edit_refused_formula_invalid">Impossibile leggere questa formula. Controllala e riprova.</string>
     <string name="edit_refused_rich">Questa cella contiene più del semplice testo e resta così com\'è.</string>
     <string name="edit_refused_read_only">Questo documento non può essere modificato.</string>
@@ -306,5 +306,5 @@
     </plurals>
     <string name="alert_unsaved_changes">Modifiche non salvate</string>
     <string name="alert_save_now">Vuoi salvarle ora?</string>
-    <string name="alert_discard_changes">Non salvare</string>
+    <string name="alert_discard_changes">Ignora</string>
 </resources>

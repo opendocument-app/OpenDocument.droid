@@ -3,7 +3,7 @@
     <string name="dialog_broken_file_title">Не вдалося відкрити цей файл</string>
     <string name="dialog_broken_file">Можливо, файл пошкоджено або сталася помилка з нашого боку. Якщо ви вважаєте, що з файлом усе гаразд, напишіть нам на support@opendocument.app</string>
     <string name="dialog_network_denied_title">Доступ до мережі вимкнено</string>
-    <string name="dialog_network_denied">Цей застосунок показує документи через з\'єднання, яке не виходить за межі вашого пристрою, тому йому потрібен дозвіл «Мережа». Він нікуди не надсилає ваші файли. Увімкніть дозвіл «Мережа» в налаштуваннях застосунку, а потім знову відкрийте файл.</string>
+    <string name="dialog_network_denied">Цей застосунок показує документи через з\'єднання, яке не виходить за межі вашого пристрою, тому йому потрібен дозвіл «Мережа». Він нікуди не надсилає ваші файли. Увімкніть «Мережа» в налаштуваннях застосунку, а потім знову відкрийте файл.</string>
     <string name="dialog_network_denied_settings">Відкрити налаштування</string>
     <string name="toast_error_find_file">Не вдалося знайти файл. Можливо, його більше не існує?</string>
     <string name="toast_error_illegal_file_reopen">Непідтримуваний формат файлу. Спробуйте відкрити його в іншому застосунку.</string>
@@ -15,7 +15,7 @@
     <string name="toast_error_save_failed">Не вдалося зберегти файл. Напишіть на support@opendocument.app</string>
     <string name="toast_error_out_of_memory">На пристрої закінчилася пам\'ять! Забагато зображень або файл завеликий.</string>
     <string name="toast_error_password_protected">Цей документ захищено паролем</string>
-    <string name="toast_error_cannot_decrypt">Цей документ захищено так, що цей застосунок не може його відкрити. Спробуйте відкрити його в іншому застосунку.</string>
+    <string name="toast_error_cannot_decrypt">Цей документ захищено способом, який цей застосунок не може відкрити. Спробуйте відкрити його в іншому застосунку.</string>
     <string name="dialog_loading_title">Завантаження…</string>
     <string name="dialog_generic_loading_message">Зачекайте, це може тривати кілька хвилин.</string>
     <string name="menu_search">Пошук у документі</string>
@@ -66,7 +66,7 @@
     <string name="landing_intro_open_all">Дозволяє іншим застосункам, як-от «Мої файли» від Samsung, відкривати документи тут.</string>
     <string name="landing_intro_view">Відкривайте текстові документи, таблиці, презентації та PDF. Формати OpenDocument і Office.</string>
     <string name="landing_intro_search">Шукайте в документі й читайте його на будь-якому екрані.</string>
-    <string name="landing_intro_edit">Виправте помилку, виділіть рядок кольором і збережіть.</string>
+    <string name="landing_intro_edit">Виправте помилку, виділіть рядок і збережіть.</string>
     <string name="landing_section_intro">Що можна робити</string>
     <string name="landing_pagination_title">Показувати межі сторінки</string>
     <string name="landing_pagination_body">Зберігати бічні поля друкованої сторінки замість заповнення всього екрана.</string>
@@ -80,7 +80,7 @@
     <string name="landing_no_match">Тут немає документа з такою назвою.</string>
     <string name="landing_favorite">Додати у вибране</string>
     <string name="landing_unfavorite">Видалити з вибраного</string>
-    <string name="landing_favorite_state">У вибраному</string>
+    <string name="landing_favorite_state">Вибране</string>
     <string name="landing_remove">Видалити зі списку</string>
     <string name="new_text_document">Текстовий документ</string>
     <string name="new_spreadsheet">Таблиця</string>
@@ -97,7 +97,7 @@
     <string name="settings_text_size_body">Текстові документи відкриваються з цим розміром. Розмір у самому файлі не змінюється.</string>
     <string name="settings_signature">Підпис</string>
     <string name="signature_kept_device">Зберігається лише на цьому пристрої</string>
-    <string name="signature_kept_backup">Зберігається, також у резервних копіях</string>
+    <string name="signature_kept_backup">Зберігається, зокрема в резервних копіях</string>
     <string name="signature_none">Підпис не збережено</string>
     <string name="signature_delete">Видалити підпис</string>
     <string name="signature_delete_question">Видалити збережений підпис? Підписи, уже додані в PDF, залишаться.</string>
@@ -189,7 +189,7 @@
     <string name="signature_keep">Зберегти</string>
     <string name="signature_keep_document">Використати лише в цьому документі</string>
     <string name="signature_keep_device">Зберегти лише на цьому пристрої</string>
-    <string name="signature_keep_backup">Зберегти, також у резервних копіях, наприклад на Google Диску</string>
+    <string name="signature_keep_backup">Зберегти, зокрема в резервних копіях, як-от Google Диск</string>
     <string name="color_black">Чорний</string>
     <string name="color_red">Червоний</string>
     <string name="color_yellow">Жовтий</string>
@@ -225,7 +225,7 @@
     <string name="whats_new_new_title">Нові документи</string>
     <string name="whats_new_new_body">Створіть текстовий документ, таблицю або презентацію кнопкою «Новий документ» на головному екрані.</string>
     <string name="whats_new_home_title">Мініатюри та вибране</string>
-    <string name="whats_new_home_body">Тепер видно першу сторінку кожного документа. Утримуйте документ, щоб додати його у вибране.</string>
+    <string name="whats_new_home_body">Для документів тепер показується перша сторінка. Утримуйте документ, щоб додати його у вибране.</string>
     <string name="whats_new_tip_title">Залишити чайові?</string>
     <string name="whats_new_tip_body">Цей застосунок безкоштовний і без реклами. Чайові оплачують його розробку.</string>
     <string name="whats_new_tip_note">Чайові — добровільний одноразовий платіж на GitHub Sponsors. Потрібен обліковий запис GitHub.</string>
@@ -239,7 +239,7 @@
     <string name="pro_offer_markup">Підкреслення, закреслення, малювання й підписування в PDF — функції Pro. Виділення кольором безкоштовне.</string>
     <string name="not_now">Не зараз</string>
     <string name="pass_title">Підтримайте OpenDocument Reader</string>
-    <string name="pass_why">OpenDocument Reader створює невелика команда. Застосунок не стежить за вами, але реклама в безкоштовній версії може це робити. Ваша покупка прибирає рекламу й оплачує оновлення та нові функції.</string>
+    <string name="pass_why">OpenDocument Reader створює невелика команда. Застосунок не стежить за вами, але реклама в безкоштовній версії може. Ваша покупка прибирає рекламу й оплачує оновлення та нові функції.</string>
     <string name="pass_buy">Підписатися за %1$s на рік</string>
     <string name="pass_buy_no_price">Підписатися</string>
     <string name="pass_terms">Без реклами та з усіма функціями Pro на 1 рік. Поновлюється щороку. Скасувати можна будь-коли в Google Play.</string>
@@ -253,8 +253,8 @@
     <string name="menu_support">Підтримати застосунок</string>
     <string name="trial_start_title">7 днів Pro безкоштовно</string>
     <string name="trial_start_body">Усі інструменти редагування й жодної реклами протягом 7 днів. Без оплати й без реєстрації.</string>
-    <string name="trial_start_after">Після цього застосунок залишається безкоштовним. Його розробку оплачує реклама або покупка.</string>
-    <string name="trial_privacy">Те, що ви читаєте й редагуєте, не відстежується. Ваші документи завжди залишаються на вашому пристрої.</string>
+    <string name="trial_start_after">Після цього застосунок залишається безкоштовним. Його розробку оплачують реклама або покупка.</string>
+    <string name="trial_privacy">Те, що ви читаєте й редагуєте, не відстежується. Ваші документи ніколи не залишають ваш пристрій.</string>
     <string name="trial_got_it">Зрозуміло</string>
     <string name="trial_row">Pro безкоштовно</string>
     <plurals name="trial_days_left">
@@ -275,15 +275,15 @@
         <item quantity="many">Pro · %d днів</item>
         <item quantity="other">Pro · %d дня</item>
     </plurals>
-    <string name="trial_pass_line">Якщо хочете залишити Pro після безкоштовних днів, можна підписатися вже зараз. Річна підписка почнеться сьогодні.</string>
+    <string name="trial_pass_line">Якщо хочете залишити Pro після безкоштовних днів, можна підписатися вже зараз. Ваш рік починається сьогодні.</string>
     <string name="trial_end_title">Ваші безкоштовні дні Pro завершилися</string>
-    <string name="trial_end_body">Кошти не списано. Застосунок залишається безкоштовним, а його розробку оплачує реклама або покупка.</string>
+    <string name="trial_end_body">Кошти не списано. Застосунок залишається безкоштовним, а його розробку оплачують реклама або покупка.</string>
     <string name="trial_choose_ads">Підтримати нас рекламою</string>
     <string name="trial_ads_note">Безкоштовно. Один невеликий банер, ніколи на весь екран. Рекламу показують Google і його партнери, які можуть далі попросити вашої згоди.</string>
     <string name="trial_end_close">Закрити</string>
     <string name="trial_ads_thanks">Дякуємо! Тепер застосунок підтримує реклама.</string>
     <string name="privacy_options_unavailable">Налаштування конфіденційності реклами зараз недоступні. Спробуйте пізніше.</string>
-    <string name="privacy_options_none">У вашому регіоні не потрібно нічого вибирати щодо конфіденційності реклами.</string>
+    <string name="privacy_options_none">У вашому регіоні немає налаштувань конфіденційності реклами, які потрібно вибрати.</string>
     <string name="edit_refused_new_line">Розрив рядка всередині абзацу не можна зберегти. Натисніть Enter, щоб почати новий абзац.</string>
     <string name="edit_refused_formula">У цій клітинці формула, тож вона залишиться без змін.</string>
     <string name="edit_refused_formula_input">Введення формул поки не підтримується.</string>

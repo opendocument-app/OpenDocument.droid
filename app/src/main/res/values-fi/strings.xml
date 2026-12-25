@@ -36,7 +36,7 @@
     <string name="house_ad_support_subline_wide">Sovellus on avointa lähdekoodia ja mainosrahoitteinen. Pro poistaa mainokset.</string>
     <string name="house_ad_ad_free_headline">Lue ilman mainoksia</string>
     <string name="house_ad_ad_free_subline">ODR Pro – kertaostos</string>
-    <string name="house_ad_ad_free_subline_wide">ODR Pro on sama sovellus ilman mainoksia.</string>
+    <string name="house_ad_ad_free_subline_wide">ODR Pro on sama lukija ilman mainoksia.</string>
     <string name="house_ad_open_source_headline">Avointa lähdekoodia, pysyy ilmaisena</string>
     <string name="house_ad_open_source_headline_short">Avoin lähdekoodi</string>
     <string name="house_ad_open_source_subline">Pro rahoittaa sen – ja poistaa mainokset</string>
@@ -63,14 +63,14 @@
     <string name="action_tts_previous">Edellinen</string>
     <string name="action_edit_save">Tallenna</string>
     <string name="action_contact">Ota yhteyttä</string>
-    <string name="landing_intro_open_all">Antaa muiden sovellusten, kuten Samsungin Omat tiedostot -sovelluksen, avata asiakirjoja tässä sovelluksessa.</string>
+    <string name="landing_intro_open_all">Antaa muiden sovellusten, kuten Samsungin Omat tiedostot, avata asiakirjoja täällä.</string>
     <string name="landing_intro_view">Avaa tekstiasiakirjoja, laskentataulukoita, esityksiä ja PDF-tiedostoja. OpenDocument- ja Office-muodot.</string>
     <string name="landing_intro_search">Hae asiakirjasta ja lue sitä millä tahansa näytöllä.</string>
     <string name="landing_intro_edit">Korjaa kirjoitusvirhe, korosta rivi ja tallenna.</string>
     <string name="landing_section_intro">Mitä voit tehdä</string>
     <string name="landing_pagination_title">Näytä sivun reunat</string>
     <string name="landing_pagination_body">Säilytä tulostetun sivun reunukset sen sijaan, että teksti täyttäisi koko näytön.</string>
-    <string name="landing_catch_all_title">Tarjoa sovellusta kaikkien tiedostojen avaamiseen</string>
+    <string name="landing_catch_all_title">Tarjoudu avaamaan mikä tahansa tiedosto</string>
     <string name="landing_sponsor">Tue meitä GitHubissa</string>
     <string name="landing_recent_removed">Poistettu viimeisimmistä</string>
     <string name="landing_undo">Kumoa</string>
@@ -98,9 +98,9 @@
     <string name="settings_signature">Allekirjoitus</string>
     <string name="signature_kept_device">Säilytetään vain tällä laitteella</string>
     <string name="signature_kept_backup">Säilytetään myös varmuuskopioissa</string>
-    <string name="signature_none">Ei tallennettua allekirjoitusta</string>
+    <string name="signature_none">Ei säilytettyä allekirjoitusta</string>
     <string name="signature_delete">Poista allekirjoitus</string>
-    <string name="signature_delete_question">Poistetaanko tallennettu allekirjoitus? PDF-tiedostoissa jo olevat allekirjoitukset säilyvät.</string>
+    <string name="signature_delete_question">Poistetaanko säilytetty allekirjoitus? PDF-tiedostoissa jo olevat allekirjoitukset säilyvät.</string>
     <string name="signature_delete_confirm">Poista</string>
     <string name="landing_open_hint">Etkö löydä tiedostoa? Napauta ☰ tiedostovalitsimessa tai avaa se tiedostonhallinnasta.</string>
     <string name="document_actions_more">Lisää toimintoja</string>
@@ -184,7 +184,7 @@
     <string name="signature_clear">Tyhjennä</string>
     <string name="signature_done">Valmis</string>
     <string name="signature_full_screen">Koko näyttö</string>
-    <string name="signature_ink_note">Piirretty sivulle, ei digitaalinen allekirjoitus.</string>
+    <string name="signature_ink_note">Piirretty sivulle, ei sähköinen allekirjoitus.</string>
     <string name="signature_place">Napauta kohtaa, johon allekirjoitus tulee.</string>
     <string name="signature_keep">Säilytä</string>
     <string name="signature_keep_document">Käytä vain tässä asiakirjassa</string>

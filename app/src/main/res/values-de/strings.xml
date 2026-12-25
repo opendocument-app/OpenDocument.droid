@@ -7,15 +7,15 @@
     <string name="dialog_network_denied_settings">Einstellungen öffnen</string>
     <string name="toast_error_find_file">Datei konnte nicht gefunden werden. Vielleicht gibt es sie nicht mehr?</string>
     <string name="toast_error_illegal_file_reopen">Dateiformat wird nicht unterstützt. Versuchen Sie, die Datei in einer anderen App zu öffnen.</string>
-    <string name="toast_hint_sheet_cut_rows">Dieses Tabellenblatt ist zu groß, um es vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Zeilen.</string>
-    <string name="toast_hint_sheet_cut_columns">Dieses Tabellenblatt ist zu groß, um es vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Spalten.</string>
-    <string name="toast_hint_sheet_cut_rows_and_columns">Dieses Tabellenblatt ist zu groß, um es vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Zeilen und %3$s von %4$s Spalten.</string>
+    <string name="toast_hint_sheet_cut_rows">Diese Tabelle ist zu groß, um sie vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Zeilen.</string>
+    <string name="toast_hint_sheet_cut_columns">Diese Tabelle ist zu groß, um sie vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Spalten.</string>
+    <string name="toast_hint_sheet_cut_rows_and_columns">Diese Tabelle ist zu groß, um sie vollständig anzuzeigen. Angezeigt werden die ersten %1$s von %2$s Zeilen und %3$s von %4$s Spalten.</string>
     <string name="toast_hint_unsupported_file">Unzufrieden mit der Darstellung der Datei? Öffnen Sie sie stattdessen in einer anderen App.</string>
     <string name="toast_error_save_nofile">Kein Speicherort ausgewählt.</string>
     <string name="toast_error_save_failed">Datei konnte nicht gespeichert werden. Bitte schreiben Sie uns an support@opendocument.app</string>
-    <string name="toast_error_out_of_memory">Nicht genug Arbeitsspeicher! Zu viele Bilder oder die Datei ist zu groß.</string>
+    <string name="toast_error_out_of_memory">Nicht genug Speicher! Zu viele Bilder oder die Datei ist zu groß.</string>
     <string name="toast_error_password_protected">Dieses Dokument ist passwortgeschützt</string>
-    <string name="toast_error_cannot_decrypt">Dieses Dokument ist so geschützt, dass diese App es nicht öffnen kann. Versuchen Sie, es in einer anderen App zu öffnen.</string>
+    <string name="toast_error_cannot_decrypt">Dieses Dokument ist auf eine Weise geschützt, die diese App nicht öffnen kann. Versuchen Sie, es in einer anderen App zu öffnen.</string>
     <string name="dialog_loading_title">Wird geladen…</string>
     <string name="dialog_generic_loading_message">Bitte warten. Dies kann einige Minuten dauern.</string>
     <string name="menu_search">Im Dokument suchen</string>
@@ -67,10 +67,10 @@
     <string name="landing_intro_view">Textdokumente, Tabellen, Präsentationen und PDFs öffnen. OpenDocument- und Office-Formate.</string>
     <string name="landing_intro_search">Dokumente durchsuchen und auf jedem Bildschirm lesen.</string>
     <string name="landing_intro_edit">Tippfehler korrigieren, eine Zeile hervorheben und speichern.</string>
-    <string name="landing_section_intro">Das kann die App</string>
+    <string name="landing_section_intro">Das können Sie tun</string>
     <string name="landing_pagination_title">Seitenränder anzeigen</string>
     <string name="landing_pagination_body">Die seitlichen Ränder einer gedruckten Seite beibehalten, statt den Bildschirm zu füllen.</string>
-    <string name="landing_catch_all_title">Öffnen für alle Dateitypen anbieten</string>
+    <string name="landing_catch_all_title">Alle Dateien zum Öffnen anbieten</string>
     <string name="landing_sponsor">Unterstützen Sie uns auf GitHub</string>
     <string name="landing_recent_removed">Aus „Zuletzt verwendet“ entfernt</string>
     <string name="landing_undo">Rückgängig</string>
@@ -150,7 +150,7 @@
     <string name="sheet_delete">Tabellenblatt löschen</string>
     <string name="tool_text_color">Textfarbe</string>
     <string name="tool_highlight">Hervorheben</string>
-    <string name="tool_font_size">Schriftgröße</string>
+    <string name="tool_font_size">Textgröße</string>
     <string name="tool_size_smaller">Text verkleinern</string>
     <string name="tool_size_larger">Text vergrößern</string>
     <string name="tool_fill">Füllfarbe</string>
@@ -184,7 +184,7 @@
     <string name="signature_clear">Löschen</string>
     <string name="signature_done">Fertig</string>
     <string name="signature_full_screen">Vollbild</string>
-    <string name="signature_ink_note">Nur auf die Seite gezeichnet, keine digitale Signatur.</string>
+    <string name="signature_ink_note">Tinte auf der Seite, keine digitale Signatur.</string>
     <string name="signature_place">Tippen Sie auf die Stelle für die Unterschrift.</string>
     <string name="signature_keep">Behalten</string>
     <string name="signature_keep_document">Nur in diesem Dokument verwenden</string>
@@ -221,7 +221,7 @@
     <string name="whats_new_hint">Die App wurde aktualisiert</string>
     <string name="whats_new_hint_see">Neuigkeiten ansehen</string>
     <string name="whats_new_tools_title">Bearbeitungswerkzeuge, die auf den Bildschirm passen</string>
-    <string name="whats_new_tools_body">Fett, Kursiv und Unterstrichen verschwinden nicht mehr beim Scrollen. Aa öffnet Durchgestrichen, Schriftgröße und Ausrichtung.</string>
+    <string name="whats_new_tools_body">Fett, Kursiv und Unterstrichen verschwinden nicht mehr beim Scrollen. Aa öffnet Durchgestrichen, Textgröße und Ausrichtung.</string>
     <string name="whats_new_new_title">Neue Dokumente</string>
     <string name="whats_new_new_body">Erstellen Sie mit „Neues Dokument“ auf dem Startbildschirm ein Textdokument, eine Tabelle oder eine Präsentation.</string>
     <string name="whats_new_home_title">Vorschauen und Favoriten</string>
@@ -239,7 +239,7 @@
     <string name="pro_offer_markup">Unterstreichen, Durchstreichen, Zeichnen und Unterschreiben in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="pass_title">Unterstützen Sie OpenDocument Reader</string>
-    <string name="pass_why">OpenDocument Reader wird von einem kleinen Team entwickelt. Die App verfolgt Sie nicht, die Werbung in der kostenlosen Version aber möglicherweise schon. Ihr Kauf entfernt die Werbung und finanziert Updates und neue Funktionen.</string>
+    <string name="pass_why">OpenDocument Reader wird von einem kleinen Team entwickelt. Die App trackt Sie nicht, die Werbung in der kostenlosen Version aber möglicherweise schon. Ihr Kauf entfernt die Werbung und finanziert Updates und neue Funktionen.</string>
     <string name="pass_buy">Für %1$s pro Jahr abonnieren</string>
     <string name="pass_buy_no_price">Abonnieren</string>
     <string name="pass_terms">Keine Werbung und alle Pro-Funktionen für 1 Jahr. Verlängert sich jährlich. Jederzeit in Google Play kündbar.</string>
@@ -253,7 +253,7 @@
     <string name="menu_support">App unterstützen</string>
     <string name="trial_start_title">7 Tage Pro, kostenlos</string>
     <string name="trial_start_body">Alle Bearbeitungswerkzeuge und keine Werbung für 7 Tage. Keine Zahlung, keine Anmeldung.</string>
-    <string name="trial_start_after">Danach bleibt die App kostenlos. Werbung oder ein Kauf finanziert ihre Entwicklung.</string>
+    <string name="trial_start_after">Danach bleibt die App kostenlos. Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
     <string name="trial_privacy">Was Sie lesen und bearbeiten, wird nicht erfasst. Ihre Dokumente verlassen nie Ihr Gerät.</string>
     <string name="trial_got_it">OK</string>
     <string name="trial_row">Pro gratis</string>
@@ -271,7 +271,7 @@
     </plurals>
     <string name="trial_pass_line">Wenn Sie Pro nach den Gratis-Tagen behalten möchten, können Sie jetzt abonnieren. Ihr Jahr beginnt heute.</string>
     <string name="trial_end_title">Ihre Gratis-Tage mit Pro sind vorbei</string>
-    <string name="trial_end_body">Es wird nichts berechnet. Die App bleibt kostenlos, und Werbung oder ein Kauf finanziert ihre Entwicklung.</string>
+    <string name="trial_end_body">Es wird nichts berechnet. Die App bleibt kostenlos, und Werbung oder ein Kauf finanzieren ihre Entwicklung.</string>
     <string name="trial_choose_ads">Mit Werbung unterstützen</string>
     <string name="trial_ads_note">Kostenlos. Ein kleines Banner, nie im Vollbild. Die Werbung stammt von Google und seinen Partnern, die Sie als Nächstes möglicherweise um Ihre Einwilligung bitten.</string>
     <string name="trial_end_close">Schließen</string>
@@ -280,16 +280,16 @@
     <string name="privacy_options_none">An Ihrem Standort gibt es keine Datenschutzeinstellungen für Werbung.</string>
     <string name="edit_refused_new_line">Ein Zeilenumbruch innerhalb eines Absatzes kann nicht gespeichert werden. Drücken Sie die Eingabetaste für einen neuen Absatz.</string>
     <string name="edit_refused_formula">Diese Zelle enthält eine Formel und bleibt, wie sie ist.</string>
-    <string name="edit_refused_formula_input">Das Eingeben von Formeln wird noch nicht unterstützt.</string>
+    <string name="edit_refused_formula_input">Formeln eingeben wird noch nicht unterstützt.</string>
     <string name="edit_refused_formula_invalid">Diese Formel kann nicht gelesen werden. Überprüfen Sie sie und versuchen Sie es erneut.</string>
     <string name="edit_refused_rich">Diese Zelle enthält mehr als reinen Text und bleibt, wie sie ist.</string>
     <string name="edit_refused_read_only">Dieses Dokument kann nicht bearbeitet werden.</string>
-    <string name="edit_refused_range">Änderungen über ein Bild oder eine Tabelle hinweg sind nicht möglich.</string>
+    <string name="edit_refused_range">Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.</string>
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>
     <string name="edit_refused_array">Diese Zelle ist Teil einer Matrixformel und bleibt, wie sie ist.</string>
     <string name="edit_refused_last_slide">Eine Präsentation braucht mindestens eine Folie.</string>
     <string name="edit_refused_encrypted">Passwortgeschützte Dokumente können noch nicht bearbeitet werden.</string>
-    <string name="edit_refused_sheet_cut">Von diesem Tabellenblatt wird nur ein Teil angezeigt, daher kann es hier nicht bearbeitet werden.</string>
+    <string name="edit_refused_sheet_cut">Von dieser Tabelle wird nur ein Teil angezeigt, daher kann sie hier nicht bearbeitet werden.</string>
     <string name="edit_frame_prompt">Text hinzufügen</string>
     <plurals name="edit_cells_stale">
         <item quantity="one">%d Formelzelle zeigt ein Ergebnis, das durch Ihre Änderung veraltet ist. Beim Speichern wird es, wo möglich, neu berechnet.</item>
