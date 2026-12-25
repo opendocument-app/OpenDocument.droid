@@ -2,7 +2,9 @@ package app.opendocument.droid.ui.activity
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
@@ -20,14 +22,21 @@ import android.view.LayoutInflater
 import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.edit
 import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -42,6 +51,7 @@ import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.background.EditingKind
 import app.opendocument.droid.background.FileCache
 import app.opendocument.droid.background.IdentifiedFile
+import app.opendocument.droid.background.InsertedPicture
 import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.NightModeSetting
 import app.opendocument.droid.background.PageByPageSetting
@@ -129,6 +139,19 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private var sheetCutReported = false
 
     private lateinit var tabLayout: TabLayout
+
+    /** The tabs and, while a workbook is edited, the button for a new sheet. */
+    private lateinit var tabRow: View
+    private lateinit var addSheetButton: View
+
+    /** The page turned by itself and the tab follows, so the tab does not turn the page again. */
+    private var isFollowingPage = false
+
+    /** The picked picture on its way into the page. */
+    private val picturePicker =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            uri?.let { insertPicture(it) }
+        }
 
     private lateinit var documentLoader: DocumentLoader
 
@@ -234,6 +257,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             pageView.editingListener = pageEditingListener
             pageView.slideShowEnded = { (activity as? MainActivity)?.leavePresenting() }
             pageView.textScaleListener = { onTextScaleKnown() }
+            pageView.offersListener = { onOffersKnown() }
+            pageView.pageListener = { onPageShown(it) }
         } catch (t: Throwable) {
             // crashManager is not set yet: onViewCreated has not run
 
@@ -259,6 +284,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         pageContainer = view.findViewById(R.id.page_container)
         tabLayout = view.findViewById(R.id.document_tabs)
+        tabRow = view.findViewById(R.id.document_tabs_row)
+        addSheetButton = view.findViewById(R.id.document_tabs_add)
+        addSheetButton.setOnClickListener { ifSheetsUnlocked { insertSheet() } }
 
         val mainActivity = requireActivity() as MainActivity
         analyticsManager = mainActivity.analyticsManager
@@ -269,6 +297,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             mainActivity.onDocumentAction(action)
         }
         actions.textScaleListener = { scale -> setTextScale(scale) }
+        placeTabs()
+        // the buttons stand above tabs at the bottom
+        tabRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> liftActions() }
 
         searchBar =
             SearchBar(view.findViewById(R.id.search_bar)) {
@@ -306,6 +337,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             state.lastRequest?.editable = false
             pageView?.setEditing(lastDocument.editing, false)
             pageView?.turnsPages = lastDocument.singlePage
+            pageView?.showsWorkbook = lastDocument.wholeWorkbook
 
             restoreTabs(lastDocument)
             prepareActions(lastDocument)
@@ -313,7 +345,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             // a webview saves nothing until it has committed a page, and the night mode switch
             // recreating this activity can come sooner than that. the tabs load a part themselves
             if (!pageRestored && lastDocument.partUris.size == 1) {
-                loadData(lastDocument.partUris[0].toString())
+                val sheet = state.lastSelectedTab.takeIf { lastDocument.wholeWorkbook && it >= 0 }
+                loadData(ReadingPosition.urlAt(lastDocument.partUris[0].toString(), sheet))
             }
         }
     }
@@ -353,7 +386,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** Rebuilds the tab strip: the tabs live in the view, which the view model does not hold. */
     private fun restoreTabs(document: LoadedDocument) {
-        if (document.partTitles.size <= 1) {
+        if (document.partTitles.size <= 1 && !document.wholeWorkbook) {
             return
         }
 
@@ -367,11 +400,130 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         for ((i, title) in titles.withIndex()) {
             val name = title ?: "Page ${i + 1}"
 
-            tabLayout.addTab(tabLayout.newTab().setText(name), false)
+            tabLayout.addTab(newTab(name), false)
         }
 
-        tabLayout.visibility = View.VISIBLE
+        showTabRow()
         tabLayout.addOnTabSelectedListener(tabSelectedListener)
+    }
+
+    /** One sheet has no tab to choose, except while sheets can be added beside it. */
+    private fun showTabRow() {
+        val editsSheets = editsSheets()
+
+        addSheetButton.visibility = if (editsSheets) View.VISIBLE else View.GONE
+        tabRow.visibility =
+            if (tabLayout.tabCount > 1 || (editsSheets && tabLayout.tabCount == 1)) View.VISIBLE
+            else View.GONE
+    }
+
+    private fun editsSheets(): Boolean =
+        isEditing() &&
+            state.lastDocument?.wholeWorkbook == true &&
+            pageView?.offers?.gestures?.contains("insertSheet") == true
+
+    /** Above the page on a phone, below it in a wide window, as office apps have them. */
+    private fun placeTabs() {
+        val column = tabRow.parent as LinearLayout
+        val below = (requireActivity() as MainActivity).isWide
+        if (below == (column.indexOfChild(tabRow) > column.indexOfChild(pageContainer))) {
+            return
+        }
+
+        column.removeView(tabRow)
+        column.addView(tabRow, column.indexOfChild(pageContainer) + if (below) 1 else 0)
+        tabLayout.setSelectedTabIndicatorGravity(
+            if (below) TabLayout.INDICATOR_GRAVITY_TOP else TabLayout.INDICATOR_GRAVITY_BOTTOM
+        )
+    }
+
+    private fun liftActions() {
+        val column = tabRow.parent as? LinearLayout ?: return
+        val below = column.indexOfChild(tabRow) > column.indexOfChild(pageContainer)
+        val lift = if (below && tabRow.isVisible) tabRow.height else 0
+        if (actions.paddingBottom != lift) {
+            actions.post { actions.setPadding(0, 0, 0, lift) }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+
+        placeTabs()
+        liftActions()
+    }
+
+    /** The page shows another sheet by itself: a hit of the search, an undo, a new sheet. */
+    private fun onPageShown(page: Int) {
+        // until the page has loaded the tabs lead, see onOffersKnown
+        if (state.lastDocument?.wholeWorkbook == true && pageView?.offers != null) {
+            followSheets(shown = page)
+        }
+    }
+
+    /** The tabs as the page has the sheets now: an edit can add, take, move or restore one. */
+    private fun followSheets(shown: Int? = null) {
+        val follow = { names: List<String>, page: Int ->
+            isFollowingPage = true
+            if (names != (0 until tabLayout.tabCount).map { tabLayout.getTabAt(it)?.text }) {
+                tabLayout.removeAllTabs()
+                for (name in names) tabLayout.addTab(newTab(name), false)
+                showTabRow()
+            }
+            state.lastSelectedTab = page
+            tabLayout.getTabAt(page)?.select()
+            isFollowingPage = false
+        }
+
+        if (!isEditing()) {
+            val names = (0 until tabLayout.tabCount).map { tabLayout.getTabAt(it)?.text.toString() }
+            follow(names, shown ?: maxOf(state.lastSelectedTab, 0))
+
+            return
+        }
+
+        val document = state.lastDocument
+        pageView?.sheets { names, page ->
+            if (isAdded && document === state.lastDocument) {
+                follow(names, page)
+            }
+        }
+    }
+
+    private fun newTab(name: String): TabLayout.Tab = tabLayout.newTab().setText(name)
+
+    /** Moving and deleting sits at the tab of the sheet it is about. */
+    private fun showSheetMenu(tab: TabLayout.Tab) {
+        val index = tab.position
+        val last = tabLayout.tabCount - 1
+        val menu = PopupMenu(requireContext(), tab.view)
+
+        menu.menu.add(0, SHEET_LEFT, 0, R.string.sheet_move_left).isEnabled = index > 0
+        menu.menu.add(0, SHEET_RIGHT, 1, R.string.sheet_move_right).isEnabled = index < last
+        menu.menu.add(0, SHEET_DELETE, 2, R.string.sheet_delete).isEnabled = last > 0
+        menu.setOnMenuItemClickListener { item ->
+            ifSheetsUnlocked {
+                val pageView = pageView ?: return@ifSheetsUnlocked
+                when (item.itemId) {
+                    SHEET_LEFT -> pageView.moveSheet(index, index - 1)
+                    SHEET_RIGHT -> pageView.moveSheet(index, index + 1)
+                    SHEET_DELETE -> pageView.removeSheet(index)
+                }
+                analyticsManager.report("edit_sheet")
+            }
+
+            true
+        }
+        menu.show()
+    }
+
+    private fun insertSheet() {
+        analyticsManager.report("edit_sheet")
+        pageView?.insertSheet(maxOf(state.lastSelectedTab, 0))
+    }
+
+    private fun ifSheetsUnlocked(edit: () -> Unit) {
+        if (Features.advancedEditing) edit() else editingToolsListener.onLocked()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -526,22 +678,39 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * there is no strip over it at all - undo, redo and save are the bar's.
      */
     private fun showEditingTools(document: LoadedDocument, editing: Boolean) {
+        showTabRow()
+
         val trialDays = (activity as? MainActivity)?.trialDaysLeft()
+        val offers = pageView?.offers
 
         when {
             !editing || !document.editing.isEditable -> editingTools.hide()
             document.editing == EditingKind.DOCUMENT ||
                 document.editing == EditingKind.SHEET ||
                 document.editing == EditingKind.PRESENTATION ->
-                editingTools.showFormatting(
-                    sheet = document.editing == EditingKind.SHEET,
-                    locked = !Features.advancedEditing,
-                    trialDays = trialDays,
-                    presentation = document.editing == EditingKind.PRESENTATION,
-                )
+                // the page says what it takes once it has loaded, see onOffersKnown
+                if (offers == null) editingTools.hide()
+                else
+                    editingTools.showFormatting(
+                        sheet = document.editing == EditingKind.SHEET,
+                        locked = !Features.advancedEditing,
+                        trialDays = trialDays,
+                        presentation = document.editing == EditingKind.PRESENTATION,
+                        offers = offers,
+                    )
             document.editing == EditingKind.ANNOTATION ->
                 editingTools.showMarking(locked = !Features.advancedEditing, trialDays = trialDays)
             else -> editingTools.hide()
+        }
+    }
+
+    private fun onOffersKnown() {
+        val document = state.lastDocument ?: return
+        if (document.wholeWorkbook) {
+            pageView?.showSheet(maxOf(state.lastSelectedTab, 0))
+        }
+        if (isAdded && isEditing()) {
+            showEditingTools(document, true)
         }
     }
 
@@ -570,6 +739,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun onMarkToolChanged(tool: String?) {
                 editingTools.setArmedTool(tool)
+            }
+
+            override fun onTableCaret(inside: Boolean) {
+                editingTools.setInTable(inside)
             }
 
             override fun onCellsStale(count: Int) {
@@ -616,6 +789,41 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 analyticsManager.report("edit_$function")
 
                 pageView?.editStructure(function, where)
+            }
+
+            override fun onShiftIndent(out: Boolean) {
+                analyticsManager.report(if (out) "edit_indent_less" else "edit_indent_more")
+
+                pageView?.shiftIndent(out)
+            }
+
+            override fun onInsert(insert: EditingTools.Insert) {
+                analyticsManager.report("edit_insert_" + insert.name.lowercase())
+
+                when (insert) {
+                    EditingTools.Insert.PICTURE -> pickPicture()
+                    EditingTools.Insert.TABLE -> pageView?.insertTable()
+                    EditingTools.Insert.COMMENT -> askForComment()
+                    EditingTools.Insert.DELETE_TABLE -> pageView?.removeTable()
+                }
+            }
+
+            override fun onDrawTool(tool: String, color: Int, recolor: Boolean) {
+                analyticsManager.report("edit_draw_$tool")
+
+                pageView?.pressDrawTool(tool, color, recolor) { editingTools.setArmedTool(it) }
+            }
+
+            override fun onUndo() {
+                analyticsManager.report("menu_edit_undo")
+
+                undo()
+            }
+
+            override fun onRedo() {
+                analyticsManager.report("menu_edit_redo")
+
+                redo()
             }
 
             override fun onEditSlide(edit: EditingTools.SlideEdit) {
@@ -730,6 +938,88 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
     }
 
+    /** The system's picker, which hands over the one picture and needs no permission. */
+    private fun pickPicture() {
+        pageView?.keepSelection()
+        try {
+            picturePicker.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        } catch (e: ActivityNotFoundException) {
+            crashManager.log(e)
+            sayPictureFailed()
+        }
+    }
+
+    private fun insertPicture(uri: Uri) {
+        val context = requireContext().applicationContext
+        val document = state.lastDocument
+        Thread {
+            val picture =
+                try {
+                    InsertedPicture.read(context, uri)
+                } catch (e: Exception) {
+                    crashManager.log(e)
+                    null
+                } catch (e: OutOfMemoryError) {
+                    crashManager.log(e)
+                    null
+                }
+            handler.post {
+                if (!isAdded || !isEditing() || document !== state.lastDocument) {
+                    return@post
+                }
+                if (picture == null) sayPictureFailed() else pageView?.insertPicture(picture)
+            }
+        }
+            .start()
+    }
+
+    private fun sayPictureFailed() {
+        SnackbarHelper.show(
+            requireActivity(),
+            R.string.picture_failed,
+            null,
+            isIndefinite = false,
+            isError = true,
+        )
+    }
+
+    /** The comment and the name on it, which the next one starts with. */
+    private fun askForComment() {
+        val pageView = pageView ?: return
+        val document = state.lastDocument
+        pageView.keepSelection()
+
+        val builder = MaterialAlertDialogBuilder(requireContext())
+        val fields = LayoutInflater.from(builder.context).inflate(R.layout.dialog_comment, null)
+        val text = fields.findViewById<EditText>(R.id.comment_text)
+        val author = fields.findViewById<EditText>(R.id.comment_author)
+        val preferences = requireContext().getSharedPreferences(COMMENTS, Context.MODE_PRIVATE)
+        author.setText(preferences.getString(COMMENT_AUTHOR, ""))
+
+        val dialog =
+            builder
+                .setTitle(R.string.tool_insert_comment)
+                .setView(fields)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    // the page takes one line without tabs
+                    val line = { field: EditText ->
+                        field.text.toString().replace(Regex("\\s+"), " ").trim()
+                    }
+                    if (line(text).isEmpty() || document !== state.lastDocument) {
+                        return@setPositiveButton
+                    }
+                    preferences.edit { putString(COMMENT_AUTHOR, line(author)) }
+                    pageView.insertComment(line(text), line(author))
+                }
+                .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        text.requestFocus()
+    }
+
     /** Adds a slide after the current one, asking for its layout where there is a choice. */
     private fun addSlide(layouts: List<String>) {
         if (!isAdded) {
@@ -756,6 +1046,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         state.editsDirty = dirty
 
         (activity as? MainActivity)?.editActionMode?.setUndoState(canUndo, canRedo)
+        if (::editingTools.isInitialized) {
+            editingTools.setUndoState(canUndo, canRedo)
+        }
+        if (isEditing() && state.lastDocument?.wholeWorkbook == true) {
+            followSheets()
+        }
     }
 
     /** Says why the page refused an edit, in our words rather than the page's. */
@@ -935,7 +1231,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val pageView = pageView ?: return null
         val tab = maxOf(state.lastSelectedTab, 0)
 
-        if (pageView.shownPart != document.partUris.getOrNull(tab)?.toString()) {
+        val part = if (document.wholeWorkbook) 0 else tab
+        if (pageView.shownPart != document.partUris.getOrNull(part)?.toString()) {
             return null
         }
 
@@ -1023,7 +1320,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (::tabLayout.isInitialized) {
             tabLayout.clearOnTabSelectedListeners()
             tabLayout.removeAllTabs()
-            tabLayout.visibility = View.GONE
+            tabRow.visibility = View.GONE
         }
 
         state.lastSelectedTab = -1
@@ -1299,10 +1596,21 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         pageView?.restorePlace(restored?.place)
 
         pageView?.turnsPages = document.singlePage
+        pageView?.showsWorkbook = document.wholeWorkbook
 
         val titles = document.partTitles
         val pages = titles.size
-        if (pages > 1) {
+        if (document.wholeWorkbook) {
+            // the page has every sheet, and opens at the one the reader left
+            val sheet = restored?.tab?.coerceIn(0, pages - 1) ?: 0
+            state.lastSelectedTab = sheet
+            isFollowingPage = true
+            addTabs(titles)
+            tabLayout.getTabAt(sheet)?.select()
+            isFollowingPage = false
+            loadData(ReadingPosition.urlAt(document.partUris[0].toString(), sheet))
+            reportSheetCut(document, sheet)
+        } else if (pages > 1) {
             addTabs(titles)
 
             tabLayout.getTabAt(restored?.tab?.coerceIn(0, pages - 1) ?: 0)?.select()
@@ -1893,6 +2201,17 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 val lastDocument = requireLastDocument()
 
+                if (lastDocument.wholeWorkbook) {
+                    if (!isFollowingPage && state.lastSelectedTab != tab.position) {
+                        state.lastSelectedTab = tab.position
+                        pageView?.showSheet(tab.position)
+                        // an edit can have moved the sheet, its name is the same
+                        reportSheetCut(lastDocument, lastDocument.partTitles.indexOf(tab.text))
+                    }
+
+                    return
+                }
+
                 // an edited document must not switch away from the page being edited,
                 // so the previous tab is re-selected instead
                 if (lastDocument.request.editable && state.lastSelectedTab >= 0) {
@@ -1916,7 +2235,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun onTabUnselected(tab: TabLayout.Tab) {}
 
-            override fun onTabReselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                if (!isFollowingPage && editsSheets()) {
+                    showSheetMenu(tab)
+                }
+            }
         }
 
     private fun loadData(url: String) {
@@ -2013,6 +2336,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     private companion object {
+        const val SHEET_LEFT = 1
+        const val SHEET_RIGHT = 2
+        const val SHEET_DELETE = 3
+
+        const val COMMENTS = "comments"
+        const val COMMENT_AUTHOR = "author"
+
         /** The shape of the home screen's picture of a document, and how long it waits for it. */
         const val PICTURE_WIDTH = 3
         const val PICTURE_HEIGHT = 4

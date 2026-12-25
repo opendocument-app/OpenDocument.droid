@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dialog_broken_file_title">このファイルを開けませんでした</string>
-    <string name="dialog_broken_file">ファイルが破損しているか、こちら側で問題が起きた可能性があります。ファイルに問題がないと思われる場合は support@opendocument.app までお知らせください</string>
+    <string name="dialog_broken_file">ファイルが破損しているか、アプリ側で問題が起きた可能性があります。ファイルに問題がないと思われる場合は support@opendocument.app までお知らせください</string>
     <string name="dialog_network_denied_title">ネットワークへのアクセスがオフになっています</string>
     <string name="dialog_network_denied">このアプリは、デバイス内だけで完結する接続を使ってドキュメントを表示するため、「ネットワーク」の権限が必要です。ファイルがどこかに送信されることはありません。アプリの設定で「ネットワーク」をオンにしてから、もう一度ファイルを開いてください。</string>
     <string name="dialog_network_denied_settings">設定を開く</string>
@@ -10,7 +10,7 @@
     <string name="toast_hint_sheet_cut_rows">このシートは大きすぎるため、すべてを表示できません。%2$s 行のうち最初の %1$s 行を表示しています。</string>
     <string name="toast_hint_sheet_cut_columns">このシートは大きすぎるため、すべてを表示できません。%2$s 列のうち最初の %1$s 列を表示しています。</string>
     <string name="toast_hint_sheet_cut_rows_and_columns">このシートは大きすぎるため、すべてを表示できません。%2$s 行のうち最初の %1$s 行と、%4$s 列のうち最初の %3$s 列を表示しています。</string>
-    <string name="toast_hint_unsupported_file">ファイルの表示がおかしいですか？ 別のアプリで開いてみてください。</string>
+    <string name="toast_hint_unsupported_file">うまく表示されない場合は、別のアプリで開いてみてください。</string>
     <string name="toast_error_save_nofile">保存先が選択されていません。</string>
     <string name="toast_error_save_failed">ファイルを保存できませんでした。support@opendocument.app にお問い合わせください</string>
     <string name="toast_error_out_of_memory">デバイスのメモリが足りません！ 画像が多すぎるか、ファイルが大きすぎます。</string>
@@ -21,8 +21,8 @@
     <string name="menu_search">ドキュメント内を検索</string>
     <string name="search_count">%1$d/%2$d件</string>
     <string name="search_no_match">一致なし</string>
-    <string name="search_previous">前の一致</string>
-    <string name="search_next">次の一致</string>
+    <string name="search_previous">前の検索結果</string>
+    <string name="search_next">次の検索結果</string>
     <string name="search_close">検索を閉じる</string>
     <string name="menu_open_with">アプリで開く</string>
     <string name="menu_share">共有</string>
@@ -36,11 +36,11 @@
     <string name="house_ad_support_subline_wide">このアプリはオープンソースで、広告に支えられています。Pro なら広告が消えます。</string>
     <string name="house_ad_ad_free_headline">広告なしで読む</string>
     <string name="house_ad_ad_free_subline">ODR Pro — 買い切りです</string>
-    <string name="house_ad_ad_free_subline_wide">ODR Pro は同じリーダーから広告を取り除いたものです。</string>
-    <string name="house_ad_open_source_headline">オープンソース、無料のまま</string>
+    <string name="house_ad_ad_free_subline_wide">ODR Pro は、このアプリの広告なし版です。</string>
+    <string name="house_ad_open_source_headline">オープンソースで、ずっと無料</string>
     <string name="house_ad_open_source_headline_short">オープンソース</string>
-    <string name="house_ad_open_source_subline">Pro が開発を支え、広告も消えます</string>
-    <string name="house_ad_open_source_subline_wide">Pro のご購入が開発を支え、広告も取り除きます。</string>
+    <string name="house_ad_open_source_subline">Pro の購入で開発を支援、広告もなし</string>
+    <string name="house_ad_open_source_subline_wide">Pro をご購入いただくと、開発の支援になり、広告も消えます。</string>
     <string name="house_ad_cta_go_pro">Pro にする</string>
     <string name="house_ad_cta_get_pro">Pro を購入</string>
     <string name="menu_fullscreen">全画面表示</string>
@@ -102,7 +102,7 @@
     <string name="signature_delete">署名を削除</string>
     <string name="signature_delete_question">保存された署名を削除しますか？ PDF にすでに入れた署名はそのまま残ります。</string>
     <string name="signature_delete_confirm">削除</string>
-    <string name="landing_open_hint">ファイルが見つかりませんか？ ファイル選択画面で ☰ をタップするか、ファイル管理アプリから開いてください。</string>
+    <string name="landing_open_hint">ファイルが見つからない場合は、ファイル選択画面で ☰ をタップするか、ファイル管理アプリから開いてください。</string>
     <string name="document_actions_more">その他の操作</string>
     <string name="tts_status_reading">読み上げ中…</string>
     <string name="tts_status_initializing">音声を準備しています…</string>
@@ -118,6 +118,9 @@
     <string name="action_undo">元に戻す</string>
     <string name="action_redo">やり直す</string>
     <string name="tool_group_text">その他のテキストツール</string>
+    <string name="tool_group_lists">リストとインデント</string>
+    <string name="tool_group_insert">挿入</string>
+    <string name="tool_group_lines">下線と取り消し線</string>
     <string name="tool_group_table">表</string>
     <string name="tool_group_slides">スライド</string>
     <string name="tool_group_back">すべてのツールに戻る</string>
@@ -125,6 +128,26 @@
     <string name="tool_italic">斜体</string>
     <string name="tool_underline">下線</string>
     <string name="tool_strikethrough">取り消し線</string>
+    <string name="tool_superscript">上付き文字</string>
+    <string name="tool_subscript">下付き文字</string>
+    <string name="tool_font">フォント</string>
+    <string name="tool_bulleted_list">箇条書き</string>
+    <string name="tool_numbered_list">番号付きリスト</string>
+    <string name="tool_less_indent">インデントを減らす</string>
+    <string name="tool_more_indent">インデントを増やす</string>
+    <string name="tool_list_style">番号のスタイル</string>
+    <string name="tool_restart_numbering">番号を振り直す</string>
+    <string name="tool_insert_picture">画像を挿入</string>
+    <string name="tool_insert_table">表を挿入</string>
+    <string name="tool_insert_comment">コメントを挿入</string>
+    <string name="tool_delete_table">表を削除</string>
+    <string name="comment_text">コメント</string>
+    <string name="comment_author">お名前</string>
+    <string name="picture_failed">画像を追加できませんでした。</string>
+    <string name="sheet_new">新しいシート</string>
+    <string name="sheet_move_left">シートを左へ移動</string>
+    <string name="sheet_move_right">シートを右へ移動</string>
+    <string name="sheet_delete">シートを削除</string>
     <string name="tool_text_color">文字の色</string>
     <string name="tool_highlight">ハイライト</string>
     <string name="tool_font_size">文字サイズ</string>
@@ -154,6 +177,7 @@
     <string name="tool_mark_strike_out">取り消し線</string>
     <string name="tool_mark_squiggly">波線</string>
     <string name="tool_mark_draw">描画</string>
+    <string name="tool_eraser">消しゴム</string>
     <string name="tool_mark_signature">署名</string>
     <string name="signature_draw">署名を書いてください</string>
     <string name="signature_draw_new">新しい署名を書く</string>
@@ -188,8 +212,8 @@
     <string name="tool_pro_badge">Pro</string>
     <string name="tool_pro_label">%1$s、Pro</string>
     <string name="pro_offer_title">Pro の機能</string>
-    <string name="pro_offer_formatting">太字、斜体、色、文字サイズ、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。</string>
-    <string name="pro_offer_sheet">太字、斜体、色、文字サイズ、配置、数式、行や列の挿入・削除は Pro の機能です。塗りつぶしは無料で使えます。</string>
+    <string name="pro_offer_formatting">太字、斜体、色、文字サイズ、リスト、画像、表、コメント、描画、段落の追加や結合は Pro の機能です。ハイライトは無料で使えます。</string>
+    <string name="pro_offer_sheet">太字、斜体、色、文字サイズ、配置、数式、描画、および行、列、シートの変更は Pro の機能です。塗りつぶしは無料で使えます。</string>
     <string name="whats_new">新機能</string>
     <string name="whats_new_next">次へ</string>
     <string name="whats_new_done">完了</string>
@@ -207,17 +231,17 @@
     <string name="whats_new_tip_note">チップは任意で、GitHub Sponsors での 1 回きりのお支払いです。GitHub アカウントが必要です。</string>
     <string name="whats_new_star">GitHub でスターを付ける</string>
     <string name="github_ask_title">このアプリを気に入っていただけましたか？</string>
-    <string name="github_ask_body">GitHub でスターを付けていただくと、ほかの人がこのアプリを見つけやすくなります。うまく動かないことがありますか？ GitHub の Issue でお知らせください。</string>
+    <string name="github_ask_body">GitHub でスターを付けていただくと、ほかの人がこのアプリを見つけやすくなります。うまく動かないときは、GitHub の Issue でお知らせください。</string>
     <string name="github_ask_star">GitHub でスターを付ける</string>
     <string name="github_ask_issue">問題を報告</string>
-    <string name="pro_offer_slides">太字、斜体、色、文字サイズ、段落の追加や結合、スライドの追加・削除・移動は Pro の機能です。ハイライトは無料で使えます。</string>
+    <string name="pro_offer_slides">太字、斜体、色、文字サイズ、リスト、画像、描画、段落の追加や結合、スライドの追加、削除、移動は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="pro_offer_new_document">新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。</string>
     <string name="pro_offer_markup">PDF への下線、取り消し線、描画、署名は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="not_now">今はしない</string>
     <string name="pass_title">OpenDocument Reader を応援する</string>
-    <string name="pass_why">OpenDocument Reader は小さなチームが作っています。このアプリがあなたを追跡することはありませんが、無料版の広告は追跡する可能性があります。ご購入いただくと広告が消え、アップデートや新機能の開発を支えることができます。</string>
-    <string name="pass_buy">年額 %1$s で登録</string>
-    <string name="pass_buy_no_price">登録する</string>
+    <string name="pass_why">OpenDocument Reader は小さなチームが作っています。このアプリが利用者を追跡することはありませんが、無料版の広告は追跡する可能性があります。ご購入いただくと広告が消え、アップデートや新機能の開発を支えることができます。</string>
+    <string name="pass_buy">年額 %1$s で定期購入</string>
+    <string name="pass_buy_no_price">定期購入する</string>
     <string name="pass_terms">1 年間、広告なしですべての Pro 機能を使えます。毎年自動で更新されます。Google Play でいつでも解約できます。</string>
     <string name="pass_get_pro">買い切り：Pro アプリを購入</string>
     <string name="pass_unavailable">Google Play を利用できません。Google Play にログインしてから、もう一度お試しください。</string>
@@ -242,7 +266,7 @@
     <plurals name="tool_pro_badge_trial">
         <item quantity="other">Pro · あと %d 日</item>
     </plurals>
-    <string name="trial_pass_line">無料期間の終了後も Pro を使い続けたい場合は、今すぐ登録することもできます。1 年間は今日から始まります。</string>
+    <string name="trial_pass_line">無料期間の終了後も Pro を使い続けたい場合は、今すぐ定期購入することもできます。1 年間の利用期間は今日から始まります。</string>
     <string name="trial_end_title">Pro の無料期間が終了しました</string>
     <string name="trial_end_body">料金は一切かかりません。アプリは無料のままで、開発は広告またはご購入によって支えられています。</string>
     <string name="trial_choose_ads">広告で応援する</string>
@@ -252,14 +276,14 @@
     <string name="privacy_options_unavailable">現在、広告のプライバシー設定を利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="privacy_options_none">お住まいの地域では、広告のプライバシーについて選ぶ項目はありません。</string>
     <string name="edit_refused_new_line">段落内の改行は保存できません。新しい段落にするには Enter を押してください。</string>
-    <string name="edit_refused_formula">このセルには数式があるため、そのままになります。</string>
+    <string name="edit_refused_formula">このセルには数式が入っているため、変更できません。</string>
     <string name="edit_refused_formula_input">数式の入力にはまだ対応していません。</string>
     <string name="edit_refused_formula_invalid">この数式を読み取れません。確認してもう一度お試しください。</string>
-    <string name="edit_refused_rich">このセルにはプレーンテキスト以外の内容があるため、そのままになります。</string>
+    <string name="edit_refused_rich">このセルには書式なしのテキスト以外の内容が含まれているため、変更できません。</string>
     <string name="edit_refused_read_only">このドキュメントは編集できません。</string>
     <string name="edit_refused_range">画像や表をまたいで編集することはできません。</string>
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
-    <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
+    <string name="edit_refused_array">このセルは配列数式の一部のため、変更できません。</string>
     <string name="edit_refused_last_slide">プレゼンテーションには少なくとも 1 枚のスライドが必要です。</string>
     <string name="edit_refused_encrypted">パスワードで保護されたドキュメントの編集にはまだ対応していません。</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
@@ -270,7 +294,7 @@
     <plurals name="edit_cells_stale_lite">
         <item quantity="other">%d 個の数式セルに、編集によって古くなった結果が表示されています。保存すると、可能な範囲で再計算されます。Pro では合計がすぐに更新されます。</item>
     </plurals>
-    <string name="alert_unsaved_changes">保存されていない変更</string>
+    <string name="alert_unsaved_changes">保存されていない変更があります</string>
     <string name="alert_save_now">今すぐ保存しますか？</string>
     <string name="alert_discard_changes">破棄</string>
 </resources>

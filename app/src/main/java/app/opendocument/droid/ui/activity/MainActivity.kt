@@ -58,6 +58,7 @@ import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.EditingTools
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -440,7 +441,15 @@ class MainActivity : AppCompatActivity() {
 
         // the banner's size follows the orientation; the consent flow behind it does not
         adManager.refreshAds()
+
+        editActionMode?.layOut()
     }
+
+    /**
+     * Whether the window has room for what a tablet shows: words in the bar, tabs at the bottom.
+     */
+    val isWide: Boolean
+        get() = resources.configuration.screenWidthDp >= EditingTools.WIDE_DP
 
     fun requestSave() {
         val documentFragment = this.documentFragment ?: return
