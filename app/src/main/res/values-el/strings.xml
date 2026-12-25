@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Μετακίνηση φύλλου αριστερά</string>
     <string name="sheet_move_right">Μετακίνηση φύλλου δεξιά</string>
     <string name="sheet_delete">Διαγραφή φύλλου</string>
+    <string name="overview_pages">Σελίδες</string>
+    <string name="overview_slides">Διαφάνειες</string>
+    <string name="overview_sheets">Φύλλα</string>
+    <string name="overview_close">Κλείσιμο</string>
+    <string name="page_turn">Περιστροφή</string>
+    <string name="page_blank">Κενή σελίδα</string>
+    <string name="page_move_up">Μετακίνηση επάνω</string>
+    <string name="page_move_down">Μετακίνηση κάτω</string>
+    <string name="page_delete">Διαγραφή</string>
     <string name="tool_text_color">Χρώμα κειμένου</string>
     <string name="tool_highlight">Επισήμανση</string>
     <string name="tool_font_size">Μέγεθος κειμένου</string>

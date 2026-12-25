@@ -148,6 +148,15 @@
     <string name="sheet_move_left">시트 왼쪽으로 이동</string>
     <string name="sheet_move_right">시트 오른쪽으로 이동</string>
     <string name="sheet_delete">시트 삭제</string>
+    <string name="overview_pages">페이지</string>
+    <string name="overview_slides">슬라이드</string>
+    <string name="overview_sheets">시트</string>
+    <string name="overview_close">닫기</string>
+    <string name="page_turn">회전</string>
+    <string name="page_blank">빈 페이지</string>
+    <string name="page_move_up">위로 이동</string>
+    <string name="page_move_down">아래로 이동</string>
+    <string name="page_delete">삭제</string>
     <string name="tool_text_color">글자 색</string>
     <string name="tool_highlight">강조 표시</string>
     <string name="tool_font_size">글자 크기</string>

@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Premakni list levo</string>
     <string name="sheet_move_right">Premakni list desno</string>
     <string name="sheet_delete">Izbriši list</string>
+    <string name="overview_pages">Strani</string>
+    <string name="overview_slides">Diapozitivi</string>
+    <string name="overview_sheets">Listi</string>
+    <string name="overview_close">Zapri</string>
+    <string name="page_turn">Zasukaj</string>
+    <string name="page_blank">Prazna stran</string>
+    <string name="page_move_up">Premakni gor</string>
+    <string name="page_move_down">Premakni dol</string>
+    <string name="page_delete">Izbriši</string>
     <string name="tool_text_color">Barva besedila</string>
     <string name="tool_highlight">Označevanje</string>
     <string name="tool_font_size">Velikost besedila</string>

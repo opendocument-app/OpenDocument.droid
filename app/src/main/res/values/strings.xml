@@ -195,6 +195,17 @@
     <string name="sheet_move_left">Move sheet left</string>
     <string name="sheet_move_right">Move sheet right</string>
     <string name="sheet_delete">Delete sheet</string>
+    <!-- all pages of a pdf, slides or sheets at once, small: the row that opens it, and its title -->
+    <string name="overview_pages">Pages</string>
+    <string name="overview_slides">Slides</string>
+    <string name="overview_sheets">Sheets</string>
+    <string name="overview_close">Close</string>
+    <!-- turns the page by a quarter -->
+    <string name="page_turn">Turn</string>
+    <string name="page_blank">Blank page</string>
+    <string name="page_move_up">Move up</string>
+    <string name="page_move_down">Move down</string>
+    <string name="page_delete">Delete</string>
     <string name="tool_text_color">Text color</string>
     <string name="tool_highlight">Highlight</string>
     <string name="tool_font_size">Text size</string>

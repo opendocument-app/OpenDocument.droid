@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Перемістити аркуш ліворуч</string>
     <string name="sheet_move_right">Перемістити аркуш праворуч</string>
     <string name="sheet_delete">Видалити аркуш</string>
+    <string name="overview_pages">Сторінки</string>
+    <string name="overview_slides">Слайди</string>
+    <string name="overview_sheets">Аркуші</string>
+    <string name="overview_close">Закрити</string>
+    <string name="page_turn">Повернути</string>
+    <string name="page_blank">Порожня сторінка</string>
+    <string name="page_move_up">Перемістити вище</string>
+    <string name="page_move_down">Перемістити нижче</string>
+    <string name="page_delete">Видалити</string>
     <string name="tool_text_color">Колір тексту</string>
     <string name="tool_highlight">Виділення</string>
     <string name="tool_font_size">Розмір тексту</string>

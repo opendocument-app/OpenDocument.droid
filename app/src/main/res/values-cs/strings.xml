@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Posunout list doleva</string>
     <string name="sheet_move_right">Posunout list doprava</string>
     <string name="sheet_delete">Odstranit list</string>
+    <string name="overview_pages">Stránky</string>
+    <string name="overview_slides">Snímky</string>
+    <string name="overview_sheets">Listy</string>
+    <string name="overview_close">Zavřít</string>
+    <string name="page_turn">Otočit</string>
+    <string name="page_blank">Prázdná stránka</string>
+    <string name="page_move_up">Posunout výš</string>
+    <string name="page_move_down">Posunout níž</string>
+    <string name="page_delete">Odstranit</string>
     <string name="tool_text_color">Barva textu</string>
     <string name="tool_highlight">Zvýraznit</string>
     <string name="tool_font_size">Velikost textu</string>

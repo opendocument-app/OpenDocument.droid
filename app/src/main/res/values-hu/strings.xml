@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Munkalap mozgatása balra</string>
     <string name="sheet_move_right">Munkalap mozgatása jobbra</string>
     <string name="sheet_delete">Munkalap törlése</string>
+    <string name="overview_pages">Oldalak</string>
+    <string name="overview_slides">Diák</string>
+    <string name="overview_sheets">Munkalapok</string>
+    <string name="overview_close">Bezárás</string>
+    <string name="page_turn">Forgatás</string>
+    <string name="page_blank">Üres oldal</string>
+    <string name="page_move_up">Mozgatás feljebb</string>
+    <string name="page_move_down">Mozgatás lejjebb</string>
+    <string name="page_delete">Törlés</string>
     <string name="tool_text_color">Szövegszín</string>
     <string name="tool_highlight">Kiemelés</string>
     <string name="tool_font_size">Betűméret</string>

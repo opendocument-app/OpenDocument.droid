@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Liiguta tööleht vasakule</string>
     <string name="sheet_move_right">Liiguta tööleht paremale</string>
     <string name="sheet_delete">Kustuta tööleht</string>
+    <string name="overview_pages">Lehed</string>
+    <string name="overview_slides">Slaidid</string>
+    <string name="overview_sheets">Töölehed</string>
+    <string name="overview_close">Sulge</string>
+    <string name="page_turn">Pööra</string>
+    <string name="page_blank">Tühi leht</string>
+    <string name="page_move_up">Liiguta üles</string>
+    <string name="page_move_down">Liiguta alla</string>
+    <string name="page_delete">Kustuta</string>
     <string name="tool_text_color">Teksti värv</string>
     <string name="tool_highlight">Esiletõst</string>
     <string name="tool_font_size">Teksti suurus</string>

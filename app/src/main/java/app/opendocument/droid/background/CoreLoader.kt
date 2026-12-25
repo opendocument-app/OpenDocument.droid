@@ -270,34 +270,6 @@ class CoreLoader(private val context: Context) {
         return true
     }
 
-    /**
-     * [inputPath], decrypted with [password] where it is encrypted. [filename] is the document's
-     * own, which a cached copy has lost and Markdown is only told by.
-     */
-    private fun openDecrypted(
-        inputPath: String,
-        password: String?,
-        filename: String?,
-    ): DecodedFile {
-        val file = CoreFile(inputPath, filename).use { Odr.open(it) }
-
-        if (!file.passwordEncrypted()) {
-            return file
-        }
-
-        // the core's answer, not a list of ours: a legacy .doc, .ppt or .xls has no way in
-        // whatever the password, so the prompt would be a dialog that can never close
-        if (!file.capabilities().decrypt) {
-            throw UndecryptableFile(inputPath)
-        }
-
-        if (password == null) {
-            throw OdrException.FileEncrypted(inputPath)
-        }
-
-        return file.decrypt(password)
-    }
-
     /** The document with [payload] from the page applied, written to a file of ours, or null. */
     fun writeEdits(
         request: DocumentRequest,
@@ -462,6 +434,34 @@ class CoreLoader(private val context: Context) {
     class NetworkDenied(cause: Throwable) : IOException("core server denied a socket", cause)
 
     companion object {
+        /**
+         * [inputPath], decrypted with [password] where it is encrypted. [filename] is the
+         * document's own, which a cached copy has lost and Markdown is only told by.
+         */
+        fun openDecrypted(
+            inputPath: String,
+            password: String?,
+            filename: String?,
+        ): DecodedFile {
+            val file = CoreFile(inputPath, filename).use { Odr.open(it) }
+
+            if (!file.passwordEncrypted()) {
+                return file
+            }
+
+            // the core's answer, not a list of ours: a legacy .doc, .ppt or .xls has no way in
+            // whatever the password, so the prompt would be a dialog that can never close
+            if (!file.capabilities().decrypt) {
+                throw UndecryptableFile(inputPath)
+            }
+
+            if (password == null) {
+                throw OdrException.FileEncrypted(inputPath)
+            }
+
+            return file.decrypt(password)
+        }
+
         private const val TAG = "CoreLoader"
 
         /** The core's name for the view of everything. */

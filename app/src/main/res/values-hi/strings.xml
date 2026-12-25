@@ -148,6 +148,15 @@
     <string name="sheet_move_left">शीट बाईं ओर ले जाएँ</string>
     <string name="sheet_move_right">शीट दाईं ओर ले जाएँ</string>
     <string name="sheet_delete">शीट हटाएँ</string>
+    <string name="overview_pages">पृष्ठ</string>
+    <string name="overview_slides">स्लाइड</string>
+    <string name="overview_sheets">शीट</string>
+    <string name="overview_close">बंद करें</string>
+    <string name="page_turn">घुमाएँ</string>
+    <string name="page_blank">खाली पृष्ठ</string>
+    <string name="page_move_up">ऊपर ले जाएँ</string>
+    <string name="page_move_down">नीचे ले जाएँ</string>
+    <string name="page_delete">हटाएँ</string>
     <string name="tool_text_color">टेक्स्ट का रंग</string>
     <string name="tool_highlight">हाइलाइट</string>
     <string name="tool_font_size">टेक्स्ट का आकार</string>

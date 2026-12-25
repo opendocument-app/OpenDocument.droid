@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Flyt ark til venstre</string>
     <string name="sheet_move_right">Flyt ark til højre</string>
     <string name="sheet_delete">Slet ark</string>
+    <string name="overview_pages">Sider</string>
+    <string name="overview_slides">Dias</string>
+    <string name="overview_sheets">Ark</string>
+    <string name="overview_close">Luk</string>
+    <string name="page_turn">Roter</string>
+    <string name="page_blank">Tom side</string>
+    <string name="page_move_up">Flyt op</string>
+    <string name="page_move_down">Flyt ned</string>
+    <string name="page_delete">Slet</string>
     <string name="tool_text_color">Tekstfarve</string>
     <string name="tool_highlight">Fremhæv</string>
     <string name="tool_font_size">Tekststørrelse</string>

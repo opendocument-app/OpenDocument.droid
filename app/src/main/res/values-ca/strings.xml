@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Mou el full a l\'esquerra</string>
     <string name="sheet_move_right">Mou el full a la dreta</string>
     <string name="sheet_delete">Suprimeix el full</string>
+    <string name="overview_pages">Pàgines</string>
+    <string name="overview_slides">Diapositives</string>
+    <string name="overview_sheets">Fulls</string>
+    <string name="overview_close">Tanca</string>
+    <string name="page_turn">Gira</string>
+    <string name="page_blank">Pàgina en blanc</string>
+    <string name="page_move_up">Mou amunt</string>
+    <string name="page_move_down">Mou avall</string>
+    <string name="page_delete">Suprimeix</string>
     <string name="tool_text_color">Color del text</string>
     <string name="tool_highlight">Ressalta</string>
     <string name="tool_font_size">Mida del text</string>

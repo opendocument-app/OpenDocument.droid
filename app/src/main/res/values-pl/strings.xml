@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Przenieś arkusz w lewo</string>
     <string name="sheet_move_right">Przenieś arkusz w prawo</string>
     <string name="sheet_delete">Usuń arkusz</string>
+    <string name="overview_pages">Strony</string>
+    <string name="overview_slides">Slajdy</string>
+    <string name="overview_sheets">Arkusze</string>
+    <string name="overview_close">Zamknij</string>
+    <string name="page_turn">Obróć</string>
+    <string name="page_blank">Pusta strona</string>
+    <string name="page_move_up">Przenieś wyżej</string>
+    <string name="page_move_down">Przenieś niżej</string>
+    <string name="page_delete">Usuń</string>
     <string name="tool_text_color">Kolor tekstu</string>
     <string name="tool_highlight">Wyróżnienie</string>
     <string name="tool_font_size">Rozmiar tekstu</string>

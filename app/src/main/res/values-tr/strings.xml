@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Sayfayı sola taşı</string>
     <string name="sheet_move_right">Sayfayı sağa taşı</string>
     <string name="sheet_delete">Sayfayı sil</string>
+    <string name="overview_pages">Sayfalar</string>
+    <string name="overview_slides">Slaytlar</string>
+    <string name="overview_sheets">Çalışma sayfaları</string>
+    <string name="overview_close">Kapat</string>
+    <string name="page_turn">Döndür</string>
+    <string name="page_blank">Boş sayfa</string>
+    <string name="page_move_up">Yukarı taşı</string>
+    <string name="page_move_down">Aşağı taşı</string>
+    <string name="page_delete">Sil</string>
     <string name="tool_text_color">Metin rengi</string>
     <string name="tool_highlight">Vurgula</string>
     <string name="tool_font_size">Metin boyutu</string>

@@ -148,6 +148,15 @@
     <string name="sheet_move_left">左移工作表</string>
     <string name="sheet_move_right">右移工作表</string>
     <string name="sheet_delete">删除工作表</string>
+    <string name="overview_pages">页面</string>
+    <string name="overview_slides">幻灯片</string>
+    <string name="overview_sheets">工作表</string>
+    <string name="overview_close">关闭</string>
+    <string name="page_turn">旋转</string>
+    <string name="page_blank">空白页</string>
+    <string name="page_move_up">上移</string>
+    <string name="page_move_down">下移</string>
+    <string name="page_delete">删除</string>
     <string name="tool_text_color">文字颜色</string>
     <string name="tool_highlight">突出显示</string>
     <string name="tool_font_size">文字大小</string>

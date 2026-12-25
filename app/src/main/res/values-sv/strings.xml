@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Flytta bladet åt vänster</string>
     <string name="sheet_move_right">Flytta bladet åt höger</string>
     <string name="sheet_delete">Ta bort blad</string>
+    <string name="overview_pages">Sidor</string>
+    <string name="overview_slides">Bilder</string>
+    <string name="overview_sheets">Blad</string>
+    <string name="overview_close">Stäng</string>
+    <string name="page_turn">Rotera</string>
+    <string name="page_blank">Tom sida</string>
+    <string name="page_move_up">Flytta uppåt</string>
+    <string name="page_move_down">Flytta nedåt</string>
+    <string name="page_delete">Ta bort</string>
     <string name="tool_text_color">Textfärg</string>
     <string name="tool_highlight">Överstrykning</string>
     <string name="tool_font_size">Textstorlek</string>

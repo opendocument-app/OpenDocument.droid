@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Blad naar links</string>
     <string name="sheet_move_right">Blad naar rechts</string>
     <string name="sheet_delete">Blad verwijderen</string>
+    <string name="overview_pages">Pagina\'s</string>
+    <string name="overview_slides">Dia\'s</string>
+    <string name="overview_sheets">Bladen</string>
+    <string name="overview_close">Sluiten</string>
+    <string name="page_turn">Draaien</string>
+    <string name="page_blank">Lege pagina</string>
+    <string name="page_move_up">Omhoog</string>
+    <string name="page_move_down">Omlaag</string>
+    <string name="page_delete">Verwijderen</string>
     <string name="tool_text_color">Tekstkleur</string>
     <string name="tool_highlight">Markeren</string>
     <string name="tool_font_size">Tekstgrootte</string>

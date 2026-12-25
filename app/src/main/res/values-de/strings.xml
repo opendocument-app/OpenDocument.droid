@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Tabellenblatt nach links verschieben</string>
     <string name="sheet_move_right">Tabellenblatt nach rechts verschieben</string>
     <string name="sheet_delete">Tabellenblatt löschen</string>
+    <string name="overview_pages">Seiten</string>
+    <string name="overview_slides">Folien</string>
+    <string name="overview_sheets">Tabellenblätter</string>
+    <string name="overview_close">Schließen</string>
+    <string name="page_turn">Drehen</string>
+    <string name="page_blank">Leere Seite</string>
+    <string name="page_move_up">Nach oben</string>
+    <string name="page_move_down">Nach unten</string>
+    <string name="page_delete">Löschen</string>
     <string name="tool_text_color">Textfarbe</string>
     <string name="tool_highlight">Hervorheben</string>
     <string name="tool_font_size">Textgröße</string>

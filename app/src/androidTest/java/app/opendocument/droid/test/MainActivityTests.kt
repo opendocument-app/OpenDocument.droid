@@ -9,6 +9,9 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -23,6 +26,7 @@ import android.widget.ListView
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.IdlingRegistry
@@ -1178,6 +1182,141 @@ class MainActivityTests {
     }
 
     /** A workbook gets a sheet, moves it and deletes it, and its tabs follow; undo too. */
+    @Test
+    fun theOverviewShowsPagesAndJumps() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+        val pageView = requireNotNull(fragment.pageView)
+        waitForDocumentActions()
+        openOverview()
+
+        Assert.assertEquals("a tile for every slide", 8, overviewList().adapter?.itemCount)
+        Assert.assertTrue(
+            "the first slide should have its picture",
+            waitFor(PICTURE_TIMEOUT_MS) { tileShowsText(0) },
+        )
+        // nothing to change while reading
+        onView(withId(R.id.page_overview_tools)).check(matches(not(isDisplayed())))
+
+        tapTile(2)
+        Assert.assertTrue(
+            "a tap should go to the slide",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 2") },
+        )
+        if (!activity.isWide) {
+            Assert.assertTrue(
+                "and close the overview, which hides it on a phone",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    holds {
+                        onView(withId(R.id.document_overview)).check(matches(not(isDisplayed())))
+                    }
+                },
+            )
+        }
+    }
+
+    @Test
+    fun thePagesOfAPdfChangeInTheOverview() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        val pageView = requireNotNull(fragment.pageView)
+        waitForDocumentActions()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+        Assert.assertTrue("the strip should come up", awaitEditingTools())
+        openOverview()
+        Assert.assertTrue(
+            "the page should have its picture",
+            waitFor(PICTURE_TIMEOUT_MS) { tileShowsText(0) },
+        )
+
+        onView(withTool(R.string.page_turn)).perform(tapWithoutTouch())
+        if (!Features.advancedEditing) {
+            awaitViewWithText(R.string.pro_offer_markup)
+            onView(withText(R.string.pro_offer_markup)).check(matches(isDisplayed()))
+
+            return
+        }
+        val pages =
+            "JSON.stringify(odr.annotation.getPages().map(function (p) {" +
+                " return (p.blank ? 'b' : 'p') + p.rotate; }).join())"
+        fun awaitPages(why: String, expected: String) =
+            Assert.assertTrue(
+                why,
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    evaluateJavascript(pageView, pages)?.contains("\"" + expected) == true &&
+                        overviewList().adapter?.itemCount == expected.split(",").size
+                },
+            )
+        awaitPages("the page should turn", "p90")
+        onView(withTool(R.string.page_blank)).perform(tapWithoutTouch())
+        awaitPages("a blank page should follow", "p90,b0")
+        // the new page is the current one once the document is there
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                holds { onView(withTool(R.string.page_move_up)).check(matches(isEnabled())) }
+            }
+        )
+        onView(withTool(R.string.page_move_up)).perform(tapWithoutTouch())
+        awaitPages("and move up", "b0,p90")
+        val undo = withId(if (activity.isWide) R.id.editing_tools_undo else R.id.edit_undo)
+        Assert.assertTrue(
+            "undo should be offered beside the overview",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { holds { onView(undo).check(matches(isEnabled())) } },
+        )
+        onView(undo).perform(tapWithoutTouch())
+        awaitPages("which one undo takes back", "p90,b0")
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+    }
+
+    private fun openOverview() {
+        val activity = mainActivityActivityTestRule.activity
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_OVERVIEW)
+        }
+        Assert.assertTrue(
+            "the overview should list the pages",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { (overviewList().adapter?.itemCount ?: 0) > 0 },
+        )
+    }
+
+    private fun overviewList(): RecyclerView =
+        mainActivityActivityTestRule.activity.findViewById(R.id.page_overview_list)
+
+    private fun tapTile(index: Int) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            overviewList().findViewHolderForAdapterPosition(index)!!.itemView.performClick()
+        }
+    }
+
+    /** Whether the sheet of a tile shows a white page with something on it. */
+    private fun tileShowsText(index: Int): Boolean {
+        val shows = AtomicReference(false)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val sheet =
+                overviewList()
+                    .findViewHolderForAdapterPosition(index)
+                    ?.itemView
+                    ?.findViewById<View>(R.id.page_tile_sheet)
+            if (sheet != null && sheet.width > 0 && sheet.height > 0) {
+                val bitmap = Bitmap.createBitmap(sheet.width, sheet.height, Bitmap.Config.ARGB_8888)
+                sheet.draw(Canvas(bitmap))
+                val pixels = IntArray(bitmap.width * bitmap.height)
+                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                // the rim of the sheet has a line of its own
+                val inner = pixels.filterIndexed { at, _ ->
+                    at % bitmap.width in 8 until bitmap.width - 8 &&
+                        at / bitmap.width in 8 until bitmap.height - 8
+                }
+                val white = inner.count { Color.red(it) > 240 && Color.blue(it) > 240 }
+                shows.set(white > inner.size * 0.9 && white < inner.size)
+            }
+        }
+
+        return shows.get()
+    }
+
     @Test
     fun aWorkbookTakesSheetsAtItsTabs() {
         Assume.assumeTrue(Features.advancedEditing)
@@ -2804,6 +2943,9 @@ class MainActivityTests {
         private const val WINDOW_FOCUS_TIMEOUT_MS = 10000L
 
         // a document already in the cache, translated a second time
+        /** Decoding a file a second time and drawing its first page, on a slow emulator. */
+        private const val PICTURE_TIMEOUT_MS = 30000L
+
         private const val RELOAD_TIMEOUT_MS = 10000L
         private const val PDF = "application/pdf"
         private const val ODT = "application/vnd.oasis.opendocument.text"

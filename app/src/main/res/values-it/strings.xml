@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Sposta foglio a sinistra</string>
     <string name="sheet_move_right">Sposta foglio a destra</string>
     <string name="sheet_delete">Elimina foglio</string>
+    <string name="overview_pages">Pagine</string>
+    <string name="overview_slides">Diapositive</string>
+    <string name="overview_sheets">Fogli</string>
+    <string name="overview_close">Chiudi</string>
+    <string name="page_turn">Ruota</string>
+    <string name="page_blank">Pagina vuota</string>
+    <string name="page_move_up">Sposta su</string>
+    <string name="page_move_down">Sposta giù</string>
+    <string name="page_delete">Elimina</string>
     <string name="tool_text_color">Colore del testo</string>
     <string name="tool_highlight">Evidenzia</string>
     <string name="tool_font_size">Dimensione del testo</string>

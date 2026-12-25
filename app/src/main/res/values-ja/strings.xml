@@ -148,6 +148,15 @@
     <string name="sheet_move_left">シートを左へ移動</string>
     <string name="sheet_move_right">シートを右へ移動</string>
     <string name="sheet_delete">シートを削除</string>
+    <string name="overview_pages">ページ</string>
+    <string name="overview_slides">スライド</string>
+    <string name="overview_sheets">シート</string>
+    <string name="overview_close">閉じる</string>
+    <string name="page_turn">回転</string>
+    <string name="page_blank">空白のページ</string>
+    <string name="page_move_up">上へ移動</string>
+    <string name="page_move_down">下へ移動</string>
+    <string name="page_delete">削除</string>
     <string name="tool_text_color">文字の色</string>
     <string name="tool_highlight">ハイライト</string>
     <string name="tool_font_size">文字サイズ</string>

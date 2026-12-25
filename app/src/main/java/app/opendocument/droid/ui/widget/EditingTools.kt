@@ -51,6 +51,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** Add, delete or move the slide being edited, or put a text box on it. */
         fun onEditSlide(edit: SlideEdit)
 
+        /** Shows all pages or slides. */
+        fun onOverview()
+
         /** Move the selected paragraphs in, or [out]; items of a list by a level. */
         fun onShiftIndent(out: Boolean)
 
@@ -361,7 +364,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     /** A locked page names none of its structure edits; they are offered as pro all the same. */
-    private fun takes(gesture: String): Boolean {
+    fun takes(gesture: String): Boolean {
         val offers = offers ?: return true
 
         return gesture in offers.gestures ||
@@ -425,6 +428,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             addMark(DRAW_MARK)
             addEraser()
             addSignature()
+            addOverview(R.string.overview_pages)
 
             return
         }
@@ -874,11 +878,16 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     private fun addSlideEdits() {
+        addOverview(R.string.overview_slides)
         for (edit in SLIDE_EDITS) {
             addTool(edit.icon, edit.label, SLIDE_TOOL).setOnClickListener {
                 ifOffered(SLIDE_TOOL) { listener?.onEditSlide(edit.edit) }
             }
         }
+    }
+
+    private fun addOverview(@StringRes label: Int) {
+        addTool(R.drawable.ic_pages, label, null).setOnClickListener { listener?.onOverview() }
     }
 
     private fun addMark(mark: Mark) {

@@ -729,6 +729,12 @@ class MainActivity : AppCompatActivity() {
                 updateDocumentActionsVisible()
             }
 
+            DocumentActions.ACTION_OVERVIEW -> {
+                analyticsManager.report("menu_overview")
+
+                documentFragment?.openOverview()
+            }
+
             DocumentActions.ACTION_PRESENT -> {
                 analyticsManager.report("menu_present")
 

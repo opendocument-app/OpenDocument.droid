@@ -1102,6 +1102,81 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         evaluateJavascript("window.odr && odr.setPage && odr.setPage($index)", null)
     }
 
+    /** Goes to the page or slide at [index]. */
+    fun showPage(index: Int) = showSheet(index)
+
+    /**
+     * A page or slide as it is now. [id] stays with it through edits. [source] is its place in the
+     * file, or for a slide in the edited one; null for a blank page. [turn] is not saved yet.
+     */
+    class ShownPage(val id: Int, val source: Int?, val turn: Int, val ratio: Float)
+
+    /** The pages or slides, the current one, and the unsaved operations of a presentation. */
+    fun pages(callback: (pages: List<ShownPage>, current: Int, operations: String?) -> Unit) {
+        val loads = pageLoads
+        evaluateJavascript(PAGES) { result ->
+            if (destroyed || loads != pageLoads) {
+                return@evaluateJavascript
+            }
+            val answer =
+                try {
+                    JSONTokener(result ?: "null").nextValue() as? JSONObject
+                } catch (e: Exception) {
+                    crashManager.log(e)
+                    null
+                } ?: return@evaluateJavascript
+            val pages = answer.getJSONArray("pages")
+            callback(
+                (0 until pages.length()).map { index ->
+                    val page = pages.getJSONObject(index)
+                    ShownPage(
+                        page.getInt("id"),
+                        page.optInt("source", -1).takeIf { it >= 0 },
+                        page.optInt("turn"),
+                        page.getDouble("ratio").toFloat(),
+                    )
+                },
+                answer.optInt("current"),
+                answer.optString("operations").takeIf { it.isNotEmpty() },
+            )
+        }
+    }
+
+    /** Turns the page of a pdf by a quarter. */
+    fun rotatePage(index: Int) {
+        evaluateJavascript("odr.annotation.rotatePage($index)", null)
+    }
+
+    fun insertBlankPage(index: Int) {
+        evaluateJavascript("odr.annotation.insertPage($index) && odr.setPage($index)", null)
+    }
+
+    fun removePage(index: Int) {
+        evaluateJavascript("odr.annotation.removePage($index)", null)
+    }
+
+    fun movePage(from: Int, to: Int) {
+        evaluateJavascript("odr.annotation.movePage($from, $to) && odr.setPage($to)", null)
+    }
+
+    fun insertSlide(layout: Int, index: Int) {
+        evaluateJavascript(
+            "odr.editing.insertSlide({layout: $layout, index: $index}) && odr.setPage($index)",
+            null,
+        )
+    }
+
+    fun removeSlide(index: Int) {
+        evaluateJavascript("odr.editing.removeSlide({page: $index})", null)
+    }
+
+    fun moveSlide(from: Int, to: Int) {
+        evaluateJavascript(
+            "odr.editing.moveSlide({page: $from, index: $to}) && odr.setPage($to)",
+            null,
+        )
+    }
+
     /** Adds an empty sheet after the one at [index], and shows it. */
     fun insertSheet(index: Int) {
         evaluateJavascript("odr.editing.insertSheet({index: ${index + 1}})", null)
@@ -1436,6 +1511,29 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 " return r.bottom >= top + height / 2; }); })()"
 
         private const val BRIDGE_NAME = "odrHost"
+
+        /** What [pages] reads. An element keeps its id, also where an undo puts it back. */
+        private const val PAGES =
+            "(function () { if (!window.odr) return null;" +
+                "var all = document.querySelectorAll('.odr-pages > [data-odr-page]');" +
+                "if (!all.length) all = document.querySelectorAll('.odr-page');" +
+                "var kept = odr.annotation && odr.annotation.getPages &&" +
+                " !(odr.editing && odr.editing.slideLayouts && odr.editing.slideLayouts().length)" +
+                " ? odr.annotation.getPages() : null;" +
+                "if (kept && kept.length !== all.length) kept = null;" +
+                "var ratio = 0.707, ops = '';" +
+                "if (!kept && odr.editing && odr.editing.getOperations) {" +
+                " ops = odr.editing.getOperations();" +
+                " if (!JSON.parse(ops).ops.length) ops = ''; }" +
+                "return {current: odr.getPage() || 0," +
+                " operations: ops," +
+                " pages: Array.prototype.map.call(all, function (e, i) {" +
+                "  window.odrAppPages = window.odrAppPages || 0;" +
+                "  if (!e.odrAppPage) e.odrAppPage = ++window.odrAppPages;" +
+                "  if (e.offsetHeight) ratio = e.offsetWidth / e.offsetHeight;" +
+                "  var k = kept && kept[i];" +
+                "  return {id: e.odrAppPage, source: k ? (k.blank ? -1 : k.page) : i," +
+                "   turn: k ? ((k.rotate % 360) + 360) % 360 : 0, ratio: ratio}; })}; })()"
 
         /** Puts the selection of [keepSelection] back where the page lost it. */
         private const val RESTORE_SELECTION =

@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Mover planilha para a esquerda</string>
     <string name="sheet_move_right">Mover planilha para a direita</string>
     <string name="sheet_delete">Excluir planilha</string>
+    <string name="overview_pages">Páginas</string>
+    <string name="overview_slides">Slides</string>
+    <string name="overview_sheets">Planilhas</string>
+    <string name="overview_close">Fechar</string>
+    <string name="page_turn">Girar</string>
+    <string name="page_blank">Página em branco</string>
+    <string name="page_move_up">Mover para cima</string>
+    <string name="page_move_down">Mover para baixo</string>
+    <string name="page_delete">Excluir</string>
     <string name="tool_text_color">Cor do texto</string>
     <string name="tool_highlight">Destacar</string>
     <string name="tool_font_size">Tamanho do texto</string>

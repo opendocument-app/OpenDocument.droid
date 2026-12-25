@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Bog an bhileog ar chlé</string>
     <string name="sheet_move_right">Bog an bhileog ar dheis</string>
     <string name="sheet_delete">Scrios an bhileog</string>
+    <string name="overview_pages">Leathanaigh</string>
+    <string name="overview_slides">Sleamhnáin</string>
+    <string name="overview_sheets">Bileoga</string>
+    <string name="overview_close">Dún</string>
+    <string name="page_turn">Rothlaigh</string>
+    <string name="page_blank">Leathanach bán</string>
+    <string name="page_move_up">Bog suas</string>
+    <string name="page_move_down">Bog síos</string>
+    <string name="page_delete">Scrios</string>
     <string name="tool_text_color">Dath an téacs</string>
     <string name="tool_highlight">Aibhsigh</string>
     <string name="tool_font_size">Méid an téacs</string>

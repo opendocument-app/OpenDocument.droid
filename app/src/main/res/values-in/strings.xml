@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Pindahkan sheet ke kiri</string>
     <string name="sheet_move_right">Pindahkan sheet ke kanan</string>
     <string name="sheet_delete">Hapus sheet</string>
+    <string name="overview_pages">Halaman</string>
+    <string name="overview_slides">Slide</string>
+    <string name="overview_sheets">Sheet</string>
+    <string name="overview_close">Tutup</string>
+    <string name="page_turn">Putar</string>
+    <string name="page_blank">Halaman kosong</string>
+    <string name="page_move_up">Pindahkan ke atas</string>
+    <string name="page_move_down">Pindahkan ke bawah</string>
+    <string name="page_delete">Hapus</string>
     <string name="tool_text_color">Warna teks</string>
     <string name="tool_highlight">Sorot</string>
     <string name="tool_font_size">Ukuran teks</string>
