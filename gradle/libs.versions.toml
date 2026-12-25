@@ -2,7 +2,7 @@
 agp = "9.5.3"
 # Newer than the one AGP brings, which cannot read play-services-ads 25.6.0. Drop it once AGP
 # brings 2.4 or later.
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 spotless = "8.12.0"
 googleJavaFormat = "1.35.0"
 ktfmt = "0.64"
