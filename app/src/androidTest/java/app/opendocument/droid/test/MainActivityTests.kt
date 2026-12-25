@@ -1357,8 +1357,7 @@ class MainActivityTests {
         Assert.assertEquals("test.odt", kept.filename)
 
         startAgain()
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        restoreFromDialog()
 
         val fragment = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue("it is not saved yet", fragment.hasUnsavedEdits())
@@ -1391,8 +1390,7 @@ class MainActivityTests {
 
         requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
         startAgain()
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        restoreFromDialog()
 
         val fragment = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(requireNotNull(fragment.lastRequest).originChanged)
@@ -1406,8 +1404,7 @@ class MainActivityTests {
         placeCaret(pageView)
         composeText(pageView, "FIRSTWORD")
         recreate(mainActivityActivityTestRule.activity)
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        restoreFromDialog()
 
         val restored = requireNotNull(awaitDocumentWith("FIRSTWORD").pageView)
         Assert.assertTrue(
@@ -1416,8 +1413,7 @@ class MainActivityTests {
         placeCaret(restored)
         composeText(restored, "SECONDWORD")
         recreate(requireNotNull(resumedMainActivity()))
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        restoreFromDialog()
 
         awaitDocumentWith("SECONDWORD")
         Assert.assertEquals("one checkpoint for one document", 1, checkpoints().list().size)
@@ -1430,8 +1426,7 @@ class MainActivityTests {
         composeText(pageView, "KEPTWORD")
         val first = awaitCheckpoint()
         startAgain()
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        restoreFromDialog()
 
         val fragment = awaitDocumentWith("KEPTWORD")
         val restored = requireNotNull(fragment.pageView)
@@ -1644,6 +1639,14 @@ class MainActivityTests {
         rule.finishActivity()
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         rule.launchActivity(null)
+    }
+
+    /** The screen has the focus again once the question, and any after it, is answered. */
+    private fun restoreFromDialog() {
+        awaitViewWithText(R.string.checkpoint_restore)
+        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).tapUntil {
+            resumedMainActivity()?.hasWindowFocus() == true
+        }
     }
 
     private fun awaitDocumentWith(text: String): DocumentFragment {
