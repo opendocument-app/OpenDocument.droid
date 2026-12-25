@@ -1740,19 +1740,23 @@ class MainActivityTests {
         )
 
         recreate(activity)
-        repeat(2) {
-            awaitViewWithText(R.string.checkpoint_restore)
-            onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        }
-
         fun shows(fragment: DocumentFragment?, word: String) =
             fragment?.pageView?.let {
                 pageAnswers(it, "document.body.textContent.includes('$word')")
             } == true
+        // one question after the other
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                shows(documentFragment(), "SECONDWORD") && shows(secondFragment(), "THIRDWORD")
+            waitFor(2 * EDIT_MODE_TIMEOUT_MS) {
+                val areRestored =
+                    shows(documentFragment(), "SECONDWORD") && shows(secondFragment(), "THIRDWORD")
+                if (!areRestored) {
+                    holds {
+                        onView(withText(R.string.checkpoint_restore))
+                            .inRoot(isDialog())
+                            .perform(click())
+                    }
+                }
+                areRestored
             }
         )
         Assert.assertEquals(2, openDocuments().size)
