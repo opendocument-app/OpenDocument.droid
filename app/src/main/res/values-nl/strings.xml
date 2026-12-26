@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Wijzigingen sinds %s konden niet worden bewaard. Sla nu een kopie op.</string>
     <string name="checkpoint_original_changed">Het origineel is intussen gewijzigd. Sla een kopie op om beide te behouden.</string>
     <string name="action_save_copy">Kopie opslaan</string>
+    <string name="checkpoint_gone">De niet-opgeslagen wijzigingen konden niet worden hersteld.</string>
     <string name="overview_pages">Pagina\'s</string>
     <string name="overview_slides">Dia\'s</string>
     <string name="overview_sheets">Bladen</string>

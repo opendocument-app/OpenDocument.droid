@@ -3,6 +3,7 @@ package app.opendocument.droid.background
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -179,17 +180,27 @@ class CheckpointStore(private val root: File) {
 
         /** When [uri] last changed, where its provider says so. */
         fun lastModified(context: Context, uri: Uri): Long? =
+            ask(context, uri, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+
+        /** How long [uri] is, where its provider says so. */
+        fun size(context: Context, uri: Uri): Long? = ask(context, uri, OpenableColumns.SIZE)
+
+        private fun ask(context: Context, uri: Uri, column: String): Long? =
             try {
                 context.contentResolver
                     .query(
                         uri,
-                        arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED),
+                        arrayOf(column),
                         null,
                         null,
                         null,
                     )
                     ?.use { cursor ->
-                        if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+                        // some providers answer more columns than they are asked for
+                        val index = cursor.getColumnIndex(column)
+                        if (index >= 0 && cursor.moveToFirst() && !cursor.isNull(index))
+                            cursor.getLong(index)
+                        else null
                     }
             } catch (_: Exception) {
                 null

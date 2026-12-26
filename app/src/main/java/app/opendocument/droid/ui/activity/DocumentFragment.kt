@@ -226,6 +226,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             val edit: Boolean = restored,
             /** Whether to say that the original changed, which is said once. */
             val saysChanged: Boolean = restored,
+            /** Whether the edits it should come with could not be read. */
+            val saysGone: Boolean = false,
         )
 
         var pending: Load? = null
@@ -697,30 +699,38 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** Shows [open] again, with its edits and where it was read. */
     fun reopen(open: OpenDocument) {
         state.openId = open.id
-        val checkpoint = open.checkpoint?.let { CheckpointStore.of(requireContext()).read(it) }
+        val expected = open.checkpoint
+        val checkpoint = expected?.let { CheckpointStore.of(requireContext()).read(it) }
         if (checkpoint != null) {
             restore(checkpoint, open)
 
             return
         }
 
+        val isGone = expected != null || open.hasLostEdits
+        open.checkpoint = null
+        open.isLost = false
+        open.hasLostEdits = false
+
         initializePageView()
 
         val request =
-            DocumentRequest(open.uri, open.persistentUri).apply { password = open.password }
+            DocumentRequest(open.uri, open.persistentUri).apply {
+                password = open.password
+                modified = open.modified
+            }
         beforeLoad(
             DocumentViewModel.Load(
                 request,
                 fresh = false,
                 position = open.position,
                 edit = open.wasEditing,
+                saysChanged = !open.originChanged,
+                saysGone = isGone,
             )
         )
-        if (FileCache.getCacheFile(requireContext(), open.file.cacheUri)?.exists() == true) {
-            documentLoader.reload(request, open.file)
-        } else {
-            documentLoader.load(request)
-        }
+        // the copy of a restored document has some of the edits, and is not the original
+        documentLoader.reopen(request, open.file, isOutdated = isGone)
     }
 
     /**
@@ -731,6 +741,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val open = OpenDocuments.byId(requireContext(), state.openId)
         if (state.lastDocument == null || state.pending != null || open == null) {
             open?.window = null
+            open?.session = null
             state.openId = null
             state.session = null
             onLeft(true)
@@ -824,6 +835,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         open.window = activity as? MainActivity
         open.isDirty = hasUnsavedEdits()
         open.originChanged = document.request.originChanged
+        open.modified = document.request.modified
+        open.hasLostEdits = false
         open.seen = System.currentTimeMillis()
         OpenDocuments.changed(context)
     }
@@ -835,14 +848,29 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        if (open.isDirty || state.wasEditing) {
-            open.checkpoint = open.session
-            open.isLost = true
-        }
-        open.isDirty = false
-        open.session = null
+        val app = requireContext().applicationContext
+        val session = open.session
         open.window = null
-        OpenDocuments.changed(requireContext())
+        if (session == null || !(open.isDirty || state.wasEditing)) {
+            open.isDirty = false
+            open.session = null
+            OpenDocuments.changed(app)
+
+            return
+        }
+
+        // the last edits may still be on their way, or there were none
+        OpenDocuments.changed(app)
+        Checkpoints.isKept(app, session) { isKept ->
+            if (open.window == null && open.session == session) {
+                open.checkpoint = session.takeIf { isKept }
+                open.isLost = isKept
+                open.hasLostEdits = !isKept && open.isDirty
+                open.isDirty = false
+                open.session = null
+                OpenDocuments.changed(app)
+            }
+        }
     }
 
     /** The dot of the tab. */
@@ -873,10 +901,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 position = open?.position ?: checkpoint.position,
                 restored = true,
                 edit = open?.wasEditing ?: true,
-                saysChanged = open?.originChanged == null,
+                saysChanged = open?.originChanged != true,
             )
         )
-        documentLoader.restore(request, checkpoint, open?.originChanged)
+        documentLoader.restore(request, checkpoint, hasChanged = open?.originChanged == true)
     }
 
     private val autosaveSource =
@@ -2107,6 +2135,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 this,
                 edit = load.edit,
                 saysChanged = load.saysChanged && document.request.originChanged,
+                saysGone = load.saysGone,
             )
         }
     }

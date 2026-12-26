@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Зміни, внесені після %s, не вдалося зберегти. Збережіть копію зараз.</string>
     <string name="checkpoint_original_changed">Відтоді оригінал змінився. Збережіть копію, щоб мати обидві версії.</string>
     <string name="action_save_copy">Зберегти копію</string>
+    <string name="checkpoint_gone">Не вдалося відновити незбережені зміни.</string>
     <string name="overview_pages">Сторінки</string>
     <string name="overview_slides">Слайди</string>
     <string name="overview_sheets">Аркуші</string>

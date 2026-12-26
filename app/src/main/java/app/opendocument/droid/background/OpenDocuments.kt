@@ -23,7 +23,10 @@ class OpenDocument(
     /** Holds the edits it was left with. Null while it is on screen, where its page has them. */
     var checkpoint: String? = null,
 ) {
-    /** The checkpoint its edits go to while it is on screen, which may not exist yet. */
+    /**
+     * The checkpoint its edits go to while it is on screen, which may not exist yet. After its
+     * window went, only until that is known.
+     */
     var session: String? = null
 
     /** The app ended with it on screen: its edits are offered rather than just shown again. */
@@ -41,8 +44,14 @@ class OpenDocument(
     /** Whether it was left in the edit mode. */
     var wasEditing = false
 
-    /** What the original was found to be, where this run has looked. Null before. */
-    var originChanged: Boolean? = null
+    /** The original is no longer what is open here, which is told once. */
+    var originChanged = false
+
+    /** When the original had last changed as it was read, or null where unknown. */
+    var modified: Long? = null
+
+    /** The edits it was left with could not be kept, and nobody was there to be told. */
+    var hasLostEdits = false
 
     val hasUnsavedEdits: Boolean
         get() = isDirty || checkpoint != null
@@ -191,6 +200,7 @@ object OpenDocuments {
             .put("checkpoint", document.checkpoint)
             .put("session", document.session)
             .put("lost", document.isLost)
+            .put("modified", document.modified)
 
     private fun fromJson(json: JSONObject): OpenDocument? =
         try {
@@ -213,6 +223,7 @@ object OpenDocuments {
                 .apply {
                     session = json.stringOrNull("session")
                     isLost = json.optBoolean("lost")
+                    modified = if (json.has("modified")) json.getLong("modified") else null
                 }
         } catch (_: Exception) {
             null

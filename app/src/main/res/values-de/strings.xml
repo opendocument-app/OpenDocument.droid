@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Änderungen seit %s konnten nicht gesichert werden. Speichern Sie jetzt eine Kopie.</string>
     <string name="checkpoint_original_changed">Das Original wurde inzwischen geändert. Speichern Sie eine Kopie, um beide zu behalten.</string>
     <string name="action_save_copy">Kopie speichern</string>
+    <string name="checkpoint_gone">Die nicht gespeicherten Änderungen konnten nicht wiederhergestellt werden.</string>
     <string name="overview_pages">Seiten</string>
     <string name="overview_slides">Folien</string>
     <string name="overview_sheets">Tabellenblätter</string>

@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Uusimpia muutoksia ei voitu säilyttää (viimeksi säilytetty: %s). Tallenna kopio nyt.</string>
     <string name="checkpoint_original_changed">Alkuperäinen tiedosto on muuttunut sen jälkeen. Tallenna kopio, niin säilytät molemmat.</string>
     <string name="action_save_copy">Tallenna kopio</string>
+    <string name="checkpoint_gone">Tallentamattomia muutoksia ei voitu palauttaa.</string>
     <string name="overview_pages">Sivut</string>
     <string name="overview_slides">Diat</string>
     <string name="overview_sheets">Taulukot</string>

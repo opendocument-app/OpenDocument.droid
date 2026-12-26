@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Δεν ήταν δυνατή η διατήρηση των αλλαγών μετά τις %s. Αποθηκεύστε ένα αντίγραφο τώρα.</string>
     <string name="checkpoint_original_changed">Το πρωτότυπο έχει αλλάξει στο μεταξύ. Αποθηκεύστε ένα αντίγραφο για να κρατήσετε και τα δύο.</string>
     <string name="action_save_copy">Αποθήκευση αντιγράφου</string>
+    <string name="checkpoint_gone">Δεν ήταν δυνατή η επαναφορά των μη αποθηκευμένων αλλαγών.</string>
     <string name="overview_pages">Σελίδες</string>
     <string name="overview_slides">Διαφάνειες</string>
     <string name="overview_sheets">Φύλλα</string>

@@ -7,7 +7,6 @@ import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.annotation.VisibleForTesting
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.IOException
 import java.util.UUID
@@ -65,8 +64,21 @@ object Checkpoints {
         }
     }
 
+    /** Tells whether there is a checkpoint [id], once nothing is being written, or about to be. */
+    fun isKept(context: Context, id: String, onAnswer: (Boolean) -> Unit) {
+        if (expected > 0) {
+            waiting += { isKept(context, id, onAnswer) }
+            return
+        }
+
+        val store = CheckpointStore.of(context)
+        worker.execute {
+            val isKept = store.read(id) != null
+            main.post { onAnswer(isKept) }
+        }
+    }
+
     /** Calls [onSettled] once nothing is being written, or about to be. */
-    @VisibleForTesting
     fun settle(onSettled: () -> Unit) {
         if (expected > 0) {
             waiting += { settle(onSettled) }
@@ -140,7 +152,7 @@ object Checkpoints {
             (session.origin ?: store.read(session.id)?.origin)
                 ?: Origin(
                     opened.length(),
-                    CheckpointStore.lastModified(context, uri),
+                    request.modified,
                     CheckpointStore.sha256(opened),
                 )
         session.origin = origin

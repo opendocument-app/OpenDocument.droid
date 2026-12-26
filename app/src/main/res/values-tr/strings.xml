@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Son değişiklikler saklanamadı (%s sonrası). Şimdi bir kopya kaydedin.</string>
     <string name="checkpoint_original_changed">Özgün belge bu arada değişti. İkisini de korumak için bir kopya kaydedin.</string>
     <string name="action_save_copy">Kopya kaydet</string>
+    <string name="checkpoint_gone">Kaydedilmemiş değişiklikler geri yüklenemedi.</string>
     <string name="overview_pages">Sayfalar</string>
     <string name="overview_slides">Slaytlar</string>
     <string name="overview_sheets">Çalışma sayfaları</string>

@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">%s के बाद के बदलाव सुरक्षित नहीं रखे जा सके। अभी एक कॉपी सहेजें।</string>
     <string name="checkpoint_original_changed">इस बीच मूल फ़ाइल बदल गई है। दोनों को रखने के लिए एक कॉपी सहेजें।</string>
     <string name="action_save_copy">कॉपी सहेजें</string>
+    <string name="checkpoint_gone">बिना सहेजे बदलाव वापस नहीं लाए जा सके।</string>
     <string name="overview_pages">पृष्ठ</string>
     <string name="overview_slides">स्लाइड</string>
     <string name="overview_sheets">शीट</string>

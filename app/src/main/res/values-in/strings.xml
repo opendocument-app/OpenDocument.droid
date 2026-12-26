@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Perubahan sejak %s tidak dapat dipertahankan. Simpan salinan sekarang.</string>
     <string name="checkpoint_original_changed">File asli telah berubah sejak itu. Simpan salinan untuk mempertahankan keduanya.</string>
     <string name="action_save_copy">Simpan salinan</string>
+    <string name="checkpoint_gone">Perubahan yang belum disimpan tidak dapat dipulihkan.</string>
     <string name="overview_pages">Halaman</string>
     <string name="overview_slides">Slide</string>
     <string name="overview_sheets">Sheet</string>

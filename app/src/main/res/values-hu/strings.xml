@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">A(z) %s óta végzett módosításokat nem sikerült megőrizni. Mentsen most egy másolatot.</string>
     <string name="checkpoint_original_changed">Az eredeti azóta megváltozott. Mentsen egy másolatot, hogy mindkettő megmaradjon.</string>
     <string name="action_save_copy">Másolat mentése</string>
+    <string name="checkpoint_gone">A nem mentett módosításokat nem sikerült visszaállítani.</string>
     <string name="overview_pages">Oldalak</string>
     <string name="overview_slides">Diák</string>
     <string name="overview_sheets">Munkalapok</string>

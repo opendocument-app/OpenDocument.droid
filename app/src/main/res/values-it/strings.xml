@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Impossibile conservare le ultime modifiche (dalle %s). Salva subito una copia.</string>
     <string name="checkpoint_original_changed">Nel frattempo l\'originale è cambiato. Salva una copia per conservare entrambi.</string>
     <string name="action_save_copy">Salva una copia</string>
+    <string name="checkpoint_gone">Impossibile ripristinare le modifiche non salvate.</string>
     <string name="overview_pages">Pagine</string>
     <string name="overview_slides">Diapositive</string>
     <string name="overview_sheets">Fogli</string>

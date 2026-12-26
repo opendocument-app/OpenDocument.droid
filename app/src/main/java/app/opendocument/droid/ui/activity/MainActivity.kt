@@ -769,7 +769,12 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     }
 
     /** An open document is shown again, and goes on being edited if that is how it was left. */
-    fun onDocumentReopened(fragment: DocumentFragment, edit: Boolean, saysChanged: Boolean) {
+    fun onDocumentReopened(
+        fragment: DocumentFragment,
+        edit: Boolean,
+        saysChanged: Boolean,
+        saysGone: Boolean,
+    ) {
         val isFocused = fragment === documentFragment
         if (edit && isFocused) {
             onDocumentAction(DocumentActions.ACTION_EDIT)
@@ -777,7 +782,15 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             fragment.editWhenFocused = edit
         }
 
-        if (saysChanged) {
+        if (saysGone) {
+            SnackbarHelper.show(
+                this,
+                R.string.checkpoint_gone,
+                null,
+                isIndefinite = true,
+                isError = true,
+            )
+        } else if (saysChanged) {
             SnackbarHelper.show(
                 this,
                 getString(R.string.action_save_copy),
@@ -788,7 +801,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             )
         }
 
-        if (isFocused && saveWhenShown == fragment.openId) {
+        if (isFocused && !saysGone && saveWhenShown == fragment.openId) {
             fragment.prepareSave { requestSave() }
         }
         saveWhenShown = null
@@ -921,9 +934,18 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         val window = open.window
         if (window != null && window !== this) {
             window.handOver(id, discard = false) { left ->
-                open.window = null
-                if (left) showOpenDocument(id)
+                if (left) {
+                    open.window = null
+                    open.session = null
+                    showOpenDocument(id)
+                }
             }
+
+            return
+        }
+        if (window == null && open.session != null) {
+            // its last window just went, and may still owe the edits
+            Checkpoints.settle { if (!isDestroyed) showOpenDocument(id) }
 
             return
         }
@@ -969,13 +991,13 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     }
 
     private fun discardOpenDocument(open: OpenDocument) {
-        val checkpoint = open.checkpoint
+        val checkpoint = open.checkpoint ?: open.session
         val window = open.window
         OpenDocuments.remove(this, open.id)
         if (window != null) {
             window.handOver(open.id, discard = true) {}
         } else if (checkpoint != null) {
-            Checkpoints.delete(this, checkpoint)
+            Checkpoints.settle { Checkpoints.delete(applicationContext, checkpoint) }
         }
     }
 
@@ -1145,9 +1167,17 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         val window = open.window
         if (window != null && window !== this) {
             window.handOver(open.id, discard = false) { left ->
-                open.window = null
-                if (left) toggleSideBySide()
+                if (left) {
+                    open.window = null
+                    open.session = null
+                    toggleSideBySide()
+                }
             }
+
+            return
+        }
+        if (window == null && open.session != null) {
+            Checkpoints.settle { if (!isDestroyed) toggleSideBySide() }
 
             return
         }

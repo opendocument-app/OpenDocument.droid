@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Les modifications effectuées depuis %s n\'ont pas pu être conservées. Enregistrez une copie maintenant.</string>
     <string name="checkpoint_original_changed">L\'original a été modifié entre-temps. Enregistrez une copie pour conserver les deux versions.</string>
     <string name="action_save_copy">Enregistrer une copie</string>
+    <string name="checkpoint_gone">Les modifications non enregistrées n\'ont pas pu être restaurées.</string>
     <string name="overview_pages">Pages</string>
     <string name="overview_slides">Diapositives</string>
     <string name="overview_sheets">Feuilles</string>

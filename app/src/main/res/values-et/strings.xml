@@ -159,6 +159,7 @@
     <string name="checkpoint_failed">Muudatusi (alates %s) ei õnnestunud säilitada. Salvesta kohe koopia.</string>
     <string name="checkpoint_original_changed">Originaali on vahepeal muudetud. Mõlema säilitamiseks salvesta koopia.</string>
     <string name="action_save_copy">Salvesta koopia</string>
+    <string name="checkpoint_gone">Salvestamata muudatusi ei õnnestunud taastada.</string>
     <string name="overview_pages">Lehed</string>
     <string name="overview_slides">Slaidid</string>
     <string name="overview_sheets">Töölehed</string>

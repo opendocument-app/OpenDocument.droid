@@ -1400,7 +1400,7 @@ class MainActivityTests {
 
         val fragment = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(requireNotNull(fragment.lastRequest).originChanged)
-        awaitViewWithText(R.string.checkpoint_original_changed)
+        assertShows(R.string.checkpoint_original_changed)
         original.delete()
     }
 
@@ -1760,6 +1760,141 @@ class MainActivityTests {
             }
         )
         Assert.assertEquals(2, openDocuments().size)
+    }
+
+    @Test
+    fun aChangedOriginalIsNoticedOnTheWayBack() {
+        val activity = mainActivityActivityTestRule.activity
+        val original = File(requireTestFile("test.odt").parentFile, "changing.odt")
+        requireTestFile("test.odt").copyTo(original, overwrite = true)
+        val (first, pageView) = openForEditing(original)
+        val id = requireNotNull(first.openId)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+
+        openNext("dummy.pdf")
+        onMain { activity.showOpenDocument(id) }
+        val back = awaitDocumentWith("KEPTWORD")
+        Assert.assertFalse(requireNotNull(back.lastRequest).originChanged)
+
+        openNext("dummy.pdf")
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        onMain { activity.showOpenDocument(id) }
+        val again = awaitDocumentWith("KEPTWORD")
+        Assert.assertTrue(
+            "a save would overwrite the newer file",
+            requireNotNull(again.lastRequest).originChanged,
+        )
+        assertShows(R.string.checkpoint_original_changed)
+        original.delete()
+    }
+
+    @Test
+    fun aChangedOriginalIsLoadedAgainWhereNothingWasEdited() {
+        val activity = mainActivityActivityTestRule.activity
+        val original = File(requireTestFile("test.odt").parentFile, "changing.odt")
+        requireTestFile("test.odt").copyTo(original, overwrite = true)
+        val id = requireNotNull(loadDocument(activity, original).openId)
+
+        openNext("dummy.pdf")
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        onMain { activity.showOpenDocument(id) }
+        awaitDocumentWith("Table of Contents")
+
+        // what cannot be read leaves the copy there is
+        openNext("dummy.pdf")
+        original.delete()
+        onMain { activity.showOpenDocument(id) }
+        awaitDocumentWith("Table of Contents")
+
+        openNext("dummy.pdf")
+        val bytes = requireTestFile("test.odt").readBytes()
+        original.writeBytes(bytes.copyOf(bytes.size / 2))
+        onMain { activity.showOpenDocument(id) }
+        val back = awaitDocumentWith("Table of Contents")
+        Assert.assertTrue(requireNotNull(back.lastRequest).originChanged)
+        original.delete()
+    }
+
+    /** Where the provider tells when a file changed, one look at that is enough. */
+    @Test
+    fun anUnchangedOriginalIsNotReadAgain() {
+        val activity = mainActivityActivityTestRule.activity
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val authority =
+            InstrumentationRegistry.getInstrumentation().context.packageName + ".uploadonclose"
+        val control = Uri.parse("content://$authority.control")
+        val uri = Uri.parse("content://$authority/plain/dated.odt")
+        fun call(method: String, arg: String?, extras: Bundle?) =
+            requireNotNull(context.contentResolver.call(control, method, arg, extras))
+        fun put(name: String) =
+            call(
+                UploadOnCloseProvider.METHOD_PUT,
+                "dated.odt",
+                Bundle().apply {
+                    putByteArray(
+                        UploadOnCloseProvider.EXTRA_BYTES,
+                        requireTestFile(name).readBytes(),
+                    )
+                },
+            )
+        fun reads() =
+            call(UploadOnCloseProvider.METHOD_READS, null, null)
+                .getInt(UploadOnCloseProvider.EXTRA_RESULT)
+
+        put("test.odt")
+        call(
+            UploadOnCloseProvider.METHOD_GRANT,
+            uri.toString(),
+            Bundle().apply { putString(UploadOnCloseProvider.EXTRA_PACKAGE, context.packageName) },
+        )
+        onMain { activity.loadUri(uri) }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment()?.lastDocument != null }
+        )
+        val id = requireNotNull(documentFragment()?.openId)
+
+        openNext("dummy.pdf")
+        val before = reads()
+        onMain { activity.showOpenDocument(id) }
+        awaitDocumentWith("simple test document")
+        Assert.assertEquals(before, reads())
+
+        openNext("dummy.pdf")
+        put("style-various-1.docx")
+        onMain { activity.showOpenDocument(id) }
+        awaitDocumentWith("Table of Contents")
+    }
+
+    @Test
+    fun anEditModeWithoutEditsLeavesNothingUnsaved() {
+        openForEditing("test.odt")
+        startAgain()
+
+        Assert.assertTrue(
+            "the window is gone",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { openDocuments().all { it.window == null } },
+        )
+        val settled = CountDownLatch(1)
+        onMain { Checkpoints.settle { settled.countDown() } }
+        Assert.assertTrue(settled.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+        Assert.assertFalse(openDocuments().single().hasUnsavedEdits)
+    }
+
+    @Test
+    fun aCheckpointThatIsGoneIsTold() {
+        val activity = mainActivityActivityTestRule.activity
+        val (first, pageView) = openForEditing("test.odt")
+        val id = requireNotNull(first.openId)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        openNext("dummy.pdf")
+
+        checkpoints().clear()
+        onMain { activity.showOpenDocument(id) }
+        awaitDocumentWith("simple test document")
+        assertShows(R.string.checkpoint_gone)
+        Assert.assertFalse(openDocuments().first { it.id == id }.hasUnsavedEdits)
     }
 
     private fun onMain(action: () -> Unit) =
@@ -3191,6 +3326,12 @@ class MainActivityTests {
                 false
             }
         }
+    }
+
+    /** Waits for the text, and fails where it does not come up. */
+    private fun assertShows(textId: Int) {
+        awaitViewWithText(textId)
+        onView(withText(textId)).check(matches(isDisplayed()))
     }
 
     private fun waitForDocumentFragment(
