@@ -60,6 +60,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** The pen or the eraser of a document was pressed, or the pen given a new [color]. */
         fun onDrawTool(tool: String, @ColorInt color: Int, recolor: Boolean)
 
+        /** Undo and redo came to the end of the strip, or left it: see [showsHistory]. */
+        fun onHistoryMoved()
+
         fun onUndo()
 
         fun onRedo()
@@ -141,6 +144,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** What the page takes, or null where nobody asked it: everything then. */
     private var offers: Offers? = null
+
+    /** Whether the page is a drawing's, which takes less than a text does. */
+    private var drawing = false
 
     /** Whether the caret of a text is in a table, whose tools show only then. */
     private var inTable = false
@@ -230,23 +236,40 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
+    /** Whether undo and redo are at the end of the strip. The bar has them otherwise. */
+    val showsHistory: Boolean
+        get() = visibility == View.VISIBLE && history.visibility == View.VISIBLE
+
     fun hide() {
         dismissPopups()
         kind = null
+        armedTool = null
+        inTable = false
         visibility = View.GONE
+        listener?.onHistoryMoved()
+    }
+
+    /** A page that has just loaded has no tool armed, and no caret yet. */
+    fun onNewPage() {
+        armedTool = null
+        inTable = false
+        style = JSONObject()
+        build()
     }
 
     /**
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
      * `justify`, and the table's tools. [locked] adds pro's badge, and makes every tool but the
      * free one offer pro. [trialDays] marks them the same way, and the badge counts the days. A
-     * [presentation] adds the slide tools. What [offers] leaves out is not shown; null is all.
+     * [presentation] adds the slide tools, and a [drawing] takes no table and no comment. What
+     * [offers] leaves out is not shown; null is all.
      */
     fun showFormatting(
         sheet: Boolean,
         locked: Boolean,
         trialDays: Int?,
         presentation: Boolean = false,
+        drawing: Boolean = false,
         offers: Offers? = null,
     ) {
         val kind =
@@ -255,36 +278,44 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 presentation -> Kind.PRESENTATION
                 else -> Kind.DOCUMENT
             }
-        show(kind, locked, trialDays, offers)
+        show(kind, locked, trialDays, offers, drawing)
     }
 
     /** The marking tools of a pdf, each with a colour of its own, the eraser and the signature. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
-        show(Kind.PDF, locked, trialDays, null)
+        show(Kind.PDF, locked, trialDays, null, drawing = false)
     }
 
-    private fun show(kind: Kind, locked: Boolean, trialDays: Int?, offers: Offers?) {
+    private fun show(
+        kind: Kind,
+        locked: Boolean,
+        trialDays: Int?,
+        offers: Offers?,
+        drawing: Boolean,
+    ) {
         // the page repeats its answer, which must not close an open palette
         val same = this.kind == kind && this.locked == locked && this.trialDays == trialDays
-        if (visibility == View.VISIBLE && same && this.offers == offers) {
+        if (
+            visibility == View.VISIBLE && same && this.offers == offers && this.drawing == drawing
+        ) {
             return
         }
         this.offers = offers
+        this.drawing = drawing
 
-        // the page can answer again while a group is open
+        // the page can answer again while a group is open, a tool armed or the caret in a table
         if (this.kind != kind) {
             group = null
+            armedTool = null
+            inTable = false
+            style = JSONObject()
         }
         this.kind = kind
         this.locked = locked
         this.trialDays = trialDays
-        inTable = false
-        style = JSONObject()
-        armedTool = null
-
-        build()
 
         visibility = View.VISIBLE
+        build()
     }
 
     /** Shows which of the toggles the selection has on, and the size it is set in. */
@@ -326,6 +357,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         val wide = width >= WIDE_DP * resources.displayMetrics.density
         history.visibility = if (wide) View.VISIBLE else View.GONE
+        listener?.onHistoryMoved()
 
         val open = group
         if (open != null) {
@@ -372,7 +404,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         return gesture in offers.gestures ||
             (locked &&
                 TEXT_COLOR in offers.formats &&
-                LOCKED_GESTURES[kind]?.contains(gesture) == true)
+                gesture in (if (drawing) LOCKED_IN_DRAWING else LOCKED_GESTURES[kind].orEmpty()))
     }
 
     private fun formats(key: String) = offers?.formats?.contains(key) ?: true
@@ -381,7 +413,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private fun groupsOf(kind: Kind): List<Group> {
         val groups =
             when (kind) {
-                Kind.DOCUMENT -> listOf(Group.TEXT, Group.LISTS, Group.INSERT, Group.TABLE)
+                Kind.DOCUMENT -> listOf(Group.TEXT, Group.LISTS, Group.TABLE, Group.INSERT)
                 Kind.SHEET -> listOf(Group.TEXT, Group.TABLE, Group.DRAW)
                 Kind.PRESENTATION -> listOf(Group.TEXT, Group.LISTS, Group.SLIDES, Group.INSERT)
                 Kind.PDF -> listOf(Group.LINES)
@@ -457,13 +489,16 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         when (group) {
             Group.TEXT -> {
                 addToggles(MORE_TOGGLES)
+                if (wide && formats("font")) {
+                    addFont()
+                }
                 if (formats("size")) {
                     if (wide) addStepper() else addSizeTool()
                 }
                 if (formats("align")) {
                     addAlignments(kind == Kind.SHEET)
                 }
-                if (formats("font")) {
+                if (!wide && formats("font")) {
                     addFont()
                 }
             }
@@ -622,7 +657,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 tool.setOnClickListener {
                     ifOffered(LIST_TOOL) { listener?.onToggleStyle(list.property) }
                 }
-                if (formats("listLabel")) {
+                if (formats("listLabel") || (list.kind == "ordered" && canRestart())) {
                     addLongPress(tool, LIST_TOOL, R.string.tool_list_style) {
                         showListStyles(tool, list)
                     }
@@ -651,8 +686,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             }
             own += styles
         }
-        // the lists of a slide always count through
-        if (wide && formats("listStart") && kind == Kind.DOCUMENT) {
+        if (wide && canRestart()) {
             val restart =
                 addTool(R.drawable.ic_list_restart, R.string.tool_restart_numbering, LIST_TOOL)
             restart.setOnClickListener { ifOffered(LIST_TOOL) { restartNumbering() } }
@@ -667,6 +701,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private fun listKind(): String? =
         style.optString("list").takeIf { it.isNotEmpty() && !style.isNull("list") }
 
+    /** The lists of a slide always count through. */
+    private fun canRestart() = formats("listStart") && kind == Kind.DOCUMENT
+
     /** A second press lets the item count on from the one before it. */
     private fun restartNumbering() {
         val restarts = !style.isNull("listStart")
@@ -678,22 +715,23 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         val inList = listKind() == list.kind
         val current = style.optJSONObject("listLabel")?.optString(list.labelKey)
         val menu = PopupMenu(context, anchor)
-        for ((index, label) in list.labels.withIndex()) {
+        val labels = if (formats("listLabel")) list.labels else emptyList()
+        for ((index, label) in labels.withIndex()) {
             menu.menu.add(0, index, index, label.second).apply {
                 isCheckable = true
                 isChecked = inList && label.first == current
             }
         }
-        if (inList && kind == Kind.DOCUMENT && style.has("listStart") && list.kind == "ordered") {
-            menu.menu
-                .add(0, list.labels.size, list.labels.size, R.string.tool_restart_numbering)
-                .apply {
-                    isCheckable = true
-                    isChecked = !style.isNull("listStart")
-                }
+        val restarts = inList && style.has("listStart")
+        if (canRestart() && list.kind == "ordered" && (restarts || labels.isEmpty())) {
+            menu.menu.add(0, labels.size, labels.size, R.string.tool_restart_numbering).apply {
+                isEnabled = restarts
+                isCheckable = true
+                isChecked = restarts && !style.isNull("listStart")
+            }
         }
         menu.setOnMenuItemClickListener { item ->
-            val label = list.labels.getOrNull(item.itemId)
+            val label = labels.getOrNull(item.itemId)
             if (label == null) {
                 restartNumbering()
             } else {
@@ -1363,6 +1401,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 Kind.SHEET to setOf("setTool"),
             )
 
+        private val LOCKED_IN_DRAWING = setOf("insertImage", "insertTextBox", "setTool")
+
         /** Material's opacity for a disabled icon, 38%. */
         private const val DISABLED_ALPHA = 0.38f
 
@@ -1572,7 +1612,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private val SLIDE_EDITS =
             listOf(
                 SlideTool(SlideEdit.ADD, R.drawable.ic_add_slide, R.string.tool_add_slide),
-                SlideTool(SlideEdit.DELETE, R.drawable.ic_delete_slide, R.string.tool_delete_slide),
+                SlideTool(
+                    SlideEdit.TEXT_BOX,
+                    R.drawable.ic_add_text_box,
+                    R.string.tool_add_text_box,
+                ),
                 SlideTool(
                     SlideEdit.EARLIER,
                     R.drawable.ic_slide_earlier,
@@ -1583,11 +1627,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                     R.drawable.ic_slide_later,
                     R.string.tool_move_slide_later,
                 ),
-                SlideTool(
-                    SlideEdit.TEXT_BOX,
-                    R.drawable.ic_add_text_box,
-                    R.string.tool_add_text_box,
-                ),
+                SlideTool(SlideEdit.DELETE, R.drawable.ic_delete_slide, R.string.tool_delete_slide),
             )
 
         private val MARK_COLORS =
