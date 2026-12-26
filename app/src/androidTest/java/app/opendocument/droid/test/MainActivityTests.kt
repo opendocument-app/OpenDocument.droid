@@ -86,6 +86,7 @@ import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.UploadOnCloseProvider
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.Autosave
 import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
@@ -134,6 +135,8 @@ class MainActivityTests {
 
     @Before
     fun setUp() {
+        Autosave.quietMs = 500
+        Autosave.longestMs = 3_000
         forgetCheckpoints()
 
         val mainActivity = mainActivityActivityTestRule.launchActivity(null)
@@ -186,6 +189,8 @@ class MainActivityTests {
 
     @After
     fun tearDown() {
+        Autosave.quietMs = 5_000
+        Autosave.longestMs = 30_000
         Intents.release()
 
         idlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
@@ -503,6 +508,33 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(pageView, "odr.annotation.getTool() === null")
             },
+        )
+    }
+
+    /** A page with many pictures finishes loading long after its show can start. */
+    @Test
+    fun aSlideShowGoesOnWhenThePageFinishesLoading() {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+        val pageView = requireNotNull(documentFragment.pageView)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(true)
+        }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(0)) })
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            pageView.webViewClient.onPageFinished(pageView, requireNotNull(pageView.url))
+            pageView.turnPage(1)
+        }
+        SystemClock.sleep(SCROLL_SETTLE_MS)
+
+        Assert.assertTrue(pageAnswers(pageView, showsSlide(1)))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(false)
+        }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "!odr.presentation.state() && odr.getPage() === 1")
+            }
         )
     }
 
@@ -1685,6 +1717,68 @@ class MainActivityTests {
         target.delete()
     }
 
+    /** A page that cannot tell what it has may have more than was saved. */
+    @Test
+    fun aPageThatDoesNotAnswerAfterASaveStaysUnsaved() {
+        val target = copyOf("test.odt", "silent.odt")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        val saved = fragment.lastDocument
+        val handedOver = CountDownLatch(1)
+        onMain { fragment.prepareSave { handedOver.countDown() } }
+        Assert.assertTrue(handedOver.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+        composeText(pageView, "KEPTWORDLATERWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { shows(pageView, "LATERWORD") })
+        evaluateJavascript(pageView, "void (window.hidden = window.odr, window.odr = null)")
+        onMain { fragment.save(uriOf(target)) }
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { contentOf(target).contains("KEPTWORD") })
+        SystemClock.sleep(SCROLL_SETTLE_MS * 2)
+        Assert.assertSame("the page stays", saved, fragment.lastDocument)
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+
+        evaluateJavascript(pageView, "void (window.odr = window.hidden)")
+        Assert.assertTrue(shows(pageView, "LATERWORD"))
+        onMain { fragment.prepareSave { fragment.save(uriOf(target)) } }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { contentOf(target).contains("LATERWORD") })
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { !fragment.hasUnsavedEdits() })
+        target.delete()
+    }
+
+    @Test
+    fun whatIsUndoneDuringASaveIsStillUnsaved() {
+        val target = copyOf("test.odt", "undone.odt")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        val saved = fragment.lastDocument
+        val handedOver = CountDownLatch(1)
+        onMain { fragment.prepareSave { handedOver.countDown() } }
+        Assert.assertTrue(handedOver.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                onMain { fragment.undo() }
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+                !fragment.hasUnsavedEdits()
+            }
+        )
+        onMain { fragment.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument.let { it != null && it !== saved } &&
+                    shows(fragment.pageView, "simple test document")
+            }
+        )
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        Assert.assertFalse(shows(fragment.pageView, "KEPTWORD"))
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+        target.delete()
+    }
+
     @Test
     fun twoSavesAtOnceAreOne() {
         val target = copyOf("test.odt", "twice.odt")
@@ -1798,8 +1892,8 @@ class MainActivityTests {
         Assert.assertTrue(contentOf(checkpoints().list().single().document).contains("KEPTWORD"))
         // the question is over what is said about the failure
         awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
-        onView(withId(R.id.dialog_broken_file_ok)).inRoot(isDialog()).perform(click())
+        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(tapWithoutTouch())
+        onView(withId(R.id.dialog_broken_file_ok)).inRoot(isDialog()).perform(tapWithoutTouch())
         awaitDocumentWith("KEPTWORD")
         target.delete()
     }
@@ -1830,7 +1924,9 @@ class MainActivityTests {
         val before = fragment.lastDocument
         try {
             onMain { activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS) }
-            onView(withText(R.string.alert_discard_changes)).inRoot(isDialog()).perform(click())
+            onView(withText(R.string.alert_discard_changes))
+                .inRoot(isDialog())
+                .perform(tapWithoutTouch())
             Assert.assertTrue(
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
                     fragment.lastDocument.let { it != null && it !== before }
@@ -1875,7 +1971,9 @@ class MainActivityTests {
         awaitViewWithText(R.string.checkpoint_restore)
         // an answer it needs: the next edit would replace the newer checkpoint
         pressBack()
-        onView(withText(R.string.alert_discard_changes)).inRoot(isDialog()).perform(click())
+        onView(withText(R.string.alert_discard_changes))
+            .inRoot(isDialog())
+            .perform(tapWithoutTouch())
 
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -1984,7 +2082,9 @@ class MainActivityTests {
         onMain { activity.closeOpenDocument(id) }
         awaitViewWithText(R.string.alert_unsaved_changes)
         Assert.assertEquals("not closed before the answer", 2, openDocuments().size)
-        onView(withText(R.string.alert_discard_changes)).inRoot(isDialog()).perform(click())
+        onView(withText(R.string.alert_discard_changes))
+            .inRoot(isDialog())
+            .perform(tapWithoutTouch())
 
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { openDocuments().size == 1 })
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { checkpoints().list().isEmpty() })
@@ -2072,7 +2172,7 @@ class MainActivityTests {
 
         onMain { activity.closeOpenDocument(id) }
         assertShows(R.string.alert_unsaved_changes)
-        onView(withText(R.string.action_edit_save)).inRoot(isDialog()).perform(click())
+        onView(withText(R.string.action_edit_save)).inRoot(isDialog()).perform(tapWithoutTouch())
 
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { target.length() > 0 })
         Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
@@ -2736,9 +2836,7 @@ class MainActivityTests {
     /** The screen has the focus again once the question, and any after it, is answered. */
     private fun restoreFromDialog() {
         awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).tapUntil {
-            resumedMainActivity()?.hasWindowFocus() == true
-        }
+        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(tapWithoutTouch())
     }
 
     private fun awaitDocumentWith(text: String): DocumentFragment {
@@ -3121,7 +3219,7 @@ class MainActivityTests {
                 Assert.assertTrue(fragment.hasUnsavedEdits())
                 activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
             }
-            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(tapWithoutTouch())
             Assert.assertEquals(margins, PaginationSetting.isEnabled(activity))
             Assert.assertSame(original, fragment.lastDocument)
             Assert.assertTrue(fragment.hasUnsavedEdits())

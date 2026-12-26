@@ -2669,11 +2669,21 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         page.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
             when {
                 isReplaced() -> endSaving()
-                edits == null || edits == payload || Autosave.isEmpty(edits) ->
+                edits == payload -> showSaved(document, target)
+                edits == null -> stayUnsaved()
+                // undone meanwhile, unless the page lost what was saved
+                Autosave.isEmpty(edits) && (payload == null || state.editsDirty) ->
                     showSaved(document, target)
                 else -> keepLaterEdits(document, target, saved, edits)
             }
         }
+    }
+
+    /** The page may have later edits that nothing else has. They are tried again. */
+    private fun stayUnsaved() {
+        dismissProgress()
+        autosave.onEdited()
+        endSaving()
     }
 
     /** The written document, in the mode the user left the old one in. */
@@ -2721,10 +2731,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             val kept = CheckpointStore.of(context).read(session.id)
             if (it.error != null || kept == null) {
-                // the page still has them, and they are tried again
-                dismissProgress()
-                autosave.onEdited()
-                endSaving()
+                stayUnsaved()
 
                 return@keep
             }

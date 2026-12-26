@@ -35,11 +35,11 @@ adb shell settings put global hide_error_dialogs 1 || true
 # Old reports must not hide an installation or runner failure.
 rm -rf app/build/outputs/androidTest-results/connected
 status=0
-# the test run takes about 4 minutes; anything past 20 is hung, and a hang has to
+# the three editions take up to 25 minutes on api 26; anything past 33 is hung, and a hang has to
 # end as an ordinary failure so the logcat below still gets dumped and uploaded -
 # that is the only view into what the guest was doing. the workflow resolved and built
 # everything before the emulator started, so nothing here needs the repositories
-timeout --kill-after=1m 20m ./gradlew connectedCheck || status=$?
+timeout --kill-after=1m 33m ./gradlew connectedCheck || status=$?
 if [ "$status" = 0 ]; then
   python3 .github/scripts/verify-instrumented-tests.py || status=$?
 fi
