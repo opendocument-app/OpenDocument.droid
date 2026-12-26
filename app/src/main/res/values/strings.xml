@@ -179,12 +179,12 @@
     <string name="tool_less_indent">Less indent</string>
     <string name="tool_more_indent">More indent</string>
     <!-- opens how a list is numbered or bulleted: 1, 2, 3 or a, b, c -->
-    <string name="tool_list_style">Numbering style</string>
+    <string name="tool_list_style">Numbers or bullets</string>
     <!-- lets the numbers of a list start at 1 again -->
     <string name="tool_restart_numbering">Restart numbering</string>
-    <string name="tool_insert_picture">Insert picture</string>
-    <string name="tool_insert_table">Insert table</string>
-    <string name="tool_insert_comment">Insert comment</string>
+    <string name="tool_insert_picture">Picture</string>
+    <string name="tool_insert_table">Table</string>
+    <string name="tool_insert_comment">Comment</string>
     <string name="tool_delete_table">Delete table</string>
     <!-- the two fields of a new comment -->
     <string name="comment_text">Comment</string>
@@ -214,9 +214,9 @@
     <string name="tool_size_larger">Larger text</string>
     <!-- the color behind a cell of a spreadsheet -->
     <string name="tool_fill">Fill</string>
-    <string name="tool_align_left">Left</string>
+    <string name="tool_align_left">Align left</string>
     <string name="tool_align_center">Center</string>
-    <string name="tool_align_right">Right</string>
+    <string name="tool_align_right">Align right</string>
     <string name="tool_align_justify">Justify</string>
     <!-- each of the six edits below acts on the rows or the columns that the selection spans -->
     <string name="tool_insert_rows_above">Insert rows above</string>
@@ -226,11 +226,11 @@
     <string name="tool_insert_columns_right">Insert columns right</string>
     <string name="tool_delete_columns">Delete columns</string>
     <!-- each of the four edits below acts on the selected slide, else the one on screen -->
-    <string name="tool_add_slide">Add slide after this one</string>
+    <string name="tool_add_slide">New slide</string>
     <string name="tool_delete_slide">Delete slide</string>
     <string name="tool_move_slide_earlier">Move slide up</string>
     <string name="tool_move_slide_later">Move slide down</string>
-    <string name="tool_add_text_box">Add text box</string>
+    <string name="tool_add_text_box">Text box</string>
     <!-- the title of the list of slide layouts a new slide can take, from the presentation -->
     <string name="slide_layout_title">Layout of the new slide</string>
     <!-- what a long press on a tool opens, which picks the color it uses: "Highlight color" -->

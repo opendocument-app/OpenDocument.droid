@@ -46,13 +46,18 @@ import androidx.test.espresso.intent.VerificationModes.times
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
+import androidx.test.espresso.matcher.ViewMatchers
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.isNotSelected
+import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withClassName
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withParent
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -978,7 +983,7 @@ class MainActivityTests {
         )
 
         // a phone opens the table's tools from their button; a wide screen shows them already
-        onView(withTool(R.string.tool_group_table))
+        onView(withGroup(R.string.tool_group_table))
             .withFailureHandler { _, _ -> }
             .perform(scrollTo(), tapWithoutTouch())
         onView(withTool(R.string.tool_insert_rows_above)).perform(scrollTo(), tapWithoutTouch())
@@ -1028,7 +1033,7 @@ class MainActivityTests {
         val before = evaluateJavascript(pageView, slides)
 
         // a phone opens the slide tools from their button; a wide screen shows them already
-        onView(withTool(R.string.tool_group_slides))
+        onView(withGroup(R.string.tool_group_slides))
             .withFailureHandler { _, _ -> }
             .perform(scrollTo(), tapWithoutTouch())
         onView(withTool(R.string.tool_add_slide)).perform(scrollTo(), tapWithoutTouch())
@@ -1124,7 +1129,7 @@ class MainActivityTests {
             "the table's tools should come up",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 holds {
-                    onView(withTool(R.string.tool_group_table))
+                    onView(withGroup(R.string.tool_group_table))
                         .perform(scrollTo(), tapWithoutTouch())
                 }
             },
@@ -1146,6 +1151,35 @@ class MainActivityTests {
         }
         Assert.assertTrue("a comment should be added", wrote("a remark"))
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
+    }
+
+    /** A save brings a new page, on which nothing is armed. */
+    @Test
+    fun aToolIsNotArmedAfterASave() {
+        val documentFragment = openPdfForMarking()
+        val highlight = onView(withTool(R.string.tool_mark_highlight))
+        highlight.perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "the highlighter should be armed",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { holds { highlight.check(matches(isSelected())) } },
+        )
+
+        val saved = File(requireTestFile("dummy.pdf").parentFile, "saved.pdf")
+        saved.writeText("")
+        val before = documentFragment.lastDocument
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
+        }
+        Assert.assertTrue(
+            "the saved document should load",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment.lastDocument !== before &&
+                    documentFragment.pageView?.let {
+                        pageAnswers(it, "odr.annotation && !odr.annotation.getTool()")
+                    } == true
+            },
+        )
+        highlight.check(matches(isNotSelected()))
     }
 
     /** Draw is armed in a text by a tap, and put down by the next one. */
@@ -1390,6 +1424,25 @@ class MainActivityTests {
         Assert.assertTrue("the strip should come up", awaitEditingTools())
 
         return documentFragment to pageView
+    }
+
+    private fun openPdfForMarking(): DocumentFragment {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        waitForDocumentActions()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+        Assert.assertTrue("the strip should come up", awaitEditingTools())
+        val pageView = requireNotNull(documentFragment.pageView)
+        Assert.assertTrue(
+            "the pdf should take marks",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "document.readyState === 'complete' && !!odr.annotation")
+            },
+        )
+
+        return documentFragment
     }
 
     /** Types [text] as a keyboard does: a word still open, which the page cannot cancel. */
@@ -2606,6 +2659,18 @@ class MainActivityTests {
             withContentDescription(context.getString(R.string.tool_pro_label, name)),
         )
     }
+
+    /** The button of a folded group: a tool can have the same name. */
+    private fun withGroup(@StringRes label: Int): Matcher<View> =
+        allOf(
+            withTool(label),
+            hasDescendant(
+                allOf(
+                    withId(R.id.editing_tool_group_mark),
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE),
+                )
+            ),
+        )
 
     /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =
