@@ -98,8 +98,10 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -1802,6 +1804,23 @@ class MainActivityTests {
         settleCheckpoints()
         Assert.assertTrue(checkpoints().list().isEmpty())
         target.delete()
+    }
+
+    @Test
+    fun theKeyboardThreadGetsAnAnswerWhileTheMainThreadIsBusy() {
+        val (_, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+
+        val asked = Executors.newSingleThreadExecutor()
+        try {
+            onMain {
+                val expected = pageView.onCheckIsTextEditor()
+                val answer = asked.submit(Callable { pageView.onCheckIsTextEditor() })
+                Assert.assertEquals(expected, answer.get(2, TimeUnit.SECONDS))
+            }
+        } finally {
+            asked.shutdown()
+        }
     }
 
     /** A new paragraph shifts what comes after it, in the file and not yet in the page. */
@@ -3845,6 +3864,9 @@ class MainActivityTests {
             "(function () {" +
                 "var run = Array.prototype.find.call(document.querySelectorAll('x-s')," +
                 "  function (e) { return e.textContent.trim(); });" +
+                // a caret from before the page had the focus takes no text, and setting it on
+                // the same place again changes nothing
+                "getSelection().removeAllRanges();" +
                 "getSelection().collapse(run.firstChild, 1);" +
                 "return true;" +
                 "})()"
