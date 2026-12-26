@@ -390,7 +390,7 @@ class DarkModeTests {
         val fragment = checkNotNull(waitForFragment(activity)) { "no document fragment" }
         Assert.assertTrue(
             "$name never loaded",
-            waitFor(30000) { fragment.lastDocument?.request?.uri == uri },
+            waitForOnMainThread(30000) { fragment.lastDocument?.request?.uri == uri },
         )
 
         return checkNotNull(fragment.pageView) { "no page view" }
@@ -408,7 +408,9 @@ class DarkModeTests {
         // that is not the one from the load before
         Assert.assertTrue(
             "$name never loaded again",
-            waitFor(30000) { fragment.lastDocument != null && fragment.lastDocument !== before },
+            waitForOnMainThread(30000) {
+                fragment.lastDocument != null && fragment.lastDocument !== before
+            },
         )
 
         return checkNotNull(fragment.pageView) { "no page view" }
@@ -435,6 +437,14 @@ class DarkModeTests {
         } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
         return false
     }
+
+    /** [waitFor], never answered from the middle of what the main thread is doing to the page. */
+    private fun waitForOnMainThread(timeoutMs: Long, condition: () -> Boolean): Boolean =
+        waitFor(timeoutMs) {
+            var holds = false
+            onMainThread { holds = condition() }
+            holds
+        }
 
     /** Everything touching a WebView, its settings included, has to run where it was made. */
     private fun onMainThread(block: () -> Unit) {
