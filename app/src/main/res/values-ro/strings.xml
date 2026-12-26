@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Mută foaia la stânga</string>
     <string name="sheet_move_right">Mută foaia la dreapta</string>
     <string name="sheet_delete">Șterge foaia</string>
+    <string name="checkpoint_offer">Modificările nesalvate de la %s au fost păstrate.</string>
+    <string name="checkpoint_restore">Restabilește</string>
+    <string name="checkpoint_failed">Modificările făcute după %s nu au putut fi păstrate. Salvați o copie acum.</string>
+    <string name="checkpoint_original_changed">%1$s s-a schimbat de atunci. Salvează o copie ca să le păstrezi pe amândouă.</string>
+    <string name="action_save_copy">Salvează o copie</string>
+    <string name="checkpoint_gone">Modificările nesalvate nu au putut fi restabilite.</string>
     <string name="overview_pages">Pagini</string>
     <string name="overview_slides">Diapozitive</string>
     <string name="overview_sheets">Foi</string>

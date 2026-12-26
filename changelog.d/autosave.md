@@ -1,0 +1,2 @@
+- Edits are kept every few seconds: after a crash the app offers to restore them.
+- What you type while a document is being saved is no longer lost.

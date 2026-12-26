@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Flytta bladet åt vänster</string>
     <string name="sheet_move_right">Flytta bladet åt höger</string>
     <string name="sheet_delete">Ta bort blad</string>
+    <string name="checkpoint_offer">Osparade ändringar från %s har behållits.</string>
+    <string name="checkpoint_restore">Återställ</string>
+    <string name="checkpoint_failed">Ändringar sedan %s kunde inte behållas. Spara en kopia nu.</string>
+    <string name="checkpoint_original_changed">%1$s har ändrats sedan dess. Spara en kopia för att behålla båda.</string>
+    <string name="action_save_copy">Spara en kopia</string>
+    <string name="checkpoint_gone">De osparade ändringarna kunde inte återställas.</string>
     <string name="overview_pages">Sidor</string>
     <string name="overview_slides">Bilder</string>
     <string name="overview_sheets">Blad</string>

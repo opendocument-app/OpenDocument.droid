@@ -725,6 +725,25 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         super.loadUrl(url)
     }
 
+    /** What [onCheckIsTextEditor] last said on the main thread. */
+    @Volatile private var wasTextEditor = false
+
+    /**
+     * Android 10 also asks from the keyboard's thread, holding a lock that the main thread may be
+     * waiting for. The WebView would wait for the main thread there, and end the app after 4 s.
+     */
+    override fun onCheckIsTextEditor(): Boolean {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            return wasTextEditor
+        }
+
+        return super.onCheckIsTextEditor().also { wasTextEditor = it }
+    }
+
+    /** Whether there is a page to ask: its renderer can have ended. */
+    val isAlive: Boolean
+        get() = !destroyed
+
     override fun destroy() {
         if (destroyed) return
         // the reload is scheduled 2.5s out, and this also runs when a second document
@@ -1347,6 +1366,21 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         evaluateJavascript("(function(){return $expression;})()") { callback(decodeString(it)) }
     }
 
+    /**
+     * Like [requestEditPayload], but answers null while a word is composed or a line drawn, unless
+     * [evenIfBusy]. Only reads: the caret and an open cell editor stay as they are.
+     */
+    fun requestEditsToKeep(
+        kind: EditingKind,
+        evenIfBusy: Boolean,
+        callback: (String?) -> Unit,
+    ) {
+        evaluateJavascript(WATCH_INPUT) { busy ->
+            if (busy == "true" && !evenIfBusy) callback(null)
+            else requestEditPayload(kind, callback)
+        }
+    }
+
     /** A string evaluateJavascript answered with, which arrives as a json literal. */
     private fun decodeString(result: String?): String? =
         try {
@@ -1513,6 +1547,23 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 " return r.bottom >= top + height / 2; }); })()"
 
         private const val BRIDGE_NAME = "odrHost"
+
+        /**
+         * Whether a pointer is down on the page, or a composition changed a moment ago. An Android
+         * keyboard keeps a word composed for as long as the caret is in it, so an older one is not
+         * waited for. The first call starts watching.
+         */
+        private const val WATCH_INPUT =
+            "(function () { var w = window.odrAppInput; if (!w) {" +
+                " w = window.odrAppInput = {composed: 0, down: 0};" +
+                " var on = function (names, act) { names.forEach(function (name) {" +
+                "  document.addEventListener(name, act, true); }); };" +
+                " on(['compositionstart', 'compositionupdate']," +
+                "  function () { w.composed = Date.now(); });" +
+                " on(['compositionend'], function () { w.composed = 0; });" +
+                " on(['pointerdown'], function () { w.down = Date.now(); });" +
+                " on(['pointerup', 'pointercancel'], function () { w.down = 0; }); }" +
+                "return Date.now() - w.composed < 1500 || Date.now() - w.down < 20000; })()"
 
         /** What [pages] reads. An element keeps its id, also where an undo puts it back. */
         private const val PAGES =

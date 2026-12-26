@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Pindahkan sheet ke kiri</string>
     <string name="sheet_move_right">Pindahkan sheet ke kanan</string>
     <string name="sheet_delete">Hapus sheet</string>
+    <string name="checkpoint_offer">Perubahan dari %s yang belum disimpan masih ada.</string>
+    <string name="checkpoint_restore">Pulihkan</string>
+    <string name="checkpoint_failed">Perubahan sejak %s tidak dapat dipertahankan. Simpan salinan sekarang.</string>
+    <string name="checkpoint_original_changed">%1$s telah berubah sejak saat itu. Simpan salinan agar keduanya tetap ada.</string>
+    <string name="action_save_copy">Simpan salinan</string>
+    <string name="checkpoint_gone">Perubahan yang belum disimpan tidak dapat dipulihkan.</string>
     <string name="overview_pages">Halaman</string>
     <string name="overview_slides">Slide</string>
     <string name="overview_sheets">Sheet</string>

@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Posunout list doleva</string>
     <string name="sheet_move_right">Posunout list doprava</string>
     <string name="sheet_delete">Odstranit list</string>
+    <string name="checkpoint_offer">Neuložené změny (%s) zůstaly zachovány.</string>
+    <string name="checkpoint_restore">Obnovit</string>
+    <string name="checkpoint_failed">Změny od %s se nepodařilo zachovat. Uložte si teď kopii.</string>
+    <string name="checkpoint_original_changed">Soubor %1$s se mezitím změnil. Uložte kopii, abyste zachovali obojí.</string>
+    <string name="action_save_copy">Uložit kopii</string>
+    <string name="checkpoint_gone">Neuložené změny se nepodařilo obnovit.</string>
     <string name="overview_pages">Stránky</string>
     <string name="overview_slides">Snímky</string>
     <string name="overview_sheets">Listy</string>

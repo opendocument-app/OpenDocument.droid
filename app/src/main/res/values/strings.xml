@@ -195,6 +195,16 @@
     <string name="sheet_move_left">Move sheet left</string>
     <string name="sheet_move_right">Move sheet right</string>
     <string name="sheet_delete">Delete sheet</string>
+    <!-- edits the app kept by itself, after it crashed or was closed. %s is a time, such as 14:05 -->
+    <string name="checkpoint_offer">Unsaved changes from %s were kept.</string>
+    <string name="checkpoint_restore">Restore</string>
+    <!-- %s is a time, such as 14:05 -->
+    <string name="checkpoint_failed">Changes since %s could not be kept. Save a copy now.</string>
+    <!-- said of a document whose kept edits were restored. %1$s is the name of its file -->
+    <string name="checkpoint_original_changed">%1$s has changed since then. Save a copy to keep both.</string>
+    <string name="action_save_copy">Save a copy</string>
+    <!-- said over a document that is open again, but as it was before its unsaved changes -->
+    <string name="checkpoint_gone">The unsaved changes could not be restored.</string>
     <!-- all pages of a pdf, slides or sheets at once, small: the row that opens it, and its title -->
     <string name="overview_pages">Pages</string>
     <string name="overview_slides">Slides</string>

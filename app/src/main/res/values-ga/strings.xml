@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Bog an bhileog ar chlé</string>
     <string name="sheet_move_right">Bog an bhileog ar dheis</string>
     <string name="sheet_delete">Scrios an bhileog</string>
+    <string name="checkpoint_offer">Coinníodh athruithe gan sábháil ó %s.</string>
+    <string name="checkpoint_restore">Athchóirigh</string>
+    <string name="checkpoint_failed">Níorbh fhéidir na hathruithe ó %s i leith a choinneáil. Sábháil cóip anois.</string>
+    <string name="checkpoint_original_changed">Tá %1$s athraithe ó shin. Sábháil cóip chun an dá cheann a choinneáil.</string>
+    <string name="action_save_copy">Sábháil cóip</string>
+    <string name="checkpoint_gone">Níorbh fhéidir na hathruithe gan sábháil a athchóiriú.</string>
     <string name="overview_pages">Leathanaigh</string>
     <string name="overview_slides">Sleamhnáin</string>
     <string name="overview_sheets">Bileoga</string>

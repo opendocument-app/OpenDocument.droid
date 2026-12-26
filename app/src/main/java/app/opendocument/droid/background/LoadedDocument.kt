@@ -25,6 +25,23 @@ class LoadedDocument(
     val wholeWorkbook: Boolean = false,
 ) : Parcelable {
 
+    /** This document as [request] asks for it: what it was rendered from stays the same. */
+    fun with(request: DocumentRequest): LoadedDocument =
+        LoadedDocument(
+            request,
+            file,
+            partTitles,
+            partUris,
+            partCuts,
+            editing,
+            readsAsDocument,
+            hasText,
+            pageSize,
+            locale,
+            singlePage,
+            wholeWorkbook,
+        )
+
     override fun describeContents(): Int = 0
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {

@@ -42,6 +42,9 @@ import androidx.lifecycle.ViewModelProvider
 import app.opendocument.core.DocumentType
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
+import app.opendocument.droid.background.Checkpoint
+import app.opendocument.droid.background.CheckpointStore
+import app.opendocument.droid.background.Checkpoints
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.DocumentDarkening
 import app.opendocument.droid.background.DocumentLoader
@@ -53,6 +56,7 @@ import app.opendocument.droid.background.IdentifiedFile
 import app.opendocument.droid.background.InsertedPicture
 import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.NightModeSetting
+import app.opendocument.droid.background.Origin
 import app.opendocument.droid.background.PageByPageSetting
 import app.opendocument.droid.background.PageSize
 import app.opendocument.droid.background.PaginationSetting
@@ -68,6 +72,8 @@ import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.Autosave
+import app.opendocument.droid.ui.CheckpointTime
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.OverviewController
 import app.opendocument.droid.ui.SearchBar
@@ -102,6 +108,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private lateinit var searchBar: SearchBar
     private lateinit var overview: OverviewController
+    private lateinit var autosave: Autosave
 
     /** Back closes the search bar first, as its × does. */
     private val searchBack =
@@ -173,8 +180,36 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         /** What the page handed over for the save in progress: its operations, or its marks. */
         var currentEditPayload: String? = null
 
+        /** A save on its way to the file, of what the page had handed over: null for a copy. */
+        class Saving(val payload: String?)
+
+        var saving: Saving? = null
+
+        /** The restored document was given up, and what is on screen still shows it. */
+        var rendersOriginal = false
+
         /** Whether the page holds edits or marks no save has written - see [hasUnsavedEdits]. */
         var editsDirty = false
+
+        /** Where the edits of the open document are kept until a save. Null once given up. */
+        var session: Checkpoints.Session? = null
+            set(value) {
+                field?.let { Checkpoints.release(it) }
+                value?.let { Checkpoints.hold(it) }
+                field = value
+            }
+
+        /** Newer edits than the restored ones on screen wait for an answer. */
+        var asksAboutNewerEdits = false
+
+        /** The copy [session] is about, which a save or another document replaces. */
+        var sessionFile: Uri? = null
+
+        /** Whether the document was being edited as the screen was last left. */
+        var wasEditing = false
+
+        /** When the restored checkpoint that is shown was written. */
+        var restoredTime = 0L
 
         /** A document that failed to take its edits back: Save asks where for it instead. */
         var refusedWriteBack: Uri? = null
@@ -188,6 +223,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             val request: DocumentRequest,
             val fresh: Boolean,
             val position: ReadingPosition? = null,
+            val restored: Boolean = false,
         )
 
         var pending: Load? = null
@@ -218,6 +254,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // no callback is coming, and the idling resource is a singleton the next test inherits
         override fun onCleared() {
             endLoadIdling()
+            session = null
         }
     }
 
@@ -292,6 +329,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val mainActivity = requireActivity() as MainActivity
         analyticsManager = mainActivity.analyticsManager
         crashManager = mainActivity.crashManager
+        autosave = Autosave(requireContext().applicationContext, crashManager, autosaveSource)
 
         actions = view.findViewById(R.id.document_actions)
         actions.listener = DocumentActions.Listener { action ->
@@ -355,9 +393,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             pageView?.setEditing(lastDocument.editing, false)
             pageView?.turnsPages = lastDocument.singlePage
             pageView?.showsWorkbook = lastDocument.wholeWorkbook
+            offerLostEdits()
 
             restoreTabs(lastDocument)
             prepareActions(lastDocument)
+
+            if (state.rendersOriginal) {
+                // what the server has holds the edits that were given up
+                handler.post { reload(lastDocument) }
+            }
 
             // a webview saves nothing until it has committed a page, and the night mode switch
             // recreating this activity can come sooner than that. the tabs load a part themselves
@@ -599,11 +643,24 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         pageView?.saveState(outState)
     }
 
+    override fun onPause() {
+        super.onPause()
+
+        // the next screen is up before this one is gone, and offers the edits of this one
+        if (requireActivity().isFinishing) {
+            state.session?.let { Checkpoints.release(it) }
+        }
+    }
+
     override fun onStop() {
         super.onStop()
 
         // closing the document, or leaving the app with it open
         rememberPosition()
+        if (::autosave.isInitialized) {
+            state.wasEditing = state.lastRequest?.editable == true
+            autosave.onLeave()
+        }
     }
 
     override fun onStart() {
@@ -623,6 +680,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         // whatever comes next is rendered with the editing scope there is now
         renderWhenEditEnds = false
+
+        autosave.reset()
 
         // the page on screen is about to be published over - see expectNewPage
         pageView?.expectNewPage()
@@ -649,6 +708,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         editable: Boolean = false,
         freshOpen: Boolean = true,
         password: String? = null,
+        position: ReadingPosition? = null,
     ) {
         // the document on screen is being left for another
         rememberPosition()
@@ -660,8 +720,118 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 this.editable = editable
                 this.password = password
             }
-        beforeLoad(DocumentViewModel.Load(request, freshOpen))
+        beforeLoad(DocumentViewModel.Load(request, freshOpen, position))
         documentLoader.load(request)
+    }
+
+    /** Opens [checkpoint] as the document it is of, unsaved. */
+    fun restore(checkpoint: Checkpoint) {
+        val request = DocumentRequest(checkpoint.uri, checkpoint.persistentUri)
+        restore(checkpoint, request, restored = true)
+    }
+
+    private fun restore(checkpoint: Checkpoint, request: DocumentRequest, restored: Boolean) {
+        initializePageView()
+
+        request.checkpoint = checkpoint.id
+        state.restoredTime = checkpoint.time
+        state.session = null
+        beforeLoad(
+            DocumentViewModel.Load(
+                request,
+                fresh = false,
+                position = checkpoint.position,
+                restored = restored,
+            )
+        )
+        documentLoader.restore(request, checkpoint)
+    }
+
+    private val autosaveSource =
+        object : Autosave.Source {
+            override val document: LoadedDocument?
+                get() = state.lastDocument
+
+            override val pageView: PageView?
+                get() = this@DocumentFragment.pageView
+
+            override val position: ReadingPosition?
+                get() = currentPosition()
+
+            override val isDirty: Boolean
+                get() = hasUnsavedEdits()
+
+            override val isPageDirty: Boolean
+                get() = state.editsDirty
+
+            override val session: Checkpoints.Session?
+                get() = state.session
+
+            override fun onNotKept(time: Long) {
+                analyticsManager.report("checkpoint_failed")
+                val activity = activity as? MainActivity ?: return
+
+                SnackbarHelper.show(
+                    activity,
+                    getString(R.string.action_save_copy),
+                    getString(R.string.checkpoint_failed, CheckpointTime.format(activity, time)),
+                    { prepareSave { activity.requestSave(asCopy = true) } },
+                    isIndefinite = true,
+                    isError = true,
+                )
+            }
+        }
+
+    /** The edits [document] gets from here on have a checkpoint of their own. */
+    private fun startSession(document: LoadedDocument) {
+        if (state.session == null || state.sessionFile != document.file.cacheUri) {
+            state.session = Checkpoints.Session(document.request.checkpoint)
+            state.sessionFile = document.file.cacheUri
+        }
+    }
+
+    /** The edits are saved, or given up. */
+    private fun endSession() {
+        autosave.reset()
+        state.session?.let { Checkpoints.delete(requireContext(), it) }
+        state.session = null
+    }
+
+    /** The activity was made anew, as for the dark theme: the page, and the edits on it, went. */
+    private fun offerLostEdits() {
+        // the page may have been left before it told of its first edit
+        if (!state.editsDirty && !state.wasEditing && !state.asksAboutNewerEdits) {
+            return
+        }
+
+        state.asksAboutNewerEdits = state.lastDocument?.request?.checkpoint != null
+        setEditState(dirty = false, canUndo = false, canRedo = false)
+        state.session = null
+        state.lastDocument?.let {
+            startSession(it)
+            // the newer edits of a restored document are kept under its own name
+            offerKeptEdits(it, except = null)
+        }
+    }
+
+    private fun offerKeptEdits(document: LoadedDocument, except: String? = state.session?.id) {
+        Checkpoints.find(
+            requireContext(),
+            document.request.uri,
+            document.file.cacheUri,
+            except = except,
+            own = state.session?.id,
+        ) {
+            val isShown = it.id == document.request.checkpoint && it.time == state.restoredTime
+            if (
+                isAdded &&
+                    !isShown &&
+                    document === state.lastDocument &&
+                    !isReplaced(document.request)
+            ) {
+                (activity as? MainActivity)?.offerCheckpoint(it)
+            }
+        }
     }
 
     /** Turns the page's edit mode on or off, without a render - see `PageView.setEditing`. */
@@ -721,15 +891,29 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         renderAgain()
     }
 
+    /** Whether the edits of [checkpoint] are what is on screen, or an older state of them. */
+    fun shows(checkpoint: Checkpoint): Boolean =
+        ::state.isInitialized && state.lastDocument?.request?.checkpoint == checkpoint.id
+
     /** The old page is going away, but a theme change keeps the view model. */
     fun forgetDiscardedEdits() {
         state.currentEditPayload = null
         state.editsDirty = false
+        state.asksAboutNewerEdits = false
+        endSession()
+        state.lastRequest?.let {
+            state.rendersOriginal = it.checkpoint != null
+            it.checkpoint = null
+        }
     }
 
-    /** Drops the page's edits by rendering the cached copy again. */
+    /**
+     * Drops the page's edits by rendering the cached copy again. Of a restored document that copy
+     * has the edits, so the original is opened.
+     */
     fun discardEdits() {
-        state.lastDocument?.let { reload(it) }
+        val document = state.lastDocument ?: return
+        reload(document)
     }
 
     /**
@@ -792,7 +976,17 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private val pageEditingListener =
         object : PageView.EditingListener {
             override fun onEditChanged(dirty: Boolean, canUndo: Boolean, canRedo: Boolean) {
+                val wasDirty = state.editsDirty
                 setEditState(dirty, canUndo, canRedo)
+
+                val session = state.session ?: return
+                if (dirty || (wasDirty && session.isRestored)) {
+                    autosave.onEdited()
+                } else if (wasDirty) {
+                    // all of it undone: nothing is left to keep
+                    endSession()
+                    state.lastDocument?.let { startSession(it) }
+                }
             }
 
             override fun onEditRefused(reason: String) {
@@ -1303,6 +1497,19 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private fun reload(document: LoadedDocument, position: ReadingPosition? = null) {
         if (!isAdded || isReplaced(document.request)) return
 
+        if (state.rendersOriginal) {
+            // our copy has the edits that were given up
+            val request = document.request
+            loadUri(
+                request.uri,
+                request.persistentUri,
+                freshOpen = false,
+                password = request.password,
+                position = position,
+            )
+            return
+        }
+
         beforeLoad(DocumentViewModel.Load(document.request, fresh = false, position = position))
         documentLoader.reload(document.request, document.file)
     }
@@ -1340,6 +1547,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      * Edits can remain on the page after the editor closes. Both Save buttons must include them.
      */
     fun prepareSave(callback: () -> Unit) {
+        // the file is being written already, and what came later stays unsaved
+        if (state.saving != null) return
+
         val page = pageView ?: return
         val document = state.lastDocument ?: return
         if (!hasUnsavedEdits() && !isEditing()) {
@@ -1352,7 +1562,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             if (!isAdded || page !== pageView || document !== state.lastDocument) {
                 return@requestEditPayload
             }
-            if (payload == null && hasUnsavedEdits()) {
+            // a page that lost its edits must not write a file without them
+            val isLost = state.editsDirty && payload != null && Autosave.isEmpty(payload)
+            if (isLost || (payload == null && hasUnsavedEdits())) {
                 onSaveError(document, null)
                 return@requestEditPayload
             }
@@ -1369,7 +1581,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         return state.lastRequest?.uri?.takeIf {
-            it != state.refusedWriteBack && WritableUri.canWrite(requireContext(), it)
+            it != state.refusedWriteBack &&
+                state.lastRequest?.originChanged != true &&
+                state.lastRequest?.originMissing != true &&
+                WritableUri.canWrite(requireContext(), it)
         }
     }
 
@@ -1386,6 +1601,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
+        if (state.saving != null) return
+
+        state.saving = DocumentViewModel.Saving(state.currentEditPayload)
         documentLoader.save(requireLastDocument(), outFile, state.currentEditPayload)
     }
 
@@ -1670,6 +1888,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         state.lastDocument = document
+        state.rendersOriginal = false
+        startSession(document)
 
         val activity = requireActivity()
         val file = document.file
@@ -1744,6 +1964,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             (activity as? MainActivity)?.onDocumentShown()
 
             takePicture(document)
+            offerKeptEdits(document)
+        } else if (load?.restored == true) {
+            (activity as? MainActivity)?.onCheckpointRestored(document.request)
         }
     }
 
@@ -1814,6 +2037,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         unload()
         dismissProgress()
+
+        if (request.checkpoint != null && error !is CoreLoader.NetworkDenied) {
+            state.endLoadIdling()
+            sayCheckpointGone(activity)
+
+            return
+        }
 
         when {
             error is FileNotFoundException ->
@@ -1935,13 +2165,34 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         unload()
         dismissProgress()
 
+        if (request.checkpoint != null) {
+            state.endLoadIdling()
+            sayCheckpointGone(activity)
+
+            return
+        }
+
         offerReopen(activity, R.string.toast_error_illegal_file_reopen, true)
         giveUp(activity)
 
         state.endLoadIdling()
     }
 
-    override fun onSaveSuccess(document: LoadedDocument, target: Uri) {
+    /** It is our copy of the edits that cannot be shown, and not the file of the user. */
+    private fun sayCheckpointGone(activity: Activity) {
+        giveUp(activity)
+        SnackbarHelper.show(
+            activity,
+            R.string.checkpoint_gone,
+            null,
+            isIndefinite = true,
+            isError = true,
+        )
+    }
+
+    override fun onSaveSuccess(document: LoadedDocument, target: Uri, saved: Origin) {
+        val payload = state.saving?.payload
+        state.saving = null
         if (document !== state.lastDocument || isReplaced(document.request)) return
 
         state.currentEditPayload = null
@@ -1954,7 +2205,55 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             isError = false,
         )
 
-        // the written document, in the mode the user left the old one in
+        // nothing is typed while the written document takes the place of the page
+        showProgress()
+        handler.post { goOnWithSaved(document, target, saved, payload) }
+    }
+
+    /** [payload] was saved. What the page has beyond that was typed meanwhile. */
+    private fun goOnWithSaved(
+        document: LoadedDocument,
+        target: Uri,
+        saved: Origin,
+        payload: String?,
+    ) {
+        val page = pageView
+        val isReplaced = {
+            !isAdded ||
+                page !== pageView ||
+                document !== state.lastDocument ||
+                isReplaced(document.request)
+        }
+        if (isReplaced()) return
+
+        if (page == null || !page.isAlive) {
+            showSaved(document, target)
+            return
+        }
+
+        page.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
+            when {
+                isReplaced() -> {}
+                edits == payload -> showSaved(document, target)
+                edits == null -> stayUnsaved()
+                // undone meanwhile, unless the page lost what was saved
+                Autosave.isEmpty(edits) && (payload == null || state.editsDirty) ->
+                    showSaved(document, target)
+                else -> keepLaterEdits(document, target, saved, edits)
+            }
+        }
+    }
+
+    /** The page may have later edits that nothing else has. They are tried again. */
+    private fun stayUnsaved() {
+        dismissProgress()
+        autosave.onEdited()
+    }
+
+    /** The written document, in the mode the user left the old one in. */
+    private fun showSaved(document: LoadedDocument, target: Uri) {
+        endSession()
+        (activity as? MainActivity)?.onSavedTo(target)
         loadUri(
             target,
             PersistedUriPermissions.isRetained(requireContext(), target),
@@ -1965,7 +2264,46 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
     }
 
+    /** [edits] go on as the unsaved edits of the document as it was [saved] to [target]. */
+    private fun keepLaterEdits(
+        document: LoadedDocument,
+        target: Uri,
+        saved: Origin,
+        edits: String,
+    ) {
+        val context = requireContext()
+        val request =
+            DocumentRequest(target, PersistedUriPermissions.isRetained(context, target)).apply {
+                password = document.request.password
+                editable = document.request.editable
+            }
+        val session = Checkpoints.Session(origin = saved)
+        Checkpoints.keep(
+            context,
+            session,
+            document.with(request),
+            edits,
+            currentPosition(),
+            crashManager,
+        ) {
+            if (!isAdded || document !== state.lastDocument) return@keep
+
+            val kept = CheckpointStore.of(context).read(session.id)
+            if (it.error != null || kept == null) {
+                stayUnsaved()
+
+                return@keep
+            }
+
+            endSession()
+            (activity as? MainActivity)?.onSavedTo(target)
+            restore(kept, request, restored = false)
+        }
+    }
+
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
+        state.saving = null
+        target?.let { (activity as? MainActivity)?.onSaveFailed(it) }
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target
         }
@@ -2372,7 +2710,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     fun isEditing(): Boolean = ::state.isInitialized && state.lastRequest?.editable == true
 
     /** Whether the page holds edits or marks no save has written. */
-    fun hasUnsavedEdits(): Boolean = ::state.isInitialized && state.editsDirty
+    fun hasUnsavedEdits(): Boolean =
+        ::state.isInitialized &&
+            (state.editsDirty || state.lastDocument?.request?.checkpoint != null)
 
     /** Our copy of the document, where it prints itself - see [PrintingManager.printsOriginal]. */
     fun printableOriginal(): File? {
@@ -2433,9 +2773,19 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // fragment inherits both the listener and the view model
         if (!requireActivity().isChangingConfigurations) {
             state.endLoadIdling()
+            if (::documentLoader.isInitialized) {
+                documentLoader.release()
+            }
         }
 
-        pageView?.destroy()
+        pageView?.let {
+            it.editingListener = null
+            it.offersListener = null
+            it.pageListener = null
+            it.textScaleListener = null
+            it.slideShowEnded = null
+            autosave.destroy(it)
+        }
     }
 
     private companion object {
