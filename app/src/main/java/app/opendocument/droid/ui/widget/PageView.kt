@@ -725,6 +725,21 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         super.loadUrl(url)
     }
 
+    /** What [onCheckIsTextEditor] last said on the main thread. */
+    @Volatile private var wasTextEditor = false
+
+    /**
+     * Android 10 also asks from the keyboard's thread, holding a lock that the main thread may be
+     * waiting for. The WebView would wait for the main thread there, and end the app after 4 s.
+     */
+    override fun onCheckIsTextEditor(): Boolean {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            return wasTextEditor
+        }
+
+        return super.onCheckIsTextEditor().also { wasTextEditor = it }
+    }
+
     /** Whether there is a page to ask: its renderer can have ended. */
     val isAlive: Boolean
         get() = !destroyed
