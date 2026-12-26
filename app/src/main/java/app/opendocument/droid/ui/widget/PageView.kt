@@ -723,6 +723,10 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         super.loadUrl(url)
     }
 
+    /** Whether there is a page to ask: its renderer can have ended. */
+    val isAlive: Boolean
+        get() = !destroyed
+
     override fun destroy() {
         if (destroyed) return
         // the reload is scheduled 2.5s out, and this also runs when a second document

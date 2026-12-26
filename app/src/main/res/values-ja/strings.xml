@@ -141,11 +141,11 @@
     <string name="tool_numbered_list">番号付きリスト</string>
     <string name="tool_less_indent">インデントを減らす</string>
     <string name="tool_more_indent">インデントを増やす</string>
-    <string name="tool_list_style">番号のスタイル</string>
+    <string name="tool_list_style">番号または記号</string>
     <string name="tool_restart_numbering">番号を振り直す</string>
-    <string name="tool_insert_picture">画像を挿入</string>
-    <string name="tool_insert_table">表を挿入</string>
-    <string name="tool_insert_comment">コメントを挿入</string>
+    <string name="tool_insert_picture">画像</string>
+    <string name="tool_insert_table">表</string>
+    <string name="tool_insert_comment">コメント</string>
     <string name="tool_delete_table">表を削除</string>
     <string name="comment_text">コメント</string>
     <string name="comment_author">お名前</string>
@@ -157,7 +157,7 @@
     <string name="checkpoint_offer">%s の保存されていない変更が残っています。</string>
     <string name="checkpoint_restore">復元</string>
     <string name="checkpoint_failed">%s 以降の変更を保持できませんでした。今すぐコピーを保存してください。</string>
-    <string name="checkpoint_original_changed">その後、元のファイルが変更されました。両方を残すには、コピーを保存してください。</string>
+    <string name="checkpoint_original_changed">%1$s はその後変更されています。両方を残すにはコピーを保存してください。</string>
     <string name="action_save_copy">コピーを保存</string>
     <string name="checkpoint_gone">保存されていない変更を復元できませんでした。</string>
     <string name="overview_pages">ページ</string>
@@ -166,8 +166,8 @@
     <string name="overview_close">閉じる</string>
     <string name="page_turn">回転</string>
     <string name="page_blank">空白のページ</string>
-    <string name="page_move_up">上へ移動</string>
-    <string name="page_move_down">下へ移動</string>
+    <string name="page_move_up">ページを前へ移動</string>
+    <string name="page_move_down">ページを後ろへ移動</string>
     <string name="page_delete">削除</string>
     <string name="tool_text_color">文字の色</string>
     <string name="tool_highlight">ハイライト</string>
@@ -185,11 +185,11 @@
     <string name="tool_insert_columns_left">左に列を挿入</string>
     <string name="tool_insert_columns_right">右に列を挿入</string>
     <string name="tool_delete_columns">列を削除</string>
-    <string name="tool_add_slide">このスライドの後に追加</string>
+    <string name="tool_add_slide">新しいスライド</string>
     <string name="tool_delete_slide">スライドを削除</string>
     <string name="tool_move_slide_earlier">スライドを前へ移動</string>
     <string name="tool_move_slide_later">スライドを後ろへ移動</string>
-    <string name="tool_add_text_box">テキストボックスを追加</string>
+    <string name="tool_add_text_box">テキストボックス</string>
     <string name="slide_layout_title">新しいスライドのレイアウト</string>
     <string name="tool_color_of">%1$sの色</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -257,7 +257,7 @@
     <string name="github_ask_issue">問題を報告</string>
     <string name="pro_offer_slides">太字、斜体、色、文字サイズ、リスト、画像、描画、段落の追加や結合、スライドの追加、削除、移動は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="pro_offer_new_document">新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。</string>
-    <string name="pro_offer_markup">PDF への下線、取り消し線、描画、署名は Pro の機能です。ハイライトは無料で使えます。</string>
+    <string name="pro_offer_markup">PDF への下線、取り消し線、描画、署名、ページの回転・移動・追加・削除は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="not_now">今はしない</string>
     <string name="pass_title">OpenDocument Reader を応援する</string>
     <string name="pass_why">OpenDocument Reader は小さなチームが作っています。このアプリがあなたを追跡することはありませんが、無料版の広告は追跡する可能性があります。ご購入いただくと広告が消え、アップデートや新機能の開発を支えることができます。</string>
@@ -306,6 +306,7 @@
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
     <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
     <string name="edit_refused_last_slide">プレゼンテーションには少なくとも 1 枚のスライドが必要です。</string>
+    <string name="edit_refused_last_page">PDF には元のページが少なくとも 1 ページ必要です。</string>
     <string name="edit_refused_encrypted">パスワードで保護されたドキュメントの編集にはまだ対応していません。</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
     <string name="edit_frame_prompt">テキストを追加</string>

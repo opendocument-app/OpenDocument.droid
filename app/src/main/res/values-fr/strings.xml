@@ -141,11 +141,11 @@
     <string name="tool_numbered_list">Liste numérotée</string>
     <string name="tool_less_indent">Diminuer le retrait</string>
     <string name="tool_more_indent">Augmenter le retrait</string>
-    <string name="tool_list_style">Style de numérotation</string>
+    <string name="tool_list_style">Numéros ou puces</string>
     <string name="tool_restart_numbering">Recommencer la numérotation</string>
-    <string name="tool_insert_picture">Insérer une image</string>
-    <string name="tool_insert_table">Insérer un tableau</string>
-    <string name="tool_insert_comment">Insérer un commentaire</string>
+    <string name="tool_insert_picture">Image</string>
+    <string name="tool_insert_table">Tableau</string>
+    <string name="tool_insert_comment">Commentaire</string>
     <string name="tool_delete_table">Supprimer le tableau</string>
     <string name="comment_text">Commentaire</string>
     <string name="comment_author">Votre nom</string>
@@ -157,7 +157,7 @@
     <string name="checkpoint_offer">Des modifications non enregistrées ont été conservées (%s).</string>
     <string name="checkpoint_restore">Restaurer</string>
     <string name="checkpoint_failed">Les modifications effectuées depuis %s n\'ont pas pu être conservées. Enregistrez une copie maintenant.</string>
-    <string name="checkpoint_original_changed">L\'original a été modifié entre-temps. Enregistrez une copie pour conserver les deux versions.</string>
+    <string name="checkpoint_original_changed">%1$s a changé depuis. Enregistrez une copie pour conserver les deux.</string>
     <string name="action_save_copy">Enregistrer une copie</string>
     <string name="checkpoint_gone">Les modifications non enregistrées n\'ont pas pu être restaurées.</string>
     <string name="overview_pages">Pages</string>
@@ -166,8 +166,8 @@
     <string name="overview_close">Fermer</string>
     <string name="page_turn">Pivoter</string>
     <string name="page_blank">Page vierge</string>
-    <string name="page_move_up">Monter</string>
-    <string name="page_move_down">Descendre</string>
+    <string name="page_move_up">Monter la page</string>
+    <string name="page_move_down">Descendre la page</string>
     <string name="page_delete">Supprimer</string>
     <string name="tool_text_color">Couleur du texte</string>
     <string name="tool_highlight">Surligner</string>
@@ -175,9 +175,9 @@
     <string name="tool_size_smaller">Texte plus petit</string>
     <string name="tool_size_larger">Texte plus grand</string>
     <string name="tool_fill">Remplissage</string>
-    <string name="tool_align_left">À gauche</string>
+    <string name="tool_align_left">Aligner à gauche</string>
     <string name="tool_align_center">Centré</string>
-    <string name="tool_align_right">À droite</string>
+    <string name="tool_align_right">Aligner à droite</string>
     <string name="tool_align_justify">Justifié</string>
     <string name="tool_insert_rows_above">Insérer des lignes au-dessus</string>
     <string name="tool_insert_rows_below">Insérer des lignes en dessous</string>
@@ -185,11 +185,11 @@
     <string name="tool_insert_columns_left">Insérer des colonnes à gauche</string>
     <string name="tool_insert_columns_right">Insérer des colonnes à droite</string>
     <string name="tool_delete_columns">Supprimer les colonnes</string>
-    <string name="tool_add_slide">Ajouter une diapositive après celle-ci</string>
+    <string name="tool_add_slide">Nouvelle diapositive</string>
     <string name="tool_delete_slide">Supprimer la diapositive</string>
     <string name="tool_move_slide_earlier">Monter la diapositive</string>
     <string name="tool_move_slide_later">Descendre la diapositive</string>
-    <string name="tool_add_text_box">Ajouter une zone de texte</string>
+    <string name="tool_add_text_box">Zone de texte</string>
     <string name="slide_layout_title">Mise en page de la nouvelle diapositive</string>
     <string name="tool_color_of">Couleur : %1$s</string>
     <string name="tool_font_size_points">%1$s pt</string>
@@ -257,7 +257,7 @@
     <string name="github_ask_issue">Signaler un problème</string>
     <string name="pro_offer_slides">Le gras, l\'italique, les couleurs, la taille du texte, les listes, les images, le dessin, l\'ajout ou la fusion de paragraphes, ainsi que l\'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="pro_offer_new_document">La création de documents est une fonctionnalité Pro. L\'ouverture et la lecture restent gratuites.</string>
-    <string name="pro_offer_markup">Le soulignement, le barré, le dessin et la signature sur un PDF sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
+    <string name="pro_offer_markup">Souligner, barrer, dessiner et signer sur un PDF, ainsi que faire pivoter, déplacer, ajouter ou supprimer des pages, sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="not_now">Pas maintenant</string>
     <string name="pass_title">Soutenez OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader est créé par une petite équipe. L\'application ne vous piste pas, mais les publicités de la version gratuite peuvent le faire. Votre achat supprime les publicités et finance les mises à jour et les nouvelles fonctionnalités.</string>
@@ -312,6 +312,7 @@
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
     <string name="edit_refused_array">Cette cellule fait partie d\'une formule matricielle et reste telle quelle.</string>
     <string name="edit_refused_last_slide">Une présentation doit contenir au moins une diapositive.</string>
+    <string name="edit_refused_last_page">Un PDF doit conserver au moins une de ses propres pages.</string>
     <string name="edit_refused_encrypted">Les documents protégés par mot de passe ne peuvent pas encore être modifiés.</string>
     <string name="edit_refused_sheet_cut">Seule une partie de cette feuille est affichée, elle ne peut donc pas être modifiée ici.</string>
     <string name="edit_frame_prompt">Ajouter du texte</string>
@@ -327,5 +328,5 @@
     </plurals>
     <string name="alert_unsaved_changes">Modifications non enregistrées</string>
     <string name="alert_save_now">Voulez-vous les enregistrer maintenant ?</string>
-    <string name="alert_discard_changes">Ne pas enregistrer</string>
+    <string name="alert_discard_changes">Abandonner</string>
 </resources>

@@ -13,8 +13,11 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
 import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -303,15 +306,96 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     // ACTION_CREATE_DOCUMENT, the target the current document is saved to
     private val createDocumentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
-
-            val outFile = result.data?.data ?: return@registerForActivityResult
+            val saved = savingFile
+            savingFile = null
+            val outFile = result.data?.data
+            if (result.resultCode != Activity.RESULT_OK || outFile == null) {
+                loadAfterSave()
+                return@registerForActivityResult
+            }
 
             PersistedUriPermissions.takeRead(this, outFile)
-            lastSaveUri = outFile
 
-            documentFragment?.save(outFile)
+            // another app can have opened another document over the picker
+            val fragment = documentFragment
+            if (fragment == null || fragment.lastDocument?.file?.cacheUri != saved) {
+                onSaveFailed(outFile)
+                SnackbarHelper.show(
+                    this,
+                    R.string.toast_error_save_failed,
+                    null,
+                    isIndefinite = true,
+                    isError = true,
+                )
+                return@registerForActivityResult
+            }
+
+            lastSaveUri = outFile
+            fragment.save(outFile)
         }
+
+    /** The copy of the document a place is being picked for. */
+    private var savingFile: Uri? = null
+
+    /** Waits for that place: the process ended under the picker, but the edits are still here. */
+    private var loadAfterSave: Uri? = null
+
+    /** Nothing was saved, so the document is loaded that the process had open as it ended. */
+    private fun loadAfterSave() {
+        val uri = loadAfterSave ?: return
+        loadAfterSave = null
+        loadUri(uri, documentOpenedExternally)
+    }
+
+    fun onSaveFailed(target: Uri) {
+        // the next save asks where to instead
+        if (lastSaveUri == target) {
+            lastSaveUri = null
+        }
+        loadAfterSave()
+    }
+
+    /** The document goes on as what is at [uri]. */
+    fun onSavedTo(uri: Uri) {
+        loadAfterSave = null
+        lastUri = uri
+    }
+
+    /** Back ends the edit mode in the window's callback, before the activity hears of the key. */
+    private fun closeOverviewBeforeEditMode() {
+        val callback = window.callback
+        window.callback =
+            object : Window.Callback by callback {
+                override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                    val isBack = event.keyCode == KeyEvent.KEYCODE_BACK
+                    if (isBack && currentActionMode != null) {
+                        if (event.action == KeyEvent.ACTION_DOWN) {
+                            closesOverview = documentFragment?.fillsWithOverview == true
+                        }
+                        if (closesOverview) {
+                            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                                documentFragment?.closeFullOverview()
+                            }
+                            return true
+                        }
+                    }
+
+                    return callback.dispatchKeyEvent(event)
+                }
+
+                // defaults of the interface, which the delegation leaves out
+                override fun onProvideKeyboardShortcuts(
+                    data: List<KeyboardShortcutGroup>?,
+                    menu: Menu?,
+                    deviceId: Int,
+                ) = callback.onProvideKeyboardShortcuts(data, menu, deviceId)
+
+                override fun onPointerCaptureChanged(hasCapture: Boolean) =
+                    callback.onPointerCaptureChanged(hasCapture)
+            }
+    }
+
+    private var closesOverview = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // before super: appcompat applies a mode the moment it is told, so setting it afterwards
@@ -321,6 +405,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.main)
+        closeOverviewBeforeEditMode()
 
         onBackPressedDispatcher.addCallback(this, backCallback)
 
@@ -381,6 +466,8 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                 savedInstanceState.getBoolean(SAVED_KEY_OPENED_EXTERNALLY, false)
             leftForOwnActivity =
                 savedInstanceState.getBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, false)
+            @Suppress("DEPRECATION") // the typed getParcelable overload needs API 33
+            savingFile = savedInstanceState.getParcelable(SAVED_KEY_SAVING_FILE)
 
             // posted: the restored fragment has no page view before onStart
             if (savedInstanceState.getBoolean(SAVED_KEY_PRESENTING, false)) {
@@ -494,6 +581,12 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             }
         }
 
+        if (savingFile != null && loadOnStart != null) {
+            loadAfterSave = loadOnStart
+            loadOnStart = null
+            documentFragment?.pageView?.expectNewPage()
+        }
+
         val loadOnStart = this.loadOnStart ?: return
 
         // loadOnStart either came from an external intent or from a restored
@@ -521,6 +614,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         outState.putString(SAVED_KEY_FOCUSED, documentFragment?.tag)
 
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
+        outState.putParcelable(SAVED_KEY_SAVING_FILE, savingFile)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
         outState.putBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, leftForOwnActivity)
         outState.putBoolean(SAVED_KEY_PRESENTING, presenting)
@@ -577,9 +671,11 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             documentFragment.lastFilename?.let { intent.putExtra(Intent.EXTRA_TITLE, it) }
 
             leftForOwnActivity = true
+            savingFile = documentFragment.lastDocument?.file?.cacheUri
             createDocumentLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             // a device with nothing handling ACTION_CREATE_DOCUMENT - there is nowhere to save to
+            savingFile = null
             crashManager.log(e)
         }
     }
@@ -742,7 +838,14 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                 .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
                     analyticsManager.report("checkpoint_discard")
 
-                    Checkpoints.delete(this, checkpoint.id)
+                    val half = fragment ?: documentFragment
+                    if (half?.shows(checkpoint) == true) {
+                        // the page shows an older state of these edits
+                        half.forgetDiscardedEdits()
+                        half.discardEdits()
+                    } else {
+                        Checkpoints.delete(this, checkpoint.id)
+                    }
                     OpenDocuments.forgetCheckpoint(this, checkpoint.id)
                 }
                 .setOnDismissListener {
@@ -751,6 +854,8 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                     // posted: the answer to this one comes first
                     handler.post { next?.invoke() }
                 }
+                // the next edit on an older state would replace the newer one
+                .setCancelable((fragment ?: documentFragment)?.shows(checkpoint) != true)
                 .show()
     }
 
@@ -794,7 +899,10 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             SnackbarHelper.show(
                 this,
                 getString(R.string.action_save_copy),
-                getString(R.string.checkpoint_original_changed),
+                getString(
+                    R.string.checkpoint_original_changed,
+                    fragment.lastFilename.orEmpty(),
+                ),
                 { fragment.prepareSave { requestSave(asCopy = true) } },
                 isIndefinite = true,
                 isError = false,
@@ -2389,6 +2497,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         val offeredCheckpoints = mutableSetOf<String>()
 
         const val SAVED_KEY_LAST_CACHE_URI = "LAST_CACHE_URI"
+        const val SAVED_KEY_SAVING_FILE = "SAVING_FILE"
         const val SAVED_KEY_OPENED_EXTERNALLY = "OPENED_EXTERNALLY"
         const val SAVED_KEY_PRESENTING = "PRESENTING"
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"

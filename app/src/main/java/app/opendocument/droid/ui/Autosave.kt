@@ -29,6 +29,9 @@ class Autosave(
         /** Whether there are edits no save has written. */
         val isDirty: Boolean
 
+        /** Whether the page itself has some, and not only the document it shows. */
+        val isPageDirty: Boolean
+
         val session: Checkpoints.Session?
 
         /** The edits since [time] are only on the page. Told once until one is kept again. */
@@ -171,8 +174,8 @@ class Autosave(
             if (isGone && !(leaving && onLeft != null)) {
                 return@requestEditsToKeep
             }
-            if (payload == null) {
-                // a word is being composed or a line drawn
+            if (payload == null || (source.isPageDirty && isEmpty(payload))) {
+                // a word is being composed or a line drawn, or the page has lost its edits
                 if (leaving) endLeaving() else schedule(SystemClock.uptimeMillis() + BUSY_MS)
                 return@requestEditsToKeep
             }
@@ -181,7 +184,7 @@ class Autosave(
             // a restored document goes back to nothing but its restored edits
             val isEdited = unkeptSince != null
             unkeptSince = null
-            if (payload.endsWith(NO_OPERATIONS) && !isEdited) {
+            if (isEmpty(payload) && !isEdited) {
                 if (leaving) endLeaving()
                 return@requestEditsToKeep
             }
@@ -209,10 +212,10 @@ class Autosave(
         }
     }
 
-    private companion object {
-        const val QUIET_MS = 5_000L
-        const val LONGEST_MS = 30_000L
-        const val BUSY_MS = 1_000L
+    companion object {
+        private const val QUIET_MS = 5_000L
+        private const val LONGEST_MS = 30_000L
+        private const val BUSY_MS = 1_000L
 
         /** How long a page that is gone from the screen may take to hand over its edits. */
         const val LEAVE_MS = 5_000L
@@ -220,8 +223,13 @@ class Autosave(
         /** How long another document waits for the edits of this one. */
         const val ANSWER_MS = 20_000L
         const val NO_OPERATIONS = "\"ops\":[]}"
+        private const val NO_ANNOTATIONS = "\"annotations\":[]}"
 
         /** Ten: a checkpoint takes at most about a tenth of the time. */
-        const val SHARE = 10
+        private const val SHARE = 10
+
+        /** Whether the page handed over no edits, or no marks. */
+        fun isEmpty(payload: String): Boolean =
+            payload.endsWith(NO_OPERATIONS) || payload.endsWith(NO_ANNOTATIONS)
     }
 }

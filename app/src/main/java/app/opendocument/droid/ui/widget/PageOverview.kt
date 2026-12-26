@@ -181,6 +181,19 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
         list.post { askForPictures() }
     }
 
+    /** Moves the page at [from] at once: the document says so only after a while. */
+    fun move(from: Int, to: Int) {
+        if (from !in pages.indices || to !in pages.indices) {
+            return
+        }
+
+        pages = pages.toMutableList().apply { add(to, removeAt(from)) }
+        current = to
+        adapter.notifyDataSetChanged()
+        show(to, centered = false)
+        showWhatIsLeft()
+    }
+
     private fun indexToKeep(pages: List<Page>): Int {
         val known = this.pages.map { it.id }.toSet()
         val added = pages.singleOrNull { it.id !in known }?.takeIf { known.isNotEmpty() }

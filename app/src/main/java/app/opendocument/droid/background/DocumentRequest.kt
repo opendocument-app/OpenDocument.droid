@@ -26,6 +26,9 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     /** When what is at [uri] had last changed as it was read, or null where unknown. */
     var modified: Long? = null
 
+    /** What is at [uri] could not be read as the edits of [checkpoint] were opened. */
+    var originMissing: Boolean = false
+
     @Suppress("DEPRECATION") // the typed readParcelable overload only exists since API 33
     private constructor(
         parcel: Parcel
@@ -38,6 +41,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         checkpoint = parcel.readString()
         originChanged = ParcelUtil.readBoolean(parcel)
         modified = parcel.readValue(null) as Long?
+        originMissing = ParcelUtil.readBoolean(parcel)
     }
 
     override fun describeContents(): Int = 0
@@ -50,6 +54,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         parcel.writeString(checkpoint)
         ParcelUtil.writeBoolean(parcel, originChanged)
         parcel.writeValue(modified)
+        ParcelUtil.writeBoolean(parcel, originMissing)
     }
 
     companion object {

@@ -1,10 +1,13 @@
 package app.opendocument.droid.ui
 
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
@@ -69,11 +72,21 @@ class OverviewController(
     private var shown: LoadedDocument? = null
     private var chosenAt = 0L
 
+    /** Counts the moves made here, which an older answer of the page does not have. */
+    private var moves = 0
+
+    /** [back] while editing, where the edit mode comes before every callback but an overlay's. */
+    private var backOverEditing: Any? = null
+
     private val pageView: PageView?
         get() = fragment.pageView
 
     val isOpen: Boolean
         get() = kind != null
+
+    /** Whether it covers the document. Back closes it then, also while editing. */
+    val fillsDocument: Boolean
+        get() = isOpen && !isWide
 
     init {
         view.listener = this
@@ -115,7 +128,7 @@ class OverviewController(
 
         kind = null
         shown = null
-        back.isEnabled = false
+        listenForBack()
         handler.removeCallbacksAndMessages(null)
         view.isVisible = false
         view.setStudio(null, 0, 0)
@@ -149,6 +162,7 @@ class OverviewController(
 
     fun onEditingChanged() {
         if (isOpen) {
+            listenForBack()
             updateTools()
             refresh()
         }
@@ -176,11 +190,34 @@ class OverviewController(
             this.width = if (wide) width else MarginLayoutParams.MATCH_PARENT
         }
         column.updateLayoutParams<MarginLayoutParams> { marginStart = if (wide) width else 0 }
-        back.isEnabled = !wide
+        listenForBack()
+        updateTools()
     }
 
     private val isWide: Boolean
-        get() = (fragment.activity as? MainActivity)?.isWide == true
+        get() = fragment.isWide
+
+    /** After the edit mode has asked for back itself: of the overlays the last one is asked. */
+    private fun listenForBack() {
+        back.isEnabled = fillsDocument
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+
+        val dispatcher = fragment.activity?.onBackInvokedDispatcher ?: return
+        (backOverEditing as? OnBackInvokedCallback)?.let(
+            dispatcher::unregisterOnBackInvokedCallback
+        )
+        backOverEditing = null
+        if (fillsDocument && fragment.isEditing()) {
+            val callback = OnBackInvokedCallback { close() }
+            dispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                callback,
+            )
+            backOverEditing = callback
+        }
+    }
 
     private fun updateTools() {
         val changes =
@@ -188,7 +225,8 @@ class OverviewController(
                 when (kind) {
                     Kind.PAGES -> fragment.editingKind == EditingKind.ANNOTATION
                     Kind.SLIDES -> takesSlides()
-                    Kind.SHEETS -> sheets.canChange
+                    // over the document it opens only while reading: the tabs change the sheets
+                    Kind.SHEETS -> isWide && sheets.canChange
                     null -> false
                 }
         val locked = !Features.advancedEditing
@@ -207,9 +245,10 @@ class OverviewController(
                     sheets.names.map { PageOverview.Page(it.hashCode(), name = it) },
                     sheets.shown,
                 )
-            else ->
+            else -> {
+                val asked = moves
                 pageView?.pages { pages, current, operations ->
-                    if (this.kind != kind) {
+                    if (this.kind != kind || asked != moves) {
                         return@pages
                     }
                     view.setPages(
@@ -228,6 +267,7 @@ class OverviewController(
                         operations.takeIf { kind == Kind.SLIDES && !it.isNullOrEmpty() },
                     )
                 }
+            }
         }
     }
 
@@ -244,6 +284,12 @@ class OverviewController(
     override fun onPageTool(tool: Tool, index: Int) = ifUnlocked {
         chosenAt = SystemClock.uptimeMillis()
         val pageView = pageView ?: return@ifUnlocked
+        if (tool == Tool.EARLIER || tool == Tool.LATER) {
+            moves++
+            view.move(index, if (tool == Tool.EARLIER) index - 1 else index + 1)
+            // puts the page back where the edit is not taken
+            onEdited()
+        }
         when (kind) {
             Kind.PAGES ->
                 when (tool) {
@@ -275,6 +321,7 @@ class OverviewController(
 
     override fun onPageMoved(from: Int, to: Int) {
         // puts the page back where the edit is not taken
+        moves++
         onEdited()
         if (from == to) {
             return
@@ -303,10 +350,10 @@ class OverviewController(
         private const val REFRESH_DELAY_MS = 250L
         private const val CHOICE_MS = 1500L
 
-        private val MOVES =
+        private fun moves(@StringRes earlier: Int, @StringRes later: Int) =
             listOf(
-                ToolButton(Tool.EARLIER, R.drawable.ic_keyboard_arrow_up, R.string.page_move_up),
-                ToolButton(Tool.LATER, R.drawable.ic_keyboard_arrow_down, R.string.page_move_down),
+                ToolButton(Tool.EARLIER, R.drawable.ic_keyboard_arrow_up, earlier),
+                ToolButton(Tool.LATER, R.drawable.ic_keyboard_arrow_down, later),
             )
 
         private val TOOLS =
@@ -316,11 +363,14 @@ class OverviewController(
                         ToolButton(Tool.TURN, R.drawable.ic_page_turn, R.string.page_turn),
                         ToolButton(Tool.ADD, R.drawable.ic_page_add, R.string.page_blank),
                     ) +
-                        MOVES +
+                        moves(R.string.page_move_up, R.string.page_move_down) +
                         ToolButton(Tool.DELETE, R.drawable.ic_page_delete, R.string.page_delete),
                 Kind.SLIDES to
                     listOf(ToolButton(Tool.ADD, R.drawable.ic_add_slide, R.string.tool_add_slide)) +
-                        MOVES +
+                        moves(
+                            R.string.tool_move_slide_earlier,
+                            R.string.tool_move_slide_later,
+                        ) +
                         ToolButton(
                             Tool.DELETE,
                             R.drawable.ic_delete_slide,
@@ -328,7 +378,7 @@ class OverviewController(
                         ),
                 Kind.SHEETS to
                     listOf(ToolButton(Tool.ADD, R.drawable.ic_add, R.string.sheet_new)) +
-                        MOVES +
+                        moves(R.string.sheet_move_left, R.string.sheet_move_right) +
                         ToolButton(Tool.DELETE, R.drawable.ic_page_delete, R.string.sheet_delete),
             )
 

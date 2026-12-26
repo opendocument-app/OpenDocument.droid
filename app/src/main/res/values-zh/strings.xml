@@ -141,11 +141,11 @@
     <string name="tool_numbered_list">编号列表</string>
     <string name="tool_less_indent">减少缩进</string>
     <string name="tool_more_indent">增加缩进</string>
-    <string name="tool_list_style">编号样式</string>
+    <string name="tool_list_style">编号或项目符号</string>
     <string name="tool_restart_numbering">重新开始编号</string>
-    <string name="tool_insert_picture">插入图片</string>
-    <string name="tool_insert_table">插入表格</string>
-    <string name="tool_insert_comment">插入批注</string>
+    <string name="tool_insert_picture">图片</string>
+    <string name="tool_insert_table">表格</string>
+    <string name="tool_insert_comment">批注</string>
     <string name="tool_delete_table">删除表格</string>
     <string name="comment_text">批注</string>
     <string name="comment_author">您的姓名</string>
@@ -157,7 +157,7 @@
     <string name="checkpoint_offer">已保留 %s 的未保存更改。</string>
     <string name="checkpoint_restore">恢复</string>
     <string name="checkpoint_failed">无法保留 %s 之后的更改。请立即保存副本。</string>
-    <string name="checkpoint_original_changed">原文件在此之后已被更改。保存副本可同时保留两者。</string>
+    <string name="checkpoint_original_changed">%1$s 此后已被更改。请保存副本以保留两者。</string>
     <string name="action_save_copy">保存副本</string>
     <string name="checkpoint_gone">无法恢复未保存的更改。</string>
     <string name="overview_pages">页面</string>
@@ -166,8 +166,8 @@
     <string name="overview_close">关闭</string>
     <string name="page_turn">旋转</string>
     <string name="page_blank">空白页</string>
-    <string name="page_move_up">上移</string>
-    <string name="page_move_down">下移</string>
+    <string name="page_move_up">上移页面</string>
+    <string name="page_move_down">下移页面</string>
     <string name="page_delete">删除</string>
     <string name="tool_text_color">文字颜色</string>
     <string name="tool_highlight">突出显示</string>
@@ -185,11 +185,11 @@
     <string name="tool_insert_columns_left">在左侧插入列</string>
     <string name="tool_insert_columns_right">在右侧插入列</string>
     <string name="tool_delete_columns">删除列</string>
-    <string name="tool_add_slide">在此页后添加幻灯片</string>
+    <string name="tool_add_slide">新建幻灯片</string>
     <string name="tool_delete_slide">删除幻灯片</string>
     <string name="tool_move_slide_earlier">上移幻灯片</string>
     <string name="tool_move_slide_later">下移幻灯片</string>
-    <string name="tool_add_text_box">添加文本框</string>
+    <string name="tool_add_text_box">文本框</string>
     <string name="slide_layout_title">新幻灯片的版式</string>
     <string name="tool_color_of">%1$s颜色</string>
     <string name="tool_font_size_points">%1$s 磅</string>
@@ -257,7 +257,7 @@
     <string name="github_ask_issue">报告问题</string>
     <string name="pro_offer_slides">粗体、斜体、颜色、文字大小、列表、图片、绘图、新建或合并段落，以及添加、删除或移动幻灯片都是 Pro 功能。突出显示可免费使用。</string>
     <string name="pro_offer_new_document">新建文档是 Pro 功能。打开和阅读仍可免费使用。</string>
-    <string name="pro_offer_markup">在 PDF 上添加下划线、删除线、绘图和签名都是 Pro 功能。突出显示可免费使用。</string>
+    <string name="pro_offer_markup">在 PDF 上添加下划线、删除线、绘图和签名，以及旋转、移动、添加或删除页面都是 Pro 功能。突出显示可免费使用。</string>
     <string name="not_now">以后再说</string>
     <string name="pass_title">支持 OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader 由一个小团队开发。本应用不会跟踪您，但免费版中的广告可能会。您的购买可以去掉广告，并资助更新和新功能的开发。</string>
@@ -306,6 +306,7 @@
     <string name="edit_refused_unsupported">此处无法进行该编辑。</string>
     <string name="edit_refused_array">该单元格属于数组公式，将保持不变。</string>
     <string name="edit_refused_last_slide">演示文稿至少需要一张幻灯片。</string>
+    <string name="edit_refused_last_page">PDF 至少需要保留一个原有页面。</string>
     <string name="edit_refused_encrypted">尚不支持编辑受密码保护的文档。</string>
     <string name="edit_refused_sheet_cut">此工作表仅显示了一部分，因此无法在此编辑。</string>
     <string name="edit_frame_prompt">添加文本</string>

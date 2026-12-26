@@ -125,11 +125,10 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             try {
                 val origin = checkpoint.origin
                 request.modified = origin.modified
-                request.originChanged =
-                    hasChanged ||
-                        hasChanged(checkpoint.uri, origin.size, origin.modified) {
-                            origin.sha256
-                        } == true
+                val changed =
+                    hasChanged(checkpoint.uri, origin.size, origin.modified) { origin.sha256 }
+                request.originChanged = hasChanged || changed == true
+                request.originMissing = changed == null
                 IdentifiedFile(
                     FileCache.getCacheFileUri(
                         context,
@@ -194,6 +193,11 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 crashManager.log(e)
             }
         }
+    }
+
+    /** Lets go of the document that is served, once its page is gone. */
+    fun release() {
+        backgroundHandler.post { coreLoader.close() }
     }
 
     fun save(document: LoadedDocument, target: Uri, payload: String?) {
@@ -357,9 +361,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     private fun saveSync(document: LoadedDocument, target: Uri, payload: String?) {
         try {
-            documentSaver.save(document, target, payload)
+            val saved = documentSaver.save(document, target, payload)
 
-            deliver { it.onSaveSuccess(document, target) }
+            deliver { it.onSaveSuccess(document, target, saved) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
@@ -424,7 +428,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         /** [file] is null when the document could not be read at all. */
         fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable)
 
-        fun onSaveSuccess(document: LoadedDocument, target: Uri)
+        /** [saved] is what [target] holds now. */
+        fun onSaveSuccess(document: LoadedDocument, target: Uri, saved: Origin)
 
         /** [target] is null when the page could not hand over its edits. */
         fun onSaveError(document: LoadedDocument, target: Uri?)
