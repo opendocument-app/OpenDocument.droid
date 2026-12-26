@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Verwijderd uit recente bestanden</string>
     <string name="landing_undo">Ongedaan maken</string>
     <string name="landing_open_file">Bestand openen</string>
+    <string name="open_documents">Geopende documenten</string>
+    <string name="open_another">Ander bestand openen</string>
+    <string name="open_document_state">Geopend</string>
+    <string name="open_documents_now">Nu</string>
+    <string name="close_document">Sluiten</string>
+    <string name="side_by_side">Naast elkaar</string>
     <string name="landing_new_document">Nieuw document</string>
     <string name="landing_search">Zoeken</string>
     <string name="landing_no_match">Geen document met deze naam.</string>

@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">최근 목록에서 삭제됨</string>
     <string name="landing_undo">실행 취소</string>
     <string name="landing_open_file">파일 열기</string>
+    <string name="open_documents">열린 문서</string>
+    <string name="open_another">다른 파일 열기</string>
+    <string name="open_document_state">열림</string>
+    <string name="open_documents_now">지금</string>
+    <string name="close_document">닫기</string>
+    <string name="side_by_side">나란히 보기</string>
     <string name="landing_new_document">새 문서</string>
     <string name="landing_search">검색</string>
     <string name="landing_no_match">이 이름의 문서가 없습니다.</string>

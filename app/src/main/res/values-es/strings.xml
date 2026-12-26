@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Eliminado de recientes</string>
     <string name="landing_undo">Deshacer</string>
     <string name="landing_open_file">Abrir un archivo</string>
+    <string name="open_documents">Documentos abiertos</string>
+    <string name="open_another">Abrir otro archivo</string>
+    <string name="open_document_state">Abierto</string>
+    <string name="open_documents_now">Ahora</string>
+    <string name="close_document">Cerrar</string>
+    <string name="side_by_side">En paralelo</string>
     <string name="landing_new_document">Nuevo documento</string>
     <string name="landing_search">Buscar</string>
     <string name="landing_no_match">No hay ningún documento con este nombre.</string>

@@ -6,6 +6,15 @@
         android:layout_gravity="start|top"
         android:orientation="vertical">
 
+    <!-- the open documents of a wide window, from the second one on. in the edit mode its bar has them -->
+    <app.opendocument.droid.ui.widget.DocumentTabs
+            android:id="@+id/open_document_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_alignParentTop="true"
+            android:background="?attr/colorSurfaceContainer"
+            android:visibility="gone" />
+
     <!--
          the edit mode's tools, driven by DocumentFragment. here rather than in the fragment so
          they sit right under the edit mode's bar: bar, tools, banner, document
@@ -14,7 +23,7 @@
             android:id="@+id/editing_tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
+            android:layout_below="@id/open_document_tabs"
             android:background="?attr/colorSurfaceContainer"
             android:visibility="gone" />
 
@@ -34,11 +43,54 @@
             android:layout_height="match_parent"
             android:layout_below="@id/ad_container" />
 
-    <FrameLayout
+    <!-- one document, or two side by side -->
+    <LinearLayout
             android:id="@+id/document_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_below="@id/ad_container"
             android:background="@color/document_background"
-            android:visibility="gone" />
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+        <app.opendocument.droid.ui.widget.DocumentHalf
+                android:id="@+id/document_half_first"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+            <!-- side by side, marks the half the toolbar acts on -->
+            <View
+                    android:id="@+id/document_half_first_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:background="?attr/colorPrimary"
+                    android:elevation="8dp"
+                    android:visibility="gone" />
+        </app.opendocument.droid.ui.widget.DocumentHalf>
+
+        <View
+                android:id="@+id/document_halves_divider"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="?attr/colorOutlineVariant"
+                android:visibility="gone" />
+
+        <app.opendocument.droid.ui.widget.DocumentHalf
+                android:id="@+id/document_half_second"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:visibility="gone">
+
+            <!-- side by side, marks the half the toolbar acts on -->
+            <View
+                    android:id="@+id/document_half_second_line"
+                    android:layout_width="match_parent"
+                    android:layout_height="3dp"
+                    android:background="?attr/colorPrimary"
+                    android:elevation="8dp"
+                    android:visibility="gone" />
+        </app.opendocument.droid.ui.widget.DocumentHalf>
+    </LinearLayout>
 </RelativeLayout>

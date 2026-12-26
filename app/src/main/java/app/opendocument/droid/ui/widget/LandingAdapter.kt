@@ -31,6 +31,8 @@ class LandingAdapter(private val listener: Listener) :
 
         fun onDocumentHeld(document: LandingItem.Document, anchor: View)
 
+        fun onDocumentClosed(document: LandingItem.Document) = Unit
+
         fun onActionClicked(action: Int)
 
         fun onOpenClicked()
@@ -94,6 +96,8 @@ class LandingAdapter(private val listener: Listener) :
         holder.picture.alpha = if (item.locked) LOCKED_ALPHA else 1f
         holder.proDot.visibility = if (item.proDot) View.VISIBLE else View.GONE
         holder.star.visibility = View.GONE
+        holder.unsaved.visibility = View.GONE
+        holder.close.visibility = View.GONE
         holder.name.setText(R.string.landing_new_document)
         holder.time.visibility = View.GONE
         // the dot is spoken as the tools' are, "New document, Pro"; without it the name is the
@@ -114,7 +118,12 @@ class LandingAdapter(private val listener: Listener) :
     private fun bindDocument(holder: ViewHolder, item: LandingItem.Document) {
         holder.picture.alpha = 1f
         holder.proDot.visibility = View.GONE
-        holder.star.visibility = if (item.favorite) View.VISIBLE else View.GONE
+        holder.star.visibility = if (item.favorite && !item.closable) View.VISIBLE else View.GONE
+        holder.unsaved.visibility = if (item.unsaved) View.VISIBLE else View.GONE
+        holder.close.visibility = if (item.closable) View.VISIBLE else View.GONE
+        holder.close.contentDescription =
+            holder.itemView.context.getString(R.string.close_document) + ", " + item.filename
+        holder.close.setOnClickListener { listener.onDocumentClosed(item) }
         holder.showName(item.filename)
         holder.time.text = item.time
         holder.time.visibility = if (item.time == null) View.GONE else View.VISIBLE
@@ -126,6 +135,9 @@ class LandingAdapter(private val listener: Listener) :
                         item.favorite
                     },
                     item.time,
+                    holder.itemView.context.getString(R.string.alert_unsaved_changes).takeIf {
+                        item.unsaved
+                    },
                 )
                 .joinToString(", ")
         holder.itemView.setOnClickListener { listener.onDocumentClicked(item) }
@@ -169,6 +181,8 @@ class LandingAdapter(private val listener: Listener) :
             view.findViewById<ImageView>(R.id.landing_tile_picture).apply { clipToOutline = true }
         }
         val star: View by lazy { view.findViewById(R.id.landing_tile_star) }
+        val unsaved: View by lazy { view.findViewById(R.id.landing_tile_unsaved) }
+        val close: View by lazy { view.findViewById(R.id.landing_tile_close) }
         val proDot: View by lazy { view.findViewById(R.id.landing_tile_pro_dot) }
         val name: TextView by lazy { view.findViewById(R.id.landing_tile_name) }
         val time: TextView by lazy { view.findViewById(R.id.landing_tile_time) }

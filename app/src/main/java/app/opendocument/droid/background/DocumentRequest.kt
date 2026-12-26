@@ -23,6 +23,9 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     /** What is at [uri] is no longer what the edits of [checkpoint] were made in. */
     var originChanged: Boolean = false
 
+    /** When what is at [uri] had last changed as it was read, or null where unknown. */
+    var modified: Long? = null
+
     /** What is at [uri] could not be read as the edits of [checkpoint] were opened. */
     var originMissing: Boolean = false
 
@@ -37,6 +40,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         password = parcel.readString()
         checkpoint = parcel.readString()
         originChanged = ParcelUtil.readBoolean(parcel)
+        modified = parcel.readValue(null) as Long?
         originMissing = ParcelUtil.readBoolean(parcel)
     }
 
@@ -49,6 +53,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         parcel.writeString(password)
         parcel.writeString(checkpoint)
         ParcelUtil.writeBoolean(parcel, originChanged)
+        parcel.writeValue(modified)
         ParcelUtil.writeBoolean(parcel, originMissing)
     }
 

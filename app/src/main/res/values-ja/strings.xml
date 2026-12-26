@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">最近使用したファイルから削除しました</string>
     <string name="landing_undo">元に戻す</string>
     <string name="landing_open_file">ファイルを開く</string>
+    <string name="open_documents">開いているドキュメント</string>
+    <string name="open_another">別のファイルを開く</string>
+    <string name="open_document_state">開いています</string>
+    <string name="open_documents_now">表示中</string>
+    <string name="close_document">閉じる</string>
+    <string name="side_by_side">並べて表示</string>
     <string name="landing_new_document">新規ドキュメント</string>
     <string name="landing_search">検索</string>
     <string name="landing_no_match">この名前のドキュメントはありません。</string>

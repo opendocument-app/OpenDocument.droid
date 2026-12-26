@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Usunięto z ostatnio otwieranych</string>
     <string name="landing_undo">Cofnij</string>
     <string name="landing_open_file">Otwórz plik</string>
+    <string name="open_documents">Otwarte dokumenty</string>
+    <string name="open_another">Otwórz inny plik</string>
+    <string name="open_document_state">Otwarty</string>
+    <string name="open_documents_now">Teraz</string>
+    <string name="close_document">Zamknij</string>
+    <string name="side_by_side">Obok siebie</string>
     <string name="landing_new_document">Nowy dokument</string>
     <string name="landing_search">Szukaj</string>
     <string name="landing_no_match">Brak dokumentu o tej nazwie.</string>

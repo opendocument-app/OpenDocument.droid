@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Eltávolítva a legutóbbiak közül</string>
     <string name="landing_undo">Visszavonás</string>
     <string name="landing_open_file">Fájl megnyitása</string>
+    <string name="open_documents">Megnyitott dokumentumok</string>
+    <string name="open_another">Másik fájl megnyitása</string>
+    <string name="open_document_state">Megnyitva</string>
+    <string name="open_documents_now">Most</string>
+    <string name="close_document">Bezárás</string>
+    <string name="side_by_side">Egymás mellett</string>
     <string name="landing_new_document">Új dokumentum</string>
     <string name="landing_search">Keresés</string>
     <string name="landing_no_match">Nincs ilyen nevű dokumentum.</string>

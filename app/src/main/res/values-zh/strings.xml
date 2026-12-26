@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">已从最近列表中移除</string>
     <string name="landing_undo">撤销</string>
     <string name="landing_open_file">打开文件</string>
+    <string name="open_documents">已打开的文档</string>
+    <string name="open_another">打开其他文件</string>
+    <string name="open_document_state">已打开</string>
+    <string name="open_documents_now">当前</string>
+    <string name="close_document">关闭</string>
+    <string name="side_by_side">并排显示</string>
     <string name="landing_new_document">新建文档</string>
     <string name="landing_search">搜索</string>
     <string name="landing_no_match">没有这个名称的文档。</string>

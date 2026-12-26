@@ -7,7 +7,6 @@ import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.annotation.VisibleForTesting
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.IOException
 import java.util.UUID
@@ -80,8 +79,21 @@ object Checkpoints {
         }
     }
 
+    /** Tells whether there is a checkpoint [id], once nothing is being written, or about to be. */
+    fun isKept(context: Context, id: String, onAnswer: (Boolean) -> Unit) {
+        if (expected > 0) {
+            waiting += { isKept(context, id, onAnswer) }
+            return
+        }
+
+        val store = CheckpointStore.of(context)
+        worker.execute {
+            val isKept = store.read(id) != null
+            main.post { onAnswer(isKept) }
+        }
+    }
+
     /** Calls [onSettled] once nothing is being written, or about to be. */
-    @VisibleForTesting
     fun settle(onSettled: () -> Unit) {
         if (expected > 0) {
             waiting += { settle(onSettled) }
@@ -93,10 +105,11 @@ object Checkpoints {
     /** What a finished checkpoint tells, on the main thread. */
     class Outcome(val error: Throwable?, val millis: Long)
 
-    /** Deletes what is too old. A document that is on screen keeps its edits. */
+    /** Deletes what is too old. A document that is still open keeps its edits. */
     fun expire(context: Context) {
         val store = CheckpointStore.of(context)
-        worker.execute { store.expire(System.currentTimeMillis(), idsInUse()) }
+        val open = OpenDocuments.all(context).flatMap { listOfNotNull(it.checkpoint, it.session) }
+        worker.execute { store.expire(System.currentTimeMillis(), open + idsInUse()) }
     }
 
     /** Applies [payload] to [document] as it was opened, and keeps the result. */
@@ -113,12 +126,13 @@ object Checkpoints {
         worker.execute {
             val start = SystemClock.elapsedRealtime()
             val mark = payload.length to payload.hashCode()
-            if (session.isDeleted || session.keptPayload == mark) {
+            val store = CheckpointStore.of(app)
+            val isKept = session.keptPayload == mark && store.read(session.id) != null
+            if (session.isDeleted || isKept) {
                 main.post { onDone(Outcome(null, 0)) }
                 return@execute
             }
 
-            val store = CheckpointStore.of(app)
             val error =
                 try {
                     write(app, store, session, document, payload, position)
@@ -154,7 +168,7 @@ object Checkpoints {
             (session.origin ?: store.read(session.id)?.origin)
                 ?: Origin(
                     opened.length(),
-                    CheckpointStore.lastModified(context, uri),
+                    request.modified,
                     CheckpointStore.sha256(opened),
                 )
         session.origin = origin
@@ -247,7 +261,7 @@ object Checkpoints {
         context: Context,
         uri: Uri? = null,
         opened: Uri? = null,
-        except: String? = null,
+        except: Collection<String?> = emptyList(),
         own: String? = null,
         onFound: (Checkpoint) -> Unit,
     ) {
@@ -259,7 +273,8 @@ object Checkpoints {
         val app = context.applicationContext
         worker.execute {
             val others = idsInUse() - setOfNotNull(own)
-            val kept = CheckpointStore.of(app).list().filter { it.id != except && it.id !in others }
+            val kept =
+                CheckpointStore.of(app).list().filter { it.id !in except && it.id !in others }
             if (kept.isEmpty()) {
                 return@execute
             }

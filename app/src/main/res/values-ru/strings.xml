@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Удалено из недавних</string>
     <string name="landing_undo">Отменить</string>
     <string name="landing_open_file">Открыть файл</string>
+    <string name="open_documents">Открытые документы</string>
+    <string name="open_another">Открыть другой файл</string>
+    <string name="open_document_state">Открыт</string>
+    <string name="open_documents_now">Сейчас</string>
+    <string name="close_document">Закрыть</string>
+    <string name="side_by_side">Рядом</string>
     <string name="landing_new_document">Новый документ</string>
     <string name="landing_search">Поиск</string>
     <string name="landing_no_match">Документов с таким названием нет.</string>

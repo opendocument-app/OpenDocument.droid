@@ -1,0 +1,2 @@
+- Several documents stay open at once: switch between them in a list, or with tabs on a tablet.
+- Tablets show two documents side by side.

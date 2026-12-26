@@ -23,6 +23,17 @@
             android:padding="16dp"
             android:paddingBottom="32dp">
 
+        <!-- the number of open documents, where there are several -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/document_actions_open"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone"
+                app:backgroundTint="?attr/colorSurfaceContainerHigh"
+                app:tint="?attr/colorOnSurface" />
+
         <!-- Edit and Search, above More, which opens the reader menu -->
         <LinearLayout
                 android:id="@+id/document_actions_standing"

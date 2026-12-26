@@ -36,6 +36,40 @@ class FileCacheTest {
     }
 
     @Test
+    fun anOpenDocumentKeepsItsCopyAndAnOriginalOfOurs() {
+        fun old(name: String): File {
+            val directory = File(context.cacheDir, "cache/cache.1000.$name").apply { mkdirs() }
+            return File(directory, "$name.odt").apply { writeText(name) }
+        }
+        val original = old("original")
+        val copy = old("copy")
+        val left = old("left")
+        val open =
+            OpenDocument(
+                FileCache.getCacheFileUri(context, original),
+                false,
+                IdentifiedFile(
+                    FileCache.getCacheFileUri(context, copy),
+                    "original.odt",
+                    null,
+                    "odt",
+                ),
+            )
+        OpenDocuments.add(context, open)
+        try {
+            files += FileCache.storeCopy(context, copy)
+
+            assertEquals(
+                listOf(true, true, false),
+                listOf(original, copy, left).map { it.exists() },
+            )
+        } finally {
+            OpenDocuments.remove(context, open.id)
+            listOf(original, copy, left).forEach { it.parentFile?.deleteRecursively() }
+        }
+    }
+
+    @Test
     fun encodedNamesRoundTripThroughTheProvider() {
         val parent = cachedFile()
         val file = File(parent.parentFile, "a space # and %.txt").also { files += it }
