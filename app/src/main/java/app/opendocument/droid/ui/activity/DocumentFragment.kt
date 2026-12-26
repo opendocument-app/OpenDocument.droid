@@ -696,6 +696,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         locked = !Features.advancedEditing,
                         trialDays = trialDays,
                         presentation = document.editing == EditingKind.PRESENTATION,
+                        drawing = document.file.mimeType?.startsWith(DRAWING_TYPE) == true,
                         offers = offers,
                     )
             document.editing == EditingKind.ANNOTATION ->
@@ -713,6 +714,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             showEditingTools(document, true)
         }
     }
+
+    /** Whether the strip has undo and redo, so that the bar needs none. */
+    val showsHistoryInStrip: Boolean
+        get() = ::editingTools.isInitialized && editingTools.showsHistory
 
     fun undo() {
         pageView?.undo()
@@ -812,6 +817,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 analyticsManager.report("edit_draw_$tool")
 
                 pageView?.pressDrawTool(tool, color, recolor) { editingTools.setArmedTool(it) }
+            }
+
+            override fun onHistoryMoved() {
+                (activity as? MainActivity)?.editActionMode?.layOut()
             }
 
             override fun onUndo() {
@@ -2243,6 +2252,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
     private fun loadData(url: String) {
+        editingTools.onNewPage()
         pageView?.loadUrl(url)
     }
 
@@ -2336,6 +2346,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     private companion object {
+        /** The documents that are drawings, their templates too. */
+        const val DRAWING_TYPE = "application/vnd.oasis.opendocument.graphics"
+
         const val SHEET_LEFT = 1
         const val SHEET_RIGHT = 2
         const val SHEET_DELETE = 3

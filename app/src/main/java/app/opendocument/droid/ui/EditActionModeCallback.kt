@@ -62,10 +62,10 @@ class EditActionModeCallback(
 
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
 
-    /** Moves what a wide window has elsewhere, or as words. Again whenever the width changes. */
+    /** Moves what a wide window has elsewhere, or as words. Again whenever that changes. */
     fun layOut() {
         val wide = activity.isWide
-        val inStrip = wide && documentFragment.editingKind != EditingKind.TEXT
+        val inStrip = documentFragment.showsHistoryInStrip
 
         undoItem?.isVisible = !inStrip
         redoItem?.isVisible = !inStrip
