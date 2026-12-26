@@ -1,0 +1,4 @@
+- New editing tools: lists, indents, fonts, superscript and subscript, pictures, tables and comments.
+- Draw and erase in texts, slides and spreadsheets, and erase marks in a PDF.
+- Add, move and delete the sheets of a spreadsheet at their tabs.
+- The editing tools have the same order everywhere, and fold into groups on a phone.

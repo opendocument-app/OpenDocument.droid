@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.util.Base64
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ViewConfiguration
@@ -28,6 +29,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.background.CoreLoader
 import app.opendocument.droid.background.EditingKind
+import app.opendocument.droid.background.InsertedPicture
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
@@ -67,8 +69,21 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     var textScale: Float? = null
         private set
 
+    /** Told which page is shown, 0-based, as it changes: a sheet's place among the sheets. */
+    var pageListener: ((Int) -> Unit)? = null
+
     /** Told when the page's answer to [textScale] arrives, or changes. */
     var textScaleListener: ((Float?) -> Unit)? = null
+
+    /** What the page on screen takes while editing, or null until it has answered. */
+    var offers: EditingTools.Offers? = null
+        private set
+
+    /** Told when the page's answer to [offers] arrives. */
+    var offersListener: (() -> Unit)? = null
+
+    /** Whether the page holds a whole workbook and shows one sheet - see [showSheet]. */
+    var showsWorkbook = false
 
     /** What [preparePrint] calls once the page has answered; null while none is waiting. */
     private var onPrintReady: (() -> Unit)? = null
@@ -253,6 +268,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     if (isOwnContent(url)) {
                         applyColorScheme()
                         askForTextScale()
+                        askForOffers()
                     }
 
                     buggyWebViewHandler.postDelayed(
@@ -698,6 +714,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             place = placeToRestore
             pageLoads++
             textScale = null
+            offers = null
 
             readAloudListener?.onPageReplaced()
             searchListener?.onPageReplaced()
@@ -806,6 +823,17 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     /** The page answers with `printReady`, whether or not all of it loaded. */
     private fun requestPrintPreparation() {
+        if (showsWorkbook) {
+            // on paper too, only the sheet on screen
+            evaluateJavascript(
+                "(function () { if (document.getElementById('odr-app-print')) return;" +
+                    "var s = document.createElement('style'); s.id = 'odr-app-print';" +
+                    "s.textContent = '@media print { .odr-page:not(.odr-page-current)" +
+                    " { display: none !important } }';" +
+                    "document.head.appendChild(s); })()",
+                null,
+            )
+        }
         evaluateJavascript(
             "!!(window.odr && odr.preparePrint && odr.preparePrint({timeout: $PRINT_TIMEOUT_MS}))"
         ) {
@@ -836,6 +864,33 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         }
     }
 
+    private fun askForOffers() {
+        val loads = pageLoads
+        evaluateJavascript(
+            "window.odr && odr.getCapabilities ? odr.getCapabilities().editing : null"
+        ) { result ->
+            if (destroyed || loads != pageLoads) {
+                return@evaluateJavascript
+            }
+            val editing =
+                try {
+                    JSONTokener(result ?: "null").nextValue() as? JSONObject
+                } catch (e: Exception) {
+                    crashManager.log(e)
+                    null
+                }
+            offers =
+                EditingTools.Offers(
+                    strings(editing?.optJSONArray("gestures")).toSet(),
+                    strings(editing?.optJSONArray("formats")).toSet(),
+                )
+            offersListener?.invoke()
+        }
+    }
+
+    private fun strings(array: JSONArray?): List<String> =
+        (0 until (array?.length() ?: 0)).map { array!!.optString(it) }
+
     /** Lays the text out anew at [scale], keeping the place; the file keeps its own sizes. */
     fun setTextScale(scale: Float) {
         if (textScale == null) {
@@ -858,7 +913,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 editingKind == EditingKind.ANNOTATION ->
                     if (isEditing) "void 0"
                     else "window.odr && odr.annotation && odr.annotation.setTool(null)"
-                isEditing -> "window.odr && odr.editing && odr.editing.enable()"
+                isEditing ->
+                    "window.odr && odr.editing && (odr.editing.enable(), $REPORT_TABLE_CARET)"
                 else -> "window.odr && odr.editing && odr.editing.disable()"
             },
             null,
@@ -922,10 +978,141 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         }
     }
 
-    /** Calls [function] of `odr.editing`, such as `insertRows`, on the selected rows or columns. */
+    /**
+     * Calls [function] of `odr.editing`, such as `insertRows`, on the selected rows or columns. In
+     * a text it is the call for the table the caret is in.
+     */
     fun editStructure(function: String, where: String?) {
         val argument = where?.let { JSONObject.quote(it) } ?: ""
-        evaluateJavascript("odr.editing.$function($argument)", null)
+        val after = where == "below" || where == "right"
+        evaluateJavascript(
+            when {
+                editingKind != EditingKind.DOCUMENT -> "odr.editing.$function($argument)"
+                function == "insertRows" -> "odr.editing.insertTableRow({after: $after})"
+                function == "insertColumns" -> "odr.editing.insertTableColumn({after: $after})"
+                function == "deleteRows" -> "odr.editing.removeTableRow()"
+                else -> "odr.editing.removeTableColumn()"
+            },
+            null,
+        )
+    }
+
+    /** Moves the selected paragraphs in, or [out]; items of a list by a level. */
+    fun shiftIndent(out: Boolean) {
+        evaluateJavascript("odr.editing.shiftIndent($out)", null)
+    }
+
+    fun insertTable() {
+        evaluateJavascript("odr.editing.insertTable({rows: 3, columns: 3})", null)
+    }
+
+    fun removeTable() {
+        evaluateJavascript("odr.editing.removeTable()", null)
+    }
+
+    /** Remembers the selection, which a picker or a dialog over the page can take away. */
+    fun keepSelection() {
+        evaluateJavascript(
+            "(function () { var s = getSelection();" +
+                "window.odrAppRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; })()",
+            null,
+        )
+    }
+
+    /** Puts [picture] at the kept selection, or in the middle of the [CURRENT_SLIDE]. */
+    fun insertPicture(picture: InsertedPicture) {
+        val request =
+            JSONObject()
+                .put("data", Base64.encodeToString(picture.data, Base64.NO_WRAP))
+                .put("type", picture.type)
+                .put("width", picture.width)
+                .put("height", picture.height)
+        if (editingKind == EditingKind.PRESENTATION) {
+            evaluateSlideEdit(
+                "if (i < 0) return false; var picture = $request; picture.page = i;" +
+                    "return odr.editing.insertImage(picture);"
+            )
+        } else {
+            evaluateJavascript(
+                "(function () { $RESTORE_SELECTION return odr.editing.insertImage($request); })()",
+                null,
+            )
+        }
+    }
+
+    /** Puts a comment at the kept selection. The page takes one line without tabs. */
+    fun insertComment(text: String, author: String) {
+        val request = JSONObject().put("text", text).put("author", author)
+        evaluateJavascript(
+            "(function () { $RESTORE_SELECTION return odr.editing.insertComment($request); })()",
+            null,
+        )
+    }
+
+    /**
+     * Arms `pen` or `eraser`, or puts it down where it is armed. With [recolor] the pen only takes
+     * [color]. [callback] gets the tool left armed.
+     */
+    fun pressDrawTool(
+        tool: String,
+        color: Int,
+        recolor: Boolean,
+        callback: (armed: String?) -> Unit,
+    ) {
+        val name = JSONObject.quote(tool)
+        val pen =
+            "e.setPen({color: '${String.format("#%06x", color and 0xffffff)}', width: '2pt'});"
+        val arm = "e.setTool(e.getTool() === $name ? null : $name);"
+        evaluateJavascript(
+            "(function () { var e = window.odr && odr.editing; if (!e) return null;" +
+                (if (tool == EditingTools.PEN_TOOL) pen else "") +
+                (if (recolor) "" else arm) +
+                "return e.getTool(); })()"
+        ) {
+            callback(decodeString(it))
+        }
+    }
+
+    /** The names of a workbook's sheets, in order, and the one shown. */
+    fun sheets(callback: (names: List<String>, shown: Int) -> Unit) {
+        val loads = pageLoads
+        evaluateJavascript(
+            "window.odr && odr.editing ? {names: odr.editing.sheetNames(), shown: odr.getPage()}" +
+                " : null"
+        ) { result ->
+            if (destroyed || loads != pageLoads) {
+                return@evaluateJavascript
+            }
+            val answer =
+                try {
+                    JSONTokener(result ?: "null").nextValue() as? JSONObject
+                } catch (e: Exception) {
+                    crashManager.log(e)
+                    null
+                }
+            val names = strings(answer?.optJSONArray("names"))
+            if (names.isNotEmpty()) {
+                callback(names, answer?.optInt("shown") ?: 0)
+            }
+        }
+    }
+
+    /** Shows the sheet at [index] of a page that holds the whole workbook. */
+    fun showSheet(index: Int) {
+        evaluateJavascript("window.odr && odr.setPage && odr.setPage($index)", null)
+    }
+
+    /** Adds an empty sheet after the one at [index], and shows it. */
+    fun insertSheet(index: Int) {
+        evaluateJavascript("odr.editing.insertSheet({index: ${index + 1}})", null)
+    }
+
+    fun removeSheet(index: Int) {
+        evaluateJavascript("odr.editing.removeSheet({sheet: $index})", null)
+    }
+
+    fun moveSheet(index: Int, to: Int) {
+        evaluateJavascript("odr.editing.moveSheet({sheet: $index, index: $to})", null)
     }
 
     /** The names of the layouts `odr.editing.insertSlide` counts, in its order. */
@@ -1130,7 +1317,11 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         )
                     }
                 // one page at a time turns without a scroll
-                "pageChange" -> requestPlace()
+                "pageChange" -> {
+                    requestPlace()
+                    pageListener?.invoke(detail.optInt("page"))
+                }
+                "tableCaret" -> editingListener?.onTableCaret(detail.optBoolean("inside"))
                 // laying a text out moves it without a scroll as well
                 "paginationChange" -> requestPlace()
                 "printReady" -> finishPrintPreparation()
@@ -1176,6 +1367,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
         /** The marking tool armed now, or null. */
         fun onMarkToolChanged(tool: String?)
+
+        /** The caret of a text went into a table, or out of one. */
+        fun onTableCaret(inside: Boolean)
 
         /** How many formula cells an edit left showing an old result. */
         fun onCellsStale(count: Int)
@@ -1242,6 +1436,25 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 " return r.bottom >= top + height / 2; }); })()"
 
         private const val BRIDGE_NAME = "odrHost"
+
+        /** Puts the selection of [keepSelection] back where the page lost it. */
+        private const val RESTORE_SELECTION =
+            "if (window.odrAppRange && !getSelection().rangeCount)" +
+                " getSelection().addRange(window.odrAppRange); window.odrAppRange = null;"
+
+        /** Has the page say when the caret of a text goes into a table or out of it. */
+        private const val REPORT_TABLE_CARET =
+            "window.odrAppTableCaret ? window.odrAppTableCaret.inside = false :" +
+                " odr.editing.supports('insertTableRow') &&" +
+                "(window.odrAppTableCaret = {inside: false}," +
+                " document.addEventListener('selectionchange', function () {" +
+                " var s = getSelection(), n = s && s.anchorNode;" +
+                " var e = n && (n.nodeType === 1 ? n : n.parentElement);" +
+                " var inside = !!(e && e.closest('td'));" +
+                " if (inside === window.odrAppTableCaret.inside) return;" +
+                " window.odrAppTableCaret.inside = inside;" +
+                " $BRIDGE_NAME.postMessage(JSON.stringify(" +
+                "{type: 'tableCaret', detail: {inside: inside}})); }))"
 
         /** [postMessage], as the page finds it from `window`. */
         const val HOST_MESSAGE_HANDLER = "$BRIDGE_NAME.postMessage"

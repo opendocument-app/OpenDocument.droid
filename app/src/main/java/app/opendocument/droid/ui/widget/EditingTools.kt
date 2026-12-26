@@ -18,6 +18,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -27,17 +28,18 @@ import app.opendocument.droid.R
 import org.json.JSONObject
 
 /**
- * Formatting and annotation tools below the edit bar. A narrow strip shows the tools used most and
- * a button per group of the rest, which swaps the strip for that group; a wide one shows every
- * group in one row. Long-press opens colors; page callbacks update selection. Locked editions offer
- * only [FREE_TOOLS]. The free app marks the rest with a dot, during the trial too.
+ * Formatting and annotation tools below the edit bar: the tools used most, then the rest in groups.
+ * Groups that do not fit fold one at a time into a button, which swaps the strip for that group. A
+ * wide strip ends in undo and redo. Only what [Offers] names is shown. Long-press opens colors;
+ * page callbacks update selection. Locked editions offer only [FREE_TOOLS]. The free app marks the
+ * rest with a dot, during the trial too.
  */
 class EditingTools(context: Context, attributeSet: AttributeSet?) :
-    HorizontalScrollView(context, attributeSet) {
+    LinearLayout(context, attributeSet) {
 
     interface Listener {
 
-        /** Flip `bold`, `italic`, `underline` or `strikethrough` on the selection. */
+        /** Flip [property], in the names `odr.editing.toggle` takes, on the selection. */
         fun onToggleStyle(property: String)
 
         /** State [style] on the selection, in the keys `odr.editing.format` takes. */
@@ -48,6 +50,22 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         /** Add, delete or move the slide being edited, or put a text box on it. */
         fun onEditSlide(edit: SlideEdit)
+
+        /** Move the selected paragraphs in, or [out]; items of a list by a level. */
+        fun onShiftIndent(out: Boolean)
+
+        /** Put a picture, a table or a comment at the caret, or take the caret's table away. */
+        fun onInsert(insert: Insert)
+
+        /** The pen or the eraser of a document was pressed, or the pen given a new [color]. */
+        fun onDrawTool(tool: String, @ColorInt color: Int, recolor: Boolean)
+
+        /** Undo and redo came to the end of the strip, or left it: see [showsHistory]. */
+        fun onHistoryMoved()
+
+        fun onUndo()
+
+        fun onRedo()
 
         /** A marking tool was pressed, or given a new [color] where [recolor]. */
         fun onMarkTool(tool: String, @ColorInt color: Int, recolor: Boolean)
@@ -71,6 +89,16 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         TEXT_BOX,
     }
 
+    enum class Insert {
+        PICTURE,
+        TABLE,
+        COMMENT,
+        DELETE_TABLE,
+    }
+
+    /** What the page takes: `gestures` and `formats` of its `odr.getCapabilities()`. */
+    data class Offers(val gestures: Set<String>, val formats: Set<String>)
+
     private enum class Kind {
         DOCUMENT,
         SHEET,
@@ -78,23 +106,50 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         PDF,
     }
 
-    private enum class Group {
-        TEXT,
-        TABLE,
-        SLIDES,
+    /** The groups, named by [label] and drawn as [glyph] where they have one. */
+    private enum class Group(
+        @param:StringRes val label: Int,
+        @param:DrawableRes val icon: Int,
+        val glyph: String? = null,
+    ) {
+        TEXT(R.string.tool_group_text, R.drawable.ic_format_size, "Aa"),
+        LISTS(R.string.tool_group_lists, R.drawable.ic_format_list_bulleted),
+        INSERT(R.string.tool_group_insert, R.drawable.ic_add),
+        TABLE(R.string.tool_group_table, R.drawable.ic_table_edit),
+        DRAW(R.string.tool_mark_draw, R.drawable.ic_draw),
+        SLIDES(R.string.tool_group_slides, R.drawable.ic_slides),
+        LINES(R.string.tool_group_lines, R.drawable.ic_format_underlined),
     }
 
     var listener: Listener? = null
 
     private val colorPicker = EditingColorPicker(context)
 
+    private val scroll: HorizontalScrollView
     private val row: LinearLayout
+
+    /** Undo and redo, at the end of a wide strip. */
+    private val history: View
+    private val undoTool: View
+    private val redoTool: View
 
     /** What the strip is showing tools for, or null while it is hidden. */
     private var kind: Kind? = null
 
-    /** The group a narrow strip has swapped in, or null for the strip itself. */
+    /** The group the strip is swapped for, or null for the strip itself. */
     private var group: Group? = null
+
+    /** The groups that are a button now, for want of room. */
+    private var folded = emptySet<Group>()
+
+    /** What the page takes, or null where nobody asked it: everything then. */
+    private var offers: Offers? = null
+
+    /** Whether the page is a drawing's, which takes less than a text does. */
+    private var drawing = false
+
+    /** Whether the caret of a text is in a table, whose tools show only then. */
+    private var inTable = false
 
     /** Whether pro's tools only offer pro, rather than doing anything - see [showFormatting]. */
     private var locked = false
@@ -115,6 +170,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private val toggles = mutableMapOf<String, View>()
     private val alignTools = mutableMapOf<String, View>()
     private val markTools = mutableMapOf<String, View>()
+    private val groupTools = mutableMapOf<Group, View>()
 
     /** What each tool applies, which is what its bar shows. Kept as the document is edited. */
     private val toolColors = STARTING_COLORS.toMutableMap()
@@ -123,8 +179,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private var groundTool: View? = null
     private var groundKey = HIGHLIGHT_COLOR
     private var sizeTool: View? = null
+    private var fontTool: TextView? = null
+    private var listTools = emptyList<View>()
     private var stepper: View? = null
     private var popup: PopupWindow? = null
+    private var menu: PopupMenu? = null
 
     /** The selection's style as the page last reported it, kept for a strip laid out again. */
     private var style = JSONObject()
@@ -133,10 +192,16 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     init {
         LayoutInflater.from(context).inflate(R.layout.view_editing_tools, this, true)
 
+        orientation = HORIZONTAL
+        scroll = findViewById(R.id.editing_tools_scroll)
         row = findViewById(R.id.editing_tools_row)
+        history = findViewById(R.id.editing_tools_history)
+        undoTool = historyTool(R.id.editing_tools_undo, R.drawable.ic_undo, R.string.action_undo)
+        redoTool = historyTool(R.id.editing_tools_redo, R.drawable.ic_redo, R.string.action_redo)
+        undoTool.setOnClickListener { listener?.onUndo() }
+        redoTool.setOnClickListener { listener?.onRedo() }
+        setUndoState(canUndo = false, canRedo = false)
 
-        isFillViewport = true
-        isHorizontalScrollBarEnabled = false
         visibility = View.GONE
     }
 
@@ -154,23 +219,58 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
+    private fun historyTool(id: Int, @DrawableRes icon: Int, @StringRes label: Int): View {
+        val tool: View = findViewById(id)
+        tool.findViewById<ImageView>(R.id.editing_tool_icon).setImageResource(icon)
+        tool.contentDescription = context.getString(label)
+        TooltipCompat.setTooltipText(tool, tool.contentDescription)
+
+        return tool
+    }
+
+    /** What undo and redo at the end of a wide strip can do. */
+    fun setUndoState(canUndo: Boolean, canRedo: Boolean) {
+        for ((tool, usable) in listOf(undoTool to canUndo, redoTool to canRedo)) {
+            tool.isEnabled = usable
+            tool.alpha = if (usable) 1f else DISABLED_ALPHA
+        }
+    }
+
+    /** Whether undo and redo are at the end of the strip. The bar has them otherwise. */
+    val showsHistory: Boolean
+        get() = visibility == View.VISIBLE && history.visibility == View.VISIBLE
+
     fun hide() {
         dismissPopups()
         kind = null
+        armedTool = null
+        inTable = false
         visibility = View.GONE
+        listener?.onHistoryMoved()
+    }
+
+    /** A page that has just loaded has no tool armed, and no caret yet. */
+    fun onNewPage() {
+        armedTool = null
+        inTable = false
+        style = JSONObject()
+        build()
     }
 
     /**
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
      * `justify`, and the table's tools. [locked] adds pro's badge, and makes every tool but the
      * free one offer pro. [trialDays] marks them the same way, and the badge counts the days. A
-     * [presentation] adds the slide tools.
+     * [presentation] adds the slide tools, and a [drawing] takes no table and no comment. What
+     * [offers] leaves out is not shown; null is all.
      */
     fun showFormatting(
         sheet: Boolean,
         locked: Boolean,
         trialDays: Int?,
         presentation: Boolean = false,
+        drawing: Boolean = false,
+        offers: Offers? = null,
     ) {
         val kind =
             when {
@@ -178,25 +278,44 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 presentation -> Kind.PRESENTATION
                 else -> Kind.DOCUMENT
             }
-        show(kind, locked, trialDays)
+        show(kind, locked, trialDays, offers, drawing)
     }
 
-    /** The five marking tools of a pdf, each with a colour of its own, and the signature. */
+    /** The marking tools of a pdf, each with a colour of its own, the eraser and the signature. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
-        show(Kind.PDF, locked, trialDays)
+        show(Kind.PDF, locked, trialDays, null, drawing = false)
     }
 
-    private fun show(kind: Kind, locked: Boolean, trialDays: Int?) {
+    private fun show(
+        kind: Kind,
+        locked: Boolean,
+        trialDays: Int?,
+        offers: Offers?,
+        drawing: Boolean,
+    ) {
+        // the page repeats its answer, which must not close an open palette
+        val same = this.kind == kind && this.locked == locked && this.trialDays == trialDays
+        if (
+            visibility == View.VISIBLE && same && this.offers == offers && this.drawing == drawing
+        ) {
+            return
+        }
+        this.offers = offers
+        this.drawing = drawing
+
+        // the page can answer again while a group is open, a tool armed or the caret in a table
+        if (this.kind != kind) {
+            group = null
+            armedTool = null
+            inTable = false
+            style = JSONObject()
+        }
         this.kind = kind
         this.locked = locked
         this.trialDays = trialDays
-        group = null
-        style = JSONObject()
-        armedTool = null
-
-        build()
 
         visibility = View.VISIBLE
+        build()
     }
 
     /** Shows which of the toggles the selection has on, and the size it is set in. */
@@ -206,41 +325,113 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         showStyle()
     }
 
-    /** Shows which marking tool is armed, or none. */
+    /** Shows which marking or drawing tool is armed, or none. A folded group shows it too. */
     fun setArmedTool(tool: String?) {
         armedTool = tool
 
         for ((name, view) in markTools) {
             view.isSelected = name == tool
         }
+        for ((group, view) in groupTools) {
+            view.isSelected = tool != null && tool in ARMED_IN[group].orEmpty()
+        }
     }
 
-    /** Lays the strip out for [kind], as wide as it fits. */
+    /** The caret of a text went into a table, or out of it. */
+    fun setInTable(inTable: Boolean) {
+        if (this.inTable == inTable || kind != Kind.DOCUMENT) {
+            return
+        }
+
+        this.inTable = inTable
+        if (group == Group.TABLE) {
+            group = null
+        }
+        build()
+    }
+
+    /** Lays the strip out for [kind]: groups fold in their order until the row fits. */
     private fun build() {
         val kind = kind ?: return
         dismissPopups()
 
-        if (kind == Kind.PDF) {
-            fill { addMarks() }
-        } else {
-            val sheet = kind == Kind.SHEET
+        val wide = width >= WIDE_DP * resources.displayMetrics.density
+        history.visibility = if (wide) View.VISIBLE else View.GONE
+        listener?.onHistoryMoved()
 
-            val fitsWide =
-                width > 0 &&
-                    fill { addWide(sheet) }
-                        .let {
-                            row.measure(UNSPECIFIED, UNSPECIFIED)
-                            row.measuredWidth <= width
-                        }
-            if (!fitsWide) {
-                fill { addNarrow(sheet) }
+        val open = group
+        if (open != null) {
+            fill {
+                addBack()
+                addGroup(open, wide)
+            }
+        } else {
+            val groups = groupsOf(kind)
+            val order = FOLD_ORDER.filter { it in groups }
+
+            folded = emptySet()
+            fill { addAll(kind, groups, wide) }
+            for (next in order) {
+                row.measure(UNSPECIFIED, UNSPECIFIED)
+                if (row.measuredWidth <= rowWidth()) {
+                    break
+                }
+                folded = folded + next
+                fill { addAll(kind, groups, wide) }
             }
         }
 
         fitTools()
         showStyle()
         setArmedTool(armedTool)
-        scrollTo(0, 0)
+        scroll.scrollTo(0, 0)
+    }
+
+    /** The width the strip leaves the row. */
+    private fun rowWidth(): Int {
+        if (history.visibility == View.GONE) {
+            return width
+        }
+        history.measure(UNSPECIFIED, UNSPECIFIED)
+
+        return width - history.measuredWidth
+    }
+
+    /** A locked page names none of its structure edits; they are offered as pro all the same. */
+    private fun takes(gesture: String): Boolean {
+        val offers = offers ?: return true
+
+        return gesture in offers.gestures ||
+            (locked &&
+                TEXT_COLOR in offers.formats &&
+                gesture in (if (drawing) LOCKED_IN_DRAWING else LOCKED_GESTURES[kind].orEmpty()))
+    }
+
+    private fun formats(key: String) = offers?.formats?.contains(key) ?: true
+
+    /** The groups of [kind], in the order of the strip, with a tool the page takes in each. */
+    private fun groupsOf(kind: Kind): List<Group> {
+        val groups =
+            when (kind) {
+                Kind.DOCUMENT -> listOf(Group.TEXT, Group.LISTS, Group.TABLE, Group.INSERT)
+                Kind.SHEET -> listOf(Group.TEXT, Group.TABLE, Group.DRAW)
+                Kind.PRESENTATION -> listOf(Group.TEXT, Group.LISTS, Group.SLIDES, Group.INSERT)
+                Kind.PDF -> listOf(Group.LINES)
+            }
+
+        return groups.filter { group ->
+            when (group) {
+                Group.TEXT -> TEXT_FORMATS.any(::formats)
+                Group.LISTS -> formats("list") || takes("shiftIndent")
+                Group.INSERT -> INSERTS.any { takes(it.gesture) } || takes("setTool")
+                Group.TABLE ->
+                    if (kind == Kind.SHEET) takes("insertRows")
+                    else inTable && takes("insertTableRow")
+                Group.DRAW -> takes("setTool")
+                Group.SLIDES -> takes("insertSlide")
+                Group.LINES -> true
+            }
+        }
     }
 
     private fun fill(add: () -> Unit) {
@@ -249,68 +440,77 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         toggles.clear()
         alignTools.clear()
         markTools.clear()
+        groupTools.clear()
+        listTools = emptyList()
         groundTool = null
         sizeTool = null
+        fontTool = null
         stepper = null
 
         add()
     }
 
-    /** The tools used most, then a button per group of the rest. */
-    private fun addNarrow(sheet: Boolean) {
-        when (group) {
-            null -> {
-                addBadge()
-                addGround(sheet)
-                addTextColor()
-                addToggles(BASIC_TOGGLES)
-                addGroupButton(
-                    Group.TEXT,
-                    R.drawable.ic_format_size,
-                    R.string.tool_group_text,
-                    GLYPH_TEXT_GROUP,
-                )
-                if (sheet) {
-                    addGroupButton(Group.TABLE, R.drawable.ic_table_edit, R.string.tool_group_table)
-                }
-                if (kind == Kind.PRESENTATION) {
-                    addGroupButton(Group.SLIDES, R.drawable.ic_slides, R.string.tool_group_slides)
-                }
+    /** The tools used most, then each group: opened out, or its button where it is folded. */
+    private fun addAll(kind: Kind, groups: List<Group>, wide: Boolean) {
+        addBadge()
+
+        if (kind == Kind.PDF) {
+            addMark(HIGHLIGHT_MARK)
+            for (group in groups) {
+                if (group in folded) addGroupButton(group) else addGroup(group, wide)
             }
-            Group.TEXT -> {
-                addBack()
-                addToggles(listOf(STRIKETHROUGH))
-                addSizeTool()
-                addAlignments(sheet)
-            }
-            Group.TABLE -> {
-                addBack()
-                addStructureEdits()
-            }
-            Group.SLIDES -> {
-                addBack()
-                addSlideEdits()
+            addMark(DRAW_MARK)
+            addEraser()
+            addSignature()
+
+            return
+        }
+
+        val sheet = kind == Kind.SHEET
+        if (formats(if (sheet) FILL_COLOR else HIGHLIGHT_COLOR)) {
+            addGround(sheet)
+        }
+        if (formats(TEXT_COLOR)) {
+            addTextColor()
+        }
+        addToggles(BASIC_TOGGLES)
+
+        for (group in groups) {
+            if (group in folded) {
+                addGroupButton(group)
+            } else {
+                addDivider()
+                addGroup(group, wide)
             }
         }
     }
 
-    /** Every group opened out, with a line between them. */
-    private fun addWide(sheet: Boolean) {
-        addBadge()
-        addGround(sheet)
-        addTextColor()
-        addDivider()
-        addToggles(BASIC_TOGGLES + STRIKETHROUGH)
-        addDivider()
-        addStepper()
-        addAlignments(sheet)
-        if (sheet) {
-            addDivider()
-            addStructureEdits()
-        }
-        if (kind == Kind.PRESENTATION) {
-            addDivider()
-            addSlideEdits()
+    private fun addGroup(group: Group, wide: Boolean) {
+        when (group) {
+            Group.TEXT -> {
+                addToggles(MORE_TOGGLES)
+                if (wide && formats("font")) {
+                    addFont()
+                }
+                if (formats("size")) {
+                    if (wide) addStepper() else addSizeTool()
+                }
+                if (formats("align")) {
+                    addAlignments(kind == Kind.SHEET)
+                }
+                if (!wide && formats("font")) {
+                    addFont()
+                }
+            }
+            Group.LISTS -> addLists(wide)
+            Group.INSERT -> {
+                addInserts()
+                addDrawing()
+            }
+            Group.TABLE -> addStructureEdits()
+            Group.DRAW -> addDrawing()
+            Group.SLIDES -> addSlideEdits()
+            Group.LINES -> LINE_MARKS.forEach { addMark(it) }
         }
     }
 
@@ -396,35 +596,235 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     private fun addToggles(toggles: List<Toggle>) {
         for (toggle in toggles) {
+            if (!formats(toggle.format)) {
+                continue
+            }
+
             val tool = addTool(toggle.icon, toggle.label, toggle.property)
             tool.setOnClickListener {
                 ifOffered(toggle.property) { listener?.onToggleStyle(toggle.property) }
+            }
+
+            if (toggle.glyph != null) {
+                showGlyph(tool, toggle.glyph)
             }
 
             this.toggles[toggle.property] = tool
         }
     }
 
+    /** The family of the selection; a tap opens the families most phones and computers have. */
+    private fun addFont() {
+        val tool = LayoutInflater.from(context).inflate(R.layout.item_editing_tool_font, row, false)
+        val name = tool.findViewById<TextView>(R.id.editing_tool_font_name)
+        tool.contentDescription = context.getString(R.string.tool_font)
+        TooltipCompat.setTooltipText(tool, tool.contentDescription)
+        markIfPro(tool, FONT_TOOL)
+        tool.setOnClickListener { ifOffered(FONT_TOOL) { showFonts(tool) } }
+
+        fontTool = name
+        row.addView(tool)
+    }
+
+    private fun showFonts(anchor: View) {
+        val current = selectionFont()
+        val fonts = (listOfNotNull(current) + FONTS).distinct().sorted()
+        val menu = PopupMenu(context, anchor)
+        for ((index, font) in fonts.withIndex()) {
+            menu.menu.add(0, index, index, font).apply {
+                isCheckable = true
+                isChecked = font == current
+            }
+        }
+        menu.setOnMenuItemClickListener { item ->
+            listener?.onFormat(JSONObject().put("font", fonts[item.itemId]))
+
+            true
+        }
+        show(menu)
+    }
+
+    /**
+     * Bullets, numbers and the indents. A long press on a list opens how it is numbered or
+     * bulleted, which a [wide] strip has tools for.
+     */
+    private fun addLists(wide: Boolean) {
+        val own = mutableListOf<View>()
+
+        if (formats("list")) {
+            for (list in LISTS) {
+                val tool = addTool(list.icon, list.label, LIST_TOOL)
+                tool.setOnClickListener {
+                    ifOffered(LIST_TOOL) { listener?.onToggleStyle(list.property) }
+                }
+                if (formats("listLabel") || (list.kind == "ordered" && canRestart())) {
+                    addLongPress(tool, LIST_TOOL, R.string.tool_list_style) {
+                        showListStyles(tool, list)
+                    }
+                }
+                toggles[list.property] = tool
+            }
+        }
+        if (takes("shiftIndent")) {
+            for ((icon, label, out) in INDENTS) {
+                addTool(icon, label, LIST_TOOL).setOnClickListener {
+                    ifOffered(LIST_TOOL) { listener?.onShiftIndent(out) }
+                }
+            }
+        }
+        if (wide && formats("listLabel")) {
+            val styles =
+                addTool(R.drawable.ic_format_list_numbered, R.string.tool_list_style, LIST_TOOL)
+            showGlyph(styles, GLYPH_LIST_STYLE)
+            styles.setOnClickListener {
+                ifOffered(LIST_TOOL) {
+                    showListStyles(
+                        styles,
+                        LISTS.firstOrNull { it.kind == listKind() } ?: LISTS.last(),
+                    )
+                }
+            }
+            own += styles
+        }
+        if (wide && canRestart()) {
+            val restart =
+                addTool(R.drawable.ic_list_restart, R.string.tool_restart_numbering, LIST_TOOL)
+            restart.setOnClickListener { ifOffered(LIST_TOOL) { restartNumbering() } }
+            restart.tag = RESTART_TAG
+            own += restart
+        }
+
+        listTools = own
+    }
+
+    /** The kind of list the selection is in, as `format` names it, or null. */
+    private fun listKind(): String? =
+        style.optString("list").takeIf { it.isNotEmpty() && !style.isNull("list") }
+
+    /** The lists of a slide always count through. */
+    private fun canRestart() = formats("listStart") && kind == Kind.DOCUMENT
+
+    /** A second press lets the item count on from the one before it. */
+    private fun restartNumbering() {
+        val restarts = !style.isNull("listStart")
+        listener?.onFormat(JSONObject().put("listStart", if (restarts) JSONObject.NULL else 1))
+    }
+
+    /** The numbers or the bullets [list] can have. Outside of one, the pick makes it. */
+    private fun showListStyles(anchor: View, list: ListTool) {
+        val inList = listKind() == list.kind
+        val current = style.optJSONObject("listLabel")?.optString(list.labelKey)
+        val menu = PopupMenu(context, anchor)
+        val labels = if (formats("listLabel")) list.labels else emptyList()
+        for ((index, label) in labels.withIndex()) {
+            menu.menu.add(0, index, index, label.second).apply {
+                isCheckable = true
+                isChecked = inList && label.first == current
+            }
+        }
+        val restarts = inList && style.has("listStart")
+        if (canRestart() && list.kind == "ordered" && (restarts || labels.isEmpty())) {
+            menu.menu.add(0, labels.size, labels.size, R.string.tool_restart_numbering).apply {
+                isEnabled = restarts
+                isCheckable = true
+                isChecked = restarts && !style.isNull("listStart")
+            }
+        }
+        menu.setOnMenuItemClickListener { item ->
+            val label = labels.getOrNull(item.itemId)
+            if (label == null) {
+                restartNumbering()
+            } else {
+                val format = JSONObject()
+                if (!inList) {
+                    format.put("list", list.kind)
+                }
+                format.put("listLabel", JSONObject().put(list.labelKey, label.first))
+                listener?.onFormat(format)
+            }
+
+            true
+        }
+        show(menu)
+    }
+
+    private fun show(menu: PopupMenu) {
+        this.menu = menu
+        menu.setOnDismissListener { if (this.menu === menu) this.menu = null }
+        menu.show()
+    }
+
+    private fun addInserts() {
+        for (insert in INSERTS) {
+            if (!takes(insert.gesture)) {
+                continue
+            }
+            addTool(insert.icon, insert.label, INSERT_TOOL).setOnClickListener {
+                ifOffered(INSERT_TOOL) {
+                    listener?.onInsert(insert.insert)
+                    // what goes in is done with one press, and a table brings its own tools
+                    if (group == Group.INSERT) swapTo(null)
+                }
+            }
+        }
+        // a slide has it among the slide tools
+        if (kind == Kind.DOCUMENT && offers != null && takes("insertTextBox")) {
+            val box = SLIDE_EDITS.first { it.edit == SlideEdit.TEXT_BOX }
+            addTool(box.icon, box.label, SLIDE_TOOL).setOnClickListener {
+                ifOffered(SLIDE_TOOL) { listener?.onEditSlide(box.edit) }
+            }
+        }
+    }
+
+    /** The pen, which stays on until pressed again, and the eraser. */
+    private fun addDrawing() {
+        if (!takes("setTool")) {
+            return
+        }
+
+        val pen = addTool(R.drawable.ic_draw, R.string.tool_mark_draw, PEN_TOOL)
+        paintBar(pen, PEN_TOOL)
+        pen.setOnClickListener {
+            ifOffered(PEN_TOOL) { listener?.onDrawTool(PEN_TOOL, colorOf(PEN_TOOL), false) }
+        }
+        addColorPress(pen, PEN_TOOL, R.string.tool_mark_draw) {
+            showPalette(pen, MARK_COLORS) { picked ->
+                setToolColor(PEN_TOOL, pen, picked)
+
+                listener?.onDrawTool(PEN_TOOL, picked, true)
+            }
+        }
+        markTools[PEN_TOOL] = pen
+
+        val eraser = addTool(R.drawable.ic_eraser, R.string.tool_eraser, ERASER_TOOL)
+        eraser.setOnClickListener {
+            ifOffered(ERASER_TOOL) { listener?.onDrawTool(ERASER_TOOL, 0, false) }
+        }
+        markTools[ERASER_TOOL] = eraser
+    }
+
     /**
      * Swaps the strip for [group]. Opens even where its tools are locked, so that the free app sees
-     * what pro holds. [glyph] is drawn in place of [icon].
+     * what pro holds.
      */
-    private fun addGroupButton(
-        group: Group,
-        @DrawableRes icon: Int,
-        @StringRes label: Int,
-        glyph: String? = null,
-    ) {
-        val tool = addTool(icon, label, null)
-        if (glyph != null) {
-            tool.findViewById<View>(R.id.editing_tool_icon).visibility = View.GONE
-            tool.findViewById<TextView>(R.id.editing_tool_glyph).apply {
-                text = glyph
-                visibility = View.VISIBLE
-            }
+    private fun addGroupButton(group: Group) {
+        val tool = addTool(group.icon, group.label, null)
+        if (group.glyph != null) {
+            showGlyph(tool, group.glyph)
         }
         tool.findViewById<View>(R.id.editing_tool_group_mark).visibility = View.VISIBLE
         tool.setOnClickListener { swapTo(group) }
+
+        groupTools[group] = tool
+    }
+
+    /** Names [tool] in letters rather than by an icon. */
+    private fun showGlyph(tool: View, glyph: String) {
+        tool.findViewById<View>(R.id.editing_tool_icon).visibility = View.GONE
+        tool.findViewById<TextView>(R.id.editing_tool_glyph).apply {
+            text = glyph
+            visibility = View.VISIBLE
+        }
     }
 
     private fun addBack() {
@@ -501,11 +901,18 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
+    /** The rows and columns of a sheet, or of the table a text's caret is in. */
     private fun addStructureEdits() {
         for (edit in STRUCTURE_EDITS) {
             addTool(edit.icon, edit.label, STRUCTURE_TOOL).setOnClickListener {
                 ifOffered(STRUCTURE_TOOL) { listener?.onEditStructure(edit.function, edit.where) }
             }
+        }
+        if (kind == Kind.DOCUMENT) {
+            addTool(R.drawable.ic_table_delete, R.string.tool_delete_table, STRUCTURE_TOOL)
+                .setOnClickListener {
+                    ifOffered(STRUCTURE_TOOL) { listener?.onInsert(Insert.DELETE_TABLE) }
+                }
         }
     }
 
@@ -517,30 +924,34 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         }
     }
 
-    private fun addMarks() {
-        addBadge()
+    private fun addMark(mark: Mark) {
+        val tool = addTool(mark.icon, mark.label, mark.tool)
+        paintBar(tool, mark.tool)
+        tool.setOnClickListener {
+            ifOffered(mark.tool) { listener?.onMarkTool(mark.tool, colorOf(mark.tool), false) }
+        }
+        addColorPress(tool, mark.tool, mark.label) {
+            showPalette(tool, MARK_COLORS) { picked ->
+                setToolColor(mark.tool, tool, picked)
 
-        for (mark in MARKS) {
-            val tool = addTool(mark.icon, mark.label, mark.tool)
-            paintBar(tool, mark.tool)
-            tool.setOnClickListener {
-                ifOffered(mark.tool) { listener?.onMarkTool(mark.tool, colorOf(mark.tool), false) }
+                listener?.onMarkTool(mark.tool, picked, true)
             }
-            addColorPress(tool, mark.tool, mark.label) {
-                showPalette(tool, MARK_COLORS) { picked ->
-                    setToolColor(mark.tool, tool, picked)
-
-                    listener?.onMarkTool(mark.tool, picked, true)
-                }
-            }
-
-            markTools[mark.tool] = tool
         }
 
-        addSignature()
+        markTools[mark.tool] = tool
     }
 
-    /** After Draw: a tap places the kept signature, a long press draws a new one. */
+    /** Takes each mark it touches whole. */
+    private fun addEraser() {
+        val tool = addTool(R.drawable.ic_eraser, R.string.tool_eraser, ERASER_TOOL)
+        tool.setOnClickListener {
+            ifOffered(ERASER_TOOL) { listener?.onMarkTool(ERASER_TOOL, 0, false) }
+        }
+
+        markTools[ERASER_TOOL] = tool
+    }
+
+    /** After the eraser: a tap places the kept signature, a long press draws a new one. */
     private fun addSignature() {
         val tool = addTool(R.drawable.ic_signature, R.string.tool_mark_signature, SIGNATURE_TOOL)
         tool.setOnClickListener { ifOffered(SIGNATURE_TOOL) { listener?.onSignatureTool(false) } }
@@ -569,7 +980,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
      * no narrower than [MIN_TOOL_DP]. Below that the strip scrolls.
      */
     private fun fitTools() {
-        val available = width - row.paddingStart - row.paddingEnd
+        val available = rowWidth() - row.paddingStart - row.paddingEnd
         if (available <= 0 || tools.isEmpty()) {
             return
         }
@@ -597,8 +1008,26 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** What the selection is in: toggles on, highlight, size and alignment. */
     private fun showStyle() {
+        val list = listKind()
+        val position = style.optString("position")
         for ((property, view) in toggles) {
-            view.isSelected = !locked && style.optBoolean(property, false)
+            view.isSelected =
+                !locked &&
+                    when (property) {
+                        "superscript" -> position == "super"
+                        "subscript" -> position == "sub"
+                        "orderedList" -> list == "ordered"
+                        "unorderedList" -> list == "unordered"
+                        else -> style.optBoolean(property, false)
+                    }
+        }
+        fontTool?.text = selectionFont() ?: context.getString(R.string.tool_font)
+        for (tool in listTools) {
+            val restarts = tool.tag == RESTART_TAG
+            val usable = locked || (if (restarts) style.has("listStart") else list != null)
+            tool.isEnabled = usable
+            tool.alpha = if (locked) PRO_ALPHA else if (usable) 1f else DISABLED_ALPHA
+            tool.isSelected = restarts && !locked && usable && !style.isNull("listStart")
         }
 
         // isNull is also true of a key the page left out, where the runs disagree
@@ -630,6 +1059,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             it.isNotEmpty() && !style.isNull("size")
         }
 
+    /** The family the selection is in, or null where the runs disagree. */
+    private fun selectionFont(): String? =
+        style.optString("font").takeIf { it.isNotEmpty() && !style.isNull("font") }
+
     /** Whether [tool] only offers pro in this build, rather than doing its work. */
     private fun isLocked(tool: String?) = locked && tool != null && tool !in FREE_TOOLS
 
@@ -646,8 +1079,19 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
      * read out, so the screen reader is told what the press does instead.
      */
     private fun addColorPress(tool: View, name: String, @StringRes label: Int, open: () -> Unit) {
-        val description = context.getString(R.string.tool_color_of, context.getString(label))
+        addLongPress(
+            tool,
+            name,
+            context.getString(R.string.tool_color_of, context.getString(label)),
+            open,
+        )
+    }
 
+    private fun addLongPress(tool: View, name: String, @StringRes does: Int, open: () -> Unit) =
+        addLongPress(tool, name, context.getString(does), open)
+
+    /** Opens [description] on a long press, and tells the screen reader so. */
+    private fun addLongPress(tool: View, name: String, description: String, open: () -> Unit) {
         tool.setOnLongClickListener {
             ifOffered(name, open)
 
@@ -838,6 +1282,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     private fun dismissPopups() {
+        menu?.dismiss()
+        menu = null
         colorPicker.dismiss()
         popup?.dismiss()
         popup = null
@@ -853,6 +1299,26 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     private class Toggle(
         val property: String,
+        @param:DrawableRes val icon: Int,
+        @param:StringRes val label: Int,
+        /** The key of `format` a page takes it by. */
+        val format: String = property,
+        val glyph: String? = null,
+    )
+
+    /** A list as `toggle` and `format` name it, and the labels its items can have. */
+    private class ListTool(
+        val property: String,
+        val kind: String,
+        val labelKey: String,
+        val labels: List<Pair<String, String>>,
+        @param:DrawableRes val icon: Int,
+        @param:StringRes val label: Int,
+    )
+
+    private class InsertTool(
+        val insert: Insert,
+        val gesture: String,
         @param:DrawableRes val icon: Int,
         @param:StringRes val label: Int,
     )
@@ -903,11 +1369,133 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private const val STRUCTURE_TOOL = "structure"
         private const val SLIDE_TOOL = "slide"
 
+        private const val FONT_TOOL = "font"
+        private const val LIST_TOOL = "list"
+        private const val INSERT_TOOL = "insert"
+
+        /** The names `odr.editing.setTool` has; a pdf's eraser is called the same. */
+        const val PEN_TOOL = "pen"
+        const val ERASER_TOOL = "eraser"
+
         /** The annotator's name for the tool that places a signature. */
         private const val SIGNATURE_TOOL = "stamp"
 
-        /** What the button of the text group shows in place of an icon. */
-        private const val GLYPH_TEXT_GROUP = "Aa"
+        private const val GLYPH_LIST_STYLE = "1.a"
+        private const val RESTART_TAG = "restart"
+
+        /** From here on the strip ends in undo and redo, and Save and Done are words. */
+        const val WIDE_DP = 600
+
+        private val LOCKED_GESTURES =
+            mapOf(
+                Kind.DOCUMENT to
+                    setOf(
+                        "insertImage",
+                        "insertTable",
+                        "insertComment",
+                        "insertTableRow",
+                        "setTool",
+                    ),
+                Kind.PRESENTATION to
+                    setOf("insertSlide", "removeSlide", "moveSlide", "insertImage", "setTool"),
+                Kind.SHEET to setOf("setTool"),
+            )
+
+        private val LOCKED_IN_DRAWING = setOf("insertImage", "insertTextBox", "setTool")
+
+        /** Material's opacity for a disabled icon, 38%. */
+        private const val DISABLED_ALPHA = 0.38f
+
+        /** Which group folds first where the row does not fit. */
+        private val FOLD_ORDER =
+            listOf(
+                Group.DRAW,
+                Group.INSERT,
+                Group.LISTS,
+                Group.SLIDES,
+                Group.TABLE,
+                Group.TEXT,
+                Group.LINES,
+            )
+
+        /** The tools a group's button shows as on while the group is folded. */
+        private val ARMED_IN =
+            mapOf(
+                Group.INSERT to setOf(PEN_TOOL, ERASER_TOOL),
+                Group.DRAW to setOf(PEN_TOOL, ERASER_TOOL),
+                Group.LINES to setOf("underline", "strikeOut", "squiggly"),
+            )
+
+        private val TEXT_FORMATS = listOf("strikethrough", "position", "size", "align", "font")
+
+        /** Families most computers have, or have a stand-in of the same widths for. */
+        private val FONTS =
+            listOf(
+                "Arial",
+                "Calibri",
+                "Cambria",
+                "Courier New",
+                "Georgia",
+                "Liberation Sans",
+                "Liberation Serif",
+                "Times New Roman",
+                "Verdana",
+            )
+
+        private val LISTS =
+            listOf(
+                ListTool(
+                    "unorderedList",
+                    "unordered",
+                    "bullet",
+                    listOf("•", "◦", "▪", "–", "✓").map { it to it },
+                    R.drawable.ic_format_list_bulleted,
+                    R.string.tool_bulleted_list,
+                ),
+                ListTool(
+                    "orderedList",
+                    "ordered",
+                    "format",
+                    listOf(
+                        "decimal" to "1, 2, 3",
+                        "decimal_zero" to "01, 02, 03",
+                        "letter_lower" to "a, b, c",
+                        "letter_upper" to "A, B, C",
+                        "roman_lower" to "i, ii, iii",
+                        "roman_upper" to "I, II, III",
+                    ),
+                    R.drawable.ic_format_list_numbered,
+                    R.string.tool_numbered_list,
+                ),
+            )
+
+        private val INDENTS =
+            listOf(
+                Triple(R.drawable.ic_format_indent_decrease, R.string.tool_less_indent, true),
+                Triple(R.drawable.ic_format_indent_increase, R.string.tool_more_indent, false),
+            )
+
+        private val INSERTS =
+            listOf(
+                InsertTool(
+                    Insert.PICTURE,
+                    "insertImage",
+                    R.drawable.ic_image,
+                    R.string.tool_insert_picture,
+                ),
+                InsertTool(
+                    Insert.TABLE,
+                    "insertTable",
+                    R.drawable.ic_table_add,
+                    R.string.tool_insert_table,
+                ),
+                InsertTool(
+                    Insert.COMMENT,
+                    "insertComment",
+                    R.drawable.ic_comment,
+                    R.string.tool_insert_comment,
+                ),
+            )
 
         /** How wide a tool is drawn, and how narrow it may get before the strip scrolls. */
         private const val TOOL_DP = 48
@@ -929,11 +1517,27 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 Toggle("underline", R.drawable.ic_format_underlined, R.string.tool_underline),
             )
 
-        private val STRIKETHROUGH =
-            Toggle(
-                "strikethrough",
-                R.drawable.ic_format_strikethrough,
-                R.string.tool_strikethrough,
+        private val MORE_TOGGLES =
+            listOf(
+                Toggle(
+                    "strikethrough",
+                    R.drawable.ic_format_strikethrough,
+                    R.string.tool_strikethrough,
+                ),
+                Toggle(
+                    "superscript",
+                    R.drawable.ic_format_size,
+                    R.string.tool_superscript,
+                    format = "position",
+                    glyph = "x²",
+                ),
+                Toggle(
+                    "subscript",
+                    R.drawable.ic_format_size,
+                    R.string.tool_subscript,
+                    format = "position",
+                    glyph = "x₂",
+                ),
             )
 
         /**
@@ -1008,7 +1612,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         private val SLIDE_EDITS =
             listOf(
                 SlideTool(SlideEdit.ADD, R.drawable.ic_add_slide, R.string.tool_add_slide),
-                SlideTool(SlideEdit.DELETE, R.drawable.ic_delete_slide, R.string.tool_delete_slide),
+                SlideTool(
+                    SlideEdit.TEXT_BOX,
+                    R.drawable.ic_add_text_box,
+                    R.string.tool_add_text_box,
+                ),
                 SlideTool(
                     SlideEdit.EARLIER,
                     R.drawable.ic_slide_earlier,
@@ -1019,11 +1627,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                     R.drawable.ic_slide_later,
                     R.string.tool_move_slide_later,
                 ),
-                SlideTool(
-                    SlideEdit.TEXT_BOX,
-                    R.drawable.ic_add_text_box,
-                    R.string.tool_add_text_box,
-                ),
+                SlideTool(SlideEdit.DELETE, R.drawable.ic_delete_slide, R.string.tool_delete_slide),
             )
 
         private val MARK_COLORS =
@@ -1034,10 +1638,11 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 NamedColor(0xff43a047.toInt(), R.string.color_green),
             )
 
-        /** The marks a pdf takes, in the annotator's names. */
-        private val MARKS =
+        // the marks a pdf takes, in the annotator's names
+        private val HIGHLIGHT_MARK =
+            Mark("highlight", R.drawable.ic_highlight, R.string.tool_mark_highlight)
+        private val LINE_MARKS =
             listOf(
-                Mark("highlight", R.drawable.ic_highlight, R.string.tool_mark_highlight),
                 Mark("underline", R.drawable.ic_format_underlined, R.string.tool_mark_underline),
                 Mark(
                     "strikeOut",
@@ -1045,8 +1650,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                     R.string.tool_mark_strike_out,
                 ),
                 Mark("squiggly", R.drawable.ic_format_squiggly, R.string.tool_mark_squiggly),
-                Mark("ink", R.drawable.ic_draw, R.string.tool_mark_draw),
             )
+        private val DRAW_MARK = Mark("ink", R.drawable.ic_draw, R.string.tool_mark_draw)
 
         /** The colour each tool starts with. */
         private val STARTING_COLORS =
@@ -1058,6 +1663,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 "strikeOut" to 0xffe53935.toInt(),
                 "squiggly" to 0xffe53935.toInt(),
                 "ink" to 0xff1e88e5.toInt(),
+                PEN_TOOL to 0xff1e88e5.toInt(),
             )
     }
 }
