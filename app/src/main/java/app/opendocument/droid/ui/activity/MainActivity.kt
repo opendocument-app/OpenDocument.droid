@@ -813,13 +813,18 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
      */
     private fun loadUri(uri: Uri, openedExternally: Boolean, edit: Boolean = false) {
         val open = OpenDocuments.find(this, uri)
-        if (open != null && open.id in shownIds) {
-            showOpenDocument(open.id)
-
-            return
+        val shown = documentFragments.firstOrNull { open != null && it.openId == open.id }
+        if (open != null && shown != null) {
+            focus(shown)
+            // with nothing to lose it is read again, as the file may be another one by now
+            if (open.hasUnsavedEdits || shown.isEditing() || shown.lastDocument == null) return
         }
         // with edits it comes back as it was left. those of a crash are asked about
-        if (open != null && (open.window != null || (open.checkpoint != null && !open.isLost))) {
+        if (
+            open != null &&
+                shown == null &&
+                (open.window != null || (open.checkpoint != null && !open.isLost))
+        ) {
             if (documentFragment == null) {
                 documentOpenedExternally = openedExternally
             }

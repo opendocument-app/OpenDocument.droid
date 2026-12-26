@@ -1627,7 +1627,9 @@ class MainActivityTests {
             onView(withId(R.id.open_document_tabs)).check(matches(not(isDisplayed())))
             onView(withId(R.id.document_actions_open)).perform(click())
             awaitViewWithText(R.string.open_documents)
-            onView(allOf(withId(R.id.landing_tile_name), withText("test.odt"))).perform(click())
+            onView(allOf(withId(R.id.landing_tile_name), withText("test.odt"))).tapUntil {
+                documentFragment()?.lastDocument?.file?.filename != "style-various-1.docx"
+            }
         }
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -1813,6 +1815,21 @@ class MainActivityTests {
         onMain { activity.showOpenDocument(id) }
         val back = awaitDocumentWith("Table of Contents")
         Assert.assertTrue(requireNotNull(back.lastRequest).originChanged)
+        original.delete()
+    }
+
+    /** As the file manager does with a file that was changed meanwhile. */
+    @Test
+    fun aShownDocumentIsReadAgainWhenItIsOpenedAgain() {
+        val activity = mainActivityActivityTestRule.activity
+        val original = File(requireTestFile("test.odt").parentFile, "changing.odt")
+        requireTestFile("test.odt").copyTo(original, overwrite = true)
+        loadDocument(activity, original)
+
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        onMain { activity.loadUri(uriOf(original)) }
+        awaitDocumentWith("Table of Contents")
+        Assert.assertEquals(1, openDocuments().size)
         original.delete()
     }
 

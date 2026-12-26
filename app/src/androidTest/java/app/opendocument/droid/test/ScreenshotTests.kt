@@ -35,6 +35,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
+import app.opendocument.droid.background.OpenDocuments
 import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -320,6 +321,8 @@ class ScreenshotTests {
 
     private fun launch(): MainActivity {
         finish()
+        // the pictures show one document, not the ones of the pictures before
+        instrumentation.runOnMainSync { OpenDocuments.clear(context) }
 
         val intent =
             Intent(context, MainActivity::class.java)
