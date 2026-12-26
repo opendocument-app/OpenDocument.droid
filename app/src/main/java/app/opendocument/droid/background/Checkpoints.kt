@@ -108,7 +108,7 @@ object Checkpoints {
     /** Deletes what is too old. A document that is still open keeps its edits. */
     fun expire(context: Context) {
         val store = CheckpointStore.of(context)
-        val open = OpenDocuments.all(context).mapNotNull { it.checkpoint }
+        val open = OpenDocuments.all(context).flatMap { listOfNotNull(it.checkpoint, it.session) }
         worker.execute { store.expire(System.currentTimeMillis(), open + idsInUse()) }
     }
 
@@ -126,12 +126,13 @@ object Checkpoints {
         worker.execute {
             val start = SystemClock.elapsedRealtime()
             val mark = payload.length to payload.hashCode()
-            if (session.isDeleted || session.keptPayload == mark) {
+            val store = CheckpointStore.of(app)
+            val isKept = session.keptPayload == mark && store.read(session.id) != null
+            if (session.isDeleted || isKept) {
                 main.post { onDone(Outcome(null, 0)) }
                 return@execute
             }
 
-            val store = CheckpointStore.of(app)
             val error =
                 try {
                     write(app, store, session, document, payload, position)

@@ -1485,13 +1485,7 @@ class MainActivityTests {
 
         val fragment = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(requireNotNull(fragment.lastRequest).originChanged)
-        val said = fragment.getString(R.string.checkpoint_original_changed, fragment.lastFilename)
-        Assert.assertTrue(
-            "the notice should name the file",
-            waitFor(DIALOG_TIMEOUT_MS) {
-                holds { onView(withText(said)).check(matches(isDisplayed())) }
-            },
-        )
+        assertSaysThatTheOriginalChanged(requireNotNull(fragment.lastFilename))
         original.delete()
     }
 
@@ -2048,8 +2042,10 @@ class MainActivityTests {
             onView(allOf(withId(R.id.document_tab_name), withText("test.odt"))).perform(click())
         } else {
             onView(withId(R.id.open_document_tabs)).check(matches(not(isDisplayed())))
-            onView(withId(R.id.document_actions_open)).perform(click())
-            awaitViewWithText(R.string.open_documents)
+            // a slow tap turns into a long press, which goes to the document before
+            onView(withId(R.id.document_actions_open)).tapUntil {
+                holds { onView(withText(R.string.open_documents)).check(matches(isDisplayed())) }
+            }
             onView(allOf(withId(R.id.landing_tile_name), withText("test.odt"))).tapUntil {
                 documentFragment()?.lastDocument?.file?.filename != "style-various-1.docx"
             }
@@ -2059,6 +2055,171 @@ class MainActivityTests {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
             }
         )
+    }
+
+    @Test
+    fun aHiddenDocumentIsSavedFromTheQuestion() {
+        val activity = mainActivityActivityTestRule.activity
+        val target = File.createTempFile("saved", ".odt", activity.cacheDir)
+        respondToCreateDocumentWith(target)
+        val (first, pageView) = openForEditing("test.odt")
+        val id = requireNotNull(first.openId)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        openNext("style-various-1.docx")
+
+        onMain { activity.closeOpenDocument(id) }
+        assertShows(R.string.alert_unsaved_changes)
+        onView(withText(R.string.action_edit_save)).inRoot(isDialog()).perform(click())
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { target.length() > 0 })
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { !documentFragment()!!.hasUnsavedEdits() })
+    }
+
+    @Test
+    fun aCopyOfTheOtherHalfIsOfThatHalf() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        val target = File.createTempFile("copy", ".odt", activity.cacheDir)
+        respondToCreateDocumentWith(target)
+        val original = copyOf("test.odt", "changing.odt")
+        val (_, firstPage) = openForEditing(original)
+        placeCaret(firstPage)
+        composeText(firstPage, "FIRSTWORD")
+        openNext("style-various-1.docx")
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        val page = requireNotNull(documentFragment()?.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
+        placeCaret(page)
+        composeText(page, "FOCUSWORD")
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment()?.hasUnsavedEdits() == true }
+        )
+
+        onView(withId(R.id.document_side_by_side)).perform(click())
+        awaitViewWithText(R.string.action_save_copy)
+        onView(withText(R.string.action_save_copy)).perform(click())
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { target.length() > 0 })
+        Assert.assertTrue(contentOf(target).contains("FIRSTWORD"))
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment()?.hasUnsavedEdits() == false }
+        )
+        Assert.assertEquals(true, documentFragment()?.hasUnsavedEdits())
+        Assert.assertTrue(shows(documentFragment()?.pageView, "FOCUSWORD"))
+    }
+
+    @Test
+    fun aFailureOfOneHalfLeavesTheOther() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        val (_, firstPage) = openForEditing("test.odt")
+        placeCaret(firstPage)
+        composeText(firstPage, "KEPTWORD")
+        openNext("style-various-1.docx")
+        onView(withId(R.id.document_side_by_side)).perform(click())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { shows(secondFragment()?.pageView, "KEPTWORD") }
+        )
+
+        val other = requireNotNull(secondFragment())
+        onMain { other.onPageFailed() }
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment() == null })
+        Assert.assertEquals(
+            "style-various-1.docx",
+            documentFragment()?.lastDocument?.file?.filename,
+        )
+        // the failed one waits in the list with its edits
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                openDocuments().first { it.file.filename == "test.odt" }.checkpoint != null
+            }
+        )
+    }
+
+    @Test
+    fun anotherDocumentWaitsForTheSaveUnderWay() {
+        val activity = mainActivityActivityTestRule.activity
+        val target = copyOf("test.odt", "saved-switch.odt")
+        val (first, pageView) = openForEditing(target)
+        val id = requireNotNull(first.openId)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+
+        onMain {
+            first.prepareSave {
+                first.save(uriOf(target))
+                activity.loadUri(uriOf(requireTestFile("style-various-1.docx")))
+            }
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment()?.lastDocument?.file?.filename == "style-various-1.docx"
+            }
+        )
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        Assert.assertFalse(openDocuments().first { it.id == id }.hasUnsavedEdits)
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+
+        onMain { activity.showOpenDocument(id) }
+        val back = awaitDocumentWith("KEPTWORD")
+        Assert.assertFalse(back.hasUnsavedEdits())
+        Assert.assertFalse(back.isApartFromOriginal)
+    }
+
+    @Test
+    fun aPdfLeftWithoutAMarkIsNotUnsaved() {
+        val id = requireNotNull(openPdfForMarking().openId)
+        openNext("test.odt")
+
+        Assert.assertFalse(openDocuments().first { it.id == id }.hasUnsavedEdits)
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+    }
+
+    @Test
+    fun aShownDocumentWithEditsSaysThatItsOriginalChanged() {
+        val activity = mainActivityActivityTestRule.activity
+        val original = copyOf("test.odt", "changing.odt")
+        val (_, pageView) = openForEditing(original)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment()?.hasUnsavedEdits() == true }
+        )
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+
+        onMain { activity.loadUri(uriOf(original)) }
+
+        assertSaysThatTheOriginalChanged(original.name)
+        Assert.assertTrue(shows(documentFragment()?.pageView, "KEPTWORD"))
+        Assert.assertTrue("a save asks where to", documentFragment()!!.isApartFromOriginal)
+    }
+
+    @Test
+    fun aCheckpointThatCannotBeOpenedLeavesTheDocument() {
+        val activity = mainActivityActivityTestRule.activity
+        val (first, pageView) = openForEditing("test.odt")
+        val id = requireNotNull(first.openId)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        openNext("style-various-1.docx")
+        settleCheckpoints()
+        val kept = checkpoints().list().first().document
+        kept.writeBytes(kept.readBytes().copyOf(200))
+
+        onMain { activity.showOpenDocument(id) }
+
+        assertShows(R.string.checkpoint_gone)
+        val back = awaitDocumentWith("simple test document")
+        Assert.assertFalse(shows(back.pageView, "KEPTWORD"))
+        Assert.assertFalse(back.hasUnsavedEdits())
     }
 
     @Test
@@ -2210,7 +2371,7 @@ class MainActivityTests {
             "a save would overwrite the newer file",
             requireNotNull(again.lastRequest).originChanged,
         )
-        assertShows(R.string.checkpoint_original_changed)
+        assertSaysThatTheOriginalChanged(original.name)
         original.delete()
     }
 
@@ -2349,6 +2510,14 @@ class MainActivityTests {
     }
 
     private fun documentFragment() = fragmentWithTag("document_fragment")
+
+    /** The picker for a new document answers with [target]. */
+    private fun respondToCreateDocumentWith(target: File) {
+        Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
+            .respondWith(
+                Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uriOf(target)))
+            )
+    }
 
     private fun secondFragment() = fragmentWithTag("second_document_fragment")
 
@@ -3782,6 +3951,19 @@ class MainActivityTests {
                 false
             }
         }
+    }
+
+    private fun assertSaysThatTheOriginalChanged(name: String) {
+        val said =
+            InstrumentationRegistry.getInstrumentation()
+                .targetContext
+                .getString(R.string.checkpoint_original_changed, name)
+        Assert.assertTrue(
+            "the notice should name the file",
+            waitFor(DIALOG_TIMEOUT_MS) {
+                holds { onView(withText(said)).check(matches(isDisplayed())) }
+            },
+        )
     }
 
     /** Waits for the text, and fails where it does not come up. */

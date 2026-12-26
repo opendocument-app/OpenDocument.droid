@@ -81,36 +81,64 @@ class Autosave(
         val session = source.session
         // an open cell editor may hold the first edit, of which the page has not told
         val mayHoldEdits = source.isDirty || document?.request?.editable == true
-        if (document == null || pageView == null || session == null || !mayHoldEdits) {
+        if (document == null || pageView == null || !mayHoldEdits) {
             onKept(null, null)
             return
         }
 
-        var isAnswered = false
         val answer = { id: String?, error: Throwable? ->
-            if (!isAnswered) {
-                isAnswered = true
-                if (error != null) {
-                    source.onNotKept(session.lastGood)
-                }
-                onKept(id, error)
+            if (error != null) {
+                source.onNotKept(session?.lastGood ?: System.currentTimeMillis())
             }
+            onKept(id, error)
         }
-        handler.postDelayed({ answer(null, IOException("the page does not answer")) }, ANSWER_MS)
+        if (session == null) {
+            answer(null, IOException("there is nowhere to keep the edits"))
+            return
+        }
+        keepNow(document, pageView, session, kept = null, answer)
+    }
+
+    /** Asks the page again until it has nothing newer than what was [kept]. */
+    private fun keepNow(
+        document: LoadedDocument,
+        pageView: PageView,
+        session: Checkpoints.Session,
+        kept: String?,
+        answer: (String?, Throwable?) -> Unit,
+    ) {
+        var isAnswered = false
+        val timeout = Runnable {
+            isAnswered = true
+            answer(null, IOException("the page does not answer"))
+        }
+        handler.postDelayed(timeout, ANSWER_MS)
 
         val position = source.position
+        val keep = { payload: String ->
+            Checkpoints.keep(context, session, document, payload, position, crashManager) {
+                if (it.error == null) keepNow(document, pageView, session, payload, answer)
+                else answer(null, it.error)
+            }
+        }
         pageView.requestEditsToKeep(document.editing, evenIfBusy = true) { payload ->
-            val isEmpty = payload?.endsWith(NO_OPERATIONS) == true
+            if (isAnswered) {
+                return@requestEditsToKeep
+            }
+            handler.removeCallbacks(timeout)
+
             when {
                 payload == null && !source.isDirty -> answer(null, null)
-                payload == null -> answer(null, IOException("the page has no answer"))
-                isEmpty && !session.isRestored -> answer(null, null)
+                payload == null || (source.isPageDirty && isEmpty(payload)) ->
+                    answer(null, IOException("the page has lost its edits"))
+                payload == kept -> answer(session.id, null)
+                isEmpty(payload) && !session.isRestored -> answer(null, null)
                 // as it was restored, which its checkpoint still holds
-                isEmpty && unkeptSince == null -> answer(session.id, null)
-                else ->
-                    Checkpoints.keep(context, session, document, payload, position, crashManager) {
-                        answer(session.id.takeIf { _ -> it.error == null }, it.error)
+                isEmpty(payload) && unkeptSince == null && kept == null ->
+                    Checkpoints.isKept(context, session.id) { isKept ->
+                        if (isKept) answer(session.id, null) else keep(payload)
                     }
+                else -> keep(payload)
             }
         }
     }
@@ -218,11 +246,11 @@ class Autosave(
         private const val BUSY_MS = 1_000L
 
         /** How long a page that is gone from the screen may take to hand over its edits. */
-        const val LEAVE_MS = 5_000L
+        private const val LEAVE_MS = 5_000L
 
         /** How long another document waits for the edits of this one. */
-        const val ANSWER_MS = 20_000L
-        const val NO_OPERATIONS = "\"ops\":[]}"
+        private const val ANSWER_MS = 20_000L
+        private const val NO_OPERATIONS = "\"ops\":[]}"
         private const val NO_ANNOTATIONS = "\"annotations\":[]}"
 
         /** Ten: a checkpoint takes at most about a tenth of the time. */

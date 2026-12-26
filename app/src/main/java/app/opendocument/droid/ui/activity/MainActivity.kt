@@ -310,15 +310,17 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             savingFile = null
             val outFile = result.data?.data
             if (result.resultCode != Activity.RESULT_OK || outFile == null) {
-                loadAfterSave()
+                loadStale()
                 return@registerForActivityResult
             }
 
             PersistedUriPermissions.takeRead(this, outFile)
 
             // another app can have opened another document over the picker
-            val fragment = documentFragment
-            if (fragment == null || fragment.lastDocument?.file?.cacheUri != saved) {
+            val fragment = documentFragments.firstOrNull {
+                saved != null && it.lastDocument?.file?.cacheUri == saved
+            }
+            if (fragment == null) {
                 onSaveFailed(outFile)
                 SnackbarHelper.show(
                     this,
@@ -330,21 +332,25 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                 return@registerForActivityResult
             }
 
-            lastSaveUri = outFile
+            if (isFocused(fragment)) {
+                lastSaveUri = outFile
+            }
             fragment.save(outFile)
         }
 
     /** The copy of the document a place is being picked for. */
     private var savingFile: Uri? = null
 
-    /** Waits for that place: the process ended under the picker, but the edits are still here. */
-    private var loadAfterSave: Uri? = null
-
-    /** Nothing was saved, so the document is loaded that the process had open as it ended. */
-    private fun loadAfterSave() {
-        val uri = loadAfterSave ?: return
-        loadAfterSave = null
-        loadUri(uri, documentOpenedExternally)
+    /**
+     * Loads what was on screen as the process ended. The document a place is being picked for waits
+     * for that: its edits are still here.
+     */
+    private fun loadStale() {
+        for (fragment in documentFragments.filter { it.isStale }) {
+            if (savingFile == null || fragment.lastDocument?.file?.cacheUri != savingFile) {
+                fragment.loadAgain()
+            }
+        }
     }
 
     fun onSaveFailed(target: Uri) {
@@ -352,13 +358,14 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         if (lastSaveUri == target) {
             lastSaveUri = null
         }
-        loadAfterSave()
+        loadStale()
     }
 
-    /** The document goes on as what is at [uri]. */
-    fun onSavedTo(uri: Uri) {
-        loadAfterSave = null
-        lastUri = uri
+    /** The document of [fragment] goes on as what is at [uri]. */
+    fun onSavedTo(fragment: DocumentFragment, uri: Uri) {
+        if (isFocused(fragment)) {
+            lastUri = uri
+        }
     }
 
     /** Back ends the edit mode in the window's callback, before the activity hears of the key. */
@@ -581,11 +588,11 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             }
         }
 
-        if (savingFile != null && loadOnStart != null) {
-            loadAfterSave = loadOnStart
+        if (documentFragment?.isStale == true) {
+            lastUri = loadOnStart
             loadOnStart = null
-            documentFragment?.pageView?.expectNewPage()
         }
+        loadStale()
 
         val loadOnStart = this.loadOnStart ?: return
 
@@ -647,13 +654,17 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     private val hasRoomForTwo: Boolean
         get() = resources.configuration.screenWidthDp >= SIDE_BY_SIDE_DP
 
-    /** [asCopy] asks for a place also where the edits could go back into the document. */
-    fun requestSave(asCopy: Boolean = false) {
-        val documentFragment = this.documentFragment ?: return
-
+    /**
+     * Saves the document of [documentFragment]. [asCopy] asks for a place also where the edits
+     * could go back into the document.
+     */
+    fun requestSave(documentFragment: DocumentFragment, asCopy: Boolean = false) {
         // edits go back into the document they were made in, where it can be written. not kept
         // in lastSaveUri: once that write fails, the next save asks where instead
-        val lastSaveUri = this.lastSaveUri ?: documentFragment.writableOriginal()
+        val lastSaveUri =
+            this.lastSaveUri?.takeIf {
+                isFocused(documentFragment) && !documentFragment.isApartFromOriginal
+            } ?: documentFragment.writableOriginal()
         if (lastSaveUri != null && !asCopy) {
             documentFragment.save(lastSaveUri)
 
@@ -881,10 +892,10 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         saysGone: Boolean,
     ) {
         val isFocused = fragment === documentFragment
-        if (edit && isFocused) {
-            onDocumentAction(DocumentActions.ACTION_EDIT)
-        } else {
-            fragment.editWhenFocused = edit
+        // the other half may have been in the edit mode before it lost the focus
+        fragment.editWhenFocused = fragment.editWhenFocused || edit
+        if (isFocused) {
+            editIfDue(fragment)
         }
 
         if (saysGone) {
@@ -896,23 +907,35 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                 isError = true,
             )
         } else if (saysChanged) {
-            SnackbarHelper.show(
-                this,
-                getString(R.string.action_save_copy),
-                getString(
-                    R.string.checkpoint_original_changed,
-                    fragment.lastFilename.orEmpty(),
-                ),
-                { fragment.prepareSave { requestSave(asCopy = true) } },
-                isIndefinite = true,
-                isError = false,
-            )
+            sayOriginalChanged(fragment)
         }
 
-        if (isFocused && !saysGone && saveWhenShown == fragment.openId) {
-            fragment.prepareSave { requestSave() }
+        if (saveWhenShown == fragment.openId) {
+            if (!saysGone) {
+                fragment.saveWhenLoaded()
+            }
+            saveWhenShown = null
         }
-        saveWhenShown = null
+    }
+
+    /** The edits of [fragment] are of an older file than the original is now. */
+    fun sayOriginalChanged(fragment: DocumentFragment) {
+        SnackbarHelper.show(
+            this,
+            getString(R.string.action_save_copy),
+            getString(R.string.checkpoint_original_changed, fragment.lastFilename.orEmpty()),
+            { fragment.prepareSave { requestSave(fragment, asCopy = true) } },
+            isIndefinite = true,
+            isError = false,
+        )
+    }
+
+    /** Goes on with an edit mode that ended with the focus, or as the document was left. */
+    private fun editIfDue(fragment: DocumentFragment) {
+        if (fragment.editWhenFocused && fragment.isShowingDocument()) {
+            fragment.editWhenFocused = false
+            onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
     }
 
     /**
@@ -924,8 +947,15 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         val shown = documentFragments.firstOrNull { open != null && it.openId == open.id }
         if (open != null && shown != null) {
             focus(shown)
+            if (shown.lastDocument == null) {
+                shown.askForPasswordAgain()
+                return
+            }
             // with nothing to lose it is read again, as the file may be another one by now
-            if (open.hasUnsavedEdits || shown.isEditing() || shown.lastDocument == null) return
+            if (open.hasUnsavedEdits || shown.isEditing()) {
+                shown.followOriginal()
+                return
+            }
         }
         // with edits it comes back as it was left. those of a crash are asked about
         if (
@@ -1024,11 +1054,13 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
         isLeaving = true
         afterLeaving = then
-        fragment.leave(fragment.isEditing()) { left ->
+        fragment.leave { left ->
             isLeaving = false
             val next = afterLeaving
             afterLeaving = null
-            if (left && !isFinishing && !isDestroyed) {
+            if (!left) {
+                saveWhenShown = null
+            } else if (!isFinishing && !isDestroyed) {
                 next?.invoke()
             }
         }
@@ -1040,6 +1072,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         val shown = documentFragments.firstOrNull { it.openId == id }
         if (shown != null) {
             focus(shown)
+            shown.askForPasswordAgain()
 
             return
         }
@@ -1051,6 +1084,8 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
                     open.window = null
                     open.session = null
                     showOpenDocument(id)
+                } else {
+                    saveWhenShown = null
                 }
             }
 
@@ -1143,7 +1178,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             return
         }
 
-        fragment.leave(fragment.isEditing()) { left ->
+        fragment.leave { left ->
             if (left && !isDestroyed) {
                 removeHalf(fragment)
             }
@@ -1258,7 +1293,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     }
 
     private fun leaveHalf(fragment: DocumentFragment) {
-        fragment.leave(fragment.editWhenFocused || fragment.isEditing()) { left ->
+        fragment.leave { left ->
             if (left && !isDestroyed) {
                 removeHalf(fragment)
             }
@@ -1322,18 +1357,16 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             return
         }
 
+        leavePresenting()
         if (last != null) {
-            last.editWhenFocused = last.isEditing()
+            last.editWhenFocused = last.editWhenFocused || last.isEditing()
             endModeOf(last)
         }
         documentFragment = fragment
         lastSaveUri = null
         lastUri = OpenDocuments.byId(this, fragment.openId)?.uri
         fragment.takeTools()
-        if (fragment.editWhenFocused) {
-            fragment.editWhenFocused = false
-            onDocumentAction(DocumentActions.ACTION_EDIT)
-        }
+        editIfDue(fragment)
         showHalves()
     }
 
@@ -1378,7 +1411,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             }
 
             DocumentActions.ACTION_SAVE -> {
-                documentFragment?.prepareSave { requestSave() }
+                documentFragment?.prepareSave { requestSave(documentFragment) }
 
                 analyticsManager.report("menu_save")
             }
@@ -1445,7 +1478,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             }
 
             DocumentActions.ACTION_NIGHT_MODE ->
-                confirmLeavingEdits {
+                confirmLeavingEdits(documentFragments) {
                     val night = !NightModeSetting.isNight(this)
 
                     analyticsManager.report(
@@ -1990,11 +2023,10 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     private fun onUnlocked(purchased: Boolean) {
         analyticsManager.report(if (purchased) "pass_unlocked" else "pass_restored")
 
-        val documentFragment = documentFragment
         val editing = documentFragment?.isEditing() == true
 
         // first: rendering again dismisses whatever snackbar is up
-        documentFragment?.onUnlocked()
+        documentFragments.forEach { it.onUnlocked() }
 
         SnackbarHelper.show(
             this,
@@ -2119,47 +2151,56 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         analyticsManager.report("fullscreen_end")
     }
 
-    /** Returns to the landing screen while retaining the failure snackbar and its reopen action. */
-    fun closeFailedDocument() {
-        if (documentFragment == null) {
+    /** Closes [fragment] while retaining the failure snackbar and its reopen action. */
+    fun closeFailedDocument(fragment: DocumentFragment) {
+        if (fragment !in documentFragments) {
             return
         }
 
         analyticsManager.report("close_failed_document")
+        if (saveWhenShown == fragment.openId) {
+            saveWhenShown = null
+        }
 
-        closeDocument(keepMessage = true)
+        closeDocument(fragment, hasFailed = true)
 
         // what was edited in it, if the page was lost on the way
         offerCheckpointAtStart()
     }
 
     /**
-     * Asks before walking away from edits that are only in the page, then runs [leave]. Saving does
-     * not also leave: it opens the create-document picker, which still needs the page the edits
-     * come from.
+     * Asks before walking away from edits that are only in the pages of [fragments], then runs
+     * [leave]. Saving does not also leave: it opens the create-document picker, which still needs
+     * the page the edits come from.
      */
-    fun confirmLeavingEdits(leave: () -> Unit) {
+    fun confirmLeavingEdits(
+        fragments: List<DocumentFragment> = listOfNotNull(documentFragment),
+        leave: () -> Unit,
+    ) {
         // onDestroy finishes the edit mode, which asks here: a dialog on a window that is going
         // away throws BadTokenException. the edits go with the activity
         if (isFinishing || isDestroyed) {
             return
         }
 
-        val documentFragment = this.documentFragment
-        if (documentFragment == null || !documentFragment.hasUnsavedEdits()) {
-            leave()
-
-            return
-        }
-
-        askAboutEdits(
-            null,
-            save = { documentFragment.prepareSave { requestSave() } },
-            discard = {
-                documentFragment.forgetDiscardedEdits()
+        val edited = fragments.filter { it.hasUnsavedEdits() }
+        // nothing is given up before every answer is there
+        fun askAbout(index: Int) {
+            val fragment = edited.getOrNull(index)
+            if (fragment == null) {
+                edited.forEach { it.forgetDiscardedEdits() }
                 leave()
-            },
-        )
+
+                return
+            }
+
+            askAboutEdits(
+                fragment.lastFilename.takeIf { edited.size > 1 },
+                save = { fragment.prepareSave { requestSave(fragment) } },
+                discard = { askAbout(index + 1) },
+            )
+        }
+        askAbout(0)
     }
 
     /** [name] says which document it is about, where that is not the one on screen. */
@@ -2193,12 +2234,15 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             (::billingManager.isInitialized && billingManager.isTrialScreenPending())
 
     /** Called once a fresh open has rendered. */
-    fun onDocumentShown() {
+    fun onDocumentShown(fragment: DocumentFragment) {
         adManager.onDocumentOpened()
 
         if (editWhenShown) {
             editWhenShown = false
-            onDocumentAction(DocumentActions.ACTION_EDIT)
+            fragment.editWhenFocused = true
+        }
+        if (fragment === documentFragment) {
+            editIfDue(fragment)
         }
 
         // a launch straight into a document gets the trial's screens once it is up
@@ -2333,20 +2377,24 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     }
 
     /** Closes the document last touched, for the other half or else the home screen. */
-    private fun closeDocument(keepMessage: Boolean = false) {
-        val fragment = documentFragment
-        val open = OpenDocuments.byId(this, fragment?.openId)
-        // one that failed to come back still has its edits
-        if (open?.checkpoint == null) {
-            OpenDocuments.remove(this, open?.id)
-        } else {
+    private fun closeDocument() {
+        documentFragment?.let { closeDocument(it, hasFailed = false) }
+    }
+
+    private fun closeDocument(fragment: DocumentFragment, hasFailed: Boolean) {
+        val open = OpenDocuments.byId(this, fragment.openId)
+        // one that failed to come back still has its edits, and the fragment sees to those of a
+        // page that failed later
+        if (open?.checkpoint != null) {
             open.window = null
+        } else if (!hasFailed || open?.isDirty != true) {
+            OpenDocuments.remove(this, open?.id)
         }
 
-        if (fragment != null && otherFragment != null) {
+        if (documentFragments.size > 1) {
             removeHalf(fragment)
         } else {
-            showLanding(keepMessage)
+            showLanding(keepMessage = hasFailed)
         }
     }
 

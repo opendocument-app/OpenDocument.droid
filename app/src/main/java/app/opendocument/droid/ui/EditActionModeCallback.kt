@@ -112,7 +112,7 @@ class EditActionModeCallback(
                 // OpenDocument.ios' name for this; menu_save is the button on the document itself
                 activity.analyticsManager.report("menu_edit_save")
 
-                documentFragment.prepareSave { activity.requestSave() }
+                documentFragment.prepareSave { activity.requestSave(documentFragment) }
             }
 
             R.id.edit_done -> mode.finish()
@@ -134,7 +134,9 @@ class EditActionModeCallback(
         // the page keeps its edits with the mode off. not when the document is being closed: that
         // asked already
         if (asksAboutEdits && documentFragment.isAdded && documentFragment.hasUnsavedEdits()) {
-            activity.confirmLeavingEdits { documentFragment.discardEdits() }
+            activity.confirmLeavingEdits(listOf(documentFragment)) {
+                documentFragment.discardEdits()
+            }
         }
     }
 

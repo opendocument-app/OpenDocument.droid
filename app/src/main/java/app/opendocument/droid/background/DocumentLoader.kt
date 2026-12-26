@@ -81,6 +81,31 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundHandler.post { reopenSync(request, file, isOutdated) }
     }
 
+    /** Tells where the original is no longer the file that [document] was opened from. */
+    fun checkOriginal(document: LoadedDocument, onChanged: () -> Unit) {
+        backgroundHandler.post {
+            val uri = readableUri(document.request.uri)
+            val checkpoint = document.request.checkpoint
+            val copy = FileCache.getCacheFile(context, document.file.cacheUri)
+            val hasChanged =
+                if (checkpoint != null) {
+                    // the copy is the checkpoint, which knows the file it was made from
+                    CheckpointStore.of(context).read(checkpoint)?.origin?.let { origin ->
+                        hasChanged(uri, origin.size, origin.modified) { origin.sha256 }
+                    }
+                } else {
+                    copy?.let {
+                        hasChanged(uri, it.length(), document.request.modified) {
+                            CheckpointStore.sha256(it)
+                        }
+                    }
+                }
+            if (hasChanged == true) {
+                mainHandler.post(onChanged)
+            }
+        }
+    }
+
     private fun reopenSync(request: DocumentRequest, file: IdentifiedFile, isOutdated: Boolean) {
         val copy = FileCache.getCacheFile(context, file.cacheUri)?.takeIf { it.exists() }
         if (copy == null) {
