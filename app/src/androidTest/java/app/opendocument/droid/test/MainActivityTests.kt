@@ -2039,7 +2039,9 @@ class MainActivityTests {
 
         if (activity.isWide) {
             onView(withId(R.id.open_document_tabs)).check(matches(isDisplayed()))
-            onView(allOf(withId(R.id.document_tab_name), withText("test.odt"))).perform(click())
+            onView(allOf(withId(R.id.document_tab_name), withText("test.odt"))).tapUntil {
+                documentFragment()?.lastDocument?.file?.filename != "style-various-1.docx"
+            }
         } else {
             onView(withId(R.id.open_document_tabs)).check(matches(not(isDisplayed())))
             // a slow tap turns into a long press, which goes to the document before
