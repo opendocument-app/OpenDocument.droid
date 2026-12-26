@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
@@ -320,6 +319,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 ::ifSheetsUnlocked,
             )
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, overview.back)
+        view.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) {
+                view.post { if (this.view === view) layOutForWidth() }
+            }
+        }
 
         // the activity's, so it sits above the banner - see main.xml
         editingTools = mainActivity.findViewById(R.id.editing_tools)
@@ -438,7 +442,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** Above the page on a phone, below it in a wide window, as office apps have them. */
     private fun placeTabs() {
         val column = tabRow.parent as LinearLayout
-        val below = (requireActivity() as MainActivity).isWide
+        val below = isWide
         if (below == (column.indexOfChild(tabRow) > column.indexOfChild(pageContainer))) {
             return
         }
@@ -459,9 +463,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
+    /** Whether the document has the room of a tablet: it does not always have the whole window. */
+    val isWide: Boolean
+        get() {
+            val width = view?.width ?: 0
+            return if (width == 0) (activity as? MainActivity)?.isWide == true
+            else width >= EditingTools.WIDE_DP * resources.displayMetrics.density
+        }
 
+    private fun layOutForWidth() {
         placeTabs()
         liftActions()
         overview.layOut()
@@ -555,6 +565,16 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun insert(index: Int) = insertSheet(index)
         }
+
+    /** Closes an overview that covers the document. */
+    fun closeFullOverview() {
+        if (fillsWithOverview) {
+            overview.close()
+        }
+    }
+
+    val fillsWithOverview: Boolean
+        get() = ::overview.isInitialized && overview.fillsDocument
 
     fun openOverview() {
         state.lastDocument?.let { overview.open(it) }
@@ -1158,7 +1178,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 "range" -> R.string.edit_refused_range
                 "array" -> R.string.edit_refused_array
                 "sheetCut" -> R.string.edit_refused_sheet_cut
-                "lastPage",
+                "lastPage" -> R.string.edit_refused_last_page
                 "lastSlide" -> R.string.edit_refused_last_slide
                 else -> R.string.edit_refused_unsupported
             }
@@ -1235,6 +1255,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** The page plays its slides over itself, on black - see [PageView.presenting]. */
     fun setPresenting(presenting: Boolean) {
+        if (presenting) {
+            overview.close()
+        }
         pageView?.presenting = presenting
         pageContainer.setBackgroundColor(if (presenting) Color.BLACK else Color.TRANSPARENT)
     }
@@ -1511,8 +1534,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         // a wide window has the sheets as tabs already
                         OverviewController.kindOf(document)
                             ?.takeUnless {
-                                it == OverviewController.Kind.SHEETS &&
-                                    (requireActivity() as MainActivity).isWide
+                                it == OverviewController.Kind.SHEETS && isWide
                             }
                             ?.let {
                                 DocumentActions.Action(

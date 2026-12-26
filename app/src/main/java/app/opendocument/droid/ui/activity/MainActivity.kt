@@ -13,8 +13,11 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.ActionMode
 import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -254,6 +257,42 @@ class MainActivity : AppCompatActivity() {
             documentFragment?.save(outFile)
         }
 
+    /** Back ends the edit mode in the window's callback, before the activity hears of the key. */
+    private fun closeOverviewBeforeEditMode() {
+        val callback = window.callback
+        window.callback =
+            object : Window.Callback by callback {
+                override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                    val isBack = event.keyCode == KeyEvent.KEYCODE_BACK
+                    if (isBack && currentActionMode != null) {
+                        if (event.action == KeyEvent.ACTION_DOWN) {
+                            closesOverview = documentFragment?.fillsWithOverview == true
+                        }
+                        if (closesOverview) {
+                            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                                documentFragment?.closeFullOverview()
+                            }
+                            return true
+                        }
+                    }
+
+                    return callback.dispatchKeyEvent(event)
+                }
+
+                // defaults of the interface, which the delegation leaves out
+                override fun onProvideKeyboardShortcuts(
+                    data: List<KeyboardShortcutGroup>?,
+                    menu: Menu?,
+                    deviceId: Int,
+                ) = callback.onProvideKeyboardShortcuts(data, menu, deviceId)
+
+                override fun onPointerCaptureChanged(hasCapture: Boolean) =
+                    callback.onPointerCaptureChanged(hasCapture)
+            }
+    }
+
+    private var closesOverview = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // before super: appcompat applies a mode the moment it is told, so setting it afterwards
         // recreates the activity that has just been created
@@ -262,6 +301,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.main)
+        closeOverviewBeforeEditMode()
 
         onBackPressedDispatcher.addCallback(this, backCallback)
 

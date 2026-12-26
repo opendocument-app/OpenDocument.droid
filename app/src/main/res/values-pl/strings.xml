@@ -154,8 +154,8 @@
     <string name="overview_close">Zamknij</string>
     <string name="page_turn">Obróć</string>
     <string name="page_blank">Pusta strona</string>
-    <string name="page_move_up">Przenieś wyżej</string>
-    <string name="page_move_down">Przenieś niżej</string>
+    <string name="page_move_up">Przenieś stronę wyżej</string>
+    <string name="page_move_down">Przenieś stronę niżej</string>
     <string name="page_delete">Usuń</string>
     <string name="tool_text_color">Kolor tekstu</string>
     <string name="tool_highlight">Wyróżnienie</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Zgłoś problem</string>
     <string name="pro_offer_slides">Pogrubienie, kursywa, kolory, rozmiar tekstu, listy, obrazy, rysowanie, tworzenie i łączenie akapitów oraz dodawanie, usuwanie i przenoszenie slajdów to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="pro_offer_new_document">Tworzenie nowych dokumentów to funkcja Pro. Otwieranie i czytanie pozostają bezpłatne.</string>
-    <string name="pro_offer_markup">Podkreślenie, przekreślenie, rysowanie i podpisywanie w pliku PDF to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
+    <string name="pro_offer_markup">Podkreślenie, przekreślenie, rysowanie i podpisywanie w pliku PDF oraz obracanie, przenoszenie, dodawanie i usuwanie stron to funkcje Pro. Wyróżnianie jest bezpłatne.</string>
     <string name="not_now">Nie teraz</string>
     <string name="pass_title">Wesprzyj OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader tworzy mały zespół. Aplikacja cię nie śledzi, ale reklamy w bezpłatnej wersji mogą to robić. Twój zakup usuwa reklamy i finansuje aktualizacje oraz nowe funkcje.</string>
@@ -303,6 +303,7 @@
     <string name="edit_refused_unsupported">Ta edycja nie jest tu możliwa.</string>
     <string name="edit_refused_array">Ta komórka jest częścią formuły tablicowej i pozostaje bez zmian.</string>
     <string name="edit_refused_last_slide">Prezentacja musi mieć co najmniej jeden slajd.</string>
+    <string name="edit_refused_last_page">Plik PDF musi zachować co najmniej jedną własną stronę.</string>
     <string name="edit_refused_encrypted">Dokumentów chronionych hasłem nie można jeszcze edytować.</string>
     <string name="edit_refused_sheet_cut">Wyświetlana jest tylko część tego arkusza, więc nie można go tu edytować.</string>
     <string name="edit_frame_prompt">Dodaj tekst</string>

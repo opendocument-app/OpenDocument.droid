@@ -154,8 +154,8 @@
     <string name="overview_close">Sulje</string>
     <string name="page_turn">Kierrä</string>
     <string name="page_blank">Tyhjä sivu</string>
-    <string name="page_move_up">Siirrä ylös</string>
-    <string name="page_move_down">Siirrä alas</string>
+    <string name="page_move_up">Siirrä sivua ylöspäin</string>
+    <string name="page_move_down">Siirrä sivua alaspäin</string>
     <string name="page_delete">Poista</string>
     <string name="tool_text_color">Tekstin väri</string>
     <string name="tool_highlight">Korostus</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Ilmoita ongelmasta</string>
     <string name="pro_offer_slides">Lihavointi, kursivointi, värit, tekstin koko, luettelot, kuvat, piirtäminen, uudet tai yhdistetyt kappaleet sekä diojen lisääminen, poistaminen ja siirtäminen ovat Pro-ominaisuuksia. Korostus on ilmainen.</string>
     <string name="pro_offer_new_document">Uudet asiakirjat ovat Pro-ominaisuus. Avaaminen ja lukeminen pysyvät ilmaisina.</string>
-    <string name="pro_offer_markup">Alleviivaus, yliviivaus sekä PDF:ään piirtäminen ja allekirjoittaminen ovat Pro-ominaisuuksia. Korostus on ilmainen.</string>
+    <string name="pro_offer_markup">Alleviivaus, yliviivaus, piirtäminen, allekirjoittaminen sekä PDF:n sivujen kääntäminen, siirtäminen, lisääminen tai poistaminen ovat Pro-ominaisuuksia. Korostuskynä on ilmainen.</string>
     <string name="not_now">Ei nyt</string>
     <string name="pass_title">Tue OpenDocument Readeria</string>
     <string name="pass_why">OpenDocument Readeria tekee pieni tiimi. Sovellus ei seuraa sinua, mutta ilmaisversion mainokset voivat. Ostoksesi poistaa mainokset ja rahoittaa päivityksiä ja uusia ominaisuuksia.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Tätä muokkausta ei voi tehdä tässä.</string>
     <string name="edit_refused_array">Solu kuuluu matriisikaavaan, joten se pysyy ennallaan.</string>
     <string name="edit_refused_last_slide">Esityksessä on oltava vähintään yksi dia.</string>
+    <string name="edit_refused_last_page">PDF:ään on jäätävä vähintään yksi sen alkuperäisistä sivuista.</string>
     <string name="edit_refused_encrypted">Salasanalla suojattuja asiakirjoja ei voi vielä muokata.</string>
     <string name="edit_refused_sheet_cut">Taulukosta näytetään vain osa, joten sitä ei voi muokata tässä.</string>
     <string name="edit_frame_prompt">Lisää tekstiä</string>

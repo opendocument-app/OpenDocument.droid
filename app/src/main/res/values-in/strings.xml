@@ -154,8 +154,8 @@
     <string name="overview_close">Tutup</string>
     <string name="page_turn">Putar</string>
     <string name="page_blank">Halaman kosong</string>
-    <string name="page_move_up">Pindahkan ke atas</string>
-    <string name="page_move_down">Pindahkan ke bawah</string>
+    <string name="page_move_up">Pindahkan halaman ke atas</string>
+    <string name="page_move_down">Pindahkan halaman ke bawah</string>
     <string name="page_delete">Hapus</string>
     <string name="tool_text_color">Warna teks</string>
     <string name="tool_highlight">Sorot</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Laporkan masalah</string>
     <string name="pro_offer_slides">Tebal, miring, warna, ukuran teks, daftar, gambar, menggambar, membuat atau menggabungkan paragraf, serta menambahkan, menghapus, atau memindahkan slide adalah fitur Pro. Penyorot gratis.</string>
     <string name="pro_offer_new_document">Dokumen baru adalah fitur Pro. Membuka dan membaca tetap gratis.</string>
-    <string name="pro_offer_markup">Garis bawah, coret, menggambar, dan menandatangani PDF adalah fitur Pro. Penyorot gratis.</string>
+    <string name="pro_offer_markup">Garis bawah, coret, menggambar, tanda tangan, serta memutar, memindahkan, menambahkan, atau menghapus halaman PDF adalah fitur Pro. Penyorot gratis.</string>
     <string name="not_now">Jangan sekarang</string>
     <string name="pass_title">Dukung OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader dibuat oleh tim kecil. Aplikasi ini tidak melacak Anda, tetapi iklan di versi gratis bisa melakukannya. Pembelian Anda menghapus iklan dan membiayai pembaruan serta fitur baru.</string>
@@ -294,6 +294,7 @@
     <string name="edit_refused_unsupported">Pengeditan itu tidak dapat dilakukan di sini.</string>
     <string name="edit_refused_array">Sel itu bagian dari rumus array dan tidak diubah.</string>
     <string name="edit_refused_last_slide">Presentasi memerlukan setidaknya satu slide.</string>
+    <string name="edit_refused_last_page">PDF harus tetap memiliki setidaknya satu halaman aslinya.</string>
     <string name="edit_refused_encrypted">Dokumen yang dilindungi sandi belum dapat diedit.</string>
     <string name="edit_refused_sheet_cut">Hanya sebagian sheet ini yang ditampilkan, jadi sheet tidak dapat diedit di sini.</string>
     <string name="edit_frame_prompt">Tambahkan teks</string>

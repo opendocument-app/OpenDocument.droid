@@ -154,8 +154,8 @@
     <string name="overview_close">Κλείσιμο</string>
     <string name="page_turn">Περιστροφή</string>
     <string name="page_blank">Κενή σελίδα</string>
-    <string name="page_move_up">Μετακίνηση επάνω</string>
-    <string name="page_move_down">Μετακίνηση κάτω</string>
+    <string name="page_move_up">Μετακίνηση σελίδας πάνω</string>
+    <string name="page_move_down">Μετακίνηση σελίδας κάτω</string>
     <string name="page_delete">Διαγραφή</string>
     <string name="tool_text_color">Χρώμα κειμένου</string>
     <string name="tool_highlight">Επισήμανση</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Αναφορά προβλήματος</string>
     <string name="pro_offer_slides">Τα έντονα, τα πλάγια, τα χρώματα, το μέγεθος κειμένου, οι λίστες, οι εικόνες, η σχεδίαση, οι νέες ή ενωμένες παράγραφοι και η προσθήκη, διαγραφή ή μετακίνηση διαφανειών είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.</string>
     <string name="pro_offer_new_document">Τα νέα έγγραφα είναι λειτουργία Pro. Το άνοιγμα και η ανάγνωση παραμένουν δωρεάν.</string>
-    <string name="pro_offer_markup">Η υπογράμμιση, η διαγράμμιση, η σχεδίαση και η υπογραφή σε PDF είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.</string>
+    <string name="pro_offer_markup">Η υπογράμμιση, η διακριτή διαγραφή, η σχεδίαση, η υπογραφή και η περιστροφή, μετακίνηση, προσθήκη ή διαγραφή σελίδων ενός PDF είναι λειτουργίες Pro. Η επισήμανση είναι δωρεάν.</string>
     <string name="not_now">Όχι τώρα</string>
     <string name="pass_title">Υποστηρίξτε το OpenDocument Reader</string>
     <string name="pass_why">Μια μικρή ομάδα δημιουργεί το OpenDocument Reader. Η εφαρμογή δεν σας παρακολουθεί, αλλά οι διαφημίσεις στη δωρεάν έκδοση μπορεί να το κάνουν. Η αγορά σας καταργεί τις διαφημίσεις και χρηματοδοτεί ενημερώσεις και νέες λειτουργίες.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Αυτή η επεξεργασία δεν είναι δυνατή εδώ.</string>
     <string name="edit_refused_array">Αυτό το κελί είναι μέρος τύπου πίνακα και παραμένει ως έχει.</string>
     <string name="edit_refused_last_slide">Μια παρουσίαση χρειάζεται τουλάχιστον μία διαφάνεια.</string>
+    <string name="edit_refused_last_page">Ένα PDF χρειάζεται τουλάχιστον μία δική του σελίδα.</string>
     <string name="edit_refused_encrypted">Η επεξεργασία εγγράφων με κωδικό πρόσβασης δεν είναι ακόμα δυνατή.</string>
     <string name="edit_refused_sheet_cut">Εμφανίζεται μόνο μέρος αυτού του φύλλου, γι\' αυτό δεν είναι δυνατή η επεξεργασία του εδώ.</string>
     <string name="edit_frame_prompt">Προσθήκη κειμένου</string>

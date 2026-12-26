@@ -154,8 +154,8 @@
     <string name="overview_close">बंद करें</string>
     <string name="page_turn">घुमाएँ</string>
     <string name="page_blank">खाली पृष्ठ</string>
-    <string name="page_move_up">ऊपर ले जाएँ</string>
-    <string name="page_move_down">नीचे ले जाएँ</string>
+    <string name="page_move_up">पृष्ठ ऊपर ले जाएँ</string>
+    <string name="page_move_down">पृष्ठ नीचे ले जाएँ</string>
     <string name="page_delete">हटाएँ</string>
     <string name="tool_text_color">टेक्स्ट का रंग</string>
     <string name="tool_highlight">हाइलाइट</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">समस्या की रिपोर्ट करें</string>
     <string name="pro_offer_slides">बोल्ड, इटैलिक, रंग, टेक्स्ट का आकार, सूचियाँ, चित्र, ड्रॉ करना, नए पैराग्राफ़ बनाना या पैराग्राफ़ जोड़कर एक करना, और स्लाइड जोड़ना, हटाना या उनकी जगह बदलना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="pro_offer_new_document">नए दस्तावेज़ बनाना Pro सुविधा है। दस्तावेज़ खोलना और पढ़ना मुफ़्त रहता है।</string>
-    <string name="pro_offer_markup">रेखांकन, स्ट्राइकथ्रू, और PDF पर ड्रॉ करना व हस्ताक्षर करना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
+    <string name="pro_offer_markup">PDF पर रेखांकन, स्ट्राइकथ्रू, ड्रॉइंग, हस्ताक्षर, और पृष्ठ घुमाना, खिसकाना, जोड़ना या हटाना Pro सुविधाएँ हैं। हाइलाइटर मुफ़्त है।</string>
     <string name="not_now">अभी नहीं</string>
     <string name="pass_title">OpenDocument Reader का समर्थन करें</string>
     <string name="pass_why">OpenDocument Reader को एक छोटी टीम बनाती है। यह ऐप आपको ट्रैक नहीं करता, लेकिन मुफ़्त वर्शन के विज्ञापन कर सकते हैं। आपकी खरीद से विज्ञापन हट जाते हैं और अपडेट व नई सुविधाओं का खर्च निकलता है।</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">यह संपादन यहाँ संभव नहीं है।</string>
     <string name="edit_refused_array">यह सेल एक ऐरे सूत्र का हिस्सा है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
     <string name="edit_refused_last_slide">प्रेज़ेंटेशन में कम से कम एक स्लाइड होनी चाहिए।</string>
+    <string name="edit_refused_last_page">PDF में उसका अपना कम से कम एक पृष्ठ होना चाहिए।</string>
     <string name="edit_refused_encrypted">पासवर्ड से सुरक्षित दस्तावेज़ अभी संपादित नहीं किए जा सकते।</string>
     <string name="edit_refused_sheet_cut">इस शीट का केवल एक हिस्सा दिखाया गया है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।</string>
     <string name="edit_frame_prompt">टेक्स्ट जोड़ें</string>

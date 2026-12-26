@@ -154,8 +154,8 @@
     <string name="overview_close">Bezárás</string>
     <string name="page_turn">Forgatás</string>
     <string name="page_blank">Üres oldal</string>
-    <string name="page_move_up">Mozgatás feljebb</string>
-    <string name="page_move_down">Mozgatás lejjebb</string>
+    <string name="page_move_up">Oldal mozgatása feljebb</string>
+    <string name="page_move_down">Oldal mozgatása lejjebb</string>
     <string name="page_delete">Törlés</string>
     <string name="tool_text_color">Szövegszín</string>
     <string name="tool_highlight">Kiemelés</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Probléma jelentése</string>
     <string name="pro_offer_slides">A félkövér, a dőlt, a színek, a betűméret, a listák, a képek, a rajzolás, az új vagy összevont bekezdések, valamint a diák hozzáadása, törlése és mozgatása Pro funkciók. A kiemelő ingyenes.</string>
     <string name="pro_offer_new_document">Új dokumentumok létrehozása Pro funkció. A megnyitás és az olvasás ingyenes marad.</string>
-    <string name="pro_offer_markup">Az aláhúzás, az áthúzás, valamint a rajzolás és az aláírás PDF-en Pro funkciók. A kiemelő ingyenes.</string>
+    <string name="pro_offer_markup">Az aláhúzás, az áthúzás, a rajzolás, az aláírás, valamint a PDF oldalainak elforgatása, áthelyezése, hozzáadása és törlése Pro funkciók. A kiemelő ingyenes.</string>
     <string name="not_now">Most nem</string>
     <string name="pass_title">Az OpenDocument Reader támogatása</string>
     <string name="pass_why">Az OpenDocument Reader alkalmazást egy kis csapat készíti. Az alkalmazás nem követi Önt, de az ingyenes verzió hirdetései igen. A vásárlás eltávolítja a hirdetéseket, és fedezi a frissítéseket és az új funkciókat.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Ez a szerkesztés itt nem lehetséges.</string>
     <string name="edit_refused_array">Ez a cella egy tömbképlet része, és változatlan marad.</string>
     <string name="edit_refused_last_slide">Egy bemutatónak legalább egy diát kell tartalmaznia.</string>
+    <string name="edit_refused_last_page">Egy PDF-nek legalább egy saját oldalt kell tartalmaznia.</string>
     <string name="edit_refused_encrypted">A jelszóval védett dokumentumok még nem szerkeszthetők.</string>
     <string name="edit_refused_sheet_cut">A munkalapnak csak egy része látható, ezért itt nem szerkeszthető.</string>
     <string name="edit_frame_prompt">Szöveg hozzáadása</string>

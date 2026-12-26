@@ -154,8 +154,8 @@
     <string name="overview_close">Kapat</string>
     <string name="page_turn">Döndür</string>
     <string name="page_blank">Boş sayfa</string>
-    <string name="page_move_up">Yukarı taşı</string>
-    <string name="page_move_down">Aşağı taşı</string>
+    <string name="page_move_up">Sayfayı yukarı taşı</string>
+    <string name="page_move_down">Sayfayı aşağı taşı</string>
     <string name="page_delete">Sil</string>
     <string name="tool_text_color">Metin rengi</string>
     <string name="tool_highlight">Vurgula</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Sorun bildir</string>
     <string name="pro_offer_slides">Kalın, italik, renkler, metin boyutu, listeler, resimler, çizim, yeni veya birleştirilmiş paragraflar ve slayt ekleme, silme veya taşıma Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="pro_offer_new_document">Yeni belge oluşturma bir Pro özelliğidir. Açma ve okuma ücretsiz kalır.</string>
-    <string name="pro_offer_markup">PDF\'de altını çizme, üstünü çizme, çizim ve imzalama Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
+    <string name="pro_offer_markup">PDF üzerinde altını çizme, üstünü çizme, çizim yapma ve imzalama ile sayfa döndürme, taşıma, ekleme veya silme Pro özellikleridir. Vurgulayıcı ücretsizdir.</string>
     <string name="not_now">Şimdi değil</string>
     <string name="pass_title">OpenDocument Reader\'a destek olun</string>
     <string name="pass_why">OpenDocument Reader\'ı küçük bir ekip geliştiriyor. Uygulama sizi izlemez, ancak ücretsiz sürümdeki reklamlar izleyebilir. Satın alımınız reklamları kaldırır, güncellemelerin ve yeni özelliklerin masrafını karşılar.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Bu düzenleme burada mümkün değil.</string>
     <string name="edit_refused_array">Bu hücre bir dizi formülünün parçası olduğu için değiştirilmez.</string>
     <string name="edit_refused_last_slide">Bir sunuda en az bir slayt olmalıdır.</string>
+    <string name="edit_refused_last_page">Bir PDF\'de kendi sayfalarından en az biri kalmalıdır.</string>
     <string name="edit_refused_encrypted">Parola korumalı belgeler henüz düzenlenemiyor.</string>
     <string name="edit_refused_sheet_cut">Bu çalışma sayfasının yalnızca bir kısmı gösteriliyor, bu yüzden burada düzenlenemez.</string>
     <string name="edit_frame_prompt">Metin ekle</string>

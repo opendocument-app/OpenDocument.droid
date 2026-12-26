@@ -1304,6 +1304,56 @@ class MainActivityTests {
         Assert.assertTrue(fragment.hasUnsavedEdits())
     }
 
+    /** The list does not wait for the document, or the second tap would undo the first. */
+    @Test
+    fun aSlideMovesOnWithEachQuickTap() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("style-various-1.pptx")
+        val slides = "document.querySelectorAll('.odr-pages > [data-odr-page]')"
+        evaluateJavascript(pageView, "void (window.first = $slides[0])")
+        openOverview()
+
+        onView(allOf(withTool(R.string.tool_move_slide_later), isDisplayed()))
+            .perform(
+                object : ViewAction {
+                    override fun getConstraints(): Matcher<View> = isEnabled()
+
+                    override fun getDescription() = "tap twice at once"
+
+                    override fun perform(uiController: UiController, view: View) {
+                        view.performClick()
+                        view.performClick()
+                    }
+                }
+            )
+        Assert.assertTrue(
+            "the slide should be the third",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "$slides[2] === window.first") },
+        )
+    }
+
+    /** The edit mode would take the first back otherwise. */
+    @Test
+    fun backClosesTheOverviewBeforeTheEditMode() {
+        val documentFragment = openPdfForMarking()
+        Assume.assumeFalse(documentFragment.isWide)
+        openOverview()
+        val overview = onView(withId(R.id.document_overview))
+
+        pressBack()
+        Assert.assertTrue(
+            "back should close the overview",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { holds { overview.check(matches(not(isDisplayed()))) } },
+        )
+        Assert.assertTrue("and leave the edit mode on", documentFragment.isEditing())
+
+        pressBack()
+        Assert.assertTrue(
+            "the next one ends it",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { !documentFragment.isEditing() },
+        )
+    }
+
     private fun openOverview() {
         val activity = mainActivityActivityTestRule.activity
         InstrumentationRegistry.getInstrumentation().runOnMainSync {

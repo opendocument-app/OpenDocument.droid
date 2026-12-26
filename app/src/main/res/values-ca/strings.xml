@@ -154,8 +154,8 @@
     <string name="overview_close">Tanca</string>
     <string name="page_turn">Gira</string>
     <string name="page_blank">Pàgina en blanc</string>
-    <string name="page_move_up">Mou amunt</string>
-    <string name="page_move_down">Mou avall</string>
+    <string name="page_move_up">Mou la pàgina amunt</string>
+    <string name="page_move_down">Mou la pàgina avall</string>
     <string name="page_delete">Suprimeix</string>
     <string name="tool_text_color">Color del text</string>
     <string name="tool_highlight">Ressalta</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Informa d\'un problema</string>
     <string name="pro_offer_slides">La negreta, la cursiva, els colors, la mida del text, les llistes, les imatges, el dibuix, els paràgrafs nous o units i afegir, suprimir o moure diapositives són funcions Pro. El ressaltador és gratuït.</string>
     <string name="pro_offer_new_document">Els documents nous són una funció Pro. Obrir i llegir continua sent gratuït.</string>
-    <string name="pro_offer_markup">Subratllar, ratllar, dibuixar i signar en un PDF són funcions Pro. El ressaltador és gratuït.</string>
+    <string name="pro_offer_markup">Subratllar, ratllar, dibuixar i signar en un PDF, i girar, moure, afegir o suprimir pàgines, són funcions Pro. El ressaltador és gratuït.</string>
     <string name="not_now">Ara no</string>
     <string name="pass_title">Doneu suport a OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader el fa un equip petit. L\'aplicació no us fa cap seguiment, però els anuncis de la versió gratuïta sí que en poden fer. La vostra compra elimina els anuncis i finança les actualitzacions i les funcions noves.</string>
@@ -300,6 +300,7 @@
     <string name="edit_refused_unsupported">Aquesta edició no és possible aquí.</string>
     <string name="edit_refused_array">Aquesta cel·la forma part d\'una fórmula matricial i es queda tal com està.</string>
     <string name="edit_refused_last_slide">Una presentació necessita com a mínim una diapositiva.</string>
+    <string name="edit_refused_last_page">Un PDF necessita com a mínim una de les seves pàgines.</string>
     <string name="edit_refused_encrypted">Encara no es poden editar els documents protegits amb contrasenya.</string>
     <string name="edit_refused_sheet_cut">Només es mostra una part d\'aquest full, per això no es pot editar aquí.</string>
     <string name="edit_frame_prompt">Afegiu text</string>

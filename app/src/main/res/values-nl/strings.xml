@@ -154,8 +154,8 @@
     <string name="overview_close">Sluiten</string>
     <string name="page_turn">Draaien</string>
     <string name="page_blank">Lege pagina</string>
-    <string name="page_move_up">Omhoog</string>
-    <string name="page_move_down">Omlaag</string>
+    <string name="page_move_up">Verplaats pagina omhoog</string>
+    <string name="page_move_down">Verplaats pagina omlaag</string>
     <string name="page_delete">Verwijderen</string>
     <string name="tool_text_color">Tekstkleur</string>
     <string name="tool_highlight">Markeren</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Probleem melden</string>
     <string name="pro_offer_slides">Vet, cursief, kleuren, tekstgrootte, lijsten, afbeeldingen, tekenen, nieuwe of samengevoegde alinea\'s en het toevoegen, verwijderen of verplaatsen van dia\'s zijn Pro-functies. De markeerstift is gratis.</string>
     <string name="pro_offer_new_document">Nieuwe documenten zijn een Pro-functie. Openen en lezen blijven gratis.</string>
-    <string name="pro_offer_markup">Onderstrepen, doorhalen, tekenen en ondertekenen in een PDF zijn Pro-functies. De markeerstift is gratis.</string>
+    <string name="pro_offer_markup">Onderstrepen, doorhalen, tekenen, ondertekenen en het draaien, verplaatsen, toevoegen of verwijderen van pagina\'s van een pdf zijn Pro-functies. De markeerstift is gratis.</string>
     <string name="not_now">Niet nu</string>
     <string name="pass_title">Steun OpenDocument Reader</string>
     <string name="pass_why">Een klein team maakt OpenDocument Reader. De app volgt je niet, maar de advertenties in de gratis versie kunnen dat wel. Met je aankoop verdwijnen de advertenties en betaal je updates en nieuwe functies.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Die bewerking is hier niet mogelijk.</string>
     <string name="edit_refused_array">Die cel hoort bij een matrixformule en blijft zoals hij is.</string>
     <string name="edit_refused_last_slide">Een presentatie heeft minstens één dia nodig.</string>
+    <string name="edit_refused_last_page">Een pdf heeft ten minste één eigen pagina nodig.</string>
     <string name="edit_refused_encrypted">Documenten met een wachtwoord kunnen nog niet worden bewerkt.</string>
     <string name="edit_refused_sheet_cut">Van dit blad wordt maar een deel getoond, dus het kan hier niet worden bewerkt.</string>
     <string name="edit_frame_prompt">Tekst toevoegen</string>

@@ -487,6 +487,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 addGroup(group, wide)
             }
         }
+        if (kind == Kind.PRESENTATION) {
+            addDivider()
+            addOverview(R.string.overview_slides)
+        }
     }
 
     private fun addGroup(group: Group, wide: Boolean) {
@@ -921,7 +925,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     }
 
     private fun addSlideEdits() {
-        addOverview(R.string.overview_slides)
         for (edit in SLIDE_EDITS) {
             addTool(edit.icon, edit.label, SLIDE_TOOL).setOnClickListener {
                 ifOffered(SLIDE_TOOL) { listener?.onEditSlide(edit.edit) }

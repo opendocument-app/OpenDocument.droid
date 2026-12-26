@@ -188,7 +188,8 @@ class PagePictures(
                     null
                 }
             main.post {
-                if (making != revision) {
+                if (making != revision || loading != id) {
+                    // edited since, or given up on: this is not the page that is waited for
                     return@post
                 }
                 if (html == null) {
@@ -220,6 +221,8 @@ class PagePictures(
         val id = loading ?: return
 
         loading = null
+        // what is still asked about this page is not an answer about the next
+        load++
         main.removeCallbacksAndMessages(timeout)
         stale -= id
         if (picture == null) {

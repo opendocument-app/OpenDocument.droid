@@ -154,8 +154,8 @@
     <string name="overview_close">Закрыть</string>
     <string name="page_turn">Повернуть</string>
     <string name="page_blank">Пустая страница</string>
-    <string name="page_move_up">Переместить вверх</string>
-    <string name="page_move_down">Переместить вниз</string>
+    <string name="page_move_up">Переместить страницу вверх</string>
+    <string name="page_move_down">Переместить страницу вниз</string>
     <string name="page_delete">Удалить</string>
     <string name="tool_text_color">Цвет текста</string>
     <string name="tool_highlight">Выделение цветом</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Сообщить о проблеме</string>
     <string name="pro_offer_slides">Полужирный шрифт, курсив, цвета, размер текста, списки, изображения, рисование, создание и объединение абзацев, а также добавление, удаление и перемещение слайдов — функции Pro. Выделение цветом доступно бесплатно.</string>
     <string name="pro_offer_new_document">Создание документов — функция Pro. Открывать и читать документы можно бесплатно.</string>
-    <string name="pro_offer_markup">Подчёркивание, зачёркивание, рисование и подпись в PDF — функции Pro. Выделение цветом доступно бесплатно.</string>
+    <string name="pro_offer_markup">Подчёркивание, зачёркивание, рисование и подпись в PDF, а также поворот, перемещение, добавление и удаление страниц — функции Pro. Выделение доступно бесплатно.</string>
     <string name="not_now">Не сейчас</string>
     <string name="pass_title">Поддержите OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader создаёт небольшая команда. Приложение не отслеживает вас, но реклама в бесплатной версии может это делать. Ваша покупка убирает рекламу и оплачивает обновления и новые функции.</string>
@@ -303,6 +303,7 @@
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>
     <string name="edit_refused_array">Эта ячейка входит в формулу массива и не будет изменена.</string>
     <string name="edit_refused_last_slide">В презентации должен быть хотя бы один слайд.</string>
+    <string name="edit_refused_last_page">В PDF должна остаться хотя бы одна его собственная страница.</string>
     <string name="edit_refused_encrypted">Документы, защищённые паролем, пока нельзя редактировать.</string>
     <string name="edit_refused_sheet_cut">Показана только часть листа, поэтому здесь его нельзя редактировать.</string>
     <string name="edit_frame_prompt">Добавьте текст</string>

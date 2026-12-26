@@ -154,8 +154,8 @@
     <string name="overview_close">關閉</string>
     <string name="page_turn">旋轉</string>
     <string name="page_blank">空白頁</string>
-    <string name="page_move_up">上移</string>
-    <string name="page_move_down">下移</string>
+    <string name="page_move_up">上移頁面</string>
+    <string name="page_move_down">下移頁面</string>
     <string name="page_delete">刪除</string>
     <string name="tool_text_color">文字顏色</string>
     <string name="tool_highlight">醒目提示</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">回報問題</string>
     <string name="pro_offer_slides">粗體、斜體、顏色、文字大小、清單、圖片、繪圖、新增或合併段落，以及新增、刪除或移動投影片都是 Pro 功能。醒目提示可免費使用。</string>
     <string name="pro_offer_new_document">新增文件是 Pro 功能。開啟和閱讀仍然免費。</string>
-    <string name="pro_offer_markup">底線、刪除線、繪圖，以及在 PDF 上簽名都是 Pro 功能。醒目提示可免費使用。</string>
+    <string name="pro_offer_markup">PDF 的底線、刪除線、繪圖、簽名，以及旋轉、移動、加入或刪除頁面都是 Pro 功能。螢光筆可免費使用。</string>
     <string name="not_now">以後再說</string>
     <string name="pass_title">支持 OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader 由一個小團隊製作。本應用程式不會追蹤您，但免費版中的廣告可能會。購買後即可移除廣告，並支持更新與新功能的開發。</string>
@@ -294,6 +294,7 @@
     <string name="edit_refused_unsupported">這裡無法進行這項編輯。</string>
     <string name="edit_refused_array">該儲存格屬於陣列公式，將保持不變。</string>
     <string name="edit_refused_last_slide">簡報至少需要一張投影片。</string>
+    <string name="edit_refused_last_page">PDF 至少須保留一頁原有的頁面。</string>
     <string name="edit_refused_encrypted">目前尚無法編輯受密碼保護的文件。</string>
     <string name="edit_refused_sheet_cut">這個工作表只顯示了一部分，因此無法在這裡編輯。</string>
     <string name="edit_frame_prompt">新增文字</string>

@@ -154,8 +154,8 @@
     <string name="overview_close">閉じる</string>
     <string name="page_turn">回転</string>
     <string name="page_blank">空白のページ</string>
-    <string name="page_move_up">上へ移動</string>
-    <string name="page_move_down">下へ移動</string>
+    <string name="page_move_up">ページを前へ移動</string>
+    <string name="page_move_down">ページを後ろへ移動</string>
     <string name="page_delete">削除</string>
     <string name="tool_text_color">文字の色</string>
     <string name="tool_highlight">ハイライト</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">問題を報告</string>
     <string name="pro_offer_slides">太字、斜体、色、文字サイズ、リスト、画像、描画、段落の追加や結合、スライドの追加、削除、移動は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="pro_offer_new_document">新規ドキュメントの作成は Pro の機能です。ドキュメントを開いて読むのは引き続き無料です。</string>
-    <string name="pro_offer_markup">PDF への下線、取り消し線、描画、署名は Pro の機能です。ハイライトは無料で使えます。</string>
+    <string name="pro_offer_markup">PDF への下線、取り消し線、描画、署名、ページの回転・移動・追加・削除は Pro の機能です。ハイライトは無料で使えます。</string>
     <string name="not_now">今はしない</string>
     <string name="pass_title">OpenDocument Reader を応援する</string>
     <string name="pass_why">OpenDocument Reader は小さなチームが作っています。このアプリがあなたを追跡することはありませんが、無料版の広告は追跡する可能性があります。ご購入いただくと広告が消え、アップデートや新機能の開発を支えることができます。</string>
@@ -294,6 +294,7 @@
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
     <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
     <string name="edit_refused_last_slide">プレゼンテーションには少なくとも 1 枚のスライドが必要です。</string>
+    <string name="edit_refused_last_page">PDF には元のページが少なくとも 1 ページ必要です。</string>
     <string name="edit_refused_encrypted">パスワードで保護されたドキュメントの編集にはまだ対応していません。</string>
     <string name="edit_refused_sheet_cut">このシートは一部だけが表示されているため、ここでは編集できません。</string>
     <string name="edit_frame_prompt">テキストを追加</string>

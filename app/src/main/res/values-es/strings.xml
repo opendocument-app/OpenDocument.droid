@@ -154,8 +154,8 @@
     <string name="overview_close">Cerrar</string>
     <string name="page_turn">Girar</string>
     <string name="page_blank">Página en blanco</string>
-    <string name="page_move_up">Subir</string>
-    <string name="page_move_down">Bajar</string>
+    <string name="page_move_up">Subir página</string>
+    <string name="page_move_down">Bajar página</string>
     <string name="page_delete">Eliminar</string>
     <string name="tool_text_color">Color del texto</string>
     <string name="tool_highlight">Resaltar</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Informar de un problema</string>
     <string name="pro_offer_slides">La negrita, la cursiva, los colores, el tamaño del texto, las listas, las imágenes, el dibujo, crear o unir párrafos y añadir, eliminar o mover diapositivas son funciones Pro. El resaltador es gratuito.</string>
     <string name="pro_offer_new_document">Crear documentos nuevos es una función Pro. Abrir y leer documentos sigue siendo gratuito.</string>
-    <string name="pro_offer_markup">Subrayar, tachar, dibujar y firmar en un PDF son funciones Pro. El resaltador es gratuito.</string>
+    <string name="pro_offer_markup">Subrayar, tachar, dibujar y firmar en un PDF, así como girar, mover, añadir o eliminar páginas, son funciones Pro. El resaltador es gratuito.</string>
     <string name="not_now">Ahora no</string>
     <string name="pass_title">Apoye a OpenDocument Reader</string>
     <string name="pass_why">Un pequeño equipo crea OpenDocument Reader. La aplicación no le rastrea, pero los anuncios de la versión gratuita sí pueden hacerlo. Su compra elimina los anuncios y financia las actualizaciones y las nuevas funciones.</string>
@@ -300,6 +300,7 @@
     <string name="edit_refused_unsupported">Esa edición no es posible aquí.</string>
     <string name="edit_refused_array">Esa celda forma parte de una fórmula matricial y se queda como está.</string>
     <string name="edit_refused_last_slide">Una presentación necesita al menos una diapositiva.</string>
+    <string name="edit_refused_last_page">Un PDF necesita al menos una de sus propias páginas.</string>
     <string name="edit_refused_encrypted">Todavía no se pueden editar documentos protegidos con contraseña.</string>
     <string name="edit_refused_sheet_cut">Solo se muestra una parte de esta hoja, por lo que no se puede editar aquí.</string>
     <string name="edit_frame_prompt">Añadir texto</string>

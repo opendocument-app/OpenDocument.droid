@@ -154,8 +154,8 @@
     <string name="overview_close">Закрити</string>
     <string name="page_turn">Повернути</string>
     <string name="page_blank">Порожня сторінка</string>
-    <string name="page_move_up">Перемістити вище</string>
-    <string name="page_move_down">Перемістити нижче</string>
+    <string name="page_move_up">Перемістити сторінку вище</string>
+    <string name="page_move_down">Перемістити сторінку нижче</string>
     <string name="page_delete">Видалити</string>
     <string name="tool_text_color">Колір тексту</string>
     <string name="tool_highlight">Виділення</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Повідомити про проблему</string>
     <string name="pro_offer_slides">Жирний, курсив, кольори, розмір тексту, списки, зображення, малювання, нові чи об\'єднані абзаци, а також додавання, видалення й переміщення слайдів — функції Pro. Виділення кольором безкоштовне.</string>
     <string name="pro_offer_new_document">Нові документи — функція Pro. Відкриття й читання залишаються безкоштовними.</string>
-    <string name="pro_offer_markup">Підкреслення, закреслення, малювання й підписування в PDF — функції Pro. Виділення кольором безкоштовне.</string>
+    <string name="pro_offer_markup">Підкреслення, закреслення, малювання, підписування, а також повертання, переміщення, додавання чи видалення сторінок PDF — це функції Pro. Маркер безплатний.</string>
     <string name="not_now">Не зараз</string>
     <string name="pass_title">Підтримайте OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader створює невелика команда. Застосунок не стежить за вами, але реклама в безкоштовній версії може. Ваша покупка прибирає рекламу й оплачує оновлення та нові функції.</string>
@@ -303,6 +303,7 @@
     <string name="edit_refused_unsupported">Тут таку зміну зробити не можна.</string>
     <string name="edit_refused_array">Ця клітинка є частиною формули масиву, тож вона залишиться без змін.</string>
     <string name="edit_refused_last_slide">У презентації має бути принаймні один слайд.</string>
+    <string name="edit_refused_last_page">PDF повинен мати принаймні одну власну сторінку.</string>
     <string name="edit_refused_encrypted">Документи, захищені паролем, поки не можна редагувати.</string>
     <string name="edit_refused_sheet_cut">Показано лише частину цього аркуша, тому тут його не можна редагувати.</string>
     <string name="edit_frame_prompt">Додайте текст</string>

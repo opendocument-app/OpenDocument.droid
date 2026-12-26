@@ -154,8 +154,8 @@
     <string name="overview_close">Fermer</string>
     <string name="page_turn">Pivoter</string>
     <string name="page_blank">Page vierge</string>
-    <string name="page_move_up">Monter</string>
-    <string name="page_move_down">Descendre</string>
+    <string name="page_move_up">Monter la page</string>
+    <string name="page_move_down">Descendre la page</string>
     <string name="page_delete">Supprimer</string>
     <string name="tool_text_color">Couleur du texte</string>
     <string name="tool_highlight">Surligner</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Signaler un problème</string>
     <string name="pro_offer_slides">Le gras, l\'italique, les couleurs, la taille du texte, les listes, les images, le dessin, l\'ajout ou la fusion de paragraphes, ainsi que l\'ajout, la suppression ou le déplacement de diapositives sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="pro_offer_new_document">La création de documents est une fonctionnalité Pro. L\'ouverture et la lecture restent gratuites.</string>
-    <string name="pro_offer_markup">Le soulignement, le barré, le dessin et la signature sur un PDF sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
+    <string name="pro_offer_markup">Souligner, barrer, dessiner et signer sur un PDF, ainsi que faire pivoter, déplacer, ajouter ou supprimer des pages, sont des fonctionnalités Pro. Le surligneur est gratuit.</string>
     <string name="not_now">Pas maintenant</string>
     <string name="pass_title">Soutenez OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader est créé par une petite équipe. L\'application ne vous piste pas, mais les publicités de la version gratuite peuvent le faire. Votre achat supprime les publicités et finance les mises à jour et les nouvelles fonctionnalités.</string>
@@ -300,6 +300,7 @@
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
     <string name="edit_refused_array">Cette cellule fait partie d\'une formule matricielle et reste telle quelle.</string>
     <string name="edit_refused_last_slide">Une présentation doit contenir au moins une diapositive.</string>
+    <string name="edit_refused_last_page">Un PDF doit conserver au moins une de ses propres pages.</string>
     <string name="edit_refused_encrypted">Les documents protégés par mot de passe ne peuvent pas encore être modifiés.</string>
     <string name="edit_refused_sheet_cut">Seule une partie de cette feuille est affichée, elle ne peut donc pas être modifiée ici.</string>
     <string name="edit_frame_prompt">Ajouter du texte</string>

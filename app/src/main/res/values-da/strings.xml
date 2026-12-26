@@ -154,8 +154,8 @@
     <string name="overview_close">Luk</string>
     <string name="page_turn">Roter</string>
     <string name="page_blank">Tom side</string>
-    <string name="page_move_up">Flyt op</string>
-    <string name="page_move_down">Flyt ned</string>
+    <string name="page_move_up">Flyt side op</string>
+    <string name="page_move_down">Flyt side ned</string>
     <string name="page_delete">Slet</string>
     <string name="tool_text_color">Tekstfarve</string>
     <string name="tool_highlight">Fremhæv</string>
@@ -245,7 +245,7 @@
     <string name="github_ask_issue">Rapportér et problem</string>
     <string name="pro_offer_slides">Fed, kursiv, farver, tekststørrelse, lister, billeder, tegning, nye eller sammenføjede afsnit samt tilføjelse, sletning og flytning af dias er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="pro_offer_new_document">Nye dokumenter er en Pro-funktion. Det er fortsat gratis at åbne og læse dokumenter.</string>
-    <string name="pro_offer_markup">Understregning, gennemstregning, tegning og underskrift på en PDF er Pro-funktioner. Fremhævning er gratis.</string>
+    <string name="pro_offer_markup">Understregning, gennemstregning, tegning og underskrift på en PDF samt rotation, flytning, tilføjelse og sletning af sider er Pro-funktioner. Fremhævning er gratis.</string>
     <string name="not_now">Ikke nu</string>
     <string name="pass_title">Støt OpenDocument Reader</string>
     <string name="pass_why">Et lille team laver OpenDocument Reader. Appen sporer dig ikke, men det kan reklamerne i den gratis version. Dit køb fjerner reklamerne og betaler for opdateringer og nye funktioner.</string>
@@ -297,6 +297,7 @@
     <string name="edit_refused_unsupported">Den redigering er ikke mulig her.</string>
     <string name="edit_refused_array">Cellen er en del af en matrixformel og forbliver, som den er.</string>
     <string name="edit_refused_last_slide">En præsentation skal have mindst ét dias.</string>
+    <string name="edit_refused_last_page">En PDF skal have mindst én af sine egne sider.</string>
     <string name="edit_refused_encrypted">Dokumenter med adgangskode kan endnu ikke redigeres.</string>
     <string name="edit_refused_sheet_cut">Kun en del af arket vises, så det kan ikke redigeres her.</string>
     <string name="edit_frame_prompt">Tilføj tekst</string>
