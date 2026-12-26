@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Premakni list levo</string>
     <string name="sheet_move_right">Premakni list desno</string>
     <string name="sheet_delete">Izbriši list</string>
+    <string name="overview_pages">Strani</string>
+    <string name="overview_slides">Diapozitivi</string>
+    <string name="overview_sheets">Listi</string>
+    <string name="overview_close">Zapri</string>
+    <string name="page_turn">Zasukaj</string>
+    <string name="page_blank">Prazna stran</string>
+    <string name="page_move_up">Premakni stran gor</string>
+    <string name="page_move_down">Premakni stran dol</string>
+    <string name="page_delete">Izbriši</string>
     <string name="tool_text_color">Barva besedila</string>
     <string name="tool_highlight">Označevanje</string>
     <string name="tool_font_size">Velikost besedila</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Prijavi težavo</string>
     <string name="pro_offer_slides">Krepko, ležeče, barve, velikost besedila, seznami, slike, risanje, novi ali združeni odstavki ter dodajanje, brisanje ali premikanje diapozitivov so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="pro_offer_new_document">Novi dokumenti so funkcija Pro. Odpiranje in branje ostaneta brezplačna.</string>
-    <string name="pro_offer_markup">Podčrtovanje, prečrtovanje, risanje in podpisovanje v PDF-ju so funkcije Pro. Označevanje je brezplačno.</string>
+    <string name="pro_offer_markup">Podčrtovanje, prečrtovanje, risanje in podpisovanje v PDF-ju ter sukanje, premikanje, dodajanje in brisanje strani so funkcije Pro. Označevanje je brezplačno.</string>
     <string name="not_now">Ne zdaj</string>
     <string name="pass_title">Podprite OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader razvija majhna ekipa. Aplikacija vam ne sledi, oglasi v brezplačni različici pa vam lahko. Z nakupom odstranite oglase ter podprete posodobitve in nove funkcije.</string>
@@ -294,6 +303,7 @@
     <string name="edit_refused_unsupported">To urejanje tukaj ni mogoče.</string>
     <string name="edit_refused_array">Ta celica je del matrične formule in ostane nespremenjena.</string>
     <string name="edit_refused_last_slide">Predstavitev mora imeti vsaj en diapozitiv.</string>
+    <string name="edit_refused_last_page">PDF mora imeti vsaj eno svojo stran.</string>
     <string name="edit_refused_encrypted">Dokumentov, zaščitenih z geslom, še ni mogoče urejati.</string>
     <string name="edit_refused_sheet_cut">Prikazan je le del tega lista, zato ga tukaj ni mogoče urejati.</string>
     <string name="edit_frame_prompt">Dodajte besedilo</string>

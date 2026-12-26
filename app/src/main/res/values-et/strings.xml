@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Liiguta tööleht vasakule</string>
     <string name="sheet_move_right">Liiguta tööleht paremale</string>
     <string name="sheet_delete">Kustuta tööleht</string>
+    <string name="overview_pages">Lehed</string>
+    <string name="overview_slides">Slaidid</string>
+    <string name="overview_sheets">Töölehed</string>
+    <string name="overview_close">Sulge</string>
+    <string name="page_turn">Pööra</string>
+    <string name="page_blank">Tühi leht</string>
+    <string name="page_move_up">Liiguta leht üles</string>
+    <string name="page_move_down">Liiguta leht alla</string>
+    <string name="page_delete">Kustuta</string>
     <string name="tool_text_color">Teksti värv</string>
     <string name="tool_highlight">Esiletõst</string>
     <string name="tool_font_size">Teksti suurus</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Teata probleemist</string>
     <string name="pro_offer_slides">Paks kiri, kaldkiri, värvid, teksti suurus, loendid, pildid, joonistamine, uued või ühendatud lõigud ning slaidide lisamine, kustutamine ja liigutamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="pro_offer_new_document">Uued dokumendid on Pro-funktsioon. Avamine ja lugemine jäävad tasuta.</string>
-    <string name="pro_offer_markup">Allajoonimine, läbikriipsutus, joonistamine ja allkirjastamine PDF-is on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
+    <string name="pro_offer_markup">Allajoonimine, läbikriipsutus, joonistamine, allkirjastamine ning PDF-i lehtede pööramine, liigutamine, lisamine või kustutamine on Pro-funktsioonid. Esiletõstmine on tasuta.</string>
     <string name="not_now">Mitte praegu</string>
     <string name="pass_title">Toeta OpenDocument Readerit</string>
     <string name="pass_why">OpenDocument Readerit teeb väike meeskond. Rakendus ei jälgi sind, kuid tasuta versiooni reklaamid võivad seda teha. Sinu ost eemaldab reklaamid ning rahastab uuendusi ja uusi funktsioone.</string>
@@ -288,6 +297,7 @@
     <string name="edit_refused_unsupported">See muudatus pole siin võimalik.</string>
     <string name="edit_refused_array">See lahter on osa massiivivalemist, seega jääb see muutmata.</string>
     <string name="edit_refused_last_slide">Esitluses peab olema vähemalt üks slaid.</string>
+    <string name="edit_refused_last_page">PDF-i enda lehtedest peab alles jääma vähemalt üks.</string>
     <string name="edit_refused_encrypted">Parooliga kaitstud dokumente ei saa veel muuta.</string>
     <string name="edit_refused_sheet_cut">Sellest töölehest kuvatakse ainult osa, seega ei saa seda siin muuta.</string>
     <string name="edit_frame_prompt">Lisa tekst</string>

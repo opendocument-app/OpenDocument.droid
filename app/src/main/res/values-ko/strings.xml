@@ -148,6 +148,15 @@
     <string name="sheet_move_left">시트 왼쪽으로 이동</string>
     <string name="sheet_move_right">시트 오른쪽으로 이동</string>
     <string name="sheet_delete">시트 삭제</string>
+    <string name="overview_pages">페이지</string>
+    <string name="overview_slides">슬라이드</string>
+    <string name="overview_sheets">시트</string>
+    <string name="overview_close">닫기</string>
+    <string name="page_turn">회전</string>
+    <string name="page_blank">빈 페이지</string>
+    <string name="page_move_up">페이지 위로 이동</string>
+    <string name="page_move_down">페이지 아래로 이동</string>
+    <string name="page_delete">삭제</string>
     <string name="tool_text_color">글자 색</string>
     <string name="tool_highlight">강조 표시</string>
     <string name="tool_font_size">글자 크기</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">문제 신고</string>
     <string name="pro_offer_slides">굵게, 기울임꼴, 색상, 글자 크기, 목록, 그림, 그리기, 단락 추가 및 합치기, 슬라이드 추가·삭제·이동은 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="pro_offer_new_document">새 문서 만들기는 Pro 기능입니다. 문서 열기와 읽기는 계속 무료입니다.</string>
-    <string name="pro_offer_markup">PDF의 밑줄, 취소선, 그리기, 서명은 Pro 기능입니다. 강조 표시는 무료입니다.</string>
+    <string name="pro_offer_markup">PDF의 밑줄, 취소선, 그리기, 서명, 페이지 회전·이동·추가·삭제는 Pro 기능입니다. 강조 표시는 무료입니다.</string>
     <string name="not_now">나중에</string>
     <string name="pass_title">OpenDocument Reader 후원하기</string>
     <string name="pass_why">OpenDocument Reader는 작은 팀이 만듭니다. 이 앱은 사용자를 추적하지 않지만, 무료 버전의 광고는 추적할 수 있습니다. 구매하시면 광고가 사라지고, 업데이트와 새 기능 개발에 도움이 됩니다.</string>
@@ -285,6 +294,7 @@
     <string name="edit_refused_unsupported">여기서는 그렇게 편집할 수 없습니다.</string>
     <string name="edit_refused_array">이 셀은 배열 수식의 일부이므로 그대로 유지됩니다.</string>
     <string name="edit_refused_last_slide">프레젠테이션에는 슬라이드가 하나 이상 있어야 합니다.</string>
+    <string name="edit_refused_last_page">PDF에는 원래 있던 페이지가 하나 이상 남아 있어야 합니다.</string>
     <string name="edit_refused_encrypted">암호로 보호된 문서는 아직 편집할 수 없습니다.</string>
     <string name="edit_refused_sheet_cut">이 시트는 일부만 표시되어 있어 여기서 편집할 수 없습니다.</string>
     <string name="edit_frame_prompt">텍스트 추가</string>

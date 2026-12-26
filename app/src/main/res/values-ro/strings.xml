@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Mută foaia la stânga</string>
     <string name="sheet_move_right">Mută foaia la dreapta</string>
     <string name="sheet_delete">Șterge foaia</string>
+    <string name="overview_pages">Pagini</string>
+    <string name="overview_slides">Diapozitive</string>
+    <string name="overview_sheets">Foi</string>
+    <string name="overview_close">Închide</string>
+    <string name="page_turn">Rotește</string>
+    <string name="page_blank">Pagină goală</string>
+    <string name="page_move_up">Mutați pagina mai sus</string>
+    <string name="page_move_down">Mutați pagina mai jos</string>
+    <string name="page_delete">Șterge</string>
     <string name="tool_text_color">Culoarea textului</string>
     <string name="tool_highlight">Evidențiere</string>
     <string name="tool_font_size">Dimensiunea textului</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Raportează o problemă</string>
     <string name="pro_offer_slides">Aldinul, cursivul, culorile, dimensiunea textului, listele, imaginile, desenul, paragrafele noi sau unite și adăugarea, ștergerea sau mutarea diapozitivelor sunt funcții Pro. Evidențierea este gratuită.</string>
     <string name="pro_offer_new_document">Documentele noi sunt o funcție Pro. Deschiderea și citirea rămân gratuite.</string>
-    <string name="pro_offer_markup">Sublinierea, tăierea, desenul și semnarea pe un PDF sunt funcții Pro. Evidențierea este gratuită.</string>
+    <string name="pro_offer_markup">Sublinierea, tăierea, desenul, semnarea, precum și rotirea, mutarea, adăugarea sau ștergerea paginilor unui PDF sunt funcții Pro. Evidențiatorul este gratuit.</string>
     <string name="not_now">Nu acum</string>
     <string name="pass_title">Susțineți OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader este făcut de o echipă mică. Aplicația nu vă urmărește, dar reclamele din versiunea gratuită o pot face. Achiziția elimină reclamele și finanțează actualizări și funcții noi.</string>
@@ -291,6 +300,7 @@
     <string name="edit_refused_unsupported">Această editare nu este posibilă aici.</string>
     <string name="edit_refused_array">Celula face parte dintr-o formulă matrice și rămâne neschimbată.</string>
     <string name="edit_refused_last_slide">O prezentare are nevoie de cel puțin un diapozitiv.</string>
+    <string name="edit_refused_last_page">Un PDF are nevoie de cel puțin una dintre propriile pagini.</string>
     <string name="edit_refused_encrypted">Documentele protejate prin parolă nu pot fi editate încă.</string>
     <string name="edit_refused_sheet_cut">Doar o parte din această foaie este afișată, așa că nu poate fi editată aici.</string>
     <string name="edit_frame_prompt">Adăugați text</string>

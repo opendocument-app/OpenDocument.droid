@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Posunout list doleva</string>
     <string name="sheet_move_right">Posunout list doprava</string>
     <string name="sheet_delete">Odstranit list</string>
+    <string name="overview_pages">Stránky</string>
+    <string name="overview_slides">Snímky</string>
+    <string name="overview_sheets">Listy</string>
+    <string name="overview_close">Zavřít</string>
+    <string name="page_turn">Otočit</string>
+    <string name="page_blank">Prázdná stránka</string>
+    <string name="page_move_up">Posunout stránku výš</string>
+    <string name="page_move_down">Posunout stránku níž</string>
+    <string name="page_delete">Odstranit</string>
     <string name="tool_text_color">Barva textu</string>
     <string name="tool_highlight">Zvýraznit</string>
     <string name="tool_font_size">Velikost textu</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Nahlásit problém</string>
     <string name="pro_offer_slides">Tučné písmo, kurzíva, barvy, velikost textu, seznamy, obrázky, kreslení, nové nebo spojené odstavce a přidávání, odstraňování nebo přesouvání snímků jsou funkce Pro. Zvýrazňovač je zdarma.</string>
     <string name="pro_offer_new_document">Vytváření nových dokumentů je funkce Pro. Otevírání a čtení zůstávají zdarma.</string>
-    <string name="pro_offer_markup">Podtržení, přeškrtnutí, kreslení a podepisování v PDF jsou funkce Pro. Zvýrazňovač je zdarma.</string>
+    <string name="pro_offer_markup">Podtržení, přeškrtnutí, kreslení a podepisování v PDF a otáčení, přesouvání, přidávání nebo odstraňování stránek jsou funkce Pro. Zvýrazňovač je zdarma.</string>
     <string name="not_now">Teď ne</string>
     <string name="pass_title">Podpořte OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader vytváří malý tým. Aplikace vás nesleduje, ale reklamy v bezplatné verzi mohou. Váš nákup odstraní reklamy a zaplatí aktualizace a nové funkce.</string>
@@ -294,6 +303,7 @@
     <string name="edit_refused_unsupported">Tato úprava zde není možná.</string>
     <string name="edit_refused_array">Tato buňka je součástí maticového vzorce a zůstane beze změny.</string>
     <string name="edit_refused_last_slide">Prezentace musí mít alespoň jeden snímek.</string>
+    <string name="edit_refused_last_page">PDF musí mít alespoň jednu vlastní stránku.</string>
     <string name="edit_refused_encrypted">Dokumenty chráněné heslem zatím nelze upravovat.</string>
     <string name="edit_refused_sheet_cut">Zobrazuje se jen část tohoto listu, a proto ho zde nelze upravit.</string>
     <string name="edit_frame_prompt">Přidejte text</string>

@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Mover planilha para a esquerda</string>
     <string name="sheet_move_right">Mover planilha para a direita</string>
     <string name="sheet_delete">Excluir planilha</string>
+    <string name="overview_pages">Páginas</string>
+    <string name="overview_slides">Slides</string>
+    <string name="overview_sheets">Planilhas</string>
+    <string name="overview_close">Fechar</string>
+    <string name="page_turn">Girar</string>
+    <string name="page_blank">Página em branco</string>
+    <string name="page_move_up">Mover página para cima</string>
+    <string name="page_move_down">Mover página para baixo</string>
+    <string name="page_delete">Excluir</string>
     <string name="tool_text_color">Cor do texto</string>
     <string name="tool_highlight">Destacar</string>
     <string name="tool_font_size">Tamanho do texto</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Relatar um problema</string>
     <string name="pro_offer_slides">Negrito, itálico, cores, tamanho do texto, listas, imagens, desenho, parágrafos novos ou unidos e adicionar, excluir ou mover slides são recursos Pro. O marca-texto é grátis.</string>
     <string name="pro_offer_new_document">Novos documentos são um recurso Pro. Abrir e ler continuam grátis.</string>
-    <string name="pro_offer_markup">Sublinhado, tachado, desenho e assinatura em um PDF são recursos Pro. O marca-texto é grátis.</string>
+    <string name="pro_offer_markup">Sublinhar, tachar, desenhar e assinar em um PDF, além de girar, mover, adicionar ou excluir páginas, são recursos Pro. O marca-texto é grátis.</string>
     <string name="not_now">Agora não</string>
     <string name="pass_title">Apoie o OpenDocument Reader</string>
     <string name="pass_why">Uma pequena equipe desenvolve o OpenDocument Reader. O app não rastreia você, mas os anúncios da versão gratuita podem rastrear. Sua compra remove os anúncios e financia atualizações e novos recursos.</string>
@@ -291,6 +300,7 @@
     <string name="edit_refused_unsupported">Essa edição não é possível aqui.</string>
     <string name="edit_refused_array">Essa célula faz parte de uma fórmula matricial e fica como está.</string>
     <string name="edit_refused_last_slide">Uma apresentação precisa de pelo menos um slide.</string>
+    <string name="edit_refused_last_page">Um PDF precisa de pelo menos uma de suas próprias páginas.</string>
     <string name="edit_refused_encrypted">Ainda não é possível editar documentos protegidos por senha.</string>
     <string name="edit_refused_sheet_cut">Apenas parte desta planilha é exibida, então ela não pode ser editada aqui.</string>
     <string name="edit_frame_prompt">Adicionar texto</string>

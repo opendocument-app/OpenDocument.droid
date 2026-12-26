@@ -95,6 +95,9 @@ use the unsupported callback, reopen offer, and contact dialog.
 - Ask the page what it takes (`PageView.offers`) before offering a tool.
 - An editable workbook is one page with all sheets, so that the page can add, move, and
   delete them; a large one falls back to a page per sheet.
+- The overview is `OverviewController`. Its pictures come from `PagePictures`: a second, non-editable
+  core service and a WebView without network, one page at a time, in memory only. Pending pdf page
+  changes are drawn by the app; pending marks are not in the pictures.
 - Let the page arm PDF tools through `odr.annotation.press` and `markOnSelection`.
 - The signature is a stamp: `odr.annotation.setStamp`, then the `stamp` tool. `SignatureStore`
   keeps it by folder, `noBackupFilesDir` for this device and `filesDir` for backups; add no

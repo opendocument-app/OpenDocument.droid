@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Flytta bladet åt vänster</string>
     <string name="sheet_move_right">Flytta bladet åt höger</string>
     <string name="sheet_delete">Ta bort blad</string>
+    <string name="overview_pages">Sidor</string>
+    <string name="overview_slides">Bilder</string>
+    <string name="overview_sheets">Blad</string>
+    <string name="overview_close">Stäng</string>
+    <string name="page_turn">Rotera</string>
+    <string name="page_blank">Tom sida</string>
+    <string name="page_move_up">Flytta sidan uppåt</string>
+    <string name="page_move_down">Flytta sidan nedåt</string>
+    <string name="page_delete">Ta bort</string>
     <string name="tool_text_color">Textfärg</string>
     <string name="tool_highlight">Överstrykning</string>
     <string name="tool_font_size">Textstorlek</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Rapportera ett problem</string>
     <string name="pro_offer_slides">Fet, kursiv, färger, textstorlek, listor, infogade bilder, ritverktyg, nya eller sammanslagna stycken samt att lägga till, ta bort eller flytta presentationsbilder är Pro-funktioner. Överstrykningspennan är gratis.</string>
     <string name="pro_offer_new_document">Nya dokument är en Pro-funktion. Att öppna och läsa är fortfarande gratis.</string>
-    <string name="pro_offer_markup">Att stryka under, stryka igenom, rita och signera i en PDF är Pro-funktioner. Överstrykningspennan är gratis.</string>
+    <string name="pro_offer_markup">Understrykning, genomstrykning, ritning, signering och att rotera, flytta, lägga till eller ta bort sidor i en PDF är Pro-funktioner. Överstrykningspennan är gratis.</string>
     <string name="not_now">Inte nu</string>
     <string name="pass_title">Stöd OpenDocument Reader</string>
     <string name="pass_why">Ett litet team gör OpenDocument Reader. Appen spårar dig inte, men annonserna i gratisversionen kan göra det. Ditt köp tar bort annonserna och betalar för uppdateringar och nya funktioner.</string>
@@ -288,6 +297,7 @@
     <string name="edit_refused_unsupported">Den redigeringen är inte möjlig här.</string>
     <string name="edit_refused_array">Cellen är en del av en matrisformel och lämnas oförändrad.</string>
     <string name="edit_refused_last_slide">En presentation måste ha minst en bild.</string>
+    <string name="edit_refused_last_page">En PDF måste behålla minst en av sina ursprungliga sidor.</string>
     <string name="edit_refused_encrypted">Lösenordsskyddade dokument kan inte redigeras ännu.</string>
     <string name="edit_refused_sheet_cut">Bara en del av bladet visas, så det kan inte redigeras här.</string>
     <string name="edit_frame_prompt">Lägg till text</string>

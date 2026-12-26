@@ -195,6 +195,17 @@
     <string name="sheet_move_left">Move sheet left</string>
     <string name="sheet_move_right">Move sheet right</string>
     <string name="sheet_delete">Delete sheet</string>
+    <!-- all pages of a pdf, slides or sheets at once, small: the row that opens it, and its title -->
+    <string name="overview_pages">Pages</string>
+    <string name="overview_slides">Slides</string>
+    <string name="overview_sheets">Sheets</string>
+    <string name="overview_close">Close</string>
+    <!-- turns the page by a quarter -->
+    <string name="page_turn">Turn</string>
+    <string name="page_blank">Blank page</string>
+    <string name="page_move_up">Move page up</string>
+    <string name="page_move_down">Move page down</string>
+    <string name="page_delete">Delete</string>
     <string name="tool_text_color">Text color</string>
     <string name="tool_highlight">Highlight</string>
     <string name="tool_font_size">Text size</string>
@@ -312,7 +323,7 @@
     <string name="github_ask_issue">Report a problem</string>
     <string name="pro_offer_slides">Bold, italic, colors, text size, lists, pictures, drawing, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.</string>
     <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
-    <string name="pro_offer_markup">Underline, strikethrough, drawing and signing on a PDF are Pro features. The highlighter is free.</string>
+    <string name="pro_offer_markup">Underline, strikethrough, drawing, signing, and turning, moving, adding or deleting pages of a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>
     <!-- the free app's purchase sheet, from the gate above or from "Support the app". The
          pass is a subscription, and Play requires the renewal terms next to the offer. The
@@ -380,6 +391,7 @@
     <string name="edit_refused_unsupported">That edit is not possible here.</string>
     <string name="edit_refused_array">That cell is part of an array formula and stays as it is.</string>
     <string name="edit_refused_last_slide">A presentation needs at least one slide.</string>
+    <string name="edit_refused_last_page">A PDF needs at least one of its own pages.</string>
     <string name="edit_refused_encrypted">Password-protected documents cannot be edited yet.</string>
     <string name="edit_refused_sheet_cut">Only part of this sheet is shown, so it cannot be edited here.</string>
     <!-- shown in an empty text box on a slide or a drawing while editing -->

@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Tabellenblatt nach links verschieben</string>
     <string name="sheet_move_right">Tabellenblatt nach rechts verschieben</string>
     <string name="sheet_delete">Tabellenblatt löschen</string>
+    <string name="overview_pages">Seiten</string>
+    <string name="overview_slides">Folien</string>
+    <string name="overview_sheets">Tabellenblätter</string>
+    <string name="overview_close">Schließen</string>
+    <string name="page_turn">Drehen</string>
+    <string name="page_blank">Leere Seite</string>
+    <string name="page_move_up">Seite nach oben verschieben</string>
+    <string name="page_move_down">Seite nach unten verschieben</string>
+    <string name="page_delete">Löschen</string>
     <string name="tool_text_color">Textfarbe</string>
     <string name="tool_highlight">Hervorheben</string>
     <string name="tool_font_size">Textgröße</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Problem melden</string>
     <string name="pro_offer_slides">Fett, Kursiv, Farben, Schriftgröße, Listen, Bilder, Zeichnen, neue oder zusammengefügte Absätze sowie das Hinzufügen, Löschen oder Verschieben von Folien sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="pro_offer_new_document">Neue Dokumente sind eine Pro-Funktion. Öffnen und Lesen bleiben kostenlos.</string>
-    <string name="pro_offer_markup">Unterstreichen, Durchstreichen, Zeichnen und Unterschreiben in einem PDF sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
+    <string name="pro_offer_markup">Unterstreichen, Durchstreichen, Zeichnen und Unterschreiben in einem PDF sowie das Drehen, Verschieben, Hinzufügen oder Löschen von Seiten sind Pro-Funktionen. Der Textmarker ist kostenlos.</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="pass_title">Unterstützen Sie OpenDocument Reader</string>
     <string name="pass_why">OpenDocument Reader wird von einem kleinen Team entwickelt. Die App trackt Sie nicht, die Werbung in der kostenlosen Version aber möglicherweise schon. Ihr Kauf entfernt die Werbung und finanziert Updates und neue Funktionen.</string>
@@ -288,6 +297,7 @@
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>
     <string name="edit_refused_array">Diese Zelle ist Teil einer Matrixformel und bleibt, wie sie ist.</string>
     <string name="edit_refused_last_slide">Eine Präsentation braucht mindestens eine Folie.</string>
+    <string name="edit_refused_last_page">Ein PDF braucht mindestens eine seiner eigenen Seiten.</string>
     <string name="edit_refused_encrypted">Passwortgeschützte Dokumente können noch nicht bearbeitet werden.</string>
     <string name="edit_refused_sheet_cut">Von dieser Tabelle wird nur ein Teil angezeigt, daher kann sie hier nicht bearbeitet werden.</string>
     <string name="edit_frame_prompt">Text hinzufügen</string>

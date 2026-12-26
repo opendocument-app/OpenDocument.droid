@@ -148,6 +148,15 @@
     <string name="sheet_move_left">Bog an bhileog ar chlé</string>
     <string name="sheet_move_right">Bog an bhileog ar dheis</string>
     <string name="sheet_delete">Scrios an bhileog</string>
+    <string name="overview_pages">Leathanaigh</string>
+    <string name="overview_slides">Sleamhnáin</string>
+    <string name="overview_sheets">Bileoga</string>
+    <string name="overview_close">Dún</string>
+    <string name="page_turn">Rothlaigh</string>
+    <string name="page_blank">Leathanach bán</string>
+    <string name="page_move_up">Bog an leathanach suas</string>
+    <string name="page_move_down">Bog an leathanach síos</string>
+    <string name="page_delete">Scrios</string>
     <string name="tool_text_color">Dath an téacs</string>
     <string name="tool_highlight">Aibhsigh</string>
     <string name="tool_font_size">Méid an téacs</string>
@@ -236,7 +245,7 @@
     <string name="github_ask_issue">Tuairiscigh fadhb</string>
     <string name="pro_offer_slides">Is gnéithe Pro iad trom, iodálach, dathanna, méid an téacs, liostaí, pictiúir, líníocht, ailt nua nó ailt a cheangal le chéile, agus sleamhnáin a chur leis, a scriosadh nó a bhogadh. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="pro_offer_new_document">Is gné Pro é cáipéisí nua a chruthú. Tá oscailt agus léamh saor in aisce i gcónaí.</string>
-    <string name="pro_offer_markup">Is gnéithe Pro iad líne faoi, líne tríd, líníocht agus síniú ar PDF. Tá an t-aibhsitheoir saor in aisce.</string>
+    <string name="pro_offer_markup">Is gnéithe Pro iad líne faoi, líne tríd, líníocht agus síniú ar PDF, agus leathanaigh a rothlú, a bhogadh, a chur leis nó a scriosadh. Tá an t-aibhsitheoir saor in aisce.</string>
     <string name="not_now">Ní anois</string>
     <string name="pass_title">Tabhair tacaíocht d\'OpenDocument Reader</string>
     <string name="pass_why">Is foireann bheag a dhéanann OpenDocument Reader. Ní rianaíonn an aip thú, ach is féidir leis na fógraí sa leagan saor in aisce é sin a dhéanamh. Cuireann do cheannach deireadh leis na fógraí agus íocann sé as nuashonruithe agus gnéithe nua.</string>
@@ -297,6 +306,7 @@
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_last_slide">Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.</string>
+    <string name="edit_refused_last_page">Teastaíonn ceann amháin ar a laghad dá leathanaigh féin ó PDF.</string>
     <string name="edit_refused_encrypted">Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.</string>
     <string name="edit_refused_sheet_cut">Níl ach cuid den bhileog seo á taispeáint, mar sin ní féidir í a chur in eagar anseo.</string>
     <string name="edit_frame_prompt">Cuir téacs leis</string>
