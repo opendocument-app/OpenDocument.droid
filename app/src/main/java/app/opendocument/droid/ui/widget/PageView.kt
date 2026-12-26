@@ -196,6 +196,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             // null is a page still loading; a show that throws has covered the page already
             evaluateJavascript(
                 "(function () { if (!window.odr || !odr.presentation) return null;" +
+                    // a page that finishes loading under its show would start it over
+                    (if (slide == null) "if (odr.presentation.state()) return true;" else "") +
                     "try { return odr.presentation" +
                     ".start(${from?.toIntOrNull()?.coerceAtLeast(0) ?: 0}); }" +
                     "catch (e) { console.error(e); return false; } })()"
