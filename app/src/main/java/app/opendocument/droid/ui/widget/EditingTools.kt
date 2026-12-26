@@ -376,22 +376,34 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         groundTool = ground
     }
 
-    /** A tap colours the selection in the bar's colour, as the highlighter does. */
+    /**
+     * A tap colours the selection in the bar's colour. Where that would show no change it opens the
+     * colours: before one is picked, as the bar starts near black, and on text that has it.
+     */
     private fun addTextColor() {
         val tool = addTool(R.drawable.ic_text_color, R.string.tool_text_color, TEXT_COLOR)
         paintBar(tool, TEXT_COLOR)
-        tool.setOnClickListener {
-            ifOffered(TEXT_COLOR) {
-                listener?.onFormat(JSONObject().put("color", hex(colorOf(TEXT_COLOR))))
-            }
-        }
-        addColorPress(tool, TEXT_COLOR, R.string.tool_text_color) {
+        val openPalette = {
             showFormattingPalette(R.string.tool_text_color) { color ->
                 setToolColor(TEXT_COLOR, tool, color)
 
-                listener?.onFormat(JSONObject().put("color", hex(color)))
+                listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
             }
         }
+        tool.setOnClickListener {
+            ifOffered(TEXT_COLOR) {
+                val color = colorOf(TEXT_COLOR)
+                if (
+                    color == STARTING_COLORS[TEXT_COLOR] ||
+                        style.optString(TEXT_COLOR) == hex(color)
+                ) {
+                    openPalette()
+                } else {
+                    listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
+                }
+            }
+        }
+        addColorPress(tool, TEXT_COLOR, R.string.tool_text_color, openPalette)
     }
 
     private fun addToggles(toggles: List<Toggle>) {

@@ -6,6 +6,7 @@ package app.opendocument.droid.test
 
 import android.app.Activity
 import android.app.Instrumentation
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -125,6 +126,14 @@ class MainActivityTests {
         // releasing what was never initialised would throw over that failure and skip the
         // rest of the cleanup
         Intents.init()
+
+        // a recent colour is a second swatch of its colour
+        InstrumentationRegistry.getInstrumentation()
+            .targetContext
+            .getSharedPreferences("editing_colors", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
 
         // espresso picks its root by window focus and fails where it finds none, so wait for
         // focus here rather than in the first onView of a test
@@ -891,6 +900,67 @@ class MainActivityTests {
                 pageAnswers(page, "odr.editing.getOperations().indexOf('#ce93d8') >= 0")
             }
         )
+    }
+
+    /**
+     * A tap of the text colour never does nothing: it opens the colours, or applies the picked one.
+     */
+    @Test
+    fun textColorTapOpensTheColorsUntilItHasOneToApply() {
+        Assume.assumeTrue(Features.advancedEditing)
+        respondToOpenDocumentWith(requireTestFile("test.odt"))
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
+        val fragment =
+            requireNotNull(waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000))
+        val page = requireNotNull(fragment.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
+        Assert.assertTrue(awaitEditingTools())
+
+        val textColor = onView(withTool(R.string.tool_text_color))
+        fun colored(paragraph: Int, rgb: String) =
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(
+                    page,
+                    "$TEXT_PARAGRAPHS[$paragraph].querySelector('x-s').style.color === '$rgb'",
+                )
+            }
+
+        // nothing picked yet
+        selectTextParagraph(page, 0)
+        textColor.perform(scrollTo(), tapWithoutTouch())
+        tapSwatch("#CE93D8")
+        Assert.assertTrue("the picked colour was not applied", colored(0, "rgb(206, 147, 216)"))
+
+        // the text has the colour of the bar
+        textColor.perform(scrollTo(), tapWithoutTouch())
+        tapSwatch("#EF6C00")
+        Assert.assertTrue("the second colour was not applied", colored(0, "rgb(239, 108, 0)"))
+
+        // other text takes it with one tap
+        selectTextParagraph(page, 1)
+        textColor.perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue("the tap did not apply the colour", colored(1, "rgb(239, 108, 0)"))
+    }
+
+    /** Selects the [index]th paragraph with text, and waits until the strip can know its style. */
+    private fun selectTextParagraph(page: PageView, index: Int) {
+        evaluateJavascript(
+            page,
+            """
+            (function() {
+                var paragraph = $TEXT_PARAGRAPHS[$index];
+                var range = document.createRange();
+                range.selectNodeContents(paragraph);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+            })()
+            """
+                .trimIndent(),
+        )
+        SystemClock.sleep(500)
     }
 
     /** The palette reads authored colours, without leaking search UI or dark-mode replacements. */
@@ -2587,6 +2657,11 @@ class MainActivityTests {
          * Editing turns on before the page has run all its scripts. A tool tapped in between was
          * refused as "not supported": api 30 logged the page's last script after the tap.
          */
+        /** The paragraphs of the page that have text. */
+        private const val TEXT_PARAGRAPHS =
+            "Array.from(document.querySelectorAll('x-p'))" +
+                ".filter(function(p) { return p.textContent.trim() !== ''; })"
+
         private const val EDITABLE_AND_LOADED =
             "document.readyState === 'complete' && odr.editing.isEnabled()"
 
