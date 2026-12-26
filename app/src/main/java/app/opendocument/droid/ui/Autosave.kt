@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 import app.opendocument.droid.background.Checkpoints
 import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.ReadingPosition
@@ -57,7 +58,7 @@ class Autosave(
         val now = SystemClock.uptimeMillis()
         val since = unkeptSince ?: now.also { unkeptSince = it }
 
-        schedule(minOf(now + QUIET_MS, since + LONGEST_MS))
+        schedule(minOf(now + quietMs, since + longestMs))
     }
 
     /**
@@ -152,11 +153,11 @@ class Autosave(
                 if (it.error == null) {
                     toldFor = null
                     if (unkeptSince != null) {
-                        schedule(now + QUIET_MS)
+                        schedule(now + quietMs)
                     }
                 } else if (source.session === session) {
                     unkeptSince = unkeptSince ?: now
-                    schedule(now + LONGEST_MS)
+                    schedule(now + longestMs)
                     if (toldFor !== session) {
                         toldFor = session
                         source.onNotKept(session.lastGood)
@@ -168,8 +169,11 @@ class Autosave(
     }
 
     companion object {
-        private const val QUIET_MS = 5_000L
-        private const val LONGEST_MS = 30_000L
+        /** How long the edits rest before they are kept. */
+        @VisibleForTesting var quietMs = 5_000L
+
+        /** The longest that edits wait while they go on, or after they could not be kept. */
+        @VisibleForTesting var longestMs = 30_000L
         private const val BUSY_MS = 1_000L
 
         /** How long a page that is gone from the screen may take to hand over its edits. */
