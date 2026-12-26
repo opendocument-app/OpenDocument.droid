@@ -2021,7 +2021,7 @@ class MainActivityTests {
         Assert.assertEquals(listOf("test.odt"), openDocuments().map { it.file.filename })
 
         awaitViewWithText(R.string.open_document_state)
-        onView(withText(R.string.open_document_state)).perform(click())
+        onView(withText(R.string.open_document_state)).tapUntil { documentFragment() != null }
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
@@ -2098,7 +2098,7 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment()?.hasUnsavedEdits() == true }
         )
 
-        onView(withId(R.id.document_side_by_side)).perform(click())
+        toggleSideBySide()
         awaitViewWithText(R.string.action_save_copy)
         onView(withText(R.string.action_save_copy)).perform(click())
 
@@ -2119,7 +2119,7 @@ class MainActivityTests {
         placeCaret(firstPage)
         composeText(firstPage, "KEPTWORD")
         openNext("style-various-1.docx")
-        onView(withId(R.id.document_side_by_side)).perform(click())
+        toggleSideBySide()
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) { shows(secondFragment()?.pageView, "KEPTWORD") }
         )
@@ -2171,6 +2171,70 @@ class MainActivityTests {
         val back = awaitDocumentWith("KEPTWORD")
         Assert.assertFalse(back.hasUnsavedEdits())
         Assert.assertFalse(back.isApartFromOriginal)
+    }
+
+    @Test
+    fun aCancelledPasswordIsAskedForAgain() {
+        val activity = mainActivityActivityTestRule.activity
+        respondToOpenDocumentWith(requireTestFile("password-test.odt"))
+        openDocumentThroughPicker()
+        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        awaitDocumentWith("")
+        val id = requireNotNull(documentFragment()?.openId)
+        openNext("test.odt")
+
+        // as after a new start, which knows no password
+        val open = openDocuments().first { it.id == id }
+        onMain {
+            open.password = null
+            activity.showOpenDocument(id)
+        }
+        assertShows(R.string.toast_error_password_protected)
+        onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(tapWithoutTouch())
+        Assert.assertTrue(waitFor(DIALOG_TIMEOUT_MS) { activity.hasWindowFocus() })
+
+        onMain { activity.showOpenDocument(id) }
+        assertShows(R.string.toast_error_password_protected)
+        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment()?.lastDocument?.file?.filename == "password-test.odt"
+            }
+        )
+    }
+
+    @Test
+    fun bothHalvesAreAskedAboutBeforeEitherIsGivenUp() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        val (_, firstPage) = openForEditing("test.odt")
+        placeCaret(firstPage)
+        composeText(firstPage, "KEPTWORD")
+        openNext("style-various-1.docx")
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        val page = requireNotNull(documentFragment()?.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
+        placeCaret(page)
+        composeText(page, "FOCUSWORD")
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment()?.hasUnsavedEdits() == true }
+        )
+        toggleSideBySide()
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { shows(secondFragment()?.pageView, "KEPTWORD") }
+        )
+
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_NIGHT_MODE) }
+        for (answer in listOf(android.R.id.button2, android.R.id.button3)) {
+            assertShows(R.string.alert_unsaved_changes)
+            onView(withId(answer)).inRoot(isDialog()).perform(tapWithoutTouch())
+        }
+
+        Assert.assertTrue(waitFor(DIALOG_TIMEOUT_MS) { activity.hasWindowFocus() })
+        Assert.assertEquals(true, documentFragment()?.hasUnsavedEdits())
+        Assert.assertEquals(true, secondFragment()?.hasUnsavedEdits())
     }
 
     @Test
@@ -2249,7 +2313,7 @@ class MainActivityTests {
         placeCaret(pageView)
         composeText(pageView, "KEPTWORD")
         openNext("style-various-1.docx")
-        onView(withId(R.id.document_side_by_side)).perform(click())
+        toggleSideBySide()
 
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
@@ -2284,7 +2348,7 @@ class MainActivityTests {
         Assert.assertFalse(right.isEditing())
         Assert.assertTrue("nothing is lost on the way", right.hasUnsavedEdits())
 
-        onView(withId(R.id.document_side_by_side)).perform(click())
+        toggleSideBySide()
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment() == null })
         val open = openDocuments().first { it.id == firstId }
         Assert.assertTrue("it lives as its checkpoint", open.checkpoint != null)
@@ -2299,7 +2363,7 @@ class MainActivityTests {
         placeCaret(firstPage)
         composeText(firstPage, "FIRSTWORD")
         openNext("style-various-1.docx")
-        onView(withId(R.id.document_side_by_side)).perform(click())
+        toggleSideBySide()
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment()?.lastDocument != null })
         onView(withId(R.id.document_half_second)).perform(click())
         val otherPage = requireNotNull(secondFragment()?.pageView)
@@ -2519,6 +2583,11 @@ class MainActivityTests {
             )
     }
 
+    /** Not by a touch, which a slow device turns into a long press. The edit bar has tabs too. */
+    private fun toggleSideBySide() {
+        onView(allOf(withId(R.id.document_side_by_side), isDisplayed())).perform(tapWithoutTouch())
+    }
+
     private fun secondFragment() = fragmentWithTag("second_document_fragment")
 
     private fun fragmentWithTag(tag: String): DocumentFragment? =
@@ -2526,6 +2595,10 @@ class MainActivityTests {
 
     /** Opens [name] while another document is on screen. */
     private fun openNext(name: String) {
+        // what was just typed reaches the page with its next frame, and a reader is no faster
+        documentFragment()?.let { shown ->
+            if (shown.isEditing()) waitFor(1000) { shown.hasUnsavedEdits() }
+        }
         onMain { mainActivityActivityTestRule.activity.loadUri(uriOf(requireTestFile(name))) }
         Assert.assertTrue(
             "$name should open",

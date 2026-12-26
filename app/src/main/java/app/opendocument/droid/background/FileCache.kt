@@ -131,8 +131,10 @@ object FileCache {
 
     /** Drops every cache directory but those of the open documents and of any just being opened. */
     private fun cleanup(context: Context) {
-        val open = OpenDocuments.all(context).mapNotNull { getCacheFile(context, it.file.cacheUri) }
-        val kept = open.map { getCacheDirectory(it).name }.toSet()
+        // a new document has its original here too, until it is saved somewhere
+        val open = OpenDocuments.all(context).flatMap { listOf(it.file.cacheUri, it.uri) }
+        val kept =
+            open.mapNotNull { getCacheFile(context, it) }.map { getCacheDirectory(it).name }.toSet()
         val now = System.currentTimeMillis()
         val cache = getRootCacheDirectory(context)
         val directories =
