@@ -500,6 +500,33 @@ class MainActivityTests {
         )
     }
 
+    /** A page with many pictures finishes loading long after its show can start. */
+    @Test
+    fun aSlideShowGoesOnWhenThePageFinishesLoading() {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
+        val pageView = requireNotNull(documentFragment.pageView)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(true)
+        }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(0)) })
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            pageView.webViewClient.onPageFinished(pageView, requireNotNull(pageView.url))
+            pageView.turnPage(1)
+        }
+        SystemClock.sleep(SCROLL_SETTLE_MS)
+
+        Assert.assertTrue(pageAnswers(pageView, showsSlide(1)))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.setPresenting(false)
+        }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "!odr.presentation.state() && odr.getPage() === 1")
+            }
+        )
+    }
+
     /** The page plays the show, which the app steps through, and keeps the slide shown last. */
     @Test
     fun aSlideShowPlaysInThePage() {
