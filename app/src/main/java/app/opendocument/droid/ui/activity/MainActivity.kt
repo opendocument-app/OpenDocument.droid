@@ -250,15 +250,60 @@ class MainActivity : AppCompatActivity() {
     // ACTION_CREATE_DOCUMENT, the target the current document is saved to
     private val createDocumentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
-
-            val outFile = result.data?.data ?: return@registerForActivityResult
+            val saved = savingFile
+            savingFile = null
+            val outFile = result.data?.data
+            if (result.resultCode != Activity.RESULT_OK || outFile == null) {
+                loadAfterSave()
+                return@registerForActivityResult
+            }
 
             PersistedUriPermissions.takeRead(this, outFile)
-            lastSaveUri = outFile
 
-            documentFragment?.save(outFile)
+            // another app can have opened another document over the picker
+            val fragment = documentFragment
+            if (fragment == null || fragment.lastDocument?.file?.cacheUri != saved) {
+                onSaveFailed(outFile)
+                SnackbarHelper.show(
+                    this,
+                    R.string.toast_error_save_failed,
+                    null,
+                    isIndefinite = true,
+                    isError = true,
+                )
+                return@registerForActivityResult
+            }
+
+            lastSaveUri = outFile
+            fragment.save(outFile)
         }
+
+    /** The copy of the document a place is being picked for. */
+    private var savingFile: Uri? = null
+
+    /** Waits for that place: the process ended under the picker, but the edits are still here. */
+    private var loadAfterSave: Uri? = null
+
+    /** Nothing was saved, so the document is loaded that the process had open as it ended. */
+    private fun loadAfterSave() {
+        val uri = loadAfterSave ?: return
+        loadAfterSave = null
+        loadUri(uri, documentOpenedExternally)
+    }
+
+    fun onSaveFailed(target: Uri) {
+        // the next save asks where to instead
+        if (lastSaveUri == target) {
+            lastSaveUri = null
+        }
+        loadAfterSave()
+    }
+
+    /** The document goes on as what is at [uri]. */
+    fun onSavedTo(uri: Uri) {
+        loadAfterSave = null
+        lastUri = uri
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // before super: appcompat applies a mode the moment it is told, so setting it afterwards
@@ -320,6 +365,8 @@ class MainActivity : AppCompatActivity() {
                 savedInstanceState.getBoolean(SAVED_KEY_OPENED_EXTERNALLY, false)
             leftForOwnActivity =
                 savedInstanceState.getBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, false)
+            @Suppress("DEPRECATION") // the typed getParcelable overload needs API 33
+            savingFile = savedInstanceState.getParcelable(SAVED_KEY_SAVING_FILE)
 
             // posted: the restored fragment has no page view before onStart
             if (savedInstanceState.getBoolean(SAVED_KEY_PRESENTING, false)) {
@@ -425,6 +472,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        if (savingFile != null && loadOnStart != null) {
+            loadAfterSave = loadOnStart
+            loadOnStart = null
+            documentFragment?.pageView?.expectNewPage()
+        }
+
         val loadOnStart = this.loadOnStart ?: return
 
         // loadOnStart either came from an external intent or from a restored
@@ -438,6 +491,7 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
 
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
+        outState.putParcelable(SAVED_KEY_SAVING_FILE, savingFile)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
         outState.putBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, leftForOwnActivity)
         outState.putBoolean(SAVED_KEY_PRESENTING, presenting)
@@ -482,9 +536,11 @@ class MainActivity : AppCompatActivity() {
             documentFragment.lastFilename?.let { intent.putExtra(Intent.EXTRA_TITLE, it) }
 
             leftForOwnActivity = true
+            savingFile = documentFragment.lastDocument?.file?.cacheUri
             createDocumentLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             // a device with nothing handling ACTION_CREATE_DOCUMENT - there is nowhere to save to
+            savingFile = null
             crashManager.log(e)
         }
     }
@@ -640,8 +696,17 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
                     analyticsManager.report("checkpoint_discard")
 
-                    Checkpoints.delete(this, checkpoint.id)
+                    val fragment = documentFragment
+                    if (fragment?.shows(checkpoint) == true) {
+                        // the page shows an older state of these edits
+                        fragment.forgetDiscardedEdits()
+                        fragment.discardEdits()
+                    } else {
+                        Checkpoints.delete(this, checkpoint.id)
+                    }
                 }
+                // the next edit on an older state would replace the newer one
+                .setCancelable(documentFragment?.shows(checkpoint) != true)
                 .show()
     }
 
@@ -666,7 +731,10 @@ class MainActivity : AppCompatActivity() {
             SnackbarHelper.show(
                 this,
                 getString(R.string.action_save_copy),
-                getString(R.string.checkpoint_original_changed),
+                getString(
+                    R.string.checkpoint_original_changed,
+                    documentFragment?.lastFilename.orEmpty(),
+                ),
                 { documentFragment?.prepareSave { requestSave(asCopy = true) } },
                 isIndefinite = true,
                 isError = false,
@@ -1830,6 +1898,7 @@ class MainActivity : AppCompatActivity() {
         val offeredCheckpoints = mutableSetOf<String>()
 
         const val SAVED_KEY_LAST_CACHE_URI = "LAST_CACHE_URI"
+        const val SAVED_KEY_SAVING_FILE = "SAVING_FILE"
         const val SAVED_KEY_OPENED_EXTERNALLY = "OPENED_EXTERNALLY"
         const val SAVED_KEY_PRESENTING = "PRESENTING"
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"

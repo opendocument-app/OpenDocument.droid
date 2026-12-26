@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">Zachowano niezapisane zmiany z %s.</string>
     <string name="checkpoint_restore">Przywróć</string>
     <string name="checkpoint_failed">Nie udało się zachować zmian od %s. Zapisz kopię teraz.</string>
-    <string name="checkpoint_original_changed">Oryginał zmienił się w międzyczasie. Zapisz kopię, aby zachować obie wersje.</string>
+    <string name="checkpoint_original_changed">Plik %1$s zmienił się od tego czasu. Zapisz kopię, aby zachować obie wersje.</string>
     <string name="action_save_copy">Zapisz kopię</string>
+    <string name="checkpoint_gone">Nie udało się przywrócić niezapisanych zmian.</string>
     <string name="overview_pages">Strony</string>
     <string name="overview_slides">Slajdy</string>
     <string name="overview_sheets">Arkusze</string>

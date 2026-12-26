@@ -23,6 +23,9 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
     /** What is at [uri] is no longer what the edits of [checkpoint] were made in. */
     var originChanged: Boolean = false
 
+    /** What is at [uri] could not be read as the edits of [checkpoint] were opened. */
+    var originMissing: Boolean = false
+
     @Suppress("DEPRECATION") // the typed readParcelable overload only exists since API 33
     private constructor(
         parcel: Parcel
@@ -34,6 +37,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         password = parcel.readString()
         checkpoint = parcel.readString()
         originChanged = ParcelUtil.readBoolean(parcel)
+        originMissing = ParcelUtil.readBoolean(parcel)
     }
 
     override fun describeContents(): Int = 0
@@ -45,6 +49,7 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
         parcel.writeString(password)
         parcel.writeString(checkpoint)
         ParcelUtil.writeBoolean(parcel, originChanged)
+        ParcelUtil.writeBoolean(parcel, originMissing)
     }
 
     companion object {

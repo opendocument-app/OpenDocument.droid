@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">Несохранённые изменения (%s) не потеряны.</string>
     <string name="checkpoint_restore">Восстановить</string>
     <string name="checkpoint_failed">Не удалось сохранить изменения, сделанные после %s. Сохраните копию сейчас.</string>
-    <string name="checkpoint_original_changed">С тех пор исходный файл изменился. Сохраните копию, чтобы не потерять ни одну из версий.</string>
+    <string name="checkpoint_original_changed">Файл %1$s с тех пор изменился. Сохраните копию, чтобы не потерять ни одну версию.</string>
     <string name="action_save_copy">Сохранить копию</string>
+    <string name="checkpoint_gone">Не удалось восстановить несохранённые изменения.</string>
     <string name="overview_pages">Страницы</string>
     <string name="overview_slides">Слайды</string>
     <string name="overview_sheets">Листы</string>

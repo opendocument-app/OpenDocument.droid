@@ -103,6 +103,7 @@ import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.not
+import org.json.JSONObject
 import org.junit.After
 import org.junit.AfterClass
 import org.junit.Assert
@@ -1394,7 +1395,14 @@ class MainActivityTests {
 
         val fragment = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(requireNotNull(fragment.lastRequest).originChanged)
-        awaitViewWithText(R.string.checkpoint_original_changed)
+        val said =
+            fragment.getString(R.string.checkpoint_original_changed, fragment.lastFilename)
+        Assert.assertTrue(
+            "the notice should name the file",
+            waitFor(DIALOG_TIMEOUT_MS) {
+                holds { onView(withText(said)).check(matches(isDisplayed())) }
+            },
+        )
         original.delete()
     }
 
@@ -1516,6 +1524,338 @@ class MainActivityTests {
             fragment.forgetDiscardedEdits()
         }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { checkpoints().list().isEmpty() })
+    }
+
+    private fun onMain(action: () -> Unit) =
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+
+    private fun shows(pageView: PageView?, text: String): Boolean =
+        pageView != null && pageAnswers(pageView, "document.body.textContent.includes('$text')")
+
+    private fun settleCheckpoints() {
+        val settled = CountDownLatch(1)
+        onMain { Checkpoints.settle { settled.countDown() } }
+        Assert.assertTrue(settled.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+    }
+
+    /** A copy of [name] for a test that writes to it. */
+    private fun copyOf(name: String, copy: String): File =
+        requireTestFile(name)
+            .copyTo(
+                File(requireTestFile(name).parentFile, copy),
+                overwrite = true,
+            )
+
+    /** Edits test.odt, leaves without an answer and restores the edits. */
+    private fun restoredWith(text: String, file: File = requireTestFile("test.odt")): PageView {
+        val (_, pageView) = openForEditing(file)
+        placeCaret(pageView)
+        composeText(pageView, text)
+        awaitCheckpoint()
+        startAgain()
+        restoreFromDialog()
+        val restored = requireNotNull(awaitDocumentWith(text).pageView)
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(restored, EDITABLE_AND_LOADED) }
+        )
+
+        return restored
+    }
+
+    /** Between the page handing over its edits and the file being written, more is typed. */
+    @Test
+    fun whatIsTypedDuringASaveIsStillUnsaved() {
+        val target = copyOf("test.odt", "during.odt")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        val saved = fragment.lastDocument
+        val handedOver = CountDownLatch(1)
+        onMain { fragment.prepareSave { handedOver.countDown() } }
+        Assert.assertTrue(handedOver.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+        composeText(pageView, "KEPTWORDLATERWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { shows(pageView, "LATERWORD") })
+        onMain { fragment.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            "the document goes on from what was saved",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument.let { it != null && it !== saved } &&
+                    shows(fragment.pageView, "LATERWORD")
+            },
+        )
+        Assert.assertTrue(shows(fragment.pageView, "KEPTWORD"))
+        Assert.assertFalse("only the first was saved", contentOf(target).contains("LATERWORD"))
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+        Assert.assertFalse(requireNotNull(fragment.lastRequest).originChanged)
+        val kept = checkpoints().list().single()
+        Assert.assertEquals(uriOf(target), kept.uri)
+        Assert.assertTrue(contentOf(kept.document).contains("LATERWORD"))
+
+        onMain { fragment.prepareSave { fragment.save(uriOf(target)) } }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { contentOf(target).contains("LATERWORD") })
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { !fragment.hasUnsavedEdits() })
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+        target.delete()
+    }
+
+    @Test
+    fun twoSavesAtOnceAreOne() {
+        val target = copyOf("test.odt", "twice.odt")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        val saved = fragment.lastDocument
+        onMain {
+            repeat(2) { fragment.prepareSave { fragment.save(uriOf(target)) } }
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument.let { it != null && it !== saved } &&
+                    shows(fragment.pageView, "KEPTWORD")
+            }
+        )
+        Assert.assertEquals(2, contentOf(target).split("KEPTWORD").size)
+        Assert.assertFalse(fragment.hasUnsavedEdits())
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+        target.delete()
+    }
+
+    /** A new paragraph shifts what comes after it, in the file and not yet in the page. */
+    @Test
+    fun anEditAfterASavedParagraphGoesToItsPlace() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val target = copyOf("style-various-1.docx", "later.docx")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        Assert.assertTrue(
+            pageAnswers(pageView, "document.execCommand('insertParagraph')") ||
+                waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() }
+        )
+        val first = fragment.lastDocument
+        onMain { fragment.prepareSave { fragment.save(uriOf(target)) } }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument.let { it != null && it !== first } &&
+                    fragment.pageView?.let { pageAnswers(it, EDITABLE_AND_LOADED) } == true
+            }
+        )
+
+        val page = requireNotNull(fragment.pageView)
+        val words = "document.querySelectorAll('x-s')[40].textContent"
+        val before = requireNotNull(evaluateJavascript(page, words)).trim('"')
+        placeCaret(page)
+        Assert.assertTrue(
+            pageAnswers(
+                page,
+                "(function(){var run = document.querySelectorAll('x-s')[40];" +
+                    "getSelection().collapse(run.firstChild, 0); return true;})()",
+            )
+        )
+        composeText(page, "LATERWORD")
+        val kept = awaitCheckpoint()
+        Assert.assertTrue(contentOf(kept.document).contains("LATERWORD$before"))
+        onMain { fragment.prepareSave { fragment.save(uriOf(target)) } }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { contentOf(target).contains("LATERWORD$before") }
+        )
+        target.delete()
+    }
+
+    @Test
+    fun aDocumentClosedWhileItLoadsLeavesNothing() {
+        val activity = mainActivityActivityTestRule.activity
+        onMain { activity.loadUri(uriOf(longDocument())) }
+        onMain { activity.onBackPressedDispatcher.onBackPressed() }
+        val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        SystemClock.sleep(2000)
+
+        Assert.assertEquals("dummy.pdf", fragment.lastDocument?.file?.filename)
+        Assert.assertFalse(SnackbarHelper.isShowing())
+        onView(withText(R.string.dialog_broken_file_title)).check(doesNotExist())
+    }
+
+    @Test
+    fun aSaveThatFailsLeavesTheCheckpoint() {
+        val document = grantedFormulaSheet("refuses-write/kept.ods")
+        typeSevenIntoA1(document)
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = requireNotNull(waitForDocumentFragment(activity, 10000))
+        val kept = awaitCheckpoint()
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_SAVE) }
+
+        assertShows(R.string.toast_error_save_failed)
+        settleCheckpoints()
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+        Assert.assertNotNull(checkpoints().read(kept.id))
+    }
+
+    /** The page went with its edits: what is written after that must not be a file without them. */
+    @Test
+    fun aRendererThatDiesLeavesTheCheckpoint() {
+        val target = copyOf("test.odt", "died.odt")
+        val (fragment, pageView) = openForEditing(target)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+        onMain {
+            pageView.destroy()
+            fragment.prepareSave { fragment.save(uriOf(target)) }
+            fragment.onPageFailed()
+        }
+
+        settleCheckpoints()
+        Assert.assertFalse(contentOf(target).contains("KEPTWORD"))
+        Assert.assertTrue(contentOf(checkpoints().list().single().document).contains("KEPTWORD"))
+        // the question is over what is said about the failure
+        awaitViewWithText(R.string.checkpoint_restore)
+        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(click())
+        onView(withId(R.id.dialog_broken_file_ok)).inRoot(isDialog()).perform(click())
+        awaitDocumentWith("KEPTWORD")
+        target.delete()
+    }
+
+    @Test
+    fun aPdfWithoutAMarkIsNotKept() {
+        val activity = mainActivityActivityTestRule.activity
+        val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.pageView?.let { pageAnswers(it, "!!(window.odr && odr.annotation)") } ==
+                    true
+            }
+        )
+        startAgain()
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+    }
+
+    /** The copy that is rendered again has the restored edits. */
+    @Test
+    fun discardedEditsStayAwayInAnotherLayout() {
+        restoredWith("KEPTWORD")
+        val activity = requireNotNull(resumedMainActivity())
+        val fragment = requireNotNull(waitForDocumentFragment(activity, 10000))
+        val margins = PaginationSetting.isEnabled(activity)
+        val before = fragment.lastDocument
+        try {
+            onMain { activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS) }
+            onView(withText(R.string.alert_discard_changes)).inRoot(isDialog()).perform(click())
+            Assert.assertTrue(
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    fragment.lastDocument.let { it != null && it !== before }
+                }
+            )
+            awaitDocumentWith("simple test document")
+            Assert.assertFalse(shows(fragment.pageView, "KEPTWORD"))
+            Assert.assertFalse(fragment.hasUnsavedEdits())
+        } finally {
+            PaginationSetting.setEnabled(activity, margins)
+        }
+    }
+
+    @Test
+    fun discardedEditsStayAwayInAnotherTheme() {
+        restoredWith("KEPTWORD")
+        val activity = requireNotNull(resumedMainActivity())
+        onMain {
+            requireNotNull(waitForDocumentFragmentNow(activity)).forgetDiscardedEdits()
+        }
+        recreate(activity)
+        awaitDocumentWith("simple test document")
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                waitForDocumentFragmentNow(requireNotNull(resumedMainActivity()))?.pageView.let {
+                    shows(it, "simple test document") && !shows(it, "KEPTWORD")
+                }
+            }
+        )
+    }
+
+    private fun waitForDocumentFragmentNow(activity: MainActivity): DocumentFragment? =
+        activity.supportFragmentManager.findFragmentByTag("document_fragment") as DocumentFragment?
+
+    /** The question covers the restored edits too: the newer ones were made on top of them. */
+    @Test
+    fun discardingNewerEditsOpensTheOriginal() {
+        val restored = restoredWith("FIRSTWORD")
+        placeCaret(restored)
+        composeText(restored, "SECONDWORD")
+        recreate(requireNotNull(resumedMainActivity()))
+        awaitViewWithText(R.string.checkpoint_restore)
+        // an answer it needs: the next edit would replace the newer checkpoint
+        pressBack()
+        onView(withText(R.string.alert_discard_changes)).inRoot(isDialog()).perform(click())
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val fragment = waitForDocumentFragmentNow(requireNotNull(resumedMainActivity()))
+                fragment?.hasUnsavedEdits() == false &&
+                    shows(fragment.pageView, "simple test document") &&
+                    !shows(fragment.pageView, "FIRSTWORD")
+            }
+        )
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+    }
+
+    /** Never as if the user's file were broken. */
+    @Test
+    fun aCheckpointThatCannotBeReadIsSaid() {
+        val (_, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        val kept = awaitCheckpoint()
+        startAgain()
+        settleCheckpoints()
+        checkpoints().list().single().document.let {
+            it.writeBytes(it.readBytes().copyOf(it.length().toInt() / 2))
+        }
+        restoreFromDialog()
+
+        assertShows(R.string.checkpoint_gone)
+        onView(withText(R.string.dialog_broken_file_title)).check(doesNotExist())
+        Assert.assertNotNull(checkpoints().read(kept.id))
+    }
+
+    @Test
+    fun aDocumentWithoutItsOriginalIsRestored() {
+        val original = copyOf("test.odt", "missing.odt")
+        val (_, pageView) = openForEditing(original)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+        startAgain()
+        original.delete()
+        restoreFromDialog()
+
+        val request = requireNotNull(awaitDocumentWith("KEPTWORD").lastRequest)
+        Assert.assertTrue("Save asks for a place", request.originMissing)
+        Assert.assertFalse(request.originChanged)
+        Assert.assertFalse(SnackbarHelper.isShowing())
+    }
+
+    @Test
+    fun aCheckpointInUseStays() {
+        restoredWith("KEPTWORD")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val kept = checkpoints().list().single()
+        val description = File(kept.document.parentFile, "checkpoint.json")
+        description.writeText(JSONObject(description.readText()).put("time", 1L).toString())
+        onMain {
+            Checkpoints.expire(context)
+            // as another window would, which has offered it before
+            Checkpoints.delete(context, kept.id)
+        }
+        settleCheckpoints()
+        Assert.assertNotNull(checkpoints().read(kept.id))
     }
 
     @Test
@@ -2915,6 +3255,12 @@ class MainActivityTests {
                 false
             }
         }
+    }
+
+    /** Waits for the text, and fails where it does not come up. */
+    private fun assertShows(textId: Int) {
+        awaitViewWithText(textId)
+        onView(withText(textId)).check(matches(isDisplayed()))
     }
 
     private fun waitForDocumentFragment(

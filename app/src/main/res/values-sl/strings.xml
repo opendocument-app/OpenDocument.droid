@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">Neshranjene spremembe (%s) so ohranjene.</string>
     <string name="checkpoint_restore">Obnovi</string>
     <string name="checkpoint_failed">Sprememb po %s ni bilo mogoče ohraniti. Shranite kopijo zdaj.</string>
-    <string name="checkpoint_original_changed">Izvirnik se je medtem spremenil. Shranite kopijo, da ohranite oba.</string>
+    <string name="checkpoint_original_changed">Datoteka %1$s se je od takrat spremenila. Shranite kopijo, da ohranite oboje.</string>
     <string name="action_save_copy">Shrani kopijo</string>
+    <string name="checkpoint_gone">Neshranjenih sprememb ni bilo mogoče obnoviti.</string>
     <string name="overview_pages">Strani</string>
     <string name="overview_slides">Diapozitivi</string>
     <string name="overview_sheets">Listi</string>

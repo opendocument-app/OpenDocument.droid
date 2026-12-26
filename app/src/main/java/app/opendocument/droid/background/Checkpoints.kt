@@ -11,6 +11,7 @@ import androidx.annotation.VisibleForTesting
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 
 /**
@@ -27,15 +28,16 @@ object Checkpoints {
 
     /**
      * The edits of one opened document. One [restored] goes on with the checkpoint of that id, and
-     * is unsaved from the start.
+     * is unsaved from the start. [origin] is the file the edits are made in, where that is not the
+     * copy they are applied to.
      */
-    class Session(restored: String? = null) {
+    class Session(restored: String? = null, origin: Origin? = null) {
 
         val id: String = restored ?: UUID.randomUUID().toString()
         val isRestored = restored != null
 
         /** Only touched on [worker]. */
-        internal var origin: Origin? = null
+        internal var origin: Origin? = origin
         internal var isDeleted = false
 
         /** The length and hash of what was kept last. */
@@ -46,6 +48,19 @@ object Checkpoints {
         var lastGood: Long = System.currentTimeMillis()
             internal set
     }
+
+    /** The documents on screen go on with these, whoever else asks for them to be deleted. */
+    private val inUse = CopyOnWriteArraySet<Session>()
+
+    fun hold(session: Session) {
+        inUse += session
+    }
+
+    fun release(session: Session) {
+        inUse -= session
+    }
+
+    private fun idsInUse(): List<String> = inUse.map { it.id }
 
     /** Pages that still owe the edits they were left with, and the searches waiting for them. */
     private var expected = 0
@@ -78,10 +93,10 @@ object Checkpoints {
     /** What a finished checkpoint tells, on the main thread. */
     class Outcome(val error: Throwable?, val millis: Long)
 
-    /** Deletes what is too old. */
+    /** Deletes what is too old. A document that is on screen keeps its edits. */
     fun expire(context: Context) {
         val store = CheckpointStore.of(context)
-        worker.execute { store.expire(System.currentTimeMillis()) }
+        worker.execute { store.expire(System.currentTimeMillis(), idsInUse()) }
     }
 
     /** Applies [payload] to [document] as it was opened, and keeps the result. */
@@ -217,30 +232,34 @@ object Checkpoints {
         }
     }
 
+    /** Deletes [id], unless a document on screen goes on with it. */
     fun delete(context: Context, id: String) {
         val store = CheckpointStore.of(context)
-        worker.execute { store.delete(id) }
+        worker.execute { if (id !in idsInUse()) store.delete(id) }
     }
 
     /**
      * Finds the newest checkpoint, of any document or of the one at [uri], which [opened] is a copy
-     * of: another app hands the same file over at another address each time. Not [except].
+     * of: another app hands the same file over at another address each time. Not [except], nor one
+     * that a document on screen goes on with, unless that is [own].
      */
     fun find(
         context: Context,
         uri: Uri? = null,
         opened: Uri? = null,
         except: String? = null,
+        own: String? = null,
         onFound: (Checkpoint) -> Unit,
     ) {
         if (expected > 0) {
-            waiting += { find(context, uri, opened, except, onFound) }
+            waiting += { find(context, uri, opened, except, own, onFound) }
             return
         }
 
         val app = context.applicationContext
         worker.execute {
-            val kept = CheckpointStore.of(app).list().filter { it.id != except }
+            val others = idsInUse() - setOfNotNull(own)
+            val kept = CheckpointStore.of(app).list().filter { it.id != except && it.id !in others }
             if (kept.isEmpty()) {
                 return@execute
             }

@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">Se han conservado cambios sin guardar (%s).</string>
     <string name="checkpoint_restore">Restaurar</string>
     <string name="checkpoint_failed">No se han podido conservar los cambios (desde: %s). Guarde una copia ahora.</string>
-    <string name="checkpoint_original_changed">El original ha cambiado desde entonces. Guarde una copia para conservar ambos.</string>
+    <string name="checkpoint_original_changed">%1$s ha cambiado desde entonces. Guarda una copia para conservar ambos.</string>
     <string name="action_save_copy">Guardar una copia</string>
+    <string name="checkpoint_gone">No se han podido restaurar los cambios sin guardar.</string>
     <string name="overview_pages">Páginas</string>
     <string name="overview_slides">Diapositivas</string>
     <string name="overview_sheets">Hojas</string>

@@ -73,7 +73,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     private fun restoreSync(request: DocumentRequest, checkpoint: Checkpoint) {
         val file =
             try {
-                request.originChanged = isChanged(checkpoint)
+                val hasChanged = isChanged(checkpoint)
+                request.originChanged = hasChanged == true
+                request.originMissing = hasChanged == null
                 IdentifiedFile(
                     FileCache.getCacheFileUri(
                         context,
@@ -93,18 +95,20 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         renderSync(request, file, restorePosition = false)
     }
 
-    /** False as well where the original cannot be read: there is nothing to overwrite then. */
-    private fun isChanged(checkpoint: Checkpoint): Boolean {
+    /** Null where the original cannot be read. */
+    private fun isChanged(checkpoint: Checkpoint): Boolean? {
         val origin = checkpoint.origin
         val modified = CheckpointStore.lastModified(context, checkpoint.uri)
         val copy = File.createTempFile("original", null, context.cacheDir)
         try {
-            val input = context.contentResolver.openInputStream(checkpoint.uri) ?: return false
+            val input = context.contentResolver.openInputStream(checkpoint.uri) ?: return null
             StreamUtil.copy(input, copy)
 
             return copy.length() != origin.size || CheckpointStore.sha256(copy) != origin.sha256
         } catch (_: Exception) {
-            return modified != null && origin.modified != null && modified != origin.modified
+            return if (modified != null && origin.modified != null && modified != origin.modified)
+                true
+            else null
         } finally {
             copy.delete()
         }
@@ -127,6 +131,11 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 crashManager.log(e)
             }
         }
+    }
+
+    /** Lets go of the document that is served, once its page is gone. */
+    fun release() {
+        backgroundHandler.post { coreLoader.close() }
     }
 
     fun save(document: LoadedDocument, target: Uri, payload: String?) {
@@ -284,9 +293,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     private fun saveSync(document: LoadedDocument, target: Uri, payload: String?) {
         try {
-            documentSaver.save(document, target, payload)
+            val saved = documentSaver.save(document, target, payload)
 
-            deliver { it.onSaveSuccess(document, target) }
+            deliver { it.onSaveSuccess(document, target, saved) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
@@ -351,7 +360,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         /** [file] is null when the document could not be read at all. */
         fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable)
 
-        fun onSaveSuccess(document: LoadedDocument, target: Uri)
+        /** [saved] is what [target] holds now. */
+        fun onSaveSuccess(document: LoadedDocument, target: Uri, saved: Origin)
 
         /** [target] is null when the page could not hand over its edits. */
         fun onSaveError(document: LoadedDocument, target: Uri?)

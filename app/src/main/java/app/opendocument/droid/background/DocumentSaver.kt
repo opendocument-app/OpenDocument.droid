@@ -17,8 +17,9 @@ class DocumentSaver(
      *
      * @param payload the edits or marks still only in the page, or null for a "full save" of the
      *   file as it is on disk.
+     * @return what [target] holds now.
      */
-    fun save(document: LoadedDocument, target: Uri, payload: String?) {
+    fun save(document: LoadedDocument, target: Uri, payload: String?): Origin {
         // only the edited file is ours to remove afterwards - the other branch hands back the
         // cache file of the document that is still open
         var edited: File? = null
@@ -53,6 +54,12 @@ class DocumentSaver(
 
                 throw e
             }
+
+            return Origin(
+                fileToSave.length(),
+                CheckpointStore.lastModified(context, DocumentLoader.readableUri(target)),
+                CheckpointStore.sha256(fileToSave),
+            )
         } finally {
             edited?.delete()
 

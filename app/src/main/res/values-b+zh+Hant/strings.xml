@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">已保留 %s 的未儲存變更。</string>
     <string name="checkpoint_restore">還原</string>
     <string name="checkpoint_failed">無法保留 %s 之後的變更。請立即儲存副本。</string>
-    <string name="checkpoint_original_changed">原始檔案在這之後已有變更。儲存副本即可保留兩者。</string>
+    <string name="checkpoint_original_changed">%1$s 在那之後已有變更。請儲存副本以保留兩者。</string>
     <string name="action_save_copy">儲存副本</string>
+    <string name="checkpoint_gone">無法還原未儲存的變更。</string>
     <string name="overview_pages">頁面</string>
     <string name="overview_slides">投影片</string>
     <string name="overview_sheets">工作表</string>

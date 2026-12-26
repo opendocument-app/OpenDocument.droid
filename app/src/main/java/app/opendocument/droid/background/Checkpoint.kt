@@ -123,9 +123,9 @@ class CheckpointStore(private val root: File) {
         root.deleteRecursively()
     }
 
-    /** Deletes what nobody asked for in [MAX_AGE_MS]. */
-    fun expire(now: Long) {
-        for (directory in root.listFiles().orEmpty()) {
+    /** Deletes what nobody asked for in [MAX_AGE_MS], but not [except]. */
+    fun expire(now: Long, except: Collection<String> = emptyList()) {
+        for (directory in root.listFiles().orEmpty().filter { it.name !in except }) {
             val time = read(directory.name)?.time ?: directory.lastModified()
             if (now - time > MAX_AGE_MS) {
                 directory.deleteRecursively()

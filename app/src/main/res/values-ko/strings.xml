@@ -151,8 +151,9 @@
     <string name="checkpoint_offer">%s의 저장되지 않은 변경 사항이 보관되어 있습니다.</string>
     <string name="checkpoint_restore">복원</string>
     <string name="checkpoint_failed">%s 이후의 변경 사항을 보관하지 못했습니다. 지금 사본을 저장하세요.</string>
-    <string name="checkpoint_original_changed">그 이후 원본이 변경되었습니다. 둘 다 유지하려면 사본을 저장하세요.</string>
+    <string name="checkpoint_original_changed">%1$s 파일이 그 후 변경되었습니다. 둘 다 유지하려면 사본을 저장하세요.</string>
     <string name="action_save_copy">사본 저장</string>
+    <string name="checkpoint_gone">저장되지 않은 변경 사항을 복원하지 못했습니다.</string>
     <string name="overview_pages">페이지</string>
     <string name="overview_slides">슬라이드</string>
     <string name="overview_sheets">시트</string>
