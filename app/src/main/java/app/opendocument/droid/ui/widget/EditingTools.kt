@@ -118,6 +118,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** What each tool applies, which is what its bar shows. Kept as the document is edited. */
     private val toolColors = STARTING_COLORS.toMutableMap()
+    private var textColorPicked = false
 
     /** The highlighter of a document, or the fill of a sheet, named by [groundKey]. */
     private var groundTool: View? = null
@@ -376,22 +377,36 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         groundTool = ground
     }
 
-    /** A tap colours the selection in the bar's colour, as the highlighter does. */
+    /** The text colour of the selection as last reported, empty where it has several. */
+    internal val selectionColor: String
+        get() = style.optString(TEXT_COLOR)
+
+    /**
+     * A tap colours the selection in the bar's colour. Where that would show no change it opens the
+     * colours: before one is picked, as the bar starts near black, and on text that has it.
+     */
     private fun addTextColor() {
         val tool = addTool(R.drawable.ic_text_color, R.string.tool_text_color, TEXT_COLOR)
         paintBar(tool, TEXT_COLOR)
-        tool.setOnClickListener {
-            ifOffered(TEXT_COLOR) {
-                listener?.onFormat(JSONObject().put("color", hex(colorOf(TEXT_COLOR))))
-            }
-        }
-        addColorPress(tool, TEXT_COLOR, R.string.tool_text_color) {
+        val openPalette = {
             showFormattingPalette(R.string.tool_text_color) { color ->
                 setToolColor(TEXT_COLOR, tool, color)
+                textColorPicked = true
 
-                listener?.onFormat(JSONObject().put("color", hex(color)))
+                listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
             }
         }
+        tool.setOnClickListener {
+            ifOffered(TEXT_COLOR) {
+                val color = colorOf(TEXT_COLOR)
+                if (!textColorPicked || selectionColor == hex(color)) {
+                    openPalette()
+                } else {
+                    listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
+                }
+            }
+        }
+        addColorPress(tool, TEXT_COLOR, R.string.tool_text_color, openPalette)
     }
 
     private fun addToggles(toggles: List<Toggle>) {
