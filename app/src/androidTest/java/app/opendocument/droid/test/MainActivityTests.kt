@@ -1356,6 +1356,32 @@ class MainActivityTests {
         )
     }
 
+    /**
+     * A wide window has the tabs at the bottom: the buttons stand above them, and come down after.
+     */
+    @Test
+    fun theButtonsStandAboveTheTabsOnlyWhileThereAreTabs() {
+        val activity = mainActivityActivityTestRule.activity
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val originalOrientation = activity.requestedOrientation
+        val lifted = { activity.findViewById<View>(R.id.document_actions).paddingBottom > 0 }
+
+        try {
+            instrumentation.runOnMainSync {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
+
+            loadDocument(activity, requireTestFile("spreadsheet-test.ods"))
+            Assert.assertTrue("the buttons should be lifted", waitFor(10000) { lifted() })
+
+            loadDocument(activity, requireTestFile("dummy.pdf"))
+            Assert.assertTrue("the buttons should come down", waitFor(10000) { !lifted() })
+        } finally {
+            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+        }
+    }
+
     /** Opens a test file through the picker and starts editing it. */
     private fun openForEditing(name: String): Pair<DocumentFragment, PageView> {
         respondToOpenDocumentWith(requireTestFile(name))

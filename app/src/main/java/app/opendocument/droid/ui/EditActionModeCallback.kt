@@ -2,6 +2,7 @@ package app.opendocument.droid.ui
 
 import android.view.Menu
 import android.view.MenuItem
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ActionMode
 import app.opendocument.droid.R
 import app.opendocument.droid.background.EditingKind
@@ -71,7 +72,8 @@ class EditActionModeCallback(
         redoItem?.isVisible = !inStrip
         doneItem?.isVisible = wide
         // without an icon the bar shows the title
-        saveItem?.icon = if (wide) null else activity.getDrawable(R.drawable.ic_save)
+        saveItem?.icon =
+            if (wide) null else AppCompatResources.getDrawable(activity, R.drawable.ic_save)
     }
 
     /** What the page says can be taken back and put back. */

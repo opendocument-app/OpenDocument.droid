@@ -300,8 +300,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
         actions.textScaleListener = { scale -> setTextScale(scale) }
         placeTabs()
-        // the buttons stand above tabs at the bottom
-        tabRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> liftActions() }
+        // the buttons stand above tabs at the bottom. A row that is gone is not laid out, its
+        // column is
+        (tabRow.parent as View).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            liftActions()
+        }
 
         searchBar =
             SearchBar(view.findViewById(R.id.search_bar)) {
