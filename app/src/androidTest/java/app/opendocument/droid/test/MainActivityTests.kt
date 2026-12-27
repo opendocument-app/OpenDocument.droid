@@ -71,6 +71,7 @@ import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
 import com.google.android.material.tabs.TabLayout
 import java.io.File
@@ -934,15 +935,32 @@ class MainActivityTests {
         Assert.assertTrue("the picked colour was not applied", colored(0, "rgb(206, 147, 216)"))
 
         // the text has the colour of the bar
+        Assert.assertTrue(waitForToolsColor { it == "#ce93d8" })
         textColor.perform(scrollTo(), tapWithoutTouch())
         tapSwatch("#EF6C00")
         Assert.assertTrue("the second colour was not applied", colored(0, "rgb(239, 108, 0)"))
 
         // other text takes it with one tap
+        Assert.assertTrue(waitForToolsColor { it == "#ef6c00" })
         selectTextParagraph(page, 1)
+        Assert.assertTrue(waitForToolsColor { it != "#ef6c00" })
         textColor.perform(scrollTo(), tapWithoutTouch())
         Assert.assertTrue("the tap did not apply the colour", colored(1, "rgb(239, 108, 0)"))
     }
+
+    /** The page reports the colour of the selection to the tools a moment after it has it. */
+    private fun waitForToolsColor(matches: (String) -> Boolean): Boolean =
+        waitFor(EDIT_MODE_TIMEOUT_MS) {
+            val color = AtomicReference("")
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val tools =
+                    mainActivityActivityTestRule.activity.findViewById<EditingTools>(
+                        R.id.editing_tools
+                    )
+                color.set(tools.style.optString("color"))
+            }
+            matches(color.get())
+        }
 
     /** Selects the [index]th paragraph with text, and waits until the strip can know its style. */
     private fun selectTextParagraph(page: PageView, index: Int) {

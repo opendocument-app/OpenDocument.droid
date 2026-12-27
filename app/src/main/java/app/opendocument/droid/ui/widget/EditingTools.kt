@@ -18,6 +18,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -128,7 +129,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private var popup: PopupWindow? = null
 
     /** The selection's style as the page last reported it, kept for a strip laid out again. */
-    private var style = JSONObject()
+    @get:VisibleForTesting
+    internal var style = JSONObject()
+        private set
+
     private var armedTool: String? = null
 
     init {
