@@ -957,7 +957,7 @@ class MainActivityTests {
                     mainActivityActivityTestRule.activity.findViewById<EditingTools>(
                         R.id.editing_tools
                     )
-                color.set(tools.style.optString("color"))
+                color.set(tools.selectionColor)
             }
             matches(color.get())
         }

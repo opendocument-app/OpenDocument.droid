@@ -18,7 +18,6 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.annotation.VisibleForTesting
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -129,10 +128,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     private var popup: PopupWindow? = null
 
     /** The selection's style as the page last reported it, kept for a strip laid out again. */
-    @get:VisibleForTesting
-    internal var style = JSONObject()
-        private set
-
+    private var style = JSONObject()
     private var armedTool: String? = null
 
     init {
@@ -381,6 +377,10 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         groundTool = ground
     }
 
+    /** The text colour of the selection as last reported, empty where it has several. */
+    internal val selectionColor: String
+        get() = style.optString(TEXT_COLOR)
+
     /**
      * A tap colours the selection in the bar's colour. Where that would show no change it opens the
      * colours: before one is picked, as the bar starts near black, and on text that has it.
@@ -399,7 +399,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         tool.setOnClickListener {
             ifOffered(TEXT_COLOR) {
                 val color = colorOf(TEXT_COLOR)
-                if (!textColorPicked || style.optString(TEXT_COLOR) == hex(color)) {
+                if (!textColorPicked || selectionColor == hex(color)) {
                     openPalette()
                 } else {
                     listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
