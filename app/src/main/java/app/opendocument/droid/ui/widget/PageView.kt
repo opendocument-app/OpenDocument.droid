@@ -79,8 +79,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     var offers: EditingTools.Offers? = null
         private set
 
-    /** Told when the page's answer to [offers] arrives. */
-    var offersListener: (() -> Unit)? = null
+    /** Told of each answer to [offers], and whether it is the first of the page that was loaded. */
+    var offersListener: ((Boolean) -> Unit)? = null
 
     /** Whether the page holds a whole workbook and shows one sheet - see [showSheet]. */
     var showsWorkbook = false
@@ -880,12 +880,13 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     crashManager.log(e)
                     null
                 }
+            val isFirst = offers == null
             offers =
                 EditingTools.Offers(
                     strings(editing?.optJSONArray("gestures")).toSet(),
                     strings(editing?.optJSONArray("formats")).toSet(),
                 )
-            offersListener?.invoke()
+            offersListener?.invoke(isFirst)
         }
     }
 

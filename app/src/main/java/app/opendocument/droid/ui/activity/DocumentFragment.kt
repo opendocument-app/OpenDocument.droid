@@ -259,7 +259,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             pageView.editingListener = pageEditingListener
             pageView.slideShowEnded = { (activity as? MainActivity)?.leavePresenting() }
             pageView.textScaleListener = { onTextScaleKnown() }
-            pageView.offersListener = { onOffersKnown() }
+            pageView.offersListener = { isFirst -> onOffersKnown(isFirst) }
             pageView.pageListener = { onPageShown(it) }
         } catch (t: Throwable) {
             // crashManager is not set yet: onViewCreated has not run
@@ -707,9 +707,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
     }
 
-    private fun onOffersKnown() {
+    private fun onOffersKnown(isFirst: Boolean) {
         val document = state.lastDocument ?: return
-        if (document.wholeWorkbook) {
+        // a tab can be tapped while the page loads; from then on the tabs follow the page
+        if (isFirst && document.wholeWorkbook) {
             pageView?.showSheet(maxOf(state.lastSelectedTab, 0))
         }
         if (isAdded && isEditing()) {

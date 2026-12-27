@@ -2370,10 +2370,12 @@ class MainActivityTests {
             Assert.assertEquals(2, tabs.selectedTabPosition)
             Assert.assertTrue(
                 "the workbook did not open at its sheet",
-                waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 2") },
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageView.offers != null && pageAnswers(pageView, "odr.getPage() === 2")
+                },
             )
 
-            // each answer of the page asks for the sheet, and a turn would scroll it to its top
+            // a turn to the sheet that shows would scroll it to its top
             evaluateJavascript(
                 pageView,
                 "window.turns = 0; window.turn = odr.setPage;" +
