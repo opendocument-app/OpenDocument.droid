@@ -308,7 +308,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         if (this.kind != kind) {
             group = null
             armedTool = null
-            inTable = false
             style = JSONObject()
         }
         this.kind = kind
@@ -340,11 +339,15 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** The caret of a text went into a table, or out of it. */
     fun setInTable(inTable: Boolean) {
-        if (this.inTable == inTable || kind != Kind.DOCUMENT) {
+        if (this.inTable == inTable) {
             return
         }
 
+        // kept also while the strip waits for what the page offers
         this.inTable = inTable
+        if (kind != Kind.DOCUMENT) {
+            return
+        }
         if (group == Group.TABLE) {
             group = null
         }

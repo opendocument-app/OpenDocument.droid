@@ -482,11 +482,12 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         if (isEditing) turnPageUnlessMarking(by) else turnPage(by)
     }
 
-    /** During an edit a swipe may also be the stroke of a marker or the end of a selection. */
+    /** During an edit a swipe may also be a stroke of a marker or pen, or the end of a selection. */
     private fun turnPageUnlessMarking(by: Int) {
         evaluateJavascript(
             "(function(){if(!window.odr||!odr.setPage||!getSelection().isCollapsed||" +
-                "(odr.annotation&&odr.annotation.getTool()))return;" +
+                "(odr.annotation&&odr.annotation.getTool())||" +
+                "(odr.editing&&odr.editing.getTool&&odr.editing.getTool()))return;" +
                 "odr.setPage(odr.getPage()+($by))})()",
             null,
         )
@@ -1099,7 +1100,13 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
 
     /** Shows the sheet at [index] of a page that holds the whole workbook. */
     fun showSheet(index: Int) {
-        evaluateJavascript("window.odr && odr.setPage && odr.setPage($index)", null)
+        // a turn to the sheet that shows would scroll it to its top, and the editor of an open cell
+        // would stay over the other sheet
+        evaluateJavascript(
+            "window.odr && odr.setPage && odr.getPage() !== $index &&" +
+                " (document.activeElement && document.activeElement.blur(), odr.setPage($index))",
+            null,
+        )
     }
 
     /** Adds an empty sheet after the one at [index], and shows it. */
@@ -1442,19 +1449,24 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             "if (window.odrAppRange && !getSelection().rangeCount)" +
                 " getSelection().addRange(window.odrAppRange); window.odrAppRange = null;"
 
-        /** Has the page say when the caret of a text goes into a table or out of it. */
+        /**
+         * Has the page say whether the caret of a text is in a table: now, and when it goes into
+         * one or out of it.
+         */
         private const val REPORT_TABLE_CARET =
-            "window.odrAppTableCaret ? window.odrAppTableCaret.inside = false :" +
-                " odr.editing.supports('insertTableRow') &&" +
-                "(window.odrAppTableCaret = {inside: false}," +
-                " document.addEventListener('selectionchange', function () {" +
+            "(function () { if (!odr.editing.supports('insertTableRow')) return;" +
+                " function report(again) {" +
                 " var s = getSelection(), n = s && s.anchorNode;" +
                 " var e = n && (n.nodeType === 1 ? n : n.parentElement);" +
                 " var inside = !!(e && e.closest('td'));" +
-                " if (inside === window.odrAppTableCaret.inside) return;" +
+                " if (!again && inside === window.odrAppTableCaret.inside) return;" +
                 " window.odrAppTableCaret.inside = inside;" +
                 " $BRIDGE_NAME.postMessage(JSON.stringify(" +
-                "{type: 'tableCaret', detail: {inside: inside}})); }))"
+                "{type: 'tableCaret', detail: {inside: inside}})); }" +
+                " if (!window.odrAppTableCaret) {" +
+                " window.odrAppTableCaret = {inside: false};" +
+                " document.addEventListener('selectionchange', function () { report(false); }); }" +
+                " report(true); })()"
 
         /** [postMessage], as the page finds it from `window`. */
         const val HOST_MESSAGE_HANDLER = "$BRIDGE_NAME.postMessage"

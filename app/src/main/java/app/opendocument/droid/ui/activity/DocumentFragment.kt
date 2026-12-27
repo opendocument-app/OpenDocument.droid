@@ -1,6 +1,7 @@
 package app.opendocument.droid.ui.activity
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -126,6 +127,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private var offeredTextScale = false
 
     private var signatureDialog: SignatureDialog? = null
+    private var commentDialog: Dialog? = null
 
     /** A loader callback that arrived while the activity was stopped, replayed by [onStart]. */
     private var replayOnStart: (() -> Unit)? = null
@@ -1026,6 +1028,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 .create()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         dialog.show()
+        commentDialog = dialog
         text.requestFocus()
     }
 
@@ -2325,6 +2328,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
         signatureDialog?.dismiss()
         signatureDialog = null
+        commentDialog?.dismiss()
+        commentDialog = null
 
         // the row outlives this view, and closing a document ends no edit mode here
         if (::editingTools.isInitialized) {

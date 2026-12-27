@@ -2372,6 +2372,22 @@ class MainActivityTests {
                 "the workbook did not open at its sheet",
                 waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 2") },
             )
+
+            // each answer of the page asks for the sheet, and a turn would scroll it to its top
+            evaluateJavascript(
+                pageView,
+                "window.turns = 0; window.turn = odr.setPage;" +
+                    " odr.setPage = function (page) { window.turns++; return window.turn(page); }",
+            )
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                pageView.showSheet(2)
+                pageView.showSheet(1)
+            }
+            Assert.assertTrue(
+                "the other sheet never showed",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 1") },
+            )
+            Assert.assertEquals("1", evaluateJavascript(pageView, "window.turns"))
         } finally {
             forgetRecent(slides, sheets, other)
         }
