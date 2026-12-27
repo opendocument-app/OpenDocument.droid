@@ -2653,15 +2653,15 @@ class MainActivityTests {
         // help: what still failed at 60s was the core server failing to bind its port
         private const val EDIT_MODE_TIMEOUT_MS = 30000L
 
-        /**
-         * Editing turns on before the page has run all its scripts. A tool tapped in between was
-         * refused as "not supported": api 30 logged the page's last script after the tap.
-         */
         /** The paragraphs of the page that have text. */
         private const val TEXT_PARAGRAPHS =
             "Array.from(document.querySelectorAll('x-p'))" +
                 ".filter(function(p) { return p.textContent.trim() !== ''; })"
 
+        /**
+         * Editing turns on before the page has run all its scripts. A tool tapped in between was
+         * refused as "not supported": api 30 logged the page's last script after the tap.
+         */
         private const val EDITABLE_AND_LOADED =
             "document.readyState === 'complete' && odr.editing.isEnabled()"
 

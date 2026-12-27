@@ -118,6 +118,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
     /** What each tool applies, which is what its bar shows. Kept as the document is edited. */
     private val toolColors = STARTING_COLORS.toMutableMap()
+    private var textColorPicked = false
 
     /** The highlighter of a document, or the fill of a sheet, named by [groundKey]. */
     private var groundTool: View? = null
@@ -386,6 +387,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         val openPalette = {
             showFormattingPalette(R.string.tool_text_color) { color ->
                 setToolColor(TEXT_COLOR, tool, color)
+                textColorPicked = true
 
                 listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
             }
@@ -393,10 +395,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         tool.setOnClickListener {
             ifOffered(TEXT_COLOR) {
                 val color = colorOf(TEXT_COLOR)
-                if (
-                    color == STARTING_COLORS[TEXT_COLOR] ||
-                        style.optString(TEXT_COLOR) == hex(color)
-                ) {
+                if (!textColorPicked || style.optString(TEXT_COLOR) == hex(color)) {
                     openPalette()
                 } else {
                     listener?.onFormat(JSONObject().put(TEXT_COLOR, hex(color)))
