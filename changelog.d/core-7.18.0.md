@@ -1,0 +1,4 @@
+- Pasted text keeps its formatting in text documents and on slides.
+- A slide's text box can be moved and resized by touch.
+- Scanned PDFs open much faster.
+- A damaged page of a PDF stays in the document, with what of it can still be read.
