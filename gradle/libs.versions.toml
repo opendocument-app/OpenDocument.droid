@@ -16,6 +16,7 @@ ndk = "28.2.13676358"
 androidxAnnotation = "1.11.0"
 androidxAppcompat = "1.8.0"
 androidxCore = "1.20.0"
+androidxExifinterface = "1.4.2"
 androidxWebkit = "1.18.0"
 androidxRecyclerview = "1.4.0"
 androidxLifecycle = "2.11.1"
@@ -37,6 +38,7 @@ odr-core-android = { module = "app.opendocument:odr-core-android", version.ref =
 androidx-annotation ={ module = "androidx.annotation:annotation", version.ref = "androidxAnnotation" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidxAppcompat" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidxCore" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidxExifinterface" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWebkit" }
 # recyclerview and lifecycle already arrive transitively through material, but the landing
 # screen and DocumentFragment's ViewModel compile against them - declaring them keeps a

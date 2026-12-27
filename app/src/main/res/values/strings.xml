@@ -154,6 +154,12 @@
     <string name="action_redo">Redo</string>
     <!-- the button Aa, which swaps the strip for strikethrough, text size and alignment -->
     <string name="tool_group_text">More text tools</string>
+    <!-- the button that swaps the strip for bullets, numbers and indents -->
+    <string name="tool_group_lists">Lists and indents</string>
+    <!-- the button that swaps the strip for a picture, a table, a comment, Draw and Eraser -->
+    <string name="tool_group_insert">Insert</string>
+    <!-- the pdf's button that swaps the strip for its three line tools, as a screen reader says it -->
+    <string name="tool_group_lines">Underline and strike out</string>
     <!-- the spreadsheet's button that swaps the strip for the row and column edits -->
     <string name="tool_group_table">Table</string>
     <!-- the presentation's button that swaps the strip for adding, deleting and moving slides -->
@@ -164,6 +170,31 @@
     <string name="tool_italic">Italic</string>
     <string name="tool_underline">Underline</string>
     <string name="tool_strikethrough">Strikethrough</string>
+    <string name="tool_superscript">Superscript</string>
+    <string name="tool_subscript">Subscript</string>
+    <!-- the font family of the text -->
+    <string name="tool_font">Font</string>
+    <string name="tool_bulleted_list">Bulleted list</string>
+    <string name="tool_numbered_list">Numbered list</string>
+    <string name="tool_less_indent">Less indent</string>
+    <string name="tool_more_indent">More indent</string>
+    <!-- opens how a list is numbered or bulleted: 1, 2, 3 or a, b, c -->
+    <string name="tool_list_style">Numbers or bullets</string>
+    <!-- lets the numbers of a list start at 1 again -->
+    <string name="tool_restart_numbering">Restart numbering</string>
+    <string name="tool_insert_picture">Picture</string>
+    <string name="tool_insert_table">Table</string>
+    <string name="tool_insert_comment">Comment</string>
+    <string name="tool_delete_table">Delete table</string>
+    <!-- the two fields of a new comment -->
+    <string name="comment_text">Comment</string>
+    <string name="comment_author">Your name</string>
+    <string name="picture_failed">The picture could not be added.</string>
+    <!-- beside the tabs of a spreadsheet while it is edited, and the menu of a tab -->
+    <string name="sheet_new">New sheet</string>
+    <string name="sheet_move_left">Move sheet left</string>
+    <string name="sheet_move_right">Move sheet right</string>
+    <string name="sheet_delete">Delete sheet</string>
     <string name="tool_text_color">Text color</string>
     <string name="tool_highlight">Highlight</string>
     <string name="tool_font_size">Text size</string>
@@ -172,9 +203,9 @@
     <string name="tool_size_larger">Larger text</string>
     <!-- the color behind a cell of a spreadsheet -->
     <string name="tool_fill">Fill</string>
-    <string name="tool_align_left">Left</string>
+    <string name="tool_align_left">Align left</string>
     <string name="tool_align_center">Center</string>
-    <string name="tool_align_right">Right</string>
+    <string name="tool_align_right">Align right</string>
     <string name="tool_align_justify">Justify</string>
     <!-- each of the six edits below acts on the rows or the columns that the selection spans -->
     <string name="tool_insert_rows_above">Insert rows above</string>
@@ -184,11 +215,11 @@
     <string name="tool_insert_columns_right">Insert columns right</string>
     <string name="tool_delete_columns">Delete columns</string>
     <!-- each of the four edits below acts on the selected slide, else the one on screen -->
-    <string name="tool_add_slide">Add slide after this one</string>
+    <string name="tool_add_slide">New slide</string>
     <string name="tool_delete_slide">Delete slide</string>
     <string name="tool_move_slide_earlier">Move slide up</string>
     <string name="tool_move_slide_later">Move slide down</string>
-    <string name="tool_add_text_box">Add text box</string>
+    <string name="tool_add_text_box">Text box</string>
     <!-- the title of the list of slide layouts a new slide can take, from the presentation -->
     <string name="slide_layout_title">Layout of the new slide</string>
     <!-- what a long press on a tool opens, which picks the color it uses: "Highlight color" -->
@@ -200,6 +231,8 @@
     <string name="tool_mark_strike_out">Strike out</string>
     <string name="tool_mark_squiggly">Squiggly underline</string>
     <string name="tool_mark_draw">Draw</string>
+    <!-- takes a whole drawn line or mark away with a touch -->
+    <string name="tool_eraser">Eraser</string>
     <!-- the pdf tool after Draw, which places the reader's own drawn signature as ink -->
     <string name="tool_mark_signature">Signature</string>
     <!-- the pad the signature is drawn on with a finger: its title, and its title when it replaces the kept one -->
@@ -249,8 +282,8 @@
     <!-- the free app's gate: which tools are Pro, and which tool stays free in that kind of
          document -->
     <string name="pro_offer_title">Pro feature</string>
-    <string name="pro_offer_formatting">Bold, italic, colors, text size, and new or joined paragraphs are Pro features. The highlighter is free.</string>
-    <string name="pro_offer_sheet">Bold, italic, colors, text size, alignment, formulas, and inserting or deleting rows and columns are Pro features. The fill is free.</string>
+    <string name="pro_offer_formatting">Bold, italic, colors, text size, lists, pictures, tables, comments, drawing, and new or joined paragraphs are Pro features. The highlighter is free.</string>
+    <string name="pro_offer_sheet">Bold, italic, colors, text size, alignment, formulas, drawing, and changing rows, columns and sheets are Pro features. The fill is free.</string>
     <!-- the pages after an update, and the Settings row that shows them again -->
     <string name="whats_new">What\'s new</string>
     <string name="whats_new_next">Next</string>
@@ -277,7 +310,7 @@
     <string name="github_ask_body">A star on GitHub helps others find it. Something not working? Tell us in an issue.</string>
     <string name="github_ask_star">Star on GitHub</string>
     <string name="github_ask_issue">Report a problem</string>
-    <string name="pro_offer_slides">Bold, italic, colors, text size, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.</string>
+    <string name="pro_offer_slides">Bold, italic, colors, text size, lists, pictures, drawing, new or joined paragraphs, and adding, deleting or moving slides are Pro features. The highlighter is free.</string>
     <string name="pro_offer_new_document">New documents are a Pro feature. Opening and reading stay free.</string>
     <string name="pro_offer_markup">Underline, strikethrough, drawing and signing on a PDF are Pro features. The highlighter is free.</string>
     <string name="not_now">Not now</string>

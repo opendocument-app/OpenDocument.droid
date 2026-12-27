@@ -8,15 +8,38 @@
     <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:id="@+id/document_column">
 
-        <!-- one tab per sheet for spreadsheets, hidden for every other format -->
-        <com.google.android.material.tabs.TabLayout
-                android:id="@+id/document_tabs"
+        <!--
+             one tab per sheet for spreadsheets, hidden for every other format. DocumentFragment
+             moves the row below the page in a wide window
+        -->
+        <LinearLayout
+                android:id="@+id/document_tabs_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-                app:tabMode="scrollable" />
+                android:background="?attr/colorSurface"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+            <com.google.android.material.tabs.TabLayout
+                    android:id="@+id/document_tabs"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:tabMode="scrollable" />
+
+            <ImageButton
+                    android:id="@+id/document_tabs_add"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/sheet_new"
+                    android:src="@drawable/ic_add"
+                    android:visibility="gone" />
+        </LinearLayout>
 
         <!-- the page ends above the search bar, so the selected match is never behind it -->
         <FrameLayout

@@ -1,21 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     the inside of EditingTools: one row of tools. fillViewport widens the row to the screen where
-     the tools leave room, so that gravity can centre them; where they do not fit, the row keeps
-     its own width and scrolls.
+     the inside of EditingTools: one row of tools, and undo and redo pinned to its end in a wide
+     window. fillViewport widens the row to the strip where the tools leave room, so that gravity
+     can centre them; where they do not fit, the row keeps its own width and scrolls.
 -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:tools="http://schemas.android.com/tools"
-        tools:parentTag="android.widget.HorizontalScrollView">
+        tools:orientation="horizontal"
+        tools:parentTag="android.widget.LinearLayout">
+
+    <HorizontalScrollView
+            android:id="@+id/editing_tools_scroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+        <LinearLayout
+                android:id="@+id/editing_tools_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp" />
+    </HorizontalScrollView>
 
     <LinearLayout
-            android:id="@+id/editing_tools_row"
+            android:id="@+id/editing_tools_history"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="3dp"
             android:paddingEnd="8dp"
-            android:paddingBottom="3dp" />
+            android:visibility="gone"
+            tools:ignore="RtlSymmetry">
+
+        <include layout="@layout/item_editing_tool_divider" />
+
+        <include
+                android:id="@+id/editing_tools_undo"
+                layout="@layout/item_editing_tool" />
+
+        <include
+                android:id="@+id/editing_tools_redo"
+                layout="@layout/item_editing_tool" />
+    </LinearLayout>
 </merge>

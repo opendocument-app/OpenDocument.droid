@@ -24,4 +24,11 @@
             app:showAsAction="always"
             android:title="@string/action_edit_save" />
 
+    <!-- only in a wide window; elsewhere the arrow ends the edit -->
+    <item
+            android:id="@+id/edit_done"
+            app:showAsAction="always"
+            android:title="@string/signature_done"
+            android:visible="false" />
+
 </menu>

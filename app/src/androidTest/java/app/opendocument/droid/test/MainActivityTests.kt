@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -41,13 +42,19 @@ import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.VerificationModes.times
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
+import androidx.test.espresso.matcher.ViewMatchers
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.isNotSelected
+import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withClassName
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withParent
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -59,6 +66,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
+import app.opendocument.droid.background.InsertedPicture
 import app.opendocument.droid.background.PageByPageSetting
 import app.opendocument.droid.background.PaginationSetting
 import app.opendocument.droid.background.ReadingPosition
@@ -1059,7 +1067,7 @@ class MainActivityTests {
         )
 
         // a phone opens the table's tools from their button; a wide screen shows them already
-        onView(withTool(R.string.tool_group_table))
+        onView(withGroup(R.string.tool_group_table))
             .withFailureHandler { _, _ -> }
             .perform(scrollTo(), tapWithoutTouch())
         onView(withTool(R.string.tool_insert_rows_above)).perform(scrollTo(), tapWithoutTouch())
@@ -1109,7 +1117,7 @@ class MainActivityTests {
         val before = evaluateJavascript(pageView, slides)
 
         // a phone opens the slide tools from their button; a wide screen shows them already
-        onView(withTool(R.string.tool_group_slides))
+        onView(withGroup(R.string.tool_group_slides))
             .withFailureHandler { _, _ -> }
             .perform(scrollTo(), tapWithoutTouch())
         onView(withTool(R.string.tool_add_slide)).perform(scrollTo(), tapWithoutTouch())
@@ -1167,6 +1175,249 @@ class MainActivityTests {
                 pageAnswers(pageView, "odr.editing.getOperations().indexOf('Typed') >= 0")
             },
         )
+    }
+
+    /** What the strip puts into a text: a list, a table with its tools, a picture and a comment. */
+    @Test
+    fun aTextTakesAListATableAPictureAndAComment() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (documentFragment, pageView) = openForEditing("test.odt")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val wrote = { what: String ->
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('$what') >= 0")
+            }
+        }
+        pageAnswers(pageView, CARET_IN_FIRST_RUN)
+
+        onView(withTool(R.string.tool_group_lists))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_bulleted_list)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue("the paragraph should be a list", wrote("setParagraphList"))
+
+        // a table does not go into a list
+        pageAnswers(pageView, CARET_IN_FIRST_RUN)
+        onView(withTool(R.string.tool_bulleted_list)).perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_group_back))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_table)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue("a table should be added", wrote("insertTable"))
+
+        // the caret is in the new table, which brings the table's own tools
+        Assert.assertTrue(
+            "the table's tools should come up",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                holds {
+                    onView(withGroup(R.string.tool_group_table))
+                        .perform(scrollTo(), tapWithoutTouch())
+                }
+            },
+        )
+        onView(withTool(R.string.tool_insert_rows_below)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue("the table should get a row", wrote("insertRows"))
+
+        pageAnswers(pageView, CARET_IN_FIRST_RUN)
+        instrumentation.runOnMainSync {
+            pageView.keepSelection()
+            pageView.insertPicture(InsertedPicture(ONE_PIXEL, "image/png", "1cm", "1cm"))
+        }
+        Assert.assertTrue("a picture should be added", wrote("insertImage"))
+
+        pageAnswers(pageView, CARET_IN_FIRST_RUN)
+        instrumentation.runOnMainSync {
+            pageView.keepSelection()
+            pageView.insertComment("a remark", "Somebody")
+        }
+        Assert.assertTrue("a comment should be added", wrote("a remark"))
+        Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
+    }
+
+    /** A save brings a new page, on which nothing is armed. */
+    @Test
+    fun aToolIsNotArmedAfterASave() {
+        val documentFragment = openPdfForMarking()
+        val highlight = onView(withTool(R.string.tool_mark_highlight))
+        highlight.perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "the highlighter should be armed",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { holds { highlight.check(matches(isSelected())) } },
+        )
+
+        val saved = File(requireTestFile("dummy.pdf").parentFile, "saved.pdf")
+        saved.writeText("")
+        val before = documentFragment.lastDocument
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
+        }
+        Assert.assertTrue(
+            "the saved document should load",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment.lastDocument !== before &&
+                    documentFragment.pageView?.let {
+                        pageAnswers(it, "odr.annotation && !odr.annotation.getTool()")
+                    } == true
+            },
+        )
+        highlight.check(matches(isNotSelected()))
+    }
+
+    /** Draw is armed in a text by a tap, and put down by the next one. */
+    @Test
+    fun aTextIsDrawnOn() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("test.odt")
+
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_mark_draw)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "the pen should be armed",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getTool() === 'pen'")
+            },
+        )
+
+        onView(withTool(R.string.tool_eraser)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "the eraser should take over",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getTool() === 'eraser'")
+            },
+        )
+        onView(withTool(R.string.tool_eraser)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "and be put down",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getTool() === null")
+            },
+        )
+    }
+
+    /** A workbook gets a sheet, moves it and deletes it, and its tabs follow; undo too. */
+    @Test
+    fun aWorkbookTakesSheetsAtItsTabs() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("spreadsheet-test.ods")
+        val activity = mainActivityActivityTestRule.activity
+        val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
+        val names = {
+            val names = AtomicReference<List<String>>()
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                names.set((0 until tabs.tabCount).map { tabs.getTabAt(it)?.text.toString() })
+            }
+            names.get()
+        }
+        Assert.assertEquals(listOf("hey", "ho", "Sheet3"), names())
+
+        onView(withId(R.id.document_tabs_add)).perform(tapWithoutTouch())
+        Assert.assertTrue(
+            "a sheet should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { names().size == 4 },
+        )
+        val added = names()[1]
+        Assert.assertTrue(
+            "and be shown",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 1") },
+        )
+        // only the tab of the sheet shown has a menu
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 1 })
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            tabs.getTabAt(1)!!.view.performClick()
+        }
+        awaitViewWithText(R.string.sheet_move_left)
+        onView(withText(R.string.sheet_move_left)).inRoot(isPlatformPopup()).perform(click())
+        Assert.assertTrue(
+            "the sheet should move",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { names().firstOrNull() == added },
+        )
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 0 })
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            tabs.getTabAt(0)!!.view.performClick()
+        }
+        awaitViewWithText(R.string.sheet_delete)
+        onView(withText(R.string.sheet_delete)).inRoot(isPlatformPopup()).perform(click())
+        Assert.assertTrue(
+            "the sheet should be deleted",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { names() == listOf("hey", "ho", "Sheet3") },
+        )
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.undo() }
+        Assert.assertTrue(
+            "undo should bring it back",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { names().firstOrNull() == added },
+        )
+    }
+
+    /**
+     * A wide window has the tabs at the bottom: the buttons stand above them, and come down after.
+     */
+    @Test
+    fun theButtonsStandAboveTheTabsOnlyWhileThereAreTabs() {
+        val activity = mainActivityActivityTestRule.activity
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val originalOrientation = activity.requestedOrientation
+        val lifted = { activity.findViewById<View>(R.id.document_actions).paddingBottom > 0 }
+
+        try {
+            instrumentation.runOnMainSync {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
+
+            loadDocument(activity, requireTestFile("spreadsheet-test.ods"))
+            Assert.assertTrue("the buttons should be lifted", waitFor(10000) { lifted() })
+
+            loadDocument(activity, requireTestFile("dummy.pdf"))
+            Assert.assertTrue("the buttons should come down", waitFor(10000) { !lifted() })
+        } finally {
+            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+        }
+    }
+
+    /** Opens a test file through the picker and starts editing it. */
+    private fun openForEditing(name: String): Pair<DocumentFragment, PageView> {
+        respondToOpenDocumentWith(requireTestFile(name))
+        openDocumentThroughPicker()
+        waitForDocumentActions()
+        onView(withContentDescription(R.string.menu_edit)).perform(tapWithoutTouch())
+
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = requireNotNull(waitForDocumentFragment(activity, 10000))
+        val pageView = requireNotNull(documentFragment.pageView)
+        Assert.assertTrue(
+            "$name should turn editable",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, EDITABLE_AND_LOADED) },
+        )
+        Assert.assertTrue("the strip should come up", awaitEditingTools())
+
+        return documentFragment to pageView
+    }
+
+    private fun openPdfForMarking(): DocumentFragment {
+        val activity = mainActivityActivityTestRule.activity
+        val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        waitForDocumentActions()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+        }
+        Assert.assertTrue("the strip should come up", awaitEditingTools())
+        val pageView = requireNotNull(documentFragment.pageView)
+        Assert.assertTrue(
+            "the pdf should take marks",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "document.readyState === 'complete' && !!odr.annotation")
+            },
+        )
+
+        return documentFragment
     }
 
     /** Types [text] as a keyboard does: a word still open, which the page cannot cancel. */
@@ -1285,9 +1536,13 @@ class MainActivityTests {
             }
         )
 
-        for ((item, marks) in listOf(R.id.edit_undo to 0, R.id.edit_redo to 1)) {
+        // a wide window has them at the end of the strip
+        val steps =
+            if (activity.isWide) listOf(R.id.editing_tools_undo to 0, R.id.editing_tools_redo to 1)
+            else listOf(R.id.edit_undo to 0, R.id.edit_redo to 1)
+        for ((item, marks) in steps) {
             Assert.assertTrue(
-                "the bar should offer it",
+                "it should be offered",
                 waitFor(EDIT_MODE_TIMEOUT_MS) {
                     holds { onView(withId(item)).check(matches(isEnabled())) }
                 },
@@ -2118,10 +2373,11 @@ class MainActivityTests {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 tabs.getTabAt(2)?.select()
             }
-            val third = documentFragment.lastDocument?.partUris?.get(2)?.toString()
             Assert.assertTrue(
                 "the third sheet never showed",
-                waitFor(EDIT_MODE_TIMEOUT_MS) { pageUrl(pageView) == third },
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageAnswers(pageView, "odr.getPage() === 2") && rememberedPage(pageView) == 2
+                },
             )
 
             loadRemembered(documentFragment, other)
@@ -2136,8 +2392,30 @@ class MainActivityTests {
                 opened,
             )
 
-            loadRemembered(documentFragment, sheets)
+            pageView = loadRemembered(documentFragment, sheets)
             Assert.assertEquals(2, tabs.selectedTabPosition)
+            Assert.assertTrue(
+                "the workbook did not open at its sheet",
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    pageView.offers != null && pageAnswers(pageView, "odr.getPage() === 2")
+                },
+            )
+
+            // a turn to the sheet that shows would scroll it to its top
+            evaluateJavascript(
+                pageView,
+                "window.turns = 0; window.turn = odr.setPage;" +
+                    " odr.setPage = function (page) { window.turns++; return window.turn(page); }",
+            )
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                pageView.showSheet(2)
+                pageView.showSheet(1)
+            }
+            Assert.assertTrue(
+                "the other sheet never showed",
+                waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.getPage() === 1") },
+            )
+            Assert.assertEquals("1", evaluateJavascript(pageView, "window.turns"))
         } finally {
             forgetRecent(slides, sheets, other)
         }
@@ -2374,6 +2652,18 @@ class MainActivityTests {
             withContentDescription(context.getString(R.string.tool_pro_label, name)),
         )
     }
+
+    /** The button of a folded group: a tool can have the same name. */
+    private fun withGroup(@StringRes label: Int): Matcher<View> =
+        allOf(
+            withTool(label),
+            hasDescendant(
+                allOf(
+                    withId(R.id.editing_tool_group_mark),
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE),
+                )
+            ),
+        )
 
     /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     private fun awaitEditingTools(): Boolean =
@@ -2695,6 +2985,23 @@ class MainActivityTests {
                 "selection.addRange(range);" +
                 "return odr.editing.format({highlight: '#ffe633'});" +
                 "})()"
+
+        /** Puts the caret into the first run of text. */
+        private const val CARET_IN_FIRST_RUN =
+            "(function () {" +
+                "var run = Array.prototype.find.call(document.querySelectorAll('x-s')," +
+                "  function (e) { return e.textContent.trim(); });" +
+                "getSelection().collapse(run.firstChild, 1);" +
+                "return true;" +
+                "})()"
+
+        /** The smallest png. */
+        private val ONE_PIXEL =
+            Base64.decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAA" +
+                    "AABJRU5ErkJggg==",
+                Base64.DEFAULT,
+            )
 
         // one round trip to the webview, not the state the test waits for: the poll owns that
         private const val JS_ANSWER_TIMEOUT_MS = 10000L
