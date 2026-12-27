@@ -482,7 +482,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         if (isEditing) turnPageUnlessMarking(by) else turnPage(by)
     }
 
-    /** During an edit a swipe may also be a stroke of a marker or pen, or the end of a selection. */
+    /** During an edit a swipe may also be a stroke of a pen, or the end of a selection. */
     private fun turnPageUnlessMarking(by: Int) {
         evaluateJavascript(
             "(function(){if(!window.odr||!odr.setPage||!getSelection().isCollapsed||" +
