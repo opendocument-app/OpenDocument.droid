@@ -239,9 +239,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     private fun saveSync(document: LoadedDocument, target: Uri, payload: String?) {
         try {
-            documentSaver.save(document, target, payload)
+            val complete = documentSaver.save(document, target, payload)
 
-            deliver { it.onSaveSuccess(document, target) }
+            deliver { it.onSaveSuccess(document, target, complete) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
@@ -306,7 +306,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         /** [file] is null when the document could not be read at all. */
         fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable)
 
-        fun onSaveSuccess(document: LoadedDocument, target: Uri)
+        /** [complete] is false where the core refused some edits, which are not in the file. */
+        fun onSaveSuccess(document: LoadedDocument, target: Uri, complete: Boolean)
 
         /** [target] is null when the page could not hand over its edits. */
         fun onSaveError(document: LoadedDocument, target: Uri?)

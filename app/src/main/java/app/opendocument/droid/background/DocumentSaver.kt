@@ -17,8 +17,10 @@ class DocumentSaver(
      *
      * @param payload the edits or marks still only in the page, or null for a "full save" of the
      *   file as it is on disk.
+     * @return false where the core refused some of the edits, and the file is saved without them.
      */
-    fun save(document: LoadedDocument, target: Uri, payload: String?) {
+    fun save(document: LoadedDocument, target: Uri, payload: String?): Boolean {
+        var complete = true
         // only the edited file is ours to remove afterwards - the other branch hands back the
         // cache file of the document that is still open
         var edited: File? = null
@@ -29,7 +31,9 @@ class DocumentSaver(
             val fileToSave =
                 if (payload != null) {
                     coreLoader
-                        .writeEdits(document.request, document.file, document.editing, payload)
+                        .writeEdits(document.request, document.file, document.editing, payload) {
+                            complete = false
+                        }
                         ?.also {
                             edited = it
                         } ?: throw RuntimeException("writing the edits failed")
@@ -62,6 +66,8 @@ class DocumentSaver(
                 backup?.let { FileCache.deleteCacheFile(it) }
             }
         }
+
+        return complete
     }
 
     /** Copies [source] over [uri]. False if the provider would not truncate first. */

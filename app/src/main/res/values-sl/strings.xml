@@ -292,6 +292,8 @@
     <string name="edit_refused_read_only">Tega dokumenta ni mogoče urejati.</string>
     <string name="edit_refused_range">Urejanje ne more segati prek slike ali tabele.</string>
     <string name="edit_refused_unsupported">To urejanje tukaj ni mogoče.</string>
+    <string name="edits_dropped">Nekaterih sprememb ni bilo mogoče shraniti, zato so bile razveljavljene.</string>
+    <string name="insert_needs_cursor">Najprej postavite kazalec v besedilo.</string>
     <string name="edit_refused_array">Ta celica je del matrične formule in ostane nespremenjena.</string>
     <string name="edit_refused_last_slide">Predstavitev mora imeti vsaj en diapozitiv.</string>
     <string name="edit_refused_encrypted">Dokumentov, zaščitenih z geslom, še ni mogoče urejati.</string>

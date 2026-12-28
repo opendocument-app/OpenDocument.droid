@@ -289,6 +289,8 @@
     <string name="edit_refused_read_only">Ce document ne peut pas être modifié.</string>
     <string name="edit_refused_range">Une modification ne peut pas s\'étendre sur une image ou un tableau.</string>
     <string name="edit_refused_unsupported">Cette modification n\'est pas possible ici.</string>
+    <string name="edits_dropped">Certaines de vos modifications n’ont pas pu être enregistrées et ont été annulées.</string>
+    <string name="insert_needs_cursor">Placez d’abord le curseur dans le texte.</string>
     <string name="edit_refused_array">Cette cellule fait partie d\'une formule matricielle et reste telle quelle.</string>
     <string name="edit_refused_last_slide">Une présentation doit contenir au moins une diapositive.</string>
     <string name="edit_refused_encrypted">Les documents protégés par mot de passe ne peuvent pas encore être modifiés.</string>

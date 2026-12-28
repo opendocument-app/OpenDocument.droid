@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Tätä asiakirjaa ei voi muokata.</string>
     <string name="edit_refused_range">Muokkaus ei voi ulottua kuvan tai taulukon yli.</string>
     <string name="edit_refused_unsupported">Tätä muokkausta ei voi tehdä tässä.</string>
+    <string name="edits_dropped">Osaa muutoksista ei voitu tallentaa, ja ne kumottiin.</string>
+    <string name="insert_needs_cursor">Aseta kohdistin ensin tekstiin.</string>
     <string name="edit_refused_array">Solu kuuluu matriisikaavaan, joten se pysyy ennallaan.</string>
     <string name="edit_refused_last_slide">Esityksessä on oltava vähintään yksi dia.</string>
     <string name="edit_refused_encrypted">Salasanalla suojattuja asiakirjoja ei voi vielä muokata.</string>

@@ -292,6 +292,8 @@
     <string name="edit_refused_read_only">Цей документ не можна редагувати.</string>
     <string name="edit_refused_range">Зміна не може охоплювати зображення чи таблицю.</string>
     <string name="edit_refused_unsupported">Тут таку зміну зробити не можна.</string>
+    <string name="edits_dropped">Деякі зміни не вдалося зберегти, і їх було скасовано.</string>
+    <string name="insert_needs_cursor">Спочатку поставте курсор у текст.</string>
     <string name="edit_refused_array">Ця клітинка є частиною формули масиву, тож вона залишиться без змін.</string>
     <string name="edit_refused_last_slide">У презентації має бути принаймні один слайд.</string>
     <string name="edit_refused_encrypted">Документи, захищені паролем, поки не можна редагувати.</string>

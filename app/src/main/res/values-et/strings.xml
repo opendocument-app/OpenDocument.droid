@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Seda dokumenti ei saa muuta.</string>
     <string name="edit_refused_range">Muudatus ei saa ulatuda üle pildi ega tabeli.</string>
     <string name="edit_refused_unsupported">See muudatus pole siin võimalik.</string>
+    <string name="edits_dropped">Mõnda muudatust ei saanud salvestada ja need võeti tagasi.</string>
+    <string name="insert_needs_cursor">Pange kursor kõigepealt teksti sisse.</string>
     <string name="edit_refused_array">See lahter on osa massiivivalemist, seega jääb see muutmata.</string>
     <string name="edit_refused_last_slide">Esitluses peab olema vähemalt üks slaid.</string>
     <string name="edit_refused_encrypted">Parooliga kaitstud dokumente ei saa veel muuta.</string>

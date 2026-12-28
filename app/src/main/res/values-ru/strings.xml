@@ -292,6 +292,8 @@
     <string name="edit_refused_read_only">Этот документ нельзя редактировать.</string>
     <string name="edit_refused_range">Правка не может охватывать изображение или таблицу.</string>
     <string name="edit_refused_unsupported">Такая правка здесь невозможна.</string>
+    <string name="edits_dropped">Некоторые изменения не удалось сохранить, и они были отменены.</string>
+    <string name="insert_needs_cursor">Сначала поставьте курсор в текст.</string>
     <string name="edit_refused_array">Эта ячейка входит в формулу массива и не будет изменена.</string>
     <string name="edit_refused_last_slide">В презентации должен быть хотя бы один слайд.</string>
     <string name="edit_refused_encrypted">Документы, защищённые паролем, пока нельзя редактировать.</string>

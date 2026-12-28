@@ -378,6 +378,8 @@
     <string name="edit_refused_read_only">This document cannot be edited.</string>
     <string name="edit_refused_range">An edit cannot reach over a picture or a table.</string>
     <string name="edit_refused_unsupported">That edit is not possible here.</string>
+    <string name="edits_dropped">Some of your changes could not be saved and were taken back.</string>
+    <string name="insert_needs_cursor">Put the cursor in the text first.</string>
     <string name="edit_refused_array">That cell is part of an array formula and stays as it is.</string>
     <string name="edit_refused_last_slide">A presentation needs at least one slide.</string>
     <string name="edit_refused_encrypted">Password-protected documents cannot be edited yet.</string>

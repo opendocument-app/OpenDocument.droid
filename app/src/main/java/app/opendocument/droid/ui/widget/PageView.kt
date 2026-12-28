@@ -1012,6 +1012,19 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         evaluateJavascript("odr.editing.removeTable()", null)
     }
 
+    /**
+     * Whether the page has a caret for an insert. Where it has none, the pen goes down, as it takes
+     * the caret away.
+     */
+    fun askForCaret(callback: (hasCaret: Boolean) -> Unit) {
+        evaluateJavascript(
+            "(function () { if (getSelection().rangeCount) return true;" +
+                " if (odr.editing.getTool()) odr.editing.setTool(null); return false; })()"
+        ) {
+            callback(it == "true")
+        }
+    }
+
     /** Remembers the selection, which a picker or a dialog over the page can take away. */
     fun keepSelection() {
         evaluateJavascript(

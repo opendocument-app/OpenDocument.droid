@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Dit document kan niet worden bewerkt.</string>
     <string name="edit_refused_range">Een bewerking kan niet over een afbeelding of tabel heen gaan.</string>
     <string name="edit_refused_unsupported">Die bewerking is hier niet mogelijk.</string>
+    <string name="edits_dropped">Sommige wijzigingen konden niet worden opgeslagen en zijn ongedaan gemaakt.</string>
+    <string name="insert_needs_cursor">Zet de cursor eerst in de tekst.</string>
     <string name="edit_refused_array">Die cel hoort bij een matrixformule en blijft zoals hij is.</string>
     <string name="edit_refused_last_slide">Een presentatie heeft minstens één dia nodig.</string>
     <string name="edit_refused_encrypted">Documenten met een wachtwoord kunnen nog niet worden bewerkt.</string>

@@ -292,6 +292,8 @@
     <string name="edit_refused_read_only">Tento dokument nelze upravit.</string>
     <string name="edit_refused_range">Úprava nemůže zasahovat přes obrázek nebo tabulku.</string>
     <string name="edit_refused_unsupported">Tato úprava zde není možná.</string>
+    <string name="edits_dropped">Některé změny se nepodařilo uložit a byly vráceny zpět.</string>
+    <string name="insert_needs_cursor">Nejprve umístěte kurzor do textu.</string>
     <string name="edit_refused_array">Tato buňka je součástí maticového vzorce a zůstane beze změny.</string>
     <string name="edit_refused_last_slide">Prezentace musí mít alespoň jeden snímek.</string>
     <string name="edit_refused_encrypted">Dokumenty chráněné heslem zatím nelze upravovat.</string>

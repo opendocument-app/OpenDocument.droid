@@ -564,6 +564,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         handler.post(replay)
     }
 
+    /** Whether what a save had to say stays up while the saved document loads. */
+    private var keepsMessage = false
+
     private fun beforeLoad(load: DocumentViewModel.Load) {
         state.pending = load
         state.currentEditPayload = null
@@ -576,7 +579,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         // whatever the last load had to say was about the last document. the offer to reopen is
         // indefinite, so without this it sits over the document that came after it
-        SnackbarHelper.dismiss(requireActivity())
+        if (!keepsMessage) {
+            SnackbarHelper.dismiss(requireActivity())
+        }
+        keepsMessage = false
 
         showProgress()
 
@@ -812,9 +818,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 analyticsManager.report("edit_insert_" + insert.name.lowercase())
 
                 when (insert) {
-                    EditingTools.Insert.PICTURE -> pickPicture()
-                    EditingTools.Insert.TABLE -> pageView?.insertTable()
-                    EditingTools.Insert.COMMENT -> askForComment()
+                    // a slide takes a picture without a caret
+                    EditingTools.Insert.PICTURE ->
+                        if (editingKind == EditingKind.PRESENTATION) pickPicture()
+                        else atTheCaret { pickPicture() }
+                    EditingTools.Insert.TABLE -> atTheCaret { pageView?.insertTable() }
+                    EditingTools.Insert.COMMENT -> atTheCaret { askForComment() }
                     EditingTools.Insert.DELETE_TABLE -> pageView?.removeTable()
                 }
             }
@@ -950,6 +959,30 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     isError = false,
                 )
             }
+        }
+    }
+
+    /** Runs [insert] if the text has a caret to put something at. If not, asks for one. */
+    private fun atTheCaret(insert: () -> Unit) {
+        val page = pageView ?: return
+        page.askForCaret { hasCaret ->
+            if (!isAdded || page !== pageView || !isEditing()) {
+                return@askForCaret
+            }
+            if (hasCaret) {
+                insert()
+
+                return@askForCaret
+            }
+
+            editingTools.setArmedTool(null)
+            SnackbarHelper.show(
+                requireActivity(),
+                R.string.insert_needs_cursor,
+                null,
+                isIndefinite = false,
+                isError = false,
+            )
         }
     }
 
@@ -1858,18 +1891,19 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         state.endLoadIdling()
     }
 
-    override fun onSaveSuccess(document: LoadedDocument, target: Uri) {
+    override fun onSaveSuccess(document: LoadedDocument, target: Uri, complete: Boolean) {
         if (document !== state.lastDocument || isReplaced(document.request)) return
 
         state.currentEditPayload = null
 
         SnackbarHelper.show(
             requireActivity(),
-            R.string.toast_edit_status_saved,
+            if (complete) R.string.toast_edit_status_saved else R.string.edits_dropped,
             null,
-            isIndefinite = false,
-            isError = false,
+            isIndefinite = !complete,
+            isError = !complete,
         )
+        keepsMessage = true
 
         // the written document, in the mode the user left the old one in
         loadUri(

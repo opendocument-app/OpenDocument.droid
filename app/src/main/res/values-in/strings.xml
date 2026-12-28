@@ -283,6 +283,8 @@
     <string name="edit_refused_read_only">Dokumen ini tidak dapat diedit.</string>
     <string name="edit_refused_range">Pengeditan tidak dapat melintasi gambar atau tabel.</string>
     <string name="edit_refused_unsupported">Pengeditan itu tidak dapat dilakukan di sini.</string>
+    <string name="edits_dropped">Beberapa perubahan tidak dapat disimpan dan telah dibatalkan.</string>
+    <string name="insert_needs_cursor">Letakkan kursor di dalam teks terlebih dahulu.</string>
     <string name="edit_refused_array">Sel itu bagian dari rumus array dan tidak diubah.</string>
     <string name="edit_refused_last_slide">Presentasi memerlukan setidaknya satu slide.</string>
     <string name="edit_refused_encrypted">Dokumen yang dilindungi sandi belum dapat diedit.</string>

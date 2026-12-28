@@ -295,6 +295,8 @@
     <string name="edit_refused_read_only">Ní féidir an cháipéis seo a chur in eagar.</string>
     <string name="edit_refused_range">Ní féidir le heagarthóireacht dul thar phictiúr ná thar thábla.</string>
     <string name="edit_refused_unsupported">Níl an eagarthóireacht sin indéanta anseo.</string>
+    <string name="edits_dropped">Níorbh fhéidir cuid de na hathruithe a shábháil agus cealaíodh iad.</string>
+    <string name="insert_needs_cursor">Cuir an cúrsóir sa téacs ar dtús.</string>
     <string name="edit_refused_array">Is cuid d\'fhoirmle eagair an chill sin agus fanfaidh sí mar atá.</string>
     <string name="edit_refused_last_slide">Teastaíonn sleamhnán amháin ar a laghad ó chur i láthair.</string>
     <string name="edit_refused_encrypted">Ní féidir cáipéisí atá cosanta le focal faire a chur in eagar fós.</string>

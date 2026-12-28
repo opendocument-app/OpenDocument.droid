@@ -283,6 +283,8 @@
     <string name="edit_refused_read_only">這份文件無法編輯。</string>
     <string name="edit_refused_range">編輯範圍無法跨越圖片或表格。</string>
     <string name="edit_refused_unsupported">這裡無法進行這項編輯。</string>
+    <string name="edits_dropped">部分變更無法儲存，已被復原。</string>
+    <string name="insert_needs_cursor">請先將游標放在文字中。</string>
     <string name="edit_refused_array">該儲存格屬於陣列公式，將保持不變。</string>
     <string name="edit_refused_last_slide">簡報至少需要一張投影片。</string>
     <string name="edit_refused_encrypted">目前尚無法編輯受密碼保護的文件。</string>

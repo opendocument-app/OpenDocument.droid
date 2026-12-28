@@ -1237,6 +1237,29 @@ class MainActivityTests {
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
     }
 
+    /** Before the comment is typed, not after. */
+    @Test
+    fun aCommentAsksForTheCaretFirst() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("test.odt")
+        pageAnswers(pageView, "(getSelection().removeAllRanges(), true)")
+
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_comment)).perform(scrollTo(), tapWithoutTouch())
+
+        Assert.assertTrue(
+            "the message should ask for the cursor",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                holds {
+                    onView(withText(R.string.insert_needs_cursor)).check(matches(isDisplayed()))
+                }
+            },
+        )
+        onView(withId(R.id.comment_text)).check(doesNotExist())
+    }
+
     /** A save brings a new page, on which nothing is armed. */
     @Test
     fun aToolIsNotArmedAfterASave() {
@@ -1264,6 +1287,33 @@ class MainActivityTests {
             },
         )
         highlight.check(matches(isNotSelected()))
+    }
+
+    /** The message about it outlasts the load of the saved document. */
+    @Test
+    fun aRefusedEditIsReportedAfterASave() {
+        val (documentFragment, pageView) = openForEditing("test.odt")
+        val refused =
+            """{op: 'setTextStyle', id: 99999999, from: {bold: false}, style: {bold: true}}"""
+        pageAnswers(
+            pageView,
+            "(odr.editing.getOperations = function () {" +
+                " return JSON.stringify({version: 3, ops: [$refused]}); })",
+        )
+
+        val saved = File(requireTestFile("test.odt").parentFile, "refused.odt")
+        saved.writeText("")
+        val before = documentFragment.lastDocument
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
+        }
+        Assert.assertTrue(
+            "the saved document should load",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment.lastDocument?.let { it !== before } == true
+            },
+        )
+        onView(withText(R.string.edits_dropped)).check(matches(isDisplayed()))
     }
 
     /** Draw is armed in a text by a tap, and put down by the next one. */
