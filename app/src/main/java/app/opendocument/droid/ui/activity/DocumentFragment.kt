@@ -707,7 +707,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                         locked = !Features.advancedEditing,
                         trialDays = trialDays,
                         presentation = document.editing == EditingKind.PRESENTATION,
-                        drawing = document.file.mimeType?.startsWith(DRAWING_TYPE) == true,
+                        drawing = isDrawing(),
                         offers = offers,
                     )
             document.editing == EditingKind.ANNOTATION ->
@@ -715,6 +715,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             else -> editingTools.hide()
         }
     }
+
+    private fun isDrawing(): Boolean =
+        state.lastDocument?.file?.mimeType?.startsWith(DRAWING_TYPE) == true
 
     private fun onOffersKnown(isFirst: Boolean) {
         val document = state.lastDocument ?: return
@@ -818,9 +821,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 analyticsManager.report("edit_insert_" + insert.name.lowercase())
 
                 when (insert) {
-                    // a slide takes a picture without a caret
+                    // a slide and a drawing take a picture without a caret
                     EditingTools.Insert.PICTURE ->
-                        if (editingKind == EditingKind.PRESENTATION) pickPicture()
+                        if (editingKind == EditingKind.PRESENTATION || isDrawing()) pickPicture()
                         else atTheCaret { pickPicture() }
                     EditingTools.Insert.TABLE -> atTheCaret { pageView?.insertTable() }
                     EditingTools.Insert.COMMENT -> atTheCaret { askForComment() }
