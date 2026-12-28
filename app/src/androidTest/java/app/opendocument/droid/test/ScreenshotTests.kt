@@ -35,7 +35,6 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
-import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
@@ -214,13 +213,10 @@ class ScreenshotTests {
         val activity = launchWith(uri)
         val fragment = documentFragment(activity)
 
-        val started = AtomicReference(false)
-        instrumentation.runOnMainSync {
-            started.set(
-                activity.startSupportActionMode(EditActionModeCallback(activity, fragment)) != null
-            )
-        }
-        Assert.assertTrue("edit mode did not start", started.get())
+        // as the button does it: an edit bar the activity does not know of keeps undo and redo
+        // where a wide window has them in the strip
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        Assert.assertNotNull("edit mode did not start", activity.editActionMode)
 
         val pageView = requireNotNull(fragment.pageView) { "the edit has no page to tap into" }
         Assert.assertTrue(
@@ -248,10 +244,6 @@ class ScreenshotTests {
         )
 
         sendAwayWhatTheKeyboardIsAsking(activity)
-
-        // the keyboard slides in, and a picture taken while it is halfway up is a picture of a
-        // keyboard halfway up
-        settle()
 
         shoot(locale, shot)
         finish()
@@ -450,8 +442,12 @@ class ScreenshotTests {
      * What is looked for is the *class*: a key is a `FrameLayout` carrying a description, while
      * what these put up is a real `Button` with a word on it. So there is no list of buttons per
      * language here, and the next thing gboard decides to ask is dismissed by the same code.
+     *
+     * Looked for only once the keyboard has settled: it slides in first and asks a beat later.
      */
     private fun sendAwayWhatTheKeyboardIsAsking(activity: MainActivity) {
+        settle()
+
         repeat(SETUP_ASKS) {
             val asking = buttonOverTheKeyboard() ?: return
 
