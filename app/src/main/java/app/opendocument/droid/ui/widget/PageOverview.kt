@@ -14,6 +14,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -169,11 +170,9 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
 
         val first = this.pages.isEmpty()
         val before = this.current
-        this.current = (current ?: indexToKeep(pages)).coerceIn(0, maxOf(pages.size - 1, 0))
+        change(pages, (current ?: indexToKeep(pages)).coerceIn(0, maxOf(pages.size - 1, 0)))
         val moved = before != this.current
-        this.pages = pages
         layOut()
-        adapter.notifyDataSetChanged()
         if (first || moved) {
             show(this.current, centered = first)
         }
@@ -187,11 +186,35 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
             return
         }
 
-        pages = pages.toMutableList().apply { add(to, removeAt(from)) }
-        current = to
-        adapter.notifyDataSetChanged()
+        change(pages.toMutableList().apply { add(to, removeAt(from)) }, to)
         show(to, centered = false)
         showWhatIsLeft()
+    }
+
+    /** Binds only the tiles that look different: typing brings the pages again and again. */
+    private fun change(pages: List<Page>, current: Int) {
+        val oldPages = this.pages
+        val oldCurrent = this.current
+        this.pages = pages
+        this.current = current
+
+        DiffUtil.calculateDiff(
+                object : DiffUtil.Callback() {
+                    override fun getOldListSize() = oldPages.size
+
+                    override fun getNewListSize() = pages.size
+
+                    override fun areItemsTheSame(old: Int, new: Int) =
+                        oldPages[old].id == pages[new].id
+
+                    // a tile shows its number as well
+                    override fun areContentsTheSame(old: Int, new: Int) =
+                        old == new &&
+                            oldPages[old] == pages[new] &&
+                            (old == oldCurrent) == (new == current)
+                }
+            )
+            .dispatchUpdatesTo(adapter)
     }
 
     private fun indexToKeep(pages: List<Page>): Int {
@@ -218,7 +241,13 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
     /** The picture of the page with [id] is there. */
     fun onPicture(id: Int) {
         val index = pages.indexOfFirst { it.id == id }
-        (list.findViewHolderForAdapterPosition(index) as? Holder)?.let { adapter.showPicture(it) }
+        if (index < 0) {
+            return
+        }
+
+        val holder = list.findViewHolderForAdapterPosition(index) as? Holder
+        // one just out of sight can come back as it is, without being bound
+        if (holder != null) adapter.showPicture(holder) else adapter.notifyItemChanged(index)
     }
 
     private fun show(index: Int, centered: Boolean) {
@@ -358,6 +387,8 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
 
             val from = draggedFrom ?: return
             draggedFrom = null
+            // the numbers of all it passed
+            list.post { adapter.notifyItemRangeChanged(0, adapter.itemCount) }
             listener?.onPageMoved(from, viewHolder.bindingAdapterPosition)
         }
     }

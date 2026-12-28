@@ -31,7 +31,7 @@ import org.json.JSONArray
 class PagePictures(
     private val context: Context,
     private val document: LoadedDocument,
-    private val dark: Boolean,
+    dark: Boolean,
     private val onError: (Throwable) -> Unit,
 ) {
 
@@ -60,6 +60,9 @@ class PagePictures(
     /** Counts the pages loaded, so that a late answer about one is not taken for the next. */
     private var load = 0
 
+    /** The [load] that said all of it is there. */
+    private var complete = 0
+
     /** Counts the renders, so that a late answer of an older one is dropped. */
     @Volatile private var revision = 0
     private var isOpen = false
@@ -68,6 +71,15 @@ class PagePictures(
     /** Only touched on [worker]. */
     private var service: HtmlService? = null
     private var paths = emptyList<String>()
+
+    /** Whether the pictures follow the app into night mode. */
+    var dark = dark
+        set(value) {
+            if (field != value) {
+                field = value
+                open()
+            }
+        }
 
     init {
         open()
@@ -117,6 +129,7 @@ class PagePictures(
 
         val opening = ++revision
         val operations = operations
+        val dark = dark
         worker.execute {
             if (opening != revision) {
                 // edited again before its turn came
@@ -126,7 +139,7 @@ class PagePictures(
                 try {
                     service?.close()
                     service = null
-                    service = render(operations)
+                    service = render(operations, dark)
                     paths =
                         service!!.listViews().filter { it.name() != "document" }.map { it.path() }
                     true
@@ -144,7 +157,7 @@ class PagePictures(
     }
 
     /** One service for every page, so that the file is parsed once. */
-    private fun render(operations: String?): HtmlService {
+    private fun render(operations: String?, dark: Boolean): HtmlService {
         val cached = checkNotNull(FileCache.getCacheFile(context, document.file.cacheUri))
         val file =
             CoreLoader.openDecrypted(
@@ -236,12 +249,15 @@ class PagePictures(
 
     /** Waits for the fonts and pictures of the page, then for a frame that has them. */
     private fun capture(load: Int) {
-        if (!isLoading(load)) {
+        if (!isLoading(load) || complete == load) {
             return
         }
 
+        // whatever comes back: what is asked while the page is replaced is never answered
+        HandlerCompat.postDelayed(main, { capture(load) }, timeout, POLL_MS)
+
         webView.evaluateJavascript(PAGE_BOX.replace("%", ADDRESS + load)) { answer ->
-            if (!isLoading(load)) {
+            if (!isLoading(load) || complete == load) {
                 return@evaluateJavascript
             }
             val box =
@@ -249,10 +265,9 @@ class PagePictures(
                     JSONArray(answer)
                 } catch (_: Exception) {
                     // null: not all of it is there yet
-                    HandlerCompat.postDelayed(main, { capture(load) }, timeout, POLL_MS)
-
                     return@evaluateJavascript
                 }
+            complete = load
 
             val take = { if (isLoading(load)) finish(draw(box)) }
             webView.postVisualStateCallback(

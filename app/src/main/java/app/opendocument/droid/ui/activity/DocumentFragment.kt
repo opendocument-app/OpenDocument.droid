@@ -480,6 +480,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         placeTabs()
         liftActions()
         overview.layOut()
+        // only a narrow window has the sheets in its menu
+        state.lastDocument?.let { prepareActions(it) }
     }
 
     /** The page shows another sheet by itself: a hit of the search, an undo, a new sheet. */
@@ -1281,6 +1283,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
 
         applyDarkening(document.file)
+        overview.onDarkeningChanged()
 
         // the switch shows the state, which has just changed
         prepareActions(document)

@@ -101,12 +101,8 @@ class OverviewController(
         view.open(kind.label)
         layOut()
         if (kind != Kind.SHEETS) {
-            val context = view.context
-            val dark =
-                NightModeSetting.isNight(context) &&
-                    DocumentDarkening.isAllowed(context, document.file.mimeType)
             val pictures =
-                PagePictures(context, document, dark) {
+                PagePictures(view.context, document, isDark(document)) {
                     (fragment.activity as? MainActivity)?.crashManager?.log(it)
                 }
             this.pictures = pictures
@@ -149,6 +145,15 @@ class OverviewController(
             else -> close()
         }
     }
+
+    /** The switch for the darkening of the document was flipped. */
+    fun onDarkeningChanged() {
+        shown?.let { pictures?.dark = isDark(it) }
+    }
+
+    private fun isDark(document: LoadedDocument) =
+        NightModeSetting.isNight(view.context) &&
+            DocumentDarkening.isAllowed(view.context, document.file.mimeType)
 
     /** The page changed: soon rather than now, as typing changes it with every key. */
     fun onEdited() {

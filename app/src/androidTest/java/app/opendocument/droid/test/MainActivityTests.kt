@@ -17,8 +17,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Base64
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.webkit.RenderProcessGoneDetail
@@ -1414,7 +1416,6 @@ class MainActivityTests {
         )
     }
 
-    /** A workbook gets a sheet, moves it and deletes it, and its tabs follow; undo too. */
     @Test
     fun theOverviewShowsPagesAndJumps() {
         val activity = mainActivityActivityTestRule.activity
@@ -1531,6 +1532,76 @@ class MainActivityTests {
         )
     }
 
+    /** A tile says its number, which changes for every page the dragged one passes. */
+    @Test
+    fun aSlideIsDraggedToAnotherPlace() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("style-various-1.pptx")
+        val slides = "document.querySelectorAll('.odr-pages > [data-odr-page]')"
+        evaluateJavascript(pageView, "void (window.first = $slides[0])")
+        openOverview()
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tileCenter(1) != null })
+
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val (startX, startY) = checkNotNull(tileCenter(0))
+        val (nextX, nextY) = checkNotNull(tileCenter(1))
+        // a tile makes room once the dragged one is past it
+        val endX = nextX + (nextX - startX) / 4
+        val endY = nextY + (nextY - startY) / 4
+        val down = SystemClock.uptimeMillis()
+        fun touch(action: Int, x: Float, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.uiAutomation.injectInputEvent(event, true)
+            event.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN, startX, startY)
+        SystemClock.sleep(ViewConfiguration.getLongPressTimeout() * 2L)
+        for (step in 1..20) {
+            val part = step / 20f
+            touch(
+                MotionEvent.ACTION_MOVE,
+                startX + (endX - startX) * part,
+                startY + (endY - startY) * part,
+            )
+            SystemClock.sleep(20)
+        }
+        touch(MotionEvent.ACTION_UP, endX, endY)
+
+        Assert.assertTrue(
+            "the slide should be the second",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "$slides[1] === window.first") },
+        )
+        Assert.assertTrue(
+            "the numbers should be in order",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { tileNumber(0) == "1" && tileNumber(1) == "2" },
+        )
+    }
+
+    private fun tileCenter(index: Int): Pair<Float, Float>? {
+        val center = AtomicReference<Pair<Float, Float>?>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val tile = overviewList().findViewHolderForAdapterPosition(index)?.itemView
+            if (tile != null) {
+                val at = IntArray(2)
+                tile.getLocationOnScreen(at)
+                center.set(at[0] + tile.width / 2f to at[1] + tile.height / 2f)
+            }
+        }
+
+        return center.get()
+    }
+
+    private fun tileNumber(index: Int): String? {
+        val number = AtomicReference<String?>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val tile = overviewList().findViewHolderForAdapterPosition(index)?.itemView
+            number.set(tile?.findViewById<TextView>(R.id.page_tile_name)?.text?.toString())
+        }
+
+        return number.get()
+    }
+
     /** The edit mode would take the first back otherwise. */
     @Test
     fun backClosesTheOverviewBeforeTheEditMode() {
@@ -1600,6 +1671,38 @@ class MainActivityTests {
         return shows.get()
     }
 
+    /** A wide window has the sheets as tabs, a phone held upright offers them in the menu. */
+    @Test
+    fun theMenuOffersTheSheetsOnceTheWindowIsNarrow() {
+        val activity = mainActivityActivityTestRule.activity
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        Assume.assumeFalse(activity.isWide)
+        val originalOrientation = activity.requestedOrientation
+
+        try {
+            instrumentation.runOnMainSync {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
+            loadDocument(activity, requireTestFile("spreadsheet-test.ods"))
+            waitForDocumentActions()
+
+            instrumentation.runOnMainSync {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+            Assert.assertTrue("the window should be narrow", waitFor(10000) { !activity.isWide })
+            instrumentation.waitForIdleSync()
+            instrumentation.runOnMainSync {
+                activity.findViewById<View>(R.id.document_actions_more).performClick()
+            }
+            awaitViewWithText(R.string.overview_sheets)
+            onView(withText(R.string.overview_sheets)).check(matches(isDisplayed()))
+        } finally {
+            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+        }
+    }
+
+    /** A workbook gets a sheet, moves it and deletes it, and its tabs follow; undo too. */
     @Test
     fun aWorkbookTakesSheetsAtItsTabs() {
         Assume.assumeTrue(Features.advancedEditing)
@@ -3338,10 +3441,10 @@ class MainActivityTests {
 
         private const val WINDOW_FOCUS_TIMEOUT_MS = 10000L
 
-        // a document already in the cache, translated a second time
         /** Decoding a file a second time and drawing its first page, on a slow emulator. */
         private const val PICTURE_TIMEOUT_MS = 30000L
 
+        // a document already in the cache, translated a second time
         private const val RELOAD_TIMEOUT_MS = 10000L
         private const val PDF = "application/pdf"
         private const val ODT = "application/vnd.oasis.opendocument.text"

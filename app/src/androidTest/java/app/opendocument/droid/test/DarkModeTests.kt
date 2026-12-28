@@ -7,10 +7,14 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
+import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.FileProvider
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -20,6 +24,7 @@ import androidx.test.runner.lifecycle.Stage
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import app.opendocument.droid.R
 import app.opendocument.droid.background.DocumentDarkening
 import app.opendocument.droid.background.NightModeSetting
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -92,6 +97,49 @@ class DarkModeTests {
 
         Assert.assertFalse("the pdf was allowed to darken", pageView.isDarkeningAllowed)
         assertNotDarkened(pageView)
+    }
+
+    /** Beside the document, where the switch is at hand while the overview is open. */
+    @Test
+    fun theOverviewFollowsTheDocumentSwitch() {
+        openPageView("style-various-1.pptx")
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.isWide)
+        onMainThread { activity.onDocumentAction(DocumentActions.ACTION_OVERVIEW) }
+        Assert.assertTrue("the slides should be dark", waitFor(30000) { showsSlides(dark = true) })
+
+        onMainThread { activity.onDocumentAction(DocumentActions.ACTION_DOCUMENT_DARKENING) }
+
+        Assert.assertTrue("and turn light", waitFor(30000) { showsSlides(dark = false) })
+    }
+
+    private fun showsSlides(dark: Boolean): Boolean {
+        var shows = false
+        onMainThread {
+            val list =
+                mainActivityActivityTestRule.activity.findViewById<RecyclerView>(
+                    R.id.page_overview_list
+                )
+            // the first four, as others of this file have a background of their own
+            shows =
+                (0 until 4).all { index ->
+                    val sheet =
+                        list
+                            .findViewHolderForAdapterPosition(index)
+                            ?.itemView
+                            ?.findViewById<View>(R.id.page_tile_sheet)
+                    sheet != null && sheet.width > 0 && isDark(sheet) == dark
+                }
+        }
+
+        return shows
+    }
+
+    private fun isDark(view: View): Boolean {
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+
+        return Color.luminance(bitmap.getPixel(view.width / 2, view.height * 9 / 10)) < 0.5f
     }
 
     /** What the button says is kept for every document of that kind, not for the file it was on. */
