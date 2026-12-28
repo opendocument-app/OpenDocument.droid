@@ -1,0 +1,7 @@
+Oglejte si vse strani PDF-ja, vse diapozitive ali vse liste hkrati in se dotaknite tistega, ki ga želite odpreti.
+
+Dokumente, zaščitene z geslom, lahko zdaj tudi urejate, geslo pa se pri shranjevanju ohrani.
+
+Kar v PDF-ju razveljavite, lahko znova uveljavite, optično prebrani PDF-ji pa se odprejo veliko hitreje.
+
+Če ene od sprememb ni mogoče shraniti, se druge vseeno shranijo.

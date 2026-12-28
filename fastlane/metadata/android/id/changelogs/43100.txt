@@ -1,0 +1,7 @@
+Lihat semua halaman PDF, semua slide, atau semua lembar kerja sekaligus, lalu ketuk salah satu untuk membukanya.
+
+Dokumen yang dilindungi kata sandi kini dapat diedit, dan kata sandinya tetap berlaku saat Anda menyimpan.
+
+Perubahan yang Anda urungkan di PDF kini dapat diulangi, dan PDF hasil pindaian terbuka jauh lebih cepat.
+
+Jika salah satu perubahan Anda tidak dapat disimpan, perubahan lainnya tetap tersimpan.

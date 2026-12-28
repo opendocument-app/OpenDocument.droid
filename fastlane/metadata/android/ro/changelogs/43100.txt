@@ -1,0 +1,7 @@
+Vedeți simultan toate paginile unui PDF, toate diapozitivele sau toate foile de calcul și atingeți una pentru a ajunge la ea.
+
+Documentele protejate prin parolă pot fi acum modificate și își păstrează parola la salvare.
+
+Ce anulați într-un PDF se poate reface, iar PDF-urile scanate se deschid mult mai repede.
+
+Dacă una dintre modificări nu poate fi salvată, celelalte se salvează totuși.

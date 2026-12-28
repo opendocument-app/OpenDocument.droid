@@ -1,0 +1,7 @@
+Se alla sidor i en PDF, alla bilder i en presentation eller alla kalkylblad på en gång, och tryck på en av dem för att gå dit.
+
+Lösenordsskyddade dokument kan nu redigeras och behåller sitt lösenord när du sparar.
+
+Det du ångrar i en PDF kan göras om, och skannade PDF-filer öppnas mycket snabbare.
+
+Om en av dina ändringar inte kan sparas, sparas ändå de andra.

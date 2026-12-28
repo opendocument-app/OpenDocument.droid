@@ -1,0 +1,7 @@
+Alle Seiten eines PDFs, alle Folien oder alle Tabellenblätter auf einmal sehen und durch Antippen zur gewünschten Stelle springen.
+
+Passwortgeschützte Dokumente lassen sich jetzt bearbeiten und behalten beim Speichern ihr Passwort.
+
+Was Sie in einem PDF rückgängig machen, lässt sich wiederherstellen, und gescannte PDFs öffnen sich deutlich schneller.
+
+Lässt sich eine Ihrer Änderungen nicht speichern, werden die anderen trotzdem gespeichert.

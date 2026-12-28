@@ -1,0 +1,7 @@
+Se alle sider i en PDF, alle dias eller alle ark på én gang, og tryk på et af dem for at gå dertil.
+
+Adgangskodebeskyttede dokumenter kan nu redigeres og beholder deres adgangskode, når du gemmer.
+
+Det, du fortryder i en PDF, kan nu gendannes, og scannede PDF'er åbnes meget hurtigere.
+
+Hvis en af dine ændringer ikke kan gemmes, bliver de andre stadig gemt.

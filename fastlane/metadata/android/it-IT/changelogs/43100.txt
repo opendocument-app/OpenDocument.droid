@@ -1,0 +1,7 @@
+Visualizza in una sola schermata tutte le pagine di un PDF, tutte le diapositive o tutti i fogli, e toccane uno per aprirlo.
+
+Ora puoi modificare anche i documenti protetti da password, che restano protetti dalla stessa password quando li salvi.
+
+Nei PDF puoi ripristinare le modifiche annullate, e i PDF scansionati si aprono molto più velocemente.
+
+Se una delle tue modifiche non può essere salvata, le altre vengono salvate comunque.

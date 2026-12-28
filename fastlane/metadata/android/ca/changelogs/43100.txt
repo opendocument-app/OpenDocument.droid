@@ -1,0 +1,7 @@
+Mostra alhora totes les pàgines d'un PDF, totes les diapositives o tots els fulls, i toca'n un per anar-hi.
+
+Ara es poden editar els documents protegits amb contrasenya, i la conserven en desar-los.
+
+El que desfàs en un PDF ara es pot refer, i els PDF escanejats s'obren molt més de pressa.
+
+Si algun dels teus canvis no es pot desar, els altres es desen igualment.

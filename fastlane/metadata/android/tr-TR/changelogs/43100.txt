@@ -1,0 +1,7 @@
+Bir PDF'nin tüm sayfalarını, tüm slaytları veya tüm çalışma sayfalarını bir arada görün; birine dokunarak oraya gidin.
+
+Parola korumalı belgeler artık düzenlenebiliyor ve kaydettiğinizde parolaları korunuyor.
+
+PDF'de geri aldığınız değişiklikleri yineleyebilirsiniz; taranmış PDF'ler de çok daha hızlı açılıyor.
+
+Değişikliklerinizden biri kaydedilemezse diğerleri yine de kaydediliyor.
