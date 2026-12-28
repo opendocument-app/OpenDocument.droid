@@ -1,0 +1,3 @@
+- See all pages of a PDF, all slides or all sheets at once, and jump to one.
+- Pro: move, turn, add and delete the pages of a PDF, and move, add and delete slides and sheets there.
+- A slide show no longer starts over when its slides finish loading.
