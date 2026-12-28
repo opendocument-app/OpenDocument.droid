@@ -289,6 +289,8 @@
     <string name="edit_refused_read_only">Este documento no se puede editar.</string>
     <string name="edit_refused_range">Una edición no puede abarcar una imagen o una tabla.</string>
     <string name="edit_refused_unsupported">Esa edición no es posible aquí.</string>
+    <string name="edits_dropped">Algunos de los cambios no se pudieron guardar y se deshicieron.</string>
+    <string name="insert_needs_cursor">Primero coloque el cursor en el texto.</string>
     <string name="edit_refused_array">Esa celda forma parte de una fórmula matricial y se queda como está.</string>
     <string name="edit_refused_last_slide">Una presentación necesita al menos una diapositiva.</string>
     <string name="edit_refused_encrypted">Todavía no se pueden editar documentos protegidos con contraseña.</string>

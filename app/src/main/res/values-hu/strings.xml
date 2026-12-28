@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Ez a dokumentum nem szerkeszthető.</string>
     <string name="edit_refused_range">A szerkesztés nem nyúlhat át képen vagy táblázaton.</string>
     <string name="edit_refused_unsupported">Ez a szerkesztés itt nem lehetséges.</string>
+    <string name="edits_dropped">Néhány módosítást nem sikerült menteni, ezért vissza lettek vonva.</string>
+    <string name="insert_needs_cursor">Először helyezze a kurzort a szövegbe.</string>
     <string name="edit_refused_array">Ez a cella egy tömbképlet része, és változatlan marad.</string>
     <string name="edit_refused_last_slide">Egy bemutatónak legalább egy diát kell tartalmaznia.</string>
     <string name="edit_refused_encrypted">A jelszóval védett dokumentumok még nem szerkeszthetők.</string>

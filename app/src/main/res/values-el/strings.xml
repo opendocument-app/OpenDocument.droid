@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Δεν είναι δυνατή η επεξεργασία αυτού του εγγράφου.</string>
     <string name="edit_refused_range">Μια επεξεργασία δεν μπορεί να εκτείνεται πάνω από εικόνα ή πίνακα.</string>
     <string name="edit_refused_unsupported">Αυτή η επεξεργασία δεν είναι δυνατή εδώ.</string>
+    <string name="edits_dropped">Ορισμένες αλλαγές σας δεν ήταν δυνατό να αποθηκευτούν και αναιρέθηκαν.</string>
+    <string name="insert_needs_cursor">Τοποθετήστε πρώτα τον δρομέα στο κείμενο.</string>
     <string name="edit_refused_array">Αυτό το κελί είναι μέρος τύπου πίνακα και παραμένει ως έχει.</string>
     <string name="edit_refused_last_slide">Μια παρουσίαση χρειάζεται τουλάχιστον μία διαφάνεια.</string>
     <string name="edit_refused_encrypted">Η επεξεργασία εγγράφων με κωδικό πρόσβασης δεν είναι ακόμα δυνατή.</string>

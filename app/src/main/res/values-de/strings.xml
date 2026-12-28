@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Dieses Dokument kann nicht bearbeitet werden.</string>
     <string name="edit_refused_range">Eine Änderung kann nicht über ein Bild oder eine Tabelle hinausreichen.</string>
     <string name="edit_refused_unsupported">Diese Änderung ist hier nicht möglich.</string>
+    <string name="edits_dropped">Einige Ihrer Änderungen konnten nicht gespeichert werden und wurden zurückgenommen.</string>
+    <string name="insert_needs_cursor">Setzen Sie zuerst den Cursor in den Text.</string>
     <string name="edit_refused_array">Diese Zelle ist Teil einer Matrixformel und bleibt, wie sie ist.</string>
     <string name="edit_refused_last_slide">Eine Präsentation braucht mindestens eine Folie.</string>
     <string name="edit_refused_encrypted">Passwortgeschützte Dokumente können noch nicht bearbeitet werden.</string>

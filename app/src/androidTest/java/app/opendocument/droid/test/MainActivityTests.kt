@@ -1237,6 +1237,63 @@ class MainActivityTests {
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
     }
 
+    /** Before the comment is typed, not after. */
+    @Test
+    fun aCommentAsksForTheCaretFirst() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("test.odt")
+        pageAnswers(pageView, "(getSelection().removeAllRanges(), true)")
+
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_comment)).perform(scrollTo(), tapWithoutTouch())
+
+        Assert.assertTrue(
+            "the message should ask for the cursor",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                holds {
+                    onView(withText(R.string.insert_needs_cursor)).check(matches(isDisplayed()))
+                }
+            },
+        )
+        onView(withId(R.id.comment_text)).check(doesNotExist())
+    }
+
+    /** The page of a drawing takes a picture as a slide does. */
+    @Test
+    fun aDrawingTakesAPictureWithoutACaret() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing(emptyDrawing().name)
+        val picture = File(requireTestFile("test.odt").parentFile, "pixel.png")
+        picture.writeBytes(ONE_PIXEL)
+        testFiles[picture.name] = picture
+        // the system's picker, the one of Play services, and what stands in for both
+        Intents.intending(
+                anyOf(
+                    hasAction("android.provider.action.PICK_IMAGES"),
+                    hasAction("androidx.activity.result.contract.action.PICK_IMAGES"),
+                    hasAction("com.google.android.gms.provider.action.PICK_IMAGES"),
+                    hasAction(Intent.ACTION_OPEN_DOCUMENT),
+                )
+            )
+            .respondWith(
+                Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uriOf(picture)))
+            )
+
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_picture)).perform(scrollTo(), tapWithoutTouch())
+
+        Assert.assertTrue(
+            "the picture should be on the page",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertImage') >= 0")
+            },
+        )
+    }
+
     /** A save brings a new page, on which nothing is armed. */
     @Test
     fun aToolIsNotArmedAfterASave() {
@@ -1264,6 +1321,33 @@ class MainActivityTests {
             },
         )
         highlight.check(matches(isNotSelected()))
+    }
+
+    /** The message about it outlasts the load of the saved document. */
+    @Test
+    fun aRefusedEditIsReportedAfterASave() {
+        val (documentFragment, pageView) = openForEditing("test.odt")
+        val refused =
+            """{op: 'setTextStyle', id: 99999999, from: {bold: false}, style: {bold: true}}"""
+        pageAnswers(
+            pageView,
+            "(odr.editing.getOperations = function () {" +
+                " return JSON.stringify({version: 3, ops: [$refused]}); })",
+        )
+
+        val saved = File(requireTestFile("test.odt").parentFile, "refused.odt")
+        saved.writeText("")
+        val before = documentFragment.lastDocument
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
+        }
+        Assert.assertTrue(
+            "the saved document should load",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment.lastDocument?.let { it !== before } == true
+            },
+        )
+        onView(withText(R.string.edits_dropped)).check(matches(isDisplayed()))
     }
 
     /** Draw is armed in a text by a tap, and put down by the next one. */
@@ -2800,6 +2884,36 @@ class MainActivityTests {
                 "</office:document>"
         )
         // so that it is deleted with the others
+        testFiles[file.name] = file
+
+        return file
+    }
+
+    /** A drawing of one page with nothing on it. */
+    private fun emptyDrawing(): File {
+        val file = File(requireTestFile("test.odt").parentFile, "empty.fodg")
+        val namespace = { name: String, uri: String ->
+            " xmlns:$name=\"urn:oasis:names:tc:opendocument:xmlns:$uri:1.0\""
+        }
+        file.writeText(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                "<office:document office:version=\"1.3\"" +
+                " office:mimetype=\"application/vnd.oasis.opendocument.graphics\"" +
+                namespace("office", "office") +
+                namespace("style", "style") +
+                namespace("draw", "drawing") +
+                namespace("fo", "xsl-fo-compatible") +
+                ">" +
+                "<office:automatic-styles><style:page-layout style:name=\"L\">" +
+                "<style:page-layout-properties fo:page-width=\"10cm\" fo:page-height=\"10cm\"/>" +
+                "</style:page-layout></office:automatic-styles>" +
+                "<office:master-styles>" +
+                "<style:master-page style:name=\"M\" style:page-layout-name=\"L\"/>" +
+                "</office:master-styles>" +
+                "<office:body><office:drawing>" +
+                "<draw:page draw:name=\"1\" draw:master-page-name=\"M\"/>" +
+                "</office:drawing></office:body></office:document>"
+        )
         testFiles[file.name] = file
 
         return file

@@ -289,6 +289,8 @@
     <string name="edit_refused_read_only">Acest document nu poate fi editat.</string>
     <string name="edit_refused_range">O editare nu poate trece peste o imagine sau un tabel.</string>
     <string name="edit_refused_unsupported">Această editare nu este posibilă aici.</string>
+    <string name="edits_dropped">Unele modificări nu au putut fi salvate și au fost anulate.</string>
+    <string name="insert_needs_cursor">Plasați mai întâi cursorul în text.</string>
     <string name="edit_refused_array">Celula face parte dintr-o formulă matrice și rămâne neschimbată.</string>
     <string name="edit_refused_last_slide">O prezentare are nevoie de cel puțin un diapozitiv.</string>
     <string name="edit_refused_encrypted">Documentele protejate prin parolă nu pot fi editate încă.</string>

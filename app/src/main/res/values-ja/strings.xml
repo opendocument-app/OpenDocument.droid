@@ -283,6 +283,8 @@
     <string name="edit_refused_read_only">このドキュメントは編集できません。</string>
     <string name="edit_refused_range">画像や表をまたいで編集することはできません。</string>
     <string name="edit_refused_unsupported">ここではその編集はできません。</string>
+    <string name="edits_dropped">一部の変更は保存できなかったため、取り消されました。</string>
+    <string name="insert_needs_cursor">先にテキスト内にカーソルを置いてください。</string>
     <string name="edit_refused_array">このセルは配列数式の一部のため、変更されません。</string>
     <string name="edit_refused_last_slide">プレゼンテーションには少なくとも 1 枚のスライドが必要です。</string>
     <string name="edit_refused_encrypted">パスワードで保護されたドキュメントの編集にはまだ対応していません。</string>

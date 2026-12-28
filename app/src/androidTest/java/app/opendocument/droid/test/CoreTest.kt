@@ -92,6 +92,41 @@ class CoreTest {
         result.delete()
     }
 
+    /** A refused style is left out alone, and what follows any other refused edit goes with it. */
+    @Test
+    fun testARefusedEditDoesNotBlockTheOthers() {
+        val html =
+            URL(coreLoader.host("refused", testFile.absolutePath, askEditing = true)[0].url)
+                .readText()
+        val id = checkNotNull(RUN_ID.find(html)).groupValues[1]
+        val insert = { run: String, text: String ->
+            """{"op":"insertText","id":$run,"offset":0,"text":"$text"}"""
+        }
+        val style =
+            """{"op":"setTextStyle","id":$NO_ID,"from":{"bold":false},"style":{"bold":true}}"""
+
+        var dropped = 0
+        val result =
+            coreLoader.writeEdits(
+                testFile.absolutePath,
+                null,
+                null,
+                coreLoader.editing,
+                listOf(style, insert(id, EDITED), insert(NO_ID, "Refused"), insert(id, "Later"))
+                    .joinToString(",", """{"version":3,"ops":[""", "]}"),
+                File(cacheDir(), "refused-result").path,
+            ) {
+                dropped++
+            }
+
+        val saved = URL(coreLoader.host("refused-saved", result.absolutePath)[0].url).readText()
+        Assert.assertEquals(1, dropped)
+        Assert.assertTrue("the edit after the style should be kept", saved.contains(EDITED))
+        Assert.assertFalse("the last edit should be left out", saved.contains("Later$EDITED"))
+
+        result.delete()
+    }
+
     /** The slide tools' removal and move replay on save, and come back in the new order. */
     @Test
     fun testPptxSlidesRoundTrip() {
@@ -622,6 +657,9 @@ class CoreTest {
         private val RUN_ID = Regex("""<x-s[^>]*data-odr-id="(\d+)"""")
 
         private const val EDITED = "Edited by CoreTest"
+
+        /** The address of nothing. */
+        private const val NO_ID = "99999999"
 
         /** What a document saved straight out of a browser carries in front of itself. */
         private const val HTTP_PREAMBLE =

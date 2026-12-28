@@ -292,6 +292,8 @@
     <string name="edit_refused_read_only">Tego dokumentu nie można edytować.</string>
     <string name="edit_refused_range">Edycja nie może obejmować obrazu ani tabeli.</string>
     <string name="edit_refused_unsupported">Ta edycja nie jest tu możliwa.</string>
+    <string name="edits_dropped">Niektórych zmian nie udało się zapisać i zostały cofnięte.</string>
+    <string name="insert_needs_cursor">Najpierw umieść kursor w tekście.</string>
     <string name="edit_refused_array">Ta komórka jest częścią formuły tablicowej i pozostaje bez zmian.</string>
     <string name="edit_refused_last_slide">Prezentacja musi mieć co najmniej jeden slajd.</string>
     <string name="edit_refused_encrypted">Dokumentów chronionych hasłem nie można jeszcze edytować.</string>

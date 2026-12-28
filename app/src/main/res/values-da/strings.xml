@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Dette dokument kan ikke redigeres.</string>
     <string name="edit_refused_range">En redigering kan ikke strække sig over et billede eller en tabel.</string>
     <string name="edit_refused_unsupported">Den redigering er ikke mulig her.</string>
+    <string name="edits_dropped">Nogle af dine ændringer kunne ikke gemmes og blev fortrudt.</string>
+    <string name="insert_needs_cursor">Sæt først markøren i teksten.</string>
     <string name="edit_refused_array">Cellen er en del af en matrixformel og forbliver, som den er.</string>
     <string name="edit_refused_last_slide">En præsentation skal have mindst ét dias.</string>
     <string name="edit_refused_encrypted">Dokumenter med adgangskode kan endnu ikke redigeres.</string>

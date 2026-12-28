@@ -289,6 +289,8 @@
     <string name="edit_refused_read_only">Aquest document no es pot editar.</string>
     <string name="edit_refused_range">Una edició no pot abastar una imatge o una taula.</string>
     <string name="edit_refused_unsupported">Aquesta edició no és possible aquí.</string>
+    <string name="edits_dropped">Alguns dels canvis no s’han pogut desar i s’han desfet.</string>
+    <string name="insert_needs_cursor">Primer poseu el cursor al text.</string>
     <string name="edit_refused_array">Aquesta cel·la forma part d\'una fórmula matricial i es queda tal com està.</string>
     <string name="edit_refused_last_slide">Una presentació necessita com a mínim una diapositiva.</string>
     <string name="edit_refused_encrypted">Encara no es poden editar els documents protegits amb contrasenya.</string>

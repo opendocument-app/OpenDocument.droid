@@ -283,6 +283,8 @@
     <string name="edit_refused_read_only">此文档无法编辑。</string>
     <string name="edit_refused_range">编辑不能跨越图片或表格。</string>
     <string name="edit_refused_unsupported">此处无法进行该编辑。</string>
+    <string name="edits_dropped">部分更改无法保存，已被撤销。</string>
+    <string name="insert_needs_cursor">请先将光标放在文本中。</string>
     <string name="edit_refused_array">该单元格属于数组公式，将保持不变。</string>
     <string name="edit_refused_last_slide">演示文稿至少需要一张幻灯片。</string>
     <string name="edit_refused_encrypted">尚不支持编辑受密码保护的文档。</string>

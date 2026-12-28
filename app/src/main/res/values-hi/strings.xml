@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">यह दस्तावेज़ संपादित नहीं किया जा सकता।</string>
     <string name="edit_refused_range">कोई संपादन किसी चित्र या तालिका के पार नहीं जा सकता।</string>
     <string name="edit_refused_unsupported">यह संपादन यहाँ संभव नहीं है।</string>
+    <string name="edits_dropped">आपके कुछ बदलाव सहेजे नहीं जा सके और वापस ले लिए गए।</string>
+    <string name="insert_needs_cursor">पहले कर्सर को टेक्स्ट में रखें।</string>
     <string name="edit_refused_array">यह सेल एक ऐरे सूत्र का हिस्सा है, इसलिए यह जैसा है वैसा ही रहेगा।</string>
     <string name="edit_refused_last_slide">प्रेज़ेंटेशन में कम से कम एक स्लाइड होनी चाहिए।</string>
     <string name="edit_refused_encrypted">पासवर्ड से सुरक्षित दस्तावेज़ अभी संपादित नहीं किए जा सकते।</string>

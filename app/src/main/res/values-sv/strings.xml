@@ -286,6 +286,8 @@
     <string name="edit_refused_read_only">Det här dokumentet kan inte redigeras.</string>
     <string name="edit_refused_range">En redigering kan inte sträcka sig över en bild eller en tabell.</string>
     <string name="edit_refused_unsupported">Den redigeringen är inte möjlig här.</string>
+    <string name="edits_dropped">Vissa ändringar kunde inte sparas och har ångrats.</string>
+    <string name="insert_needs_cursor">Placera först markören i texten.</string>
     <string name="edit_refused_array">Cellen är en del av en matrisformel och lämnas oförändrad.</string>
     <string name="edit_refused_last_slide">En presentation måste ha minst en bild.</string>
     <string name="edit_refused_encrypted">Lösenordsskyddade dokument kan inte redigeras ännu.</string>
