@@ -251,6 +251,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         const val ACTION_PRESENT: Int = 13
         const val ACTION_PAGE_BY_PAGE: Int = 14
         const val ACTION_EDIT_ENCRYPTED: Int = 15
+        const val ACTION_OVERVIEW: Int = 16
 
         // material's disabled-content opacity
         private const val DIMMED_ALPHA = 0.38f

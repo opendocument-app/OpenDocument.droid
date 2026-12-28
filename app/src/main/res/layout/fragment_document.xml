@@ -58,4 +58,11 @@
             android:id="@+id/document_actions"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+    <!-- over the document on a phone, beside it in a wide window: OverviewController -->
+    <app.opendocument.droid.ui.widget.PageOverview
+            android:id="@+id/document_overview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 </FrameLayout>

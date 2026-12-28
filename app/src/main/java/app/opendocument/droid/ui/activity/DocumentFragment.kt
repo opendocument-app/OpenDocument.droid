@@ -5,7 +5,6 @@ import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
@@ -71,6 +70,7 @@ import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenFileIdling
+import app.opendocument.droid.ui.OverviewController
 import app.opendocument.droid.ui.SearchBar
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.DocumentActions
@@ -102,6 +102,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         private set
 
     private lateinit var searchBar: SearchBar
+    private lateinit var overview: OverviewController
 
     /** Back closes the search bar first, as its × does. */
     private val searchBack =
@@ -313,6 +314,22 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, searchBack)
 
+        overview =
+            OverviewController(
+                this,
+                view.findViewById(R.id.document_overview),
+                view.findViewById(R.id.document_column),
+                overviewSheets,
+                { editingTools.takes("moveSlide") },
+                ::ifSheetsUnlocked,
+            )
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, overview.back)
+        view.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) {
+                view.post { if (this.view === view) layOutForWidth() }
+            }
+        }
+
         // the activity's, so it sits above the banner - see main.xml
         editingTools = mainActivity.findViewById(R.id.editing_tools)
         editingTools.listener = editingToolsListener
@@ -430,7 +447,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** Above the page on a phone, below it in a wide window, as office apps have them. */
     private fun placeTabs() {
         val column = tabRow.parent as LinearLayout
-        val below = (requireActivity() as MainActivity).isWide
+        val below = isWide
         if (below == (column.indexOfChild(tabRow) > column.indexOfChild(pageContainer))) {
             return
         }
@@ -451,11 +468,20 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
     }
 
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
+    /** Whether the document has the room of a tablet: it does not always have the whole window. */
+    val isWide: Boolean
+        get() {
+            val width = view?.width ?: 0
+            return if (width == 0) (activity as? MainActivity)?.isWide == true
+            else width >= EditingTools.WIDE_DP * resources.displayMetrics.density
+        }
 
+    private fun layOutForWidth() {
         placeTabs()
         liftActions()
+        overview.layOut()
+        // only a narrow window has the sheets in its menu
+        state.lastDocument?.let { prepareActions(it) }
     }
 
     /** The page shows another sheet by itself: a hit of the search, an undo, a new sheet. */
@@ -464,6 +490,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (state.lastDocument?.wholeWorkbook == true && pageView?.offers != null) {
             followSheets(shown = page)
         }
+        overview.onPageShown(page)
     }
 
     /** The tabs as the page has the sheets now: an edit can add, take, move or restore one. */
@@ -478,6 +505,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             state.lastSelectedTab = page
             tabLayout.getTabAt(page)?.select()
             isFollowingPage = false
+            overview.onEdited()
         }
 
         if (!isEditing()) {
@@ -522,9 +550,41 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         menu.show()
     }
 
-    private fun insertSheet() {
+    private fun insertSheet(after: Int = maxOf(state.lastSelectedTab, 0)) {
         analyticsManager.report("edit_sheet")
-        pageView?.insertSheet(maxOf(state.lastSelectedTab, 0))
+        pageView?.insertSheet(after)
+    }
+
+    private val overviewSheets =
+        object : OverviewController.Sheets {
+            override val names: List<String>
+                get() = (0 until tabLayout.tabCount).map { tabLayout.getTabAt(it)?.text.toString() }
+
+            override val shown: Int
+                get() = tabLayout.selectedTabPosition
+
+            override val canChange: Boolean
+                get() = editsSheets()
+
+            override fun show(index: Int) {
+                tabLayout.getTabAt(index)?.select()
+            }
+
+            override fun insert(index: Int) = insertSheet(index)
+        }
+
+    /** Closes an overview that covers the document. */
+    fun closeFullOverview() {
+        if (fillsWithOverview) {
+            overview.close()
+        }
+    }
+
+    val fillsWithOverview: Boolean
+        get() = ::overview.isInitialized && overview.fillsDocument
+
+    fun openOverview() {
+        state.lastDocument?.let { overview.open(it) }
     }
 
     private fun ifSheetsUnlocked(edit: () -> Unit) {
@@ -635,6 +695,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         pageView?.setEditing(document.editing, editing)
 
         showEditingTools(document, editing)
+        overview.onEditingChanged()
 
         if (!editing) {
             // a keyboard left up over a document that no longer takes typing
@@ -728,6 +789,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (isAdded && isEditing()) {
             showEditingTools(document, true)
         }
+        // from here on the page can say what pages it has
+        overview.onDocument(document)
     }
 
     /** Whether the strip has undo and redo, so that the bar needs none. */
@@ -869,6 +932,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     EditingTools.SlideEdit.LATER -> pageView.moveSlide(1)
                     EditingTools.SlideEdit.TEXT_BOX -> pageView.insertTextBox()
                 }
+            }
+
+            override fun onOverview() {
+                analyticsManager.report("edit_overview")
+
+                openOverview()
             }
 
             override fun onMarkTool(tool: String, color: Int, recolor: Boolean) {
@@ -1073,21 +1142,25 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     }
 
     /** Adds a slide after the current one, asking for its layout where there is a choice. */
-    private fun addSlide(layouts: List<String>) {
+    fun addSlide(layouts: List<String>, index: Int? = null) {
         if (!isAdded) {
             return
         }
 
         when (layouts.size) {
             0 -> showRefusal("unsupportedEdit")
-            1 -> pageView?.insertSlide(0)
+            1 -> insertSlide(0, index)
             else ->
                 MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.slide_layout_title)
-                    .setItems(layouts.toTypedArray()) { _, which -> pageView?.insertSlide(which) }
+                    .setItems(layouts.toTypedArray()) { _, which -> insertSlide(which, index) }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
         }
+    }
+
+    private fun insertSlide(layout: Int, index: Int?) {
+        if (index == null) pageView?.insertSlide(layout) else pageView?.insertSlide(layout, index)
     }
 
     private fun setEditState(dirty: Boolean, canUndo: Boolean, canRedo: Boolean) {
@@ -1103,6 +1176,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
         if (isEditing() && state.lastDocument?.wholeWorkbook == true) {
             followSheets()
+        }
+        if (::overview.isInitialized) {
+            overview.onEdited()
         }
     }
 
@@ -1147,7 +1223,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 "range" -> R.string.edit_refused_range
                 "array" -> R.string.edit_refused_array
                 "sheetCut" -> R.string.edit_refused_sheet_cut
-                "lastPage",
+                "lastPage" -> R.string.edit_refused_last_page
                 "lastSlide" -> R.string.edit_refused_last_slide
                 else -> R.string.edit_refused_unsupported
             }
@@ -1207,6 +1283,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         )
 
         applyDarkening(document.file)
+        overview.onDarkeningChanged()
 
         // the switch shows the state, which has just changed
         prepareActions(document)
@@ -1224,6 +1301,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** The page plays its slides over itself, on black - see [PageView.presenting]. */
     fun setPresenting(presenting: Boolean) {
+        if (presenting) {
+            overview.close()
+        }
         pageView?.presenting = presenting
         pageContainer.setBackgroundColor(if (presenting) Color.BLACK else Color.TRANSPARENT)
     }
@@ -1359,6 +1439,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // nothing left to save or to switch tabs on. the request and the file stay: they are what
         // the reopen offer raised over this works from
         state.lastDocument = null
+        overview.close()
 
         // guarded like resetTabs below: a load can fail before there is a view to put right
         if (::actions.isInitialized) {
@@ -1496,6 +1577,18 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     ),
                 reading =
                     listOfNotNull(
+                        // a wide window has the sheets as tabs already
+                        OverviewController.kindOf(document)
+                            ?.takeUnless {
+                                it == OverviewController.Kind.SHEETS && isWide
+                            }
+                            ?.let {
+                                DocumentActions.Action(
+                                    DocumentActions.ACTION_OVERVIEW,
+                                    it.label,
+                                    R.drawable.ic_pages,
+                                )
+                            },
                         if (!document.hasText) null
                         else
                             DocumentActions.Action(
@@ -2371,6 +2464,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         signatureDialog = null
         commentDialog?.dismiss()
         commentDialog = null
+        if (::overview.isInitialized) {
+            overview.close()
+        }
 
         // the row outlives this view, and closing a document ends no edit mode here
         if (::editingTools.isInitialized) {
