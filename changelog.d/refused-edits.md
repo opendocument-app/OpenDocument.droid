@@ -1,2 +1,0 @@
-- An edit that cannot be saved no longer keeps the other edits from being saved.
-- Pictures, tables and comments ask for the cursor before you pick or type something.

@@ -1,0 +1,7 @@
+See all pages of a PDF, all slides or all sheets at once, and tap one to go there.
+
+Password-protected documents can now be edited, and keep their password when you save.
+
+What you undo in a PDF can be redone, and scanned PDFs open much faster.
+
+If one of your changes cannot be saved, the others still are.

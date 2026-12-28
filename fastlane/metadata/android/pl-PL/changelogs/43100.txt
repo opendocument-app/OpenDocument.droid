@@ -1,0 +1,7 @@
+Wyświetl naraz wszystkie strony pliku PDF, wszystkie slajdy lub arkusze i dotknij wybranego elementu, aby do niego przejść.
+
+Dokumenty chronione hasłem można teraz edytować, a po zapisaniu nadal chroni je to samo hasło.
+
+Zmiany cofnięte w pliku PDF można przywrócić, a zeskanowane pliki PDF otwierają się znacznie szybciej.
+
+Jeśli którejś ze zmian nie da się zapisać, pozostałe i tak zostaną zapisane.

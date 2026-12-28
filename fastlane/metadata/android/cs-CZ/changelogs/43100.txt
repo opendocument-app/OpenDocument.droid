@@ -1,0 +1,7 @@
+Zobrazte si najednou všechny stránky PDF, všechny snímky nebo všechny listy a klepnutím přejděte na vybraný z nich.
+
+Dokumenty chráněné heslem lze nyní upravovat a při uložení jim heslo zůstane.
+
+Změny vrácené zpět v PDF lze provést znovu a naskenované soubory PDF se otevírají mnohem rychleji.
+
+Pokud některou z vašich změn nelze uložit, ostatní se přesto uloží.

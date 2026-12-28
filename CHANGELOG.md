@@ -8,6 +8,26 @@ writes the entries here under the version. The release run makes the section the
 GitHub release, and refuses a version without one. `scripts/store-copy.py` writes Play's
 "What's new" from the same section, under 500 characters per locale.
 
+## 4.31.0
+
+- See all pages of a PDF, all slides or all sheets at once, and jump to one.
+- Pro: move, turn, add and delete the pages of a PDF, and move, add and delete slides and sheets
+  there.
+- Password-protected documents can be edited, and keep their password when saved.
+- New editing tools: lists, indents, fonts, superscript and subscript, pictures, tables and comments.
+- Draw and erase in texts, slides and spreadsheets, and erase marks in a PDF.
+- Add, move and delete the sheets of a spreadsheet at their tabs.
+- The editing tools have the same order everywhere, and fold into groups on a phone.
+- A tap on Text color shows the colors to pick from.
+- A slide's text box can be moved and resized by touch.
+- Pasted text keeps its formatting in text documents and on slides.
+- Pictures, tables and comments ask for the cursor before you pick or type something.
+- An edit that cannot be saved no longer keeps the other edits from being saved.
+- What you undo in a PDF can be redone.
+- Scanned PDFs open much faster.
+- A damaged page of a PDF stays in the document, with what of it can still be read.
+- A slide show no longer starts over when its slides finish loading.
+
 ## 4.30.0
 
 - Save writes your edits back into the file you opened, where the app or storage it came from

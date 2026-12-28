@@ -1,0 +1,7 @@
+Bekijk alle pagina's van een PDF, alle dia's of alle werkbladen in één overzicht en tik er een aan om ernaartoe te gaan.
+
+Met een wachtwoord beveiligde documenten kun je nu ook bewerken. Bij het opslaan blijft het wachtwoord behouden.
+
+Wat je in een PDF ongedaan maakt, kun je nu opnieuw uitvoeren, en gescande PDF's openen veel sneller.
+
+Kan een van je wijzigingen niet worden opgeslagen, dan worden de andere toch bewaard.

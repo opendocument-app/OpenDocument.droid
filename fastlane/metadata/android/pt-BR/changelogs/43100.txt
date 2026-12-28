@@ -1,0 +1,7 @@
+Veja de uma só vez todas as páginas de um PDF, todos os slides ou todas as planilhas e toque em um item para ir até ele.
+
+Documentos protegidos por senha agora podem ser editados e continuam com a mesma senha ao salvar.
+
+O que você desfaz em um PDF pode ser refeito, e PDFs digitalizados abrem muito mais rápido.
+
+Se uma das suas alterações não puder ser salva, as outras serão salvas mesmo assim.

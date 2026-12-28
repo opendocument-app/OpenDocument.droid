@@ -1,1 +1,0 @@
-- A tap on Text color shows the colors to pick from.

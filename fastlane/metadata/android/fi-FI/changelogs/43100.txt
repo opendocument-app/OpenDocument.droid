@@ -1,0 +1,7 @@
+Katso kaikkia PDF-tiedoston sivuja, kaikkia dioja tai kaikkia taulukoita yhtä aikaa ja siirry haluamaasi napauttamalla sitä.
+
+Salasanalla suojattuja asiakirjoja voi nyt muokata, ja niiden salasana säilyy tallennettaessa.
+
+PDF-tiedostossa kumotut muutokset voi tehdä uudelleen, ja skannatut PDF-tiedostot avautuvat paljon nopeammin.
+
+Jos jotakin muutosta ei voi tallentaa, muut tallennetaan silti.

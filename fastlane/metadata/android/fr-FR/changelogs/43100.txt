@@ -1,0 +1,7 @@
+Affichez d'un coup toutes les pages d'un PDF, toutes les diapositives ou toutes les feuilles, et touchez-en une pour y accéder.
+
+Les documents protégés par mot de passe sont désormais modifiables et conservent leur mot de passe à l'enregistrement.
+
+Ce que vous annulez dans un PDF peut être rétabli, et les PDF numérisés s'ouvrent bien plus vite.
+
+Si l'une de vos modifications ne peut pas être enregistrée, les autres le sont quand même.

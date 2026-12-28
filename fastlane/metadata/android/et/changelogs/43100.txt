@@ -1,0 +1,7 @@
+Vaata korraga PDF-i kõiki lehti, kõiki slaide või kõiki arvutustabeli lehti ja puuduta neist üht, et sinna liikuda.
+
+Parooliga kaitstud dokumente saab nüüd ka muuta ja salvestamisel jääb parool alles.
+
+PDF-is tagasi võetud muudatusi saab uuesti teha ja skannitud PDF-id avanevad palju kiiremini.
+
+Kui mõnda muudatust ei saa salvestada, salvestatakse ülejäänud ikkagi.

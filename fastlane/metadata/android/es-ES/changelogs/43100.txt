@@ -1,0 +1,7 @@
+Ve a la vez todas las páginas de un PDF, todas las diapositivas o todas las hojas, y toca una para ir a ella.
+
+Los documentos protegidos con contraseña ya se pueden editar y la conservan al guardar.
+
+Lo que deshaces en un PDF ahora se puede rehacer, y los PDF escaneados se abren mucho más rápido.
+
+Si alguno de tus cambios no se puede guardar, los demás se guardan igualmente.

@@ -1,0 +1,7 @@
+Tekintsd át egyszerre egy PDF összes oldalát, az összes diát vagy munkalapot, és koppints arra, amelyikre ugrani szeretnél.
+
+A jelszóval védett dokumentumok mostantól szerkeszthetők, és mentéskor megőrzik a jelszavukat.
+
+A PDF-ekben visszavont módosítások újra elvégezhetők, a szkennelt PDF-ek pedig sokkal gyorsabban nyílnak meg.
+
+Ha valamelyik módosításodat nem lehet menteni, a többit az alkalmazás attól még elmenti.
