@@ -79,6 +79,7 @@ import app.opendocument.droid.ui.Autosave
 import app.opendocument.droid.ui.CheckpointTime
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.OverviewController
+import app.opendocument.droid.ui.ProFeature
 import app.opendocument.droid.ui.SearchBar
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.DocumentActions
@@ -127,7 +128,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** Side by side, the strip and the bar are those of the document last touched. */
     private val hasTools: Boolean
-        get() = (activity as? MainActivity)?.isFocused(this) == true
+        get() = (activity as? MainActivity)?.halves?.isFocused(this) == true
 
     /** Whether lite offered pro during this edit - see [showRefusal]. */
     private var proOfferedThisEdit = false
@@ -398,11 +399,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         // the activity's, so it sits above the banner - see main.xml
         editingTools = mainActivity.findViewById(R.id.editing_tools)
-        if (mainActivity.isFocused(this)) {
+        if (mainActivity.halves.isFocused(this)) {
             editingTools.listener = editingToolsListener
         }
 
-        documentLoader = mainActivity.loaderOf(this)
+        documentLoader = mainActivity.halves.loaderOf(this)
         documentLoader.listener = this
 
         crashManager.log("onViewCreated")
@@ -1090,9 +1091,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
                 SnackbarHelper.show(
                     activity,
-                    getString(R.string.action_save_copy),
                     getString(R.string.checkpoint_failed, CheckpointTime.format(activity, time)),
-                    {
+                    SnackbarHelper.Action(R.string.action_save_copy) {
                         val fragment = this@DocumentFragment
                         prepareSave { activity.requestSave(fragment, asCopy = true) }
                     },
@@ -1262,7 +1262,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        val trialDays = (activity as? MainActivity)?.trialDaysLeft()
+        val trialDays = (activity as? MainActivity)?.support?.trialDaysLeft
         val offers = pageView?.offers
 
         when {
@@ -1368,9 +1368,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 SnackbarHelper.show(
                     requireActivity(),
                     resources.getQuantityString(said, count, count),
-                    null,
-                    isIndefinite = false,
-                    isError = false,
                 )
             }
         }
@@ -1484,8 +1481,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             override fun onLocked() {
                 // the trial's badge, which leads to the purchase sheet like the other counters
                 val mainActivity = requireActivity() as MainActivity
-                if (mainActivity.trialDaysLeft() != null) {
-                    mainActivity.offerPass(null)
+                if (mainActivity.support.trialDaysLeft != null) {
+                    mainActivity.support.offerPass(null)
 
                     return
                 }
@@ -1497,14 +1494,16 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     return
                 }
 
-                (requireActivity() as MainActivity).offerPass(
-                    when (editingKind) {
-                        EditingKind.ANNOTATION -> MainActivity.ProFeature.PDF
-                        EditingKind.SHEET -> MainActivity.ProFeature.SHEET
-                        EditingKind.PRESENTATION -> MainActivity.ProFeature.SLIDES
-                        else -> MainActivity.ProFeature.FORMATTING
-                    }
-                )
+                (requireActivity() as MainActivity)
+                    .support
+                    .offerPass(
+                        when (editingKind) {
+                            EditingKind.ANNOTATION -> ProFeature.PDF
+                            EditingKind.SHEET -> ProFeature.SHEET
+                            EditingKind.PRESENTATION -> ProFeature.SLIDES
+                            else -> ProFeature.FORMATTING
+                        }
+                    )
             }
         }
 
@@ -1558,9 +1557,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 SnackbarHelper.show(
                     requireActivity(),
                     R.string.signature_place,
-                    null,
-                    isIndefinite = false,
-                    isError = false,
                 )
             }
         }
@@ -1583,9 +1579,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             SnackbarHelper.show(
                 requireActivity(),
                 R.string.insert_needs_cursor,
-                null,
-                isIndefinite = false,
-                isError = false,
             )
         }
     }
@@ -1631,8 +1624,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             requireActivity(),
             R.string.picture_failed,
-            null,
-            isIndefinite = false,
             isError = true,
         )
     }
@@ -1737,13 +1728,15 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 proOfferedThisEdit = true
 
                 // a sheet takes nothing past the paragraph scope but a typed formula
-                (requireActivity() as MainActivity).offerPass(
-                    when (editingKind) {
-                        EditingKind.SHEET -> MainActivity.ProFeature.SHEET
-                        EditingKind.PRESENTATION -> MainActivity.ProFeature.SLIDES
-                        else -> MainActivity.ProFeature.FORMATTING
-                    }
-                )
+                (requireActivity() as MainActivity)
+                    .support
+                    .offerPass(
+                        when (editingKind) {
+                            EditingKind.SHEET -> ProFeature.SHEET
+                            EditingKind.PRESENTATION -> ProFeature.SLIDES
+                            else -> ProFeature.FORMATTING
+                        }
+                    )
             }
 
             return
@@ -1765,7 +1758,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 else -> R.string.edit_refused_unsupported
             }
 
-        SnackbarHelper.show(requireActivity(), message, null, isIndefinite = false, isError = false)
+        SnackbarHelper.show(requireActivity(), message)
     }
 
     /**
@@ -1778,9 +1771,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             requireActivity(),
             R.string.pass_on_editing,
-            null,
-            isIndefinite = false,
-            isError = false,
         )
     }
 
@@ -1982,7 +1972,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             SnackbarHelper.show(
                 requireActivity(),
                 R.string.toast_error_save_nofile,
-                null,
                 isIndefinite = true,
                 isError = true,
             )
@@ -2097,9 +2086,9 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // lite's pass and foss's sponsors; pro has paid. during the trial it is one label that
         // counts the days left, as on ios
         val mainActivity = requireActivity() as MainActivity
-        val trialDays = mainActivity.trialDaysLeft()
+        val trialDays = mainActivity.support.trialDaysLeft
         val support =
-            if (!mainActivity.offersSupport()) null
+            if (!mainActivity.support.isOffered) null
             else
                 DocumentActions.Action(
                     DocumentActions.ACTION_SUPPORT,
@@ -2611,7 +2600,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             activity,
             R.string.checkpoint_gone,
-            null,
             isIndefinite = true,
             isError = true,
         )
@@ -2634,7 +2622,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             requireActivity(),
             if (complete) R.string.toast_edit_status_saved else R.string.edits_dropped,
-            null,
             isIndefinite = !complete,
             isError = !complete,
         )
@@ -2765,7 +2752,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             requireActivity(),
             R.string.toast_error_save_failed,
-            null,
             isIndefinite = true,
             isError = true,
         )
@@ -2804,7 +2790,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
-        (activity as? MainActivity)?.holdTrialScreens(dialog)
+        (activity as? MainActivity)?.prompts?.waitFor(dialog)
     }
 
     private fun offerContact(activity: Activity) {
@@ -2817,7 +2803,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val view = LayoutInflater.from(builder.context).inflate(R.layout.dialog_broken_file, null)
 
         val dialog = builder.setTitle(R.string.dialog_broken_file_title).setView(view).show()
-        (activity as? MainActivity)?.holdTrialScreens(dialog)
+        (activity as? MainActivity)?.prompts?.waitFor(dialog)
 
         view.findViewById<View>(R.id.dialog_broken_file_contact).setOnClickListener {
             contactSupport(activity)
@@ -2887,9 +2873,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             activity,
             description,
-            { doReopen(activity, request, file, share = false) },
+            SnackbarHelper.Action { doReopen(activity, request, file, share = false) },
             isIndefinite = isIndefinite,
-            isError = false,
         )
     }
 
@@ -2913,9 +2898,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         SnackbarHelper.show(
             requireActivity(),
             describeSheetCut(cut),
-            null,
-            isIndefinite = false,
-            isError = false,
         )
 
         sheetCutReported = true

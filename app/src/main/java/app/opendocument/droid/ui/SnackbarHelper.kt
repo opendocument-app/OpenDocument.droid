@@ -3,6 +3,7 @@ package app.opendocument.droid.ui
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.R
@@ -28,68 +29,23 @@ object SnackbarHelper {
         }
     }
 
+    /** The button on a bar. */
+    class Action(@param:StringRes val label: Int = android.R.string.ok, val run: () -> Unit)
+
     fun show(
         activity: Activity,
-        resId: Int,
-        callback: Runnable?,
-        isIndefinite: Boolean,
-        isError: Boolean,
-    ) {
-        show(
-            activity,
-            activity.getString(android.R.string.ok),
-            activity.getString(resId),
-            callback,
-            isIndefinite,
-            isError,
-        )
-    }
+        @StringRes message: Int,
+        action: Action? = null,
+        isIndefinite: Boolean = false,
+        isError: Boolean = false,
+    ) = show(activity, activity.getString(message), action, isIndefinite, isError)
 
-    /** Same, with a button that says something other than "OK" - "undo", typically. */
-    fun show(
-        activity: Activity,
-        resId: Int,
-        buttonResId: Int,
-        callback: Runnable?,
-        isIndefinite: Boolean,
-        isError: Boolean,
-    ) {
-        show(
-            activity,
-            activity.getString(buttonResId),
-            activity.getString(resId),
-            callback,
-            isIndefinite,
-            isError,
-        )
-    }
-
-    /** Same, where the message carries numbers and is built rather than looked up. */
     fun show(
         activity: Activity,
         message: String,
-        callback: Runnable?,
-        isIndefinite: Boolean,
-        isError: Boolean,
-    ) {
-        show(
-            activity,
-            activity.getString(android.R.string.ok),
-            message,
-            callback,
-            isIndefinite,
-            isError,
-        )
-    }
-
-    /** Same, with a message and a button that are both built. */
-    fun show(
-        activity: Activity,
-        buttonText: String,
-        message: String,
-        callback: Runnable?,
-        isIndefinite: Boolean,
-        isError: Boolean,
+        action: Action? = null,
+        isIndefinite: Boolean = false,
+        isError: Boolean = false,
     ) {
         activity.runOnUiThread {
             val duration = if (isIndefinite) Snackbar.LENGTH_INDEFINITE else 20000
@@ -102,9 +58,9 @@ object SnackbarHelper {
             // material stops at two lines, which the longer messages overflow once translated
             snackbar.setTextMaxLines(5)
 
-            if (callback != null) {
-                snackbar.setAction(buttonText) {
-                    callback.run()
+            if (action != null) {
+                snackbar.setAction(action.label) {
+                    action.run()
 
                     snackbar.dismiss()
                 }

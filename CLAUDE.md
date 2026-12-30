@@ -17,11 +17,15 @@ Source: `app/src/main/java/app/opendocument/droid/`.
 - `ui/`: activities, fragments, action modes, and widgets.
 - `nonfree/`: logging, billing, ads, and edition capabilities.
 
-`MainActivity` owns an activity-scoped `DocumentLoader`. Its worker thread runs
+`DocumentHalves` has a `DocumentLoader` for each document on screen. Its worker thread runs
 `FileCache` → `FileIdentifier` → `CoreLoader`; results return on the main thread.
-`DocumentSaver` writes edits. Side by side, the second half has a `DocumentLoader` of its own.
-Keep one kind of loader and one rendering backend. Unsupported
+`DocumentSaver` writes edits. Keep one kind of loader and one rendering backend. Unsupported
 formats belong in OpenDocument.core; documents stay on the device.
+
+`MainActivity` connects its parts and holds no logic of theirs: `OpenDocumentSwitcher` turns to
+another open document, `DocumentHalves` has the one or two on screen, `LaunchPrompts` decides what
+comes up by itself. An `OpenDocument` changes only through its own operations. Give a new concern
+a class of its own rather than more members to `MainActivity`, `DocumentFragment` or `PageView`.
 
 `DocumentRequest` describes the open request; `IdentifiedFile` describes the cached
 copy; `LoadedDocument` adds rendered parts and core capabilities.
@@ -46,11 +50,11 @@ The release version comes from `-Podr.version`; do not duplicate it in the manif
 
 `src/ads` and `src/noAds`, and `src/review` and `src/noReview`, provide matching APIs.
 Add methods to both implementations. Use `Features`, never `BuildConfig.FLAVOR`.
-`MainActivity.initializeManagers` may run again after Play Services resolution.
+`MainActivity.initializeStore` may run again after Play Services resolution.
 Analytics and crash reporting only log locally.
 
 Lite sells one auto-renewing yearly pass (`Entitlement.PASS_PRODUCT`) that removes ads
-and unlocks Pro features. `MainActivity.offerPass` shows it with a link to Pro, also from
+and unlocks Pro features. `SupportOffers.offerPass` shows it with a link to Pro, also from
 the gate. Pro and Foss go to GitHub Sponsors; only Lite and Foss promote support.
 `BillingManager` asks Play at each launch. Old lifetime purchases give Pro; never revoke
 them. An ended pass takes effect at the next launch. `Features.advancedEditing` reads the

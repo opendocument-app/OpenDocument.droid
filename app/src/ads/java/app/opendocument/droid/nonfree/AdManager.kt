@@ -436,9 +436,6 @@ class AdManager {
         SnackbarHelper.show(
             activity,
             R.string.privacy_options_none,
-            null,
-            isIndefinite = false,
-            isError = false,
         )
     }
 
@@ -447,8 +444,6 @@ class AdManager {
         SnackbarHelper.show(
             activity,
             R.string.privacy_options_unavailable,
-            null,
-            isIndefinite = false,
             isError = true,
         )
     }
