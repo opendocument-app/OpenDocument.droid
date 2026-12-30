@@ -36,6 +36,22 @@ class FileCacheTest {
     }
 
     @Test
+    fun aCopyForAnotherAppHasItsNameAndReplacesNothing() {
+        val cached = cachedFile().apply { writeText("original") }
+
+        val copy = FileCache.handoverFile(cached, cached.name, null).apply { writeText("copy") }
+
+        assertEquals(cached.name, copy.name)
+        assertEquals("original", cached.readText())
+        val reopened = FileCache.store(context, FileCache.getCacheFileUri(context, copy))
+        assertEquals(
+            copy.canonicalFile,
+            FileCache.handoverFile(reopened, copy.name, null).canonicalFile,
+        )
+        copy.parentFile?.deleteRecursively()
+    }
+
+    @Test
     fun anOpenDocumentKeepsItsCopyAndAnOriginalOfOurs() {
         fun old(name: String): File {
             val directory = File(context.cacheDir, "cache/cache.1000.$name").apply { mkdirs() }

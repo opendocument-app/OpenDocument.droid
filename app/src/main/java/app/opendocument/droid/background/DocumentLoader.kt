@@ -241,10 +241,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 try {
                     val cacheFile = checkNotNull(FileCache.getCacheFile(context, file.cacheUri))
                     val handoverFile =
-                        File(
-                            FileCache.getCacheDirectory(cacheFile),
-                            "yourdocument." + file.extension,
-                        )
+                        FileCache.handoverFile(cacheFile, file.filename, file.extension)
 
                     // a document opened back into this app is already the copy, and
                     // copying it onto itself empties it

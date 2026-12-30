@@ -81,6 +81,25 @@ object FileCache {
         return parentDirectory
     }
 
+    /**
+     * Where the copy of [cacheFile] for another app goes, which sees its name. In a directory of
+     * its own, as [filename] is the provider's and could be that of any file beside the copy.
+     */
+    fun handoverFile(cacheFile: File, filename: String, extension: String?): File {
+        val directory = File(getCacheDirectory(cacheFile), "handover")
+        directory.mkdirs()
+
+        return File(directory, handoverName(filename, extension))
+    }
+
+    /** [filename] as a name on its own, ending in the [extension] of what the file really is. */
+    internal fun handoverName(filename: String, extension: String?): String {
+        val name = filename.substringAfterLast('/').trim().trimStart('.').ifEmpty { "document" }
+
+        return if (extension == null || name.endsWith(".$extension", ignoreCase = true)) name
+        else "$name.$extension"
+    }
+
     fun getCacheFileUri(context: Context, file: File): Uri {
         return FileProvider.getUriForFile(context, getProviderAuthority(context), file)
     }

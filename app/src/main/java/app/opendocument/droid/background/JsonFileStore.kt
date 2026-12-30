@@ -1,9 +1,9 @@
 package app.opendocument.droid.background
 
 import android.content.Context
+import android.util.AtomicFile
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
 import org.json.JSONArray
 import org.json.JSONObject
@@ -18,7 +18,7 @@ internal object JsonFileStore {
     fun <T> read(context: Context, filename: String, parse: (JSONObject) -> T?): List<T> {
         val jsonArray =
             try {
-                context.openFileInput(filename).use { input ->
+                file(context, filename).openRead().use { input ->
                     BufferedReader(InputStreamReader(input, StandardCharsets.UTF_8)).use { reader ->
                         JSONArray(reader.readText())
                     }
@@ -37,7 +37,7 @@ internal object JsonFileStore {
         return entries
     }
 
-    /** Replaces [filename] with [entries]. */
+    /** Replaces [filename] with [entries], or leaves it as it was where that fails. */
     fun <T> write(
         context: Context,
         filename: String,
@@ -49,10 +49,17 @@ internal object JsonFileStore {
             jsonArray.put(serialize(entry))
         }
 
-        context.openFileOutput(filename, Context.MODE_PRIVATE).use { output ->
-            OutputStreamWriter(output, StandardCharsets.UTF_8).use { writer ->
-                writer.write(jsonArray.toString())
-            }
+        val file = file(context, filename)
+        val output = file.startWrite()
+        try {
+            output.write(jsonArray.toString().toByteArray())
+            file.finishWrite(output)
+        } catch (e: Throwable) {
+            file.failWrite(output)
+            throw e
         }
     }
+
+    private fun file(context: Context, filename: String) =
+        AtomicFile(context.getFileStreamPath(filename))
 }

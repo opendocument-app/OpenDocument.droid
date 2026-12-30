@@ -143,12 +143,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private var signatureDialog: SignatureDialog? = null
     private var commentDialog: Dialog? = null
+    private var passwordDialog: Dialog? = null
 
     /** What waits for the save under way, until which its edits belong to no other file. */
     private val afterSave = mutableListOf<(Boolean) -> Unit>()
-
-    /** Asks for the password again where that was cancelled. */
-    private var askForPassword: (() -> Unit)? = null
 
     /** To be saved as soon as its page has loaded. */
     private var savesWhenLoaded = false
@@ -241,9 +239,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         /** A document that failed to take its edits back: Save asks where for it instead. */
         var refusedWriteBack: Uri? = null
 
-        /** A signature drawn for the open document only - see [SignatureStore.Keep.DOCUMENT]. */
-        var documentSignature: JSONArray? = null
-
         // The request and its restore target must survive recreation together. Two opens of the
         // same URI are distinct requests, even if the first one has not finished yet.
         class Load(
@@ -256,7 +251,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             val saysChanged: Boolean = restored,
             /** Whether the edits it should come with could not be read. */
             val saysGone: Boolean = false,
-        )
+        ) {
+            /** The copy that waits for its password. */
+            var encryptedFile: IdentifiedFile? = null
+        }
 
         var pending: Load? = null
 
@@ -425,6 +423,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             state.lastRequest?.editable = false
             return
         }
+
+        askForPasswordAgain()
 
         state.lastDocument?.let { lastDocument ->
             crashManager.log("restoring lastDocument")
@@ -728,7 +728,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** Loads the document that was on screen as the process ended, and offers its edits. */
     fun loadAgain() {
-        val open = OpenDocuments.byId(requireContext(), state.openId)
+        val open = openDocument
         val request = state.lastRequest
         val uri = open?.uri ?: request?.uri ?: return
         loadUri(uri, open?.persistentUri ?: request?.persistentUri == true)
@@ -741,7 +741,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         state.pending = load
         state.currentEditPayload = null
         isStale = false
-        askForPassword = null
+        load.encryptedFile = null
         savesWhenLoaded = false
 
         // whatever comes next is rendered with the editing scope there is now
@@ -843,7 +843,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         val wasEditing = editWhenFocused || isEditing()
-        val open = OpenDocuments.byId(requireContext(), state.openId)
+        val open = openDocument
         if (state.lastDocument == null || state.pending != null || isStale || open == null) {
             // the reload after a save has a page in the edit mode still
             (activity as? MainActivity)?.endModeOf(this)
@@ -930,9 +930,13 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         OpenDocuments.changed(context)
     }
 
-    /** Asks for the password once more, where that was cancelled. */
+    /** Asks for the password once more, where that was cancelled or the view is a new one. */
     fun askForPasswordAgain() {
-        askForPassword?.invoke()
+        val load = state.pending ?: return
+        val file = load.encryptedFile ?: return
+        if (passwordDialog?.isShowing != true) {
+            askForPassword(requireActivity(), load, file)
+        }
     }
 
     fun saveWhenLoaded() {
@@ -964,7 +968,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
             if (hasUnsavedEdits()) {
                 document.request.originChanged = true
-                OpenDocuments.byId(requireContext(), state.openId)?.originChanged = true
+                openDocument?.originChanged = true
                 (activity as? MainActivity)?.sayOriginalChanged(this)
             } else {
                 val request = document.request
@@ -989,6 +993,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         set(value) {
             state.openId = value
         }
+
+    /** The entry this shows. Only while attached. */
+    private val openDocument: OpenDocument?
+        get() = OpenDocuments.byId(requireContext(), state.openId)
 
     /** The strip and the undo buttons act on this document from here on. */
     fun takeTools() {
@@ -1035,7 +1043,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** The window is gone, and the document lives on as what was kept of it. */
     private fun leaveWithWindow() {
-        val open = OpenDocuments.byId(requireContext(), state.openId) ?: return
+        val open = openDocument ?: return
         if (open.window !== activity) {
             return
         }
@@ -1079,7 +1087,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     fun restore(checkpoint: Checkpoint, open: OpenDocument? = null) {
         val request =
             DocumentRequest(checkpoint.uri, checkpoint.persistentUri).apply {
-                password = (open ?: OpenDocuments.byId(requireContext(), state.openId))?.password
+                password = (open ?: openDocument)?.password
             }
         restore(checkpoint, request, restored = true, open)
     }
@@ -1158,7 +1166,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     /** After a crash, this tells which checkpoint has the edits of the open document. */
     private fun followSession() {
-        val open = OpenDocuments.byId(requireContext(), state.openId) ?: return
+        val open = openDocument ?: return
         if (open.window != null && open.session != state.session?.id) {
             open.session = state.session?.id
             OpenDocuments.changed(requireContext())
@@ -1560,7 +1568,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
      */
     private fun useSignature(drawNew: Boolean) {
         val context = requireContext()
-        val kept = if (drawNew) null else state.documentSignature ?: SignatureStore.load(context)
+        val kept = if (drawNew) null else openDocument?.signature ?: SignatureStore.load(context)
         if (kept != null) {
             armSignature(kept, toggle = true)
 
@@ -1576,10 +1584,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                     signatureDialog = null
                     if (keep == SignatureStore.Keep.DOCUMENT) {
                         SignatureStore.setKeep(context, keep)
-                        state.documentSignature = strokes
+                        openDocument?.signature = strokes
                     } else {
                         SignatureStore.save(context, strokes, keep)
-                        state.documentSignature = null
+                        openDocument?.signature = null
                     }
                     armSignature(strokes, toggle = false)
                 }
@@ -2406,8 +2414,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         // with none pending. the ask itself waits for the document to be closed again, where
         // nothing is pending
         if (load?.fresh == true) {
-            state.documentSignature = null
-
             ReviewInvitation.recordDocumentOpen(activity)
             (activity as? MainActivity)?.onDocumentShown(this)
 
@@ -2581,15 +2587,21 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        askForPassword(activity, request, file)
+        val load = state.pending
+        if (load?.request === request) {
+            load.encryptedFile = file
+            askForPassword(activity, load, file)
+        }
 
         // after show(), so espresso does not go idle until the dialog is on screen
         state.endLoadIdling()
     }
 
-    private fun askForPassword(activity: Activity, request: DocumentRequest, file: IdentifiedFile) {
-        askForPassword = null
-
+    private fun askForPassword(
+        activity: Activity,
+        load: DocumentViewModel.Load,
+        file: IdentifiedFile,
+    ) {
         val builder = AlertDialog.Builder(activity)
         builder.setTitle(R.string.toast_error_password_protected)
 
@@ -2599,26 +2611,20 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
         builder.setPositiveButton(getString(android.R.string.ok)) { dialog, _ ->
             // A password continues the original open, including its review count and position.
-            val load = state.pending ?: return@setPositiveButton
-            if (!isAdded || load.request !== request) return@setPositiveButton
-            request.password = input.text.toString()
+            if (!isAdded || state.pending !== load) return@setPositiveButton
+            load.request.password = input.text.toString()
 
             // close dialog before progress is shown again
             dialog.dismiss()
 
             // the file is already in the cache - only the key to it was missing
             beforeLoad(load)
-            documentLoader.reload(request, file, restorePosition = true)
+            documentLoader.reload(load.request, file, restorePosition = true)
         }
         builder.setNegativeButton(getString(android.R.string.cancel)) { dialog, _ ->
             dialog.cancel()
         }
-        builder.setOnCancelListener {
-            if (isAdded && state.pending?.request === request) {
-                askForPassword = { askForPassword(requireActivity(), request, file) }
-            }
-        }
-        builder.show()
+        passwordDialog = builder.show()
     }
 
     override fun onUnsupported(request: DocumentRequest, file: IdentifiedFile) {
@@ -3282,6 +3288,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         signatureDialog = null
         commentDialog?.dismiss()
         commentDialog = null
+        passwordDialog?.dismiss()
+        passwordDialog = null
         if (::overview.isInitialized) {
             overview.close()
         }

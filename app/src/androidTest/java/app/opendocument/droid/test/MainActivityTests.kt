@@ -126,6 +126,7 @@ import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.not
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.AfterClass
@@ -2743,6 +2744,54 @@ class MainActivityTests {
         Assert.assertTrue(waitFor(DIALOG_TIMEOUT_MS) { activity.hasWindowFocus() })
 
         onMain { activity.showOpenDocument(id) }
+        assertShows(R.string.toast_error_password_protected)
+        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment()?.lastDocument?.file?.filename == "password-test.odt"
+            }
+        )
+    }
+
+    @Test
+    fun aSignatureForOneDocumentIsNotOfferedInAnother() {
+        val activity = mainActivityActivityTestRule.activity
+        openPdfForMarking()
+        val signed = requireNotNull(documentFragment()?.openId)
+        openDocuments().first { it.id == signed }.signature = JSONArray("[[0.1,0.5,0.9,0.5]]")
+
+        val other = File(activity.cacheDir, "other.pdf")
+        requireTestFile("dummy.pdf").copyTo(other, overwrite = true)
+        try {
+            onMain { activity.loadUri(uriOf(other)) }
+            Assert.assertTrue(
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    documentFragment()?.lastDocument?.file?.filename == "other.pdf"
+                }
+            )
+            waitForDocumentActions()
+            onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+            Assert.assertTrue("the strip should come up", awaitEditingTools())
+
+            val tools = activity.findViewById<EditingTools>(R.id.editing_tools)
+            onMain { tools.listener?.onSignatureTool(drawNew = false) }
+
+            // the pad, as there is no signature for this one
+            assertShows(R.string.signature_draw)
+        } finally {
+            other.delete()
+        }
+    }
+
+    @Test
+    fun thePasswordIsAskedForAgainAfterARecreation() {
+        val activity = mainActivityActivityTestRule.activity
+        onMain { activity.loadUri(uriOf(requireTestFile("password-test.odt"))) }
+        assertShows(R.string.toast_error_password_protected)
+
+        requireNotNull(recreate(activity))
+
         assertShows(R.string.toast_error_password_protected)
         onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())

@@ -38,6 +38,9 @@ class OpenDocument(
     /** Kept for this run only: after it, the file asks again. */
     var password: String? = null
 
+    /** A signature drawn for it only - see [SignatureStore.Keep.DOCUMENT]. For this run too. */
+    var signature: JSONArray? = null
+
     /** Whether the page on screen has edits no save has written. */
     var isDirty = false
 

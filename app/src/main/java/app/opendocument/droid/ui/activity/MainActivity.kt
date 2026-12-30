@@ -1910,21 +1910,21 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         adManager.showPrivacyOptions()
     }
 
-    /** The pro app's listing: the way to pay once, and the edition without the ads sdk. */
-    /** Whether the listing opened: a device can have nothing that takes the link. */
+    /**
+     * The pro app's listing: the way to pay once, and the edition without the ads sdk. Answers
+     * whether it opened.
+     */
     fun openProListing(): Boolean {
         analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
 
         // the play listing id is the applicationId, not the renamed java package
-        return try {
-            startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(
-                        "https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro"
-                    ),
-                )
-            )
+        return openLink("https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro")
+    }
+
+    /** Whether [link] opened: a device can have nothing that takes it. */
+    private fun openLink(link: String): Boolean =
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
 
             true
         } catch (e: ActivityNotFoundException) {
@@ -1932,7 +1932,6 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
             false
         }
-    }
 
     /**
      * Offers the yearly pass, with a link to the pro app beside it. Lite only. From the gate,
@@ -2079,9 +2078,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
     fun openSponsorPage() {
         analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
 
-        startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sponsors/opendocument-app"))
-        )
+        openLink("https://github.com/sponsors/opendocument-app")
     }
 
     /**
