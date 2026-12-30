@@ -22,10 +22,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import app.opendocument.droid.R
-import app.opendocument.droid.background.NightModeSetting
-import app.opendocument.droid.background.ReviewInvitation
-import app.opendocument.droid.background.WhatsNew
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.settings.NightModeSetting
+import app.opendocument.droid.settings.ReviewInvitation
+import app.opendocument.droid.settings.WhatsNew
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton

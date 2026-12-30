@@ -25,8 +25,8 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.R
-import app.opendocument.droid.background.DocumentDarkening
-import app.opendocument.droid.background.NightModeSetting
+import app.opendocument.droid.settings.DocumentDarkening
+import app.opendocument.droid.settings.NightModeSetting
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction

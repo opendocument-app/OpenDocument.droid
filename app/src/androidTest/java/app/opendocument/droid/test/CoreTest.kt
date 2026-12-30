@@ -8,10 +8,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
-import app.opendocument.droid.background.CoreLoader
-import app.opendocument.droid.background.EditingKind
-import app.opendocument.droid.background.FileIdentifier
-import app.opendocument.droid.background.SpreadsheetBudget
+import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.EditingKind
+import app.opendocument.droid.document.FileIdentifier
+import app.opendocument.droid.document.SpreadsheetBudget
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.ByteArrayOutputStream
 import java.io.File

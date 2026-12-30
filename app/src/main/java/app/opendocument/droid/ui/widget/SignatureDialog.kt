@@ -16,7 +16,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.opendocument.droid.R
-import app.opendocument.droid.background.SignatureStore
+import app.opendocument.droid.settings.SignatureStore
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton

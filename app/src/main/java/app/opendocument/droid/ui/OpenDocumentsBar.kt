@@ -2,7 +2,7 @@ package app.opendocument.droid.ui
 
 import android.view.View
 import android.view.ViewGroup
-import app.opendocument.droid.background.OpenDocuments
+import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentTabs
 

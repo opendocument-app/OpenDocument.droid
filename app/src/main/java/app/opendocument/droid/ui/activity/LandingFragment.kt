@@ -16,8 +16,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
-import app.opendocument.droid.background.OpenDocuments
-import app.opendocument.droid.background.RecentDocumentList
+import app.opendocument.droid.library.OpenDocuments
+import app.opendocument.droid.library.RecentDocumentList
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenDocumentsSheet

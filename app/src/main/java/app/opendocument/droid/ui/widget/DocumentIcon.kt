@@ -6,7 +6,7 @@ import app.opendocument.core.FileCategory
 import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
-import app.opendocument.droid.background.MimeTypeResolver
+import app.opendocument.droid.files.MimeTypeResolver
 
 /**
  * Prefer core's recorded file type; older entries use its extension lookup without opening files.

@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import app.opendocument.droid.background.BillingPreferences
+import app.opendocument.droid.settings.BillingPreferences
 
 class BillingManager {
 

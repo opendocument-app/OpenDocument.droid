@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.FileType
 import app.opendocument.droid.R
-import app.opendocument.droid.background.RecentDocumentsUtil
+import app.opendocument.droid.library.RecentDocumentsUtil
 import java.io.File
 import org.junit.Assert.*
 import org.junit.Test

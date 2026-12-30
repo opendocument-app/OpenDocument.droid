@@ -5,7 +5,7 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import app.opendocument.droid.R
-import app.opendocument.droid.background.TextSizeSetting
+import app.opendocument.droid.settings.TextSizeSetting
 
 /**
  * Wires a `view_text_size_stepper` to [scale]: minus and plus step through [TextSizeSetting.STEPS],

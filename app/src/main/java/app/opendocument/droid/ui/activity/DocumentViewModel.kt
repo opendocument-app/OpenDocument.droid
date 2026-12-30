@@ -2,12 +2,12 @@ package app.opendocument.droid.ui.activity
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
-import app.opendocument.droid.background.Checkpoints
-import app.opendocument.droid.background.DocumentRequest
-import app.opendocument.droid.background.IdentifiedFile
-import app.opendocument.droid.background.LoadedDocument
-import app.opendocument.droid.background.OpenDocuments
-import app.opendocument.droid.background.ReadingPosition
+import app.opendocument.droid.document.DocumentRequest
+import app.opendocument.droid.document.IdentifiedFile
+import app.opendocument.droid.document.LoadedDocument
+import app.opendocument.droid.document.ReadingPosition
+import app.opendocument.droid.library.Checkpoints
+import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.ui.OpenFileIdling
 
 /** Survives a configuration change, so the document and any unsaved edits outlive it. */

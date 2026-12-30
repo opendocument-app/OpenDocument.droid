@@ -5,7 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import app.opendocument.droid.R
-import app.opendocument.droid.background.ReviewInvitation
+import app.opendocument.droid.settings.ReviewInvitation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**

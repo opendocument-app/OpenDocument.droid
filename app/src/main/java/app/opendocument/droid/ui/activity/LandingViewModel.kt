@@ -8,10 +8,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import app.opendocument.core.Odr
-import app.opendocument.droid.background.DocumentThumbnails
-import app.opendocument.droid.background.PersistedUriPermissions
-import app.opendocument.droid.background.RecentDocumentList
-import app.opendocument.droid.background.RecentDocumentsUtil
+import app.opendocument.droid.document.DocumentThumbnails
+import app.opendocument.droid.library.PersistedUriPermissions
+import app.opendocument.droid.library.RecentDocumentList
+import app.opendocument.droid.library.RecentDocumentsUtil
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 

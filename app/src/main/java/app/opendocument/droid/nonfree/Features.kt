@@ -1,6 +1,6 @@
 package app.opendocument.droid.nonfree
 
-import app.opendocument.droid.background.EditingKind
+import app.opendocument.droid.document.EditingKind
 
 /**
  * What this build links and what it sells, asked by name rather than by flavor.
