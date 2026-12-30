@@ -44,7 +44,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
             uri?.let { insertPicture(it) }
         }
 
-    fun table() = atTheCaret { fragment.pageView?.insertTable() }
+    fun table() = atTheCaret { fragment.pageView?.editor?.insertTable() }
 
     fun comment() = atTheCaret { askForComment() }
 
@@ -59,7 +59,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     /** Runs [insert] if the text has a caret to put something at. If not, asks for one. */
     private fun atTheCaret(insert: () -> Unit) {
         val page = fragment.pageView ?: return
-        page.askForCaret { hasCaret ->
+        page.editor.askForCaret { hasCaret ->
             if (!fragment.isAdded || page !== fragment.pageView || !fragment.isEditing()) {
                 return@askForCaret
             }
@@ -79,7 +79,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
 
     /** The system's picker, which hands over the one picture and needs no permission. */
     private fun pickPicture() {
-        fragment.pageView?.keepSelection()
+        fragment.pageView?.editor?.keepSelection()
         try {
             picturePicker.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -111,7 +111,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
                     return@post
                 }
                 if (picture == null) sayPictureFailed()
-                else fragment.pageView?.insertPicture(picture)
+                else fragment.pageView?.editor?.insertPicture(picture)
             }
         }
             .start()
@@ -129,7 +129,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     private fun askForComment() {
         val pageView = fragment.pageView ?: return
         val document = fragment.lastDocument
-        pageView.keepSelection()
+        pageView.editor.keepSelection()
 
         val builder = MaterialAlertDialogBuilder(fragment.requireContext())
         val fields = LayoutInflater.from(builder.context).inflate(R.layout.dialog_comment, null)
@@ -153,7 +153,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
                         return@setPositiveButton
                     }
                     preferences.edit { putString(COMMENT_AUTHOR, line(author)) }
-                    pageView.insertComment(line(text), line(author))
+                    pageView.editor.insertComment(line(text), line(author))
                 }
                 .create()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
@@ -197,7 +197,8 @@ class DocumentInserts(private val fragment: DocumentFragment) {
 
     private fun armSignature(strokes: JSONArray, toggle: Boolean) {
         val pageView = fragment.pageView ?: return
-        pageView.armStamp(strokes, SignaturePad.INK, SignaturePad.INK_WIDTH, toggle) { armed ->
+        pageView.editor.armStamp(strokes, SignaturePad.INK, SignaturePad.INK_WIDTH, toggle) { armed
+            ->
             if (!fragment.isAdded) {
                 return@armStamp
             }
@@ -230,8 +231,8 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     }
 
     private fun insertSlide(layout: Int, index: Int?) {
-        if (index == null) fragment.pageView?.insertSlide(layout)
-        else fragment.pageView?.insertSlide(layout, index)
+        if (index == null) fragment.pageView?.pages?.insertSlide(layout)
+        else fragment.pageView?.pages?.insertSlide(layout, index)
     }
 
     /** A dialog would leak the window of an activity being recreated. */

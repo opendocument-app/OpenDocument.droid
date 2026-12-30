@@ -92,6 +92,7 @@ use the unsupported callback, reopen offer, and contact dialog.
 ## Editing
 
 - Render with editor support once. Entering edit mode calls `odr.editing.enable()`.
+- Scripts for the page of more than one call go into `res/raw/page.js`, called by `PageScript`.
 - Use `HtmlConfig.hostMessageHandler` for page callbacks; do not inject replacements.
 - Lite uses paragraph scope until it holds Pro. `outOfScope` offers the pass.
 - Gate individual tools, not the entire edit mode. Highlighting and sheet fill remain free.

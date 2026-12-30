@@ -252,9 +252,9 @@ class OverviewController(
                 )
             else -> {
                 val asked = moves
-                pageView?.pages { pages, current, operations ->
+                pageView?.pages?.read { pages, current, operations ->
                     if (this.kind != kind || asked != moves) {
-                        return@pages
+                        return@read
                     }
                     view.setPages(
                         pages.map {
@@ -278,7 +278,7 @@ class OverviewController(
 
     override fun onPageChosen(index: Int, wasCurrent: Boolean) {
         chosenAt = SystemClock.uptimeMillis()
-        if (kind == Kind.SHEETS) sheets.show(index) else pageView?.showPage(index)
+        if (kind == Kind.SHEETS) sheets.show(index) else pageView?.pages?.show(index)
 
         // while editing, a tap picks the page for the tools, and the next one goes to it
         if (!isWide && (!fragment.isEditing() || wasCurrent)) {
@@ -298,27 +298,27 @@ class OverviewController(
         when (kind) {
             Kind.PAGES ->
                 when (tool) {
-                    Tool.TURN -> pageView.rotatePage(index)
-                    Tool.ADD -> pageView.insertBlankPage(index + 1)
-                    Tool.EARLIER -> pageView.movePage(index, index - 1)
-                    Tool.LATER -> pageView.movePage(index, index + 1)
-                    Tool.DELETE -> pageView.removePage(index)
+                    Tool.TURN -> pageView.pages.rotatePage(index)
+                    Tool.ADD -> pageView.pages.insertBlankPage(index + 1)
+                    Tool.EARLIER -> pageView.pages.movePage(index, index - 1)
+                    Tool.LATER -> pageView.pages.movePage(index, index + 1)
+                    Tool.DELETE -> pageView.pages.removePage(index)
                 }
             Kind.SLIDES ->
                 when (tool) {
                     Tool.TURN -> Unit
-                    Tool.ADD -> pageView.slideLayouts { fragment.addSlide(it, index + 1) }
-                    Tool.EARLIER -> pageView.moveSlide(index, index - 1)
-                    Tool.LATER -> pageView.moveSlide(index, index + 1)
-                    Tool.DELETE -> pageView.removeSlide(index)
+                    Tool.ADD -> pageView.pages.slideLayouts { fragment.addSlide(it, index + 1) }
+                    Tool.EARLIER -> pageView.pages.moveSlide(index, index - 1)
+                    Tool.LATER -> pageView.pages.moveSlide(index, index + 1)
+                    Tool.DELETE -> pageView.pages.removeSlide(index)
                 }
             Kind.SHEETS ->
                 when (tool) {
                     Tool.TURN -> Unit
                     Tool.ADD -> sheets.insert(index)
-                    Tool.EARLIER -> pageView.moveSheet(index, index - 1)
-                    Tool.LATER -> pageView.moveSheet(index, index + 1)
-                    Tool.DELETE -> pageView.removeSheet(index)
+                    Tool.EARLIER -> pageView.pages.moveSheet(index, index - 1)
+                    Tool.LATER -> pageView.pages.moveSheet(index, index + 1)
+                    Tool.DELETE -> pageView.pages.removeSheet(index)
                 }
             null -> Unit
         }
@@ -334,9 +334,9 @@ class OverviewController(
 
         ifUnlocked {
             when (kind) {
-                Kind.PAGES -> pageView?.movePage(from, to)
-                Kind.SLIDES -> pageView?.moveSlide(from, to)
-                Kind.SHEETS -> pageView?.moveSheet(from, to)
+                Kind.PAGES -> pageView?.pages?.movePage(from, to)
+                Kind.SLIDES -> pageView?.pages?.moveSlide(from, to)
+                Kind.SHEETS -> pageView?.pages?.moveSheet(from, to)
                 null -> Unit
             }
         }

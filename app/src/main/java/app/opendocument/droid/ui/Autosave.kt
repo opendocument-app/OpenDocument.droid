@@ -122,7 +122,7 @@ class Autosave(
                 else answer(null, it.error)
             }
         }
-        pageView.requestEditsToKeep(document.editing, evenIfBusy = true) { payload ->
+        pageView.editor.requestEditsToKeep(document.editing, evenIfBusy = true) { payload ->
             if (isAnswered) {
                 return@requestEditsToKeep
             }
@@ -197,7 +197,7 @@ class Autosave(
         if (leaving && onLeft == null) {
             onLeft = Checkpoints.expectOne()
         }
-        pageView.requestEditsToKeep(document.editing, evenIfBusy = leaving) { payload ->
+        pageView.editor.requestEditsToKeep(document.editing, evenIfBusy = leaving) { payload ->
             // the screen may be a new one by now, which has let go of this session
             val isGone = source.session !== session || source.document !== document
             if (isGone && !(leaving && onLeft != null)) {

@@ -61,7 +61,7 @@ class DocumentSaving(
             return
         }
 
-        page.requestEditPayload(document.editing) { payload ->
+        page.editor.requestEditPayload(document.editing) { payload ->
             if (
                 !fragment.isAdded || page !== fragment.pageView || document !== state.lastDocument
             ) {
@@ -167,7 +167,7 @@ class DocumentSaving(
             return
         }
 
-        page.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
+        page.editor.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
             when {
                 isReplaced() -> end()
                 edits == payload -> showSaved(document, target)

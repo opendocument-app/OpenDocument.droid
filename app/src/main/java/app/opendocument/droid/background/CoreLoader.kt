@@ -22,7 +22,7 @@ import app.opendocument.core.TableDimensions
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
-import app.opendocument.droid.ui.widget.PageView
+import app.opendocument.droid.ui.widget.PageBridge
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
@@ -201,7 +201,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.editingFramePrompt = context.getString(R.string.edit_frame_prompt)
 
         // every odr.on* callback, as one json string to PageView.postMessage
-        htmlConfig.hostMessageHandler = PageView.HOST_MESSAGE_HANDLER
+        htmlConfig.hostMessageHandler = PageBridge.HOST_MESSAGE_HANDLER
 
         // a phone has no double click to spare, and the pointer is not asked: a WebView answers
         // that one as a mouse on an emulator
