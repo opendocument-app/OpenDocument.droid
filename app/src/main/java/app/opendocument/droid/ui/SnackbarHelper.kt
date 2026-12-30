@@ -112,7 +112,8 @@ object SnackbarHelper {
 
             if (isError) {
                 val context = snackbar.view.context
-                snackbar.view.setBackgroundColor(
+                // not the view's background color, which material tints with its own
+                snackbar.setBackgroundTint(
                     MaterialColors.getColor(context, R.attr.colorErrorContainer, 0)
                 )
                 snackbar.setTextColor(
