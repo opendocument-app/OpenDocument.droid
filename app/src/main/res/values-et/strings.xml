@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Eemaldatud hiljutiste hulgast</string>
     <string name="landing_undo">Võta tagasi</string>
     <string name="landing_open_file">Ava fail</string>
+    <string name="open_documents">Avatud dokumendid</string>
+    <string name="open_another">Ava teine fail</string>
+    <string name="open_document_state">Avatud</string>
+    <string name="open_documents_now">Praegu</string>
+    <string name="close_document">Sulge</string>
+    <string name="side_by_side">Kõrvuti</string>
     <string name="landing_new_document">Uus dokument</string>
     <string name="landing_search">Otsi</string>
     <string name="landing_no_match">Selle nimega dokumenti siin pole.</string>

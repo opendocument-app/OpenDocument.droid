@@ -21,6 +21,9 @@ class EditActionModeCallback(
 
     private var annotating = false
 
+    /** Off where the document only makes room for another and its edits stay. */
+    var asksAboutEdits = true
+
     private var undoItem: MenuItem? = null
     private var redoItem: MenuItem? = null
     private var saveItem: MenuItem? = null
@@ -34,6 +37,8 @@ class EditActionModeCallback(
 
         // the name of the mode, not a sentence: three buttons leave a phone's bar no room for one
         mode.setTitle(if (annotating) R.string.menu_annotate else R.string.menu_edit)
+        // with several documents their tabs stand where the name does
+        mode.customView = activity.newTabsForBar()
 
         mode.menuInflater.inflate(R.menu.edit, menu)
 
@@ -109,7 +114,7 @@ class EditActionModeCallback(
                 // OpenDocument.ios' name for this; menu_save is the button on the document itself
                 activity.analyticsManager.report("menu_edit_save")
 
-                documentFragment.prepareSave { activity.requestSave() }
+                documentFragment.prepareSave { activity.requestSave(documentFragment) }
             }
 
             R.id.edit_done -> mode.finish()
@@ -130,8 +135,10 @@ class EditActionModeCallback(
 
         // the page keeps its edits with the mode off. not when the document is being closed: that
         // asked already
-        if (documentFragment.isAdded && documentFragment.hasUnsavedEdits()) {
-            activity.confirmLeavingEdits { documentFragment.discardEdits() }
+        if (asksAboutEdits && documentFragment.isAdded && documentFragment.hasUnsavedEdits()) {
+            activity.confirmLeavingEdits(listOf(documentFragment)) {
+                documentFragment.discardEdits()
+            }
         }
     }
 

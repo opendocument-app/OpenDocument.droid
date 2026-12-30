@@ -73,6 +73,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     private val standingButtons: LinearLayout
     private val moreButton: FloatingActionButton
 
+    private val openButton: FloatingActionButton
+
     private var menu: Menu? = null
     private var sheet: BottomSheetDialog? = null
 
@@ -90,7 +92,23 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
         moreButton.setOnClickListener { showMenu() }
 
+        openButton = findViewById(R.id.document_actions_open)
+        openButton.setOnClickListener {
+            listener?.onDocumentActionClicked(ACTION_OPEN_DOCUMENTS)
+        }
+        openButton.setOnLongClickListener {
+            listener?.onDocumentActionClicked(ACTION_PREVIOUS_DOCUMENT)
+            true
+        }
+
         setActions(emptyList(), null)
+    }
+
+    /** The number of open documents: a tap lists them, a long press goes back to the last one. */
+    fun setOpenDocuments(count: Int) {
+        openButton.visibility = if (count > 1) View.VISIBLE else View.GONE
+        openButton.setImageDrawable(NumberDrawable(context, count))
+        openButton.contentDescription = context.getString(R.string.open_documents) + ", " + count
     }
 
     /** [standing] is ordered top-to-bottom. Without a [menu] there is no More. */
@@ -252,6 +270,9 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         const val ACTION_PAGE_BY_PAGE: Int = 14
         const val ACTION_EDIT_ENCRYPTED: Int = 15
         const val ACTION_OVERVIEW: Int = 16
+        const val ACTION_OPEN_ANOTHER: Int = 17
+        const val ACTION_OPEN_DOCUMENTS: Int = 18
+        const val ACTION_PREVIOUS_DOCUMENT: Int = 19
 
         // material's disabled-content opacity
         private const val DIMMED_ALPHA = 0.38f

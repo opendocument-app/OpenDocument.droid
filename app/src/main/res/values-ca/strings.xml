@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">S\'ha suprimit dels recents</string>
     <string name="landing_undo">Desfés</string>
     <string name="landing_open_file">Obre un fitxer</string>
+    <string name="open_documents">Documents oberts</string>
+    <string name="open_another">Obre un altre fitxer</string>
+    <string name="open_document_state">Obert</string>
+    <string name="open_documents_now">Ara</string>
+    <string name="close_document">Tanca</string>
+    <string name="side_by_side">De costat</string>
     <string name="landing_new_document">Document nou</string>
     <string name="landing_search">Cerca</string>
     <string name="landing_no_match">Aquí no hi ha cap document amb aquest nom.</string>

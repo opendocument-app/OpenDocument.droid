@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Dihapus dari daftar terbaru</string>
     <string name="landing_undo">Urungkan</string>
     <string name="landing_open_file">Buka file</string>
+    <string name="open_documents">Dokumen yang terbuka</string>
+    <string name="open_another">Buka file lain</string>
+    <string name="open_document_state">Terbuka</string>
+    <string name="open_documents_now">Sekarang</string>
+    <string name="close_document">Tutup</string>
+    <string name="side_by_side">Berdampingan</string>
     <string name="landing_new_document">Dokumen baru</string>
     <string name="landing_search">Telusuri</string>
     <string name="landing_no_match">Tidak ada dokumen dengan nama ini di sini.</string>

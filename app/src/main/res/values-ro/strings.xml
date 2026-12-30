@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Eliminat din recente</string>
     <string name="landing_undo">Anulează</string>
     <string name="landing_open_file">Deschide un fișier</string>
+    <string name="open_documents">Documente deschise</string>
+    <string name="open_another">Deschide alt fișier</string>
+    <string name="open_document_state">Deschis</string>
+    <string name="open_documents_now">Acum</string>
+    <string name="close_document">Închide</string>
+    <string name="side_by_side">Alăturat</string>
     <string name="landing_new_document">Document nou</string>
     <string name="landing_search">Caută</string>
     <string name="landing_no_match">Niciun document cu acest nume aici.</string>

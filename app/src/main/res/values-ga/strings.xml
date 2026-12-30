@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Baineadh den liosta é</string>
     <string name="landing_undo">Cuir ar ais</string>
     <string name="landing_open_file">Oscail comhad</string>
+    <string name="open_documents">Cáipéisí oscailte</string>
+    <string name="open_another">Oscail comhad eile</string>
+    <string name="open_document_state">Oscailte</string>
+    <string name="open_documents_now">Anois</string>
+    <string name="close_document">Dún</string>
+    <string name="side_by_side">Taobh le taobh</string>
     <string name="landing_new_document">Cáipéis nua</string>
     <string name="landing_search">Cuardaigh</string>
     <string name="landing_no_match">Níl aon cháipéis leis an ainm seo anseo.</string>

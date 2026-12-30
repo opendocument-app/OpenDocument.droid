@@ -57,7 +57,7 @@ object PersistedUriPermissions {
         }
     }
 
-    /** Releases grants absent from the recent list and pending loads. Run off the main thread. */
+    /** Releases grants of documents neither recent, open nor loading. Run off the main thread. */
     fun prune(context: Context) {
         // this order on purpose: a grant taken while this runs is either missing from the snapshot
         // or still pending when the pending set is read, so it cannot fall through both
@@ -67,6 +67,8 @@ object PersistedUriPermissions {
         for (entry in RecentDocumentsUtil.getRecentDocuments(context)) {
             keep.add(entry.uri)
         }
+        // an open document may be older than any recent one
+        OpenDocuments.all(context).mapTo(keep) { it.uri.toString() }
 
         keep.addAll(settlePending(keep))
 

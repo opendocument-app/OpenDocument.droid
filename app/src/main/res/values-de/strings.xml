@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Aus „Zuletzt verwendet“ entfernt</string>
     <string name="landing_undo">Rückgängig</string>
     <string name="landing_open_file">Datei öffnen</string>
+    <string name="open_documents">Geöffnete Dokumente</string>
+    <string name="open_another">Weitere Datei öffnen</string>
+    <string name="open_document_state">Geöffnet</string>
+    <string name="open_documents_now">Jetzt</string>
+    <string name="close_document">Schließen</string>
+    <string name="side_by_side">Nebeneinander</string>
     <string name="landing_new_document">Neues Dokument</string>
     <string name="landing_search">Suchen</string>
     <string name="landing_no_match">Kein Dokument mit diesem Namen vorhanden.</string>

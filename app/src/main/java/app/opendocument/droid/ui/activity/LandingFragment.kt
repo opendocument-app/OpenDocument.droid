@@ -16,9 +16,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
+import app.opendocument.droid.background.OpenDocuments
 import app.opendocument.droid.background.RecentDocumentList
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.OpenDocumentsSheet
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.LandingAdapter
 import app.opendocument.droid.ui.widget.LandingItem
@@ -150,8 +152,13 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         val documents =
             state.documents
                 .filter { query.isEmpty() || it.filename.contains(query, ignoreCase = true) }
+                .filter { OpenDocuments.find(requireContext(), Uri.parse(it.uri)) == null }
                 .sortedByDescending { it.favorite }
         val items = ArrayList<LandingItem>()
+        val open =
+            OpenDocuments.all(requireContext())
+                .filter { query.isEmpty() || it.file.filename.contains(query, ignoreCase = true) }
+                .sortedByDescending { it.seen }
 
         if (query.isEmpty()) {
             // pro's, as the strip's tools are: marked during the trial, dimmed after it
@@ -162,6 +169,22 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
                     locked = locked,
                 )
             )
+        }
+
+        for (document in open) {
+            val favorite = state.documents.any { it.favorite && it.uri == document.uri.toString() }
+            items.add(
+                OpenDocumentsSheet.itemOf(
+                    mainActivity,
+                    document,
+                    closable = false,
+                    time = getString(R.string.open_document_state),
+                    favorite = favorite,
+                )
+            )
+        }
+        if (open.isNotEmpty() && documents.isNotEmpty()) {
+            items.add(LandingItem.RowEnd)
         }
 
         for ((index, document) in documents.withIndex()) {
@@ -183,8 +206,9 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         }
 
         when {
-            query.isNotEmpty() && documents.isEmpty() -> items.add(LandingItem.NoMatch)
-            state.documents.isEmpty() -> items.add(LandingItem.Intro)
+            query.isNotEmpty() && documents.isEmpty() && open.isEmpty() ->
+                items.add(LandingItem.NoMatch)
+            state.documents.isEmpty() && open.isEmpty() -> items.add(LandingItem.Intro)
         }
 
         // lite's pass, or foss's sponsors; the same row counts the trial's days while it runs.
@@ -233,13 +257,19 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             "recent",
         )
 
-        mainActivity.loadUri(document.uri)
+        val open = document.open
+        if (open != null) mainActivity.showOpenDocument(open)
+        else mainActivity.loadUri(document.uri)
     }
 
     /** The menu under the full name: the star, sharing, and taking the tile away. */
     override fun onDocumentHeld(document: LandingItem.Document, anchor: View) {
         val menu = PopupMenu(requireContext(), anchor)
         menu.menu.add(document.filename).isEnabled = false
+        if (document.open != null) {
+            menu.menu.add(0, MENU_CLOSE, 0, R.string.close_document)
+        }
+        val isRecent = lastState?.documents?.any { it.uri == document.uri.toString() } == true
         menu.menu.add(
             0,
             MENU_FAVORITE,
@@ -248,8 +278,11 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         )
         menu.menu.add(0, MENU_SHARE, 0, R.string.landing_share)
         menu.menu.add(0, MENU_REMOVE, 0, R.string.landing_remove)
+        menu.menu.findItem(MENU_FAVORITE).isVisible = isRecent
+        menu.menu.findItem(MENU_REMOVE).isVisible = isRecent && document.open == null
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                MENU_CLOSE -> document.open?.let { mainActivity.closeOpenDocument(it) }
                 MENU_FAVORITE -> {
                     mainActivity.analyticsManager.report(
                         if (document.favorite) "recent_unfavorite" else "recent_favorite"
@@ -324,5 +357,6 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         private const val MENU_FAVORITE = 1
         private const val MENU_SHARE = 2
         private const val MENU_REMOVE = 3
+        private const val MENU_CLOSE = 4
     }
 }

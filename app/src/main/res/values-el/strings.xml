@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Καταργήθηκε από τα πρόσφατα</string>
     <string name="landing_undo">Αναίρεση</string>
     <string name="landing_open_file">Άνοιγμα αρχείου</string>
+    <string name="open_documents">Ανοιχτά έγγραφα</string>
+    <string name="open_another">Άνοιγμα άλλου αρχείου</string>
+    <string name="open_document_state">Ανοιχτό</string>
+    <string name="open_documents_now">Τώρα</string>
+    <string name="close_document">Κλείσιμο</string>
+    <string name="side_by_side">Δίπλα δίπλα</string>
     <string name="landing_new_document">Νέο έγγραφο</string>
     <string name="landing_search">Αναζήτηση</string>
     <string name="landing_no_match">Δεν υπάρχει έγγραφο με αυτό το όνομα εδώ.</string>

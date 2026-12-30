@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">हाल की सूची से हटाया गया</string>
     <string name="landing_undo">पूर्ववत करें</string>
     <string name="landing_open_file">फ़ाइल खोलें</string>
+    <string name="open_documents">खुले दस्तावेज़</string>
+    <string name="open_another">दूसरी फ़ाइल खोलें</string>
+    <string name="open_document_state">खुला है</string>
+    <string name="open_documents_now">अभी</string>
+    <string name="close_document">बंद करें</string>
+    <string name="side_by_side">साथ-साथ</string>
     <string name="landing_new_document">नया दस्तावेज़</string>
     <string name="landing_search">खोजें</string>
     <string name="landing_no_match">इस नाम का कोई दस्तावेज़ यहाँ नहीं है।</string>
