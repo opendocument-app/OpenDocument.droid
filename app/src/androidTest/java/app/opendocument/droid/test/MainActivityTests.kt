@@ -2595,6 +2595,64 @@ class MainActivityTests {
         Assert.assertTrue(shows(documentFragment()?.pageView, "FOCUSWORD"))
     }
 
+    /** The document that makes room is the one that was left, wherever the focus went since. */
+    @Test
+    fun aFocusThatMovesOnDoesNotCostTheOtherHalfItsEdits() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        val (_, firstPage) = openForEditing("test.odt")
+        placeCaret(firstPage)
+        composeText(firstPage, "KEPTWORD")
+        openNext("style-various-1.docx")
+        toggleSideBySide()
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { shows(secondFragment()?.pageView, "KEPTWORD") }
+        )
+        val edited = requireNotNull(secondFragment()?.openId)
+        // leaving takes its time only where the page has to be asked
+        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        Assert.assertEquals(true, documentFragment()?.isEditing())
+
+        onMain {
+            activity.loadUri(uriOf(requireTestFile("spreadsheet-test.ods")))
+            // on screen already, so this only takes the focus there
+            activity.loadUri(uriOf(requireTestFile("test.odt")))
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                documentFragment()?.lastDocument?.file?.filename == "spreadsheet-test.ods"
+            }
+        )
+        Assert.assertEquals(edited, secondFragment()?.openId)
+        Assert.assertTrue(shows(secondFragment()?.pageView, "KEPTWORD"))
+    }
+
+    @Test
+    fun closingADocumentLeavesTheOneOfAnotherWindowThere() {
+        val activity = mainActivityActivityTestRule.activity
+        loadDocument(activity, requireTestFile("test.odt"))
+        val elsewhere = requireNotNull(documentFragment()?.openId)
+        openNext("style-various-1.docx")
+        val closed = requireNotNull(documentFragment()?.openId)
+        val wasAsked = AtomicReference(false)
+        val other =
+            object : OpenDocuments.Window {
+                override fun handOver(id: String, discard: Boolean, onLeft: (Boolean) -> Unit) {
+                    wasAsked.set(true)
+                    onLeft(false)
+                }
+            }
+        onMain { requireNotNull(OpenDocuments.byId(activity, elsewhere)).window = other }
+
+        onMain { activity.closeOpenDocument(closed) }
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment() == null })
+        Assert.assertFalse(wasAsked.get())
+        Assert.assertEquals(listOf(elsewhere), openDocuments().map { it.id })
+        onView(withId(R.id.landing_list)).check(matches(isDisplayed()))
+    }
+
     @Test
     fun aFailureOfOneHalfLeavesTheOther() {
         val activity = mainActivityActivityTestRule.activity

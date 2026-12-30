@@ -1063,8 +1063,14 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
             afterLeaving = null
             if (!left) {
                 saveWhenShown = null
-            } else if (!isFinishing && !isDestroyed) {
-                next?.invoke()
+            } else if (next != null && !isFinishing && !isDestroyed) {
+                if (fragment in documentFragments) {
+                    // the other half may have been touched meanwhile, and was not left
+                    focus(fragment)
+                    next()
+                } else {
+                    leaveShown(next)
+                }
             }
         }
     }
@@ -1108,11 +1114,11 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         }
     }
 
-    /** The one shown before, of those that are not on screen. */
+    /** The one shown before, of those that are not on screen. One in another window comes last. */
     private fun previousDocument(): OpenDocument? =
         OpenDocuments.all(this)
             .filter { it.id !in shownIds }
-            .maxByOrNull { it.seen }
+            .maxWithOrNull(compareBy<OpenDocument> { it.window == null }.thenBy { it.seen })
 
     /** Closes the open document [id], which asks about edits no save has written. */
     fun closeOpenDocument(id: String) {
@@ -1158,7 +1164,8 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
     /** The document shown before takes the place of the closed one. */
     private fun closeShown(fragment: DocumentFragment) {
-        val previous = previousDocument()
+        // not one that another window shows, which would be left without it
+        val previous = previousDocument()?.takeIf { it.window == null }
         if (otherFragment != null || previous == null) {
             closeDocument()
 
