@@ -2650,7 +2650,7 @@ class MainActivityTests {
                     onLeft(false)
                 }
             }
-        onMain { requireNotNull(OpenDocuments.byId(activity, elsewhere)).window = other }
+        onMain { requireNotNull(OpenDocuments.byId(activity, elsewhere)).attach(other) }
 
         onMain { activity.closeOpenDocument(closed) }
 
@@ -2736,7 +2736,7 @@ class MainActivityTests {
         // as after a new start, which knows no password
         val open = openDocuments().first { it.id == id }
         onMain {
-            open.password = null
+            open.forgetPassword()
             activity.showOpenDocument(id)
         }
         assertShows(R.string.toast_error_password_protected)
