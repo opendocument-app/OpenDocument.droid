@@ -82,7 +82,8 @@ object SnackbarHelper {
         )
     }
 
-    private fun show(
+    /** Same, with a message and a button that are both built. */
+    fun show(
         activity: Activity,
         buttonText: String,
         message: String,

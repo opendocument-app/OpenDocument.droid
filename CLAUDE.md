@@ -98,6 +98,9 @@ use the unsupported callback, reopen offer, and contact dialog.
 - The overview is `OverviewController`. Its pictures come from `PagePictures`: a second, non-editable
   core service and a WebView without network, one page at a time, in memory only. Pending pdf page
   changes are drawn by the app; pending marks are not in the pictures.
+- `Autosave` decides when edits are kept, `Checkpoints` writes them on its own thread by applying
+  the payload to a fresh decode. They never touch the user's file, and a payload of a file with a
+  password never reaches the disk.
 - Let the page arm PDF tools through `odr.annotation.press` and `markOnSelection`.
 - The signature is a stamp: `odr.annotation.setStamp`, then the `stamp` tool. `SignatureStore`
   keeps it by folder, `noBackupFilesDir` for this device and `filesDir` for backups; add no

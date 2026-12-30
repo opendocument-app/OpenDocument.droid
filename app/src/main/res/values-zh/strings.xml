@@ -148,6 +148,12 @@
     <string name="sheet_move_left">左移工作表</string>
     <string name="sheet_move_right">右移工作表</string>
     <string name="sheet_delete">删除工作表</string>
+    <string name="checkpoint_offer">已保留 %s 的未保存更改。</string>
+    <string name="checkpoint_restore">恢复</string>
+    <string name="checkpoint_failed">无法保留 %s 之后的更改。请立即保存副本。</string>
+    <string name="checkpoint_original_changed">%1$s 此后已被更改。请保存副本以保留两者。</string>
+    <string name="action_save_copy">保存副本</string>
+    <string name="checkpoint_gone">无法恢复未保存的更改。</string>
     <string name="overview_pages">页面</string>
     <string name="overview_slides">幻灯片</string>
     <string name="overview_sheets">工作表</string>

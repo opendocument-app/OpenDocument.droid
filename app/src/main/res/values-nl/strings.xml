@@ -148,6 +148,12 @@
     <string name="sheet_move_left">Blad naar links</string>
     <string name="sheet_move_right">Blad naar rechts</string>
     <string name="sheet_delete">Blad verwijderen</string>
+    <string name="checkpoint_offer">Niet-opgeslagen wijzigingen van %s zijn bewaard.</string>
+    <string name="checkpoint_restore">Herstellen</string>
+    <string name="checkpoint_failed">Wijzigingen sinds %s konden niet worden bewaard. Sla nu een kopie op.</string>
+    <string name="checkpoint_original_changed">%1$s is sindsdien gewijzigd. Sla een kopie op om beide te bewaren.</string>
+    <string name="action_save_copy">Kopie opslaan</string>
+    <string name="checkpoint_gone">De niet-opgeslagen wijzigingen konden niet worden hersteld.</string>
     <string name="overview_pages">Pagina\'s</string>
     <string name="overview_slides">Dia\'s</string>
     <string name="overview_sheets">Bladen</string>

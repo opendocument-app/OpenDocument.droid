@@ -38,7 +38,10 @@ import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.background.CatchAllSetting
+import app.opendocument.droid.background.Checkpoint
+import app.opendocument.droid.background.Checkpoints
 import app.opendocument.droid.background.DocumentLoader
+import app.opendocument.droid.background.DocumentRequest
 import app.opendocument.droid.background.DocumentThumbnails
 import app.opendocument.droid.background.NewDocument
 import app.opendocument.droid.background.NightModeSetting
@@ -56,6 +59,7 @@ import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.nonfree.InAppReview
 import app.opendocument.droid.nonfree.PlayServices
+import app.opendocument.droid.ui.CheckpointTime
 import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
@@ -163,6 +167,8 @@ class MainActivity : AppCompatActivity() {
         backCallback.isEnabled = true
     }
 
+    private var checkpointDialog: AlertDialog? = null
+
     // kept because onPause has to stop it
     private var ttsActionMode: TtsActionModeCallback? = null
 
@@ -247,15 +253,60 @@ class MainActivity : AppCompatActivity() {
     // ACTION_CREATE_DOCUMENT, the target the current document is saved to
     private val createDocumentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
-
-            val outFile = result.data?.data ?: return@registerForActivityResult
+            val saved = savingFile
+            savingFile = null
+            val outFile = result.data?.data
+            if (result.resultCode != Activity.RESULT_OK || outFile == null) {
+                loadAfterSave()
+                return@registerForActivityResult
+            }
 
             PersistedUriPermissions.takeRead(this, outFile)
-            lastSaveUri = outFile
 
-            documentFragment?.save(outFile)
+            // another app can have opened another document over the picker
+            val fragment = documentFragment
+            if (fragment == null || fragment.lastDocument?.file?.cacheUri != saved) {
+                onSaveFailed(outFile)
+                SnackbarHelper.show(
+                    this,
+                    R.string.toast_error_save_failed,
+                    null,
+                    isIndefinite = true,
+                    isError = true,
+                )
+                return@registerForActivityResult
+            }
+
+            lastSaveUri = outFile
+            fragment.save(outFile)
         }
+
+    /** The copy of the document a place is being picked for. */
+    private var savingFile: Uri? = null
+
+    /** Waits for that place: the process ended under the picker, but the edits are still here. */
+    private var loadAfterSave: Uri? = null
+
+    /** Nothing was saved, so the document is loaded that the process had open as it ended. */
+    private fun loadAfterSave() {
+        val uri = loadAfterSave ?: return
+        loadAfterSave = null
+        loadUri(uri, documentOpenedExternally)
+    }
+
+    fun onSaveFailed(target: Uri) {
+        // the next save asks where to instead
+        if (lastSaveUri == target) {
+            lastSaveUri = null
+        }
+        loadAfterSave()
+    }
+
+    /** The document goes on as what is at [uri]. */
+    fun onSavedTo(uri: Uri) {
+        loadAfterSave = null
+        lastUri = uri
+    }
 
     /** Back ends the edit mode in the window's callback, before the activity hears of the key. */
     private fun closeOverviewBeforeEditMode() {
@@ -336,6 +387,7 @@ class MainActivity : AppCompatActivity() {
         // filesystem and the permission binder, so off the main thread
         Thread {
             PersistedUriPermissions.prune(applicationContext)
+            Checkpoints.expire(applicationContext)
             DocumentThumbnails.prune(
                 applicationContext,
                 RecentDocumentsUtil.getRecentDocuments(applicationContext).map { it.uri },
@@ -353,6 +405,8 @@ class MainActivity : AppCompatActivity() {
                 savedInstanceState.getBoolean(SAVED_KEY_OPENED_EXTERNALLY, false)
             leftForOwnActivity =
                 savedInstanceState.getBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, false)
+            @Suppress("DEPRECATION") // the typed getParcelable overload needs API 33
+            savingFile = savedInstanceState.getParcelable(SAVED_KEY_SAVING_FILE)
 
             // posted: the restored fragment has no page view before onStart
             if (savedInstanceState.getBoolean(SAVED_KEY_PRESENTING, false)) {
@@ -458,6 +512,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        if (savingFile != null && loadOnStart != null) {
+            loadAfterSave = loadOnStart
+            loadOnStart = null
+            documentFragment?.pageView?.expectNewPage()
+        }
+
         val loadOnStart = this.loadOnStart ?: return
 
         // loadOnStart either came from an external intent or from a restored
@@ -471,6 +531,7 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
 
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
+        outState.putParcelable(SAVED_KEY_SAVING_FILE, savingFile)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
         outState.putBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, leftForOwnActivity)
         outState.putBoolean(SAVED_KEY_PRESENTING, presenting)
@@ -491,13 +552,14 @@ class MainActivity : AppCompatActivity() {
     val isWide: Boolean
         get() = resources.configuration.screenWidthDp >= EditingTools.WIDE_DP
 
-    fun requestSave() {
+    /** [asCopy] asks for a place also where the edits could go back into the document. */
+    fun requestSave(asCopy: Boolean = false) {
         val documentFragment = this.documentFragment ?: return
 
         // edits go back into the document they were made in, where it can be written. not kept
         // in lastSaveUri: once that write fails, the next save asks where instead
         val lastSaveUri = this.lastSaveUri ?: documentFragment.writableOriginal()
-        if (lastSaveUri != null) {
+        if (lastSaveUri != null && !asCopy) {
             documentFragment.save(lastSaveUri)
 
             return
@@ -514,9 +576,11 @@ class MainActivity : AppCompatActivity() {
             documentFragment.lastFilename?.let { intent.putExtra(Intent.EXTRA_TITLE, it) }
 
             leftForOwnActivity = true
+            savingFile = documentFragment.lastDocument?.file?.cacheUri
             createDocumentLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             // a device with nothing handling ACTION_CREATE_DOCUMENT - there is nowhere to save to
+            savingFile = null
             crashManager.log(e)
         }
     }
@@ -643,7 +707,82 @@ class MainActivity : AppCompatActivity() {
         loadUri(uri, false)
     }
 
-    private fun loadUri(uri: Uri, openedExternally: Boolean) {
+    /**
+     * Asks what to do with edits an earlier run left behind. Closing the question keeps them, and
+     * asks again at the next start.
+     */
+    fun offerCheckpoint(checkpoint: Checkpoint) {
+        if (isFinishing || isDestroyed || checkpointDialog?.isShowing == true) {
+            return
+        }
+
+        analyticsManager.report("checkpoint_offer")
+
+        checkpointDialog =
+            AlertDialog.Builder(this)
+                .setTitle(checkpoint.filename)
+                .setMessage(
+                    getString(
+                        R.string.checkpoint_offer,
+                        CheckpointTime.format(this, checkpoint.time),
+                    )
+                )
+                .setPositiveButton(R.string.checkpoint_restore) { _, _ ->
+                    analyticsManager.report("checkpoint_restore")
+
+                    currentActionMode?.finish()
+                    loadUri(checkpoint.uri, documentOpenedExternally, checkpoint)
+                }
+                .setNegativeButton(R.string.alert_discard_changes) { _, _ ->
+                    analyticsManager.report("checkpoint_discard")
+
+                    val fragment = documentFragment
+                    if (fragment?.shows(checkpoint) == true) {
+                        // the page shows an older state of these edits
+                        fragment.forgetDiscardedEdits()
+                        fragment.discardEdits()
+                    } else {
+                        Checkpoints.delete(this, checkpoint.id)
+                    }
+                }
+                // the next edit on an older state would replace the newer one
+                .setCancelable(documentFragment?.shows(checkpoint) != true)
+                .show()
+    }
+
+    /** At a start that opens no document, the edits of any are offered, once in a run. */
+    private fun offerCheckpointAtStart() {
+        if (documentFragment != null || trialScreenPending()) {
+            return
+        }
+
+        Checkpoints.find(this) {
+            if (documentFragment == null && offeredCheckpoints.add(it.id)) {
+                offerCheckpoint(it)
+            }
+        }
+    }
+
+    /** The restored document goes on being edited, as that is how it was left. */
+    fun onCheckpointRestored(request: DocumentRequest) {
+        onDocumentAction(DocumentActions.ACTION_EDIT)
+
+        if (request.originChanged) {
+            SnackbarHelper.show(
+                this,
+                getString(R.string.action_save_copy),
+                getString(
+                    R.string.checkpoint_original_changed,
+                    documentFragment?.lastFilename.orEmpty(),
+                ),
+                { documentFragment?.prepareSave { requestSave(asCopy = true) } },
+                isIndefinite = true,
+                isError = false,
+            )
+        }
+    }
+
+    private fun loadUri(uri: Uri, openedExternally: Boolean, checkpoint: Checkpoint? = null) {
         adManager.onDocumentClosed()
         // a document opened from another app comes in as a column, over a slide show
         leavePresenting()
@@ -692,7 +831,11 @@ class MainActivity : AppCompatActivity() {
             PersistedUriPermissions.takeRead(this, uri) ||
                 PersistedUriPermissions.isRetained(this, uri)
 
-        documentFragment.loadUri(uri, isPersistentUri)
+        if (checkpoint != null) {
+            documentFragment.restore(checkpoint)
+        } else {
+            documentFragment.loadUri(uri, isPersistentUri)
+        }
     }
 
     /**
@@ -1458,6 +1601,9 @@ class MainActivity : AppCompatActivity() {
         analyticsManager.report("close_failed_document")
 
         closeDocument(keepMessage = true)
+
+        // what was edited in it, if the page was lost on the way
+        offerCheckpointAtStart()
     }
 
     /**
@@ -1753,6 +1899,7 @@ class MainActivity : AppCompatActivity() {
 
             showTrialScreenIfDue()
         }
+        offerCheckpointAtStart()
 
         if (::adManager.isInitialized) {
             adManager.resumeAds()
@@ -1765,6 +1912,8 @@ class MainActivity : AppCompatActivity() {
         trialDialog?.setOnDismissListener(null)
         trialDialog?.dismiss()
         trialDialog = null
+        checkpointDialog?.dismiss()
+        checkpointDialog = null
 
         // appcompat does not finish it for us, and TtsActionModeCallback only shuts its
         // engine down when the mode is destroyed
@@ -1785,7 +1934,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        /** The checkpoints this run has asked about on the home screen. */
+        val offeredCheckpoints = mutableSetOf<String>()
+
         const val SAVED_KEY_LAST_CACHE_URI = "LAST_CACHE_URI"
+        const val SAVED_KEY_SAVING_FILE = "SAVING_FILE"
         const val SAVED_KEY_OPENED_EXTERNALLY = "OPENED_EXTERNALLY"
         const val SAVED_KEY_PRESENTING = "PRESENTING"
         const val SAVED_KEY_LEFT_FOR_OWN_ACTIVITY = "LEFT_FOR_OWN_ACTIVITY"
