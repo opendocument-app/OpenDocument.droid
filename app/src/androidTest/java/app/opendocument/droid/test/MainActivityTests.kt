@@ -214,6 +214,9 @@ class MainActivityTests {
             mainActivityActivityTestRule.finishActivity()
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         }
+
+        // the question would cover the first screen of the next test class
+        forgetCheckpoints()
     }
 
     @Test
@@ -2502,6 +2505,8 @@ class MainActivityTests {
     }
 
     private fun awaitDocumentWith(text: String): DocumentFragment {
+        // the dialog can be answered while a slow device is still bringing its activity up
+        waitFor(EDIT_MODE_TIMEOUT_MS) { resumedMainActivity() != null }
         val activity = requireNotNull(resumedMainActivity())
         val fragment = requireNotNull(waitForDocumentFragment(activity, 10000))
         Assert.assertTrue(
