@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Leyendo…</string>
     <string name="tts_status_initializing">Preparando la voz…</string>
     <string name="tts_status_failed">La lectura en voz alta no está disponible.</string>
+    <string name="tts_failed_engine">La síntesis de voz de su teléfono no se ha iniciado. Configúrela en los ajustes del teléfono y luego pulse Reproducir.</string>
+    <string name="tts_failed_voice">La voz no está instalada en su teléfono. Descárguela y luego pulse Reproducir.</string>
+    <string name="tts_failed_speaking">La síntesis de voz de su teléfono ha dejado de funcionar (error %d). Revísela en los ajustes del teléfono y luego pulse Reproducir.</string>
+    <string name="tts_failed_page">La aplicación no ha podido obtener el texto de este documento para leerlo en voz alta.</string>
+    <string name="tts_download">Descargar</string>
     <string name="tts_status_paused">En pausa.</string>
     <string name="tts_status_finished">Terminado.</string>
     <string name="toast_edit_status_saved">Documento guardado.</string>

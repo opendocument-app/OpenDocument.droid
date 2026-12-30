@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Czytanie…</string>
     <string name="tts_status_initializing">Przygotowywanie głosu…</string>
     <string name="tts_status_failed">Czytanie na głos jest niedostępne.</string>
+    <string name="tts_failed_engine">Synteza mowy w telefonie nie uruchomiła się. Skonfiguruj ją w ustawieniach telefonu, a potem naciśnij Odtwórz.</string>
+    <string name="tts_failed_voice">Głos nie jest zainstalowany na telefonie. Pobierz go, a potem naciśnij Odtwórz.</string>
+    <string name="tts_failed_speaking">Synteza mowy w telefonie przestała działać (błąd %d). Sprawdź ją w ustawieniach telefonu, a potem naciśnij Odtwórz.</string>
+    <string name="tts_failed_page">Aplikacji nie udało się pobrać tekstu tego dokumentu do czytania na głos.</string>
+    <string name="tts_download">Pobierz</string>
     <string name="tts_status_paused">Wstrzymano.</string>
     <string name="tts_status_finished">Zakończono.</string>
     <string name="toast_edit_status_saved">Zapisano dokument.</string>

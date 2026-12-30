@@ -99,9 +99,8 @@ object SnackbarHelper {
 
             liftAboveBottomBars(snackbar, content)
 
-            // material stops at two lines, which toast_error_save_failed already fills in
-            // english and overflows once translated
-            snackbar.setTextMaxLines(3)
+            // material stops at two lines, which the longer messages overflow once translated
+            snackbar.setTextMaxLines(5)
 
             if (callback != null) {
                 snackbar.setAction(buttonText) {
@@ -113,7 +112,8 @@ object SnackbarHelper {
 
             if (isError) {
                 val context = snackbar.view.context
-                snackbar.view.setBackgroundColor(
+                // not the view's background color, which material tints with its own
+                snackbar.setBackgroundTint(
                     MaterialColors.getColor(context, R.attr.colorErrorContainer, 0)
                 )
                 snackbar.setTextColor(

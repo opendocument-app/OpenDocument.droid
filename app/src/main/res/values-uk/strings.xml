@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Читання…</string>
     <string name="tts_status_initializing">Підготовка голосу…</string>
     <string name="tts_status_failed">Читання вголос недоступне.</string>
+    <string name="tts_failed_engine">Синтез мовлення на вашому телефоні не запустився. Налаштуйте його в налаштуваннях телефона, а потім торкніться «Відтворити».</string>
+    <string name="tts_failed_voice">Голос не встановлено на вашому телефоні. Завантажте його, а потім торкніться «Відтворити».</string>
+    <string name="tts_failed_speaking">Синтез мовлення на вашому телефоні перестав працювати (помилка %d). Перевірте його в налаштуваннях телефона, а потім торкніться «Відтворити».</string>
+    <string name="tts_failed_page">Застосунку не вдалося отримати текст цього документа, щоб прочитати його вголос.</string>
+    <string name="tts_download">Завантажити</string>
     <string name="tts_status_paused">Призупинено.</string>
     <string name="tts_status_finished">Завершено.</string>
     <string name="toast_edit_status_saved">Документ збережено.</string>

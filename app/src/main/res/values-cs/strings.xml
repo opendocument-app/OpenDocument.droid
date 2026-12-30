@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Předčítání…</string>
     <string name="tts_status_initializing">Připravuje se hlas…</string>
     <string name="tts_status_failed">Předčítání není k dispozici.</string>
+    <string name="tts_failed_engine">Převod textu na řeč se v telefonu nespustil. Nastavte ho v nastavení telefonu a pak klepněte na Přehrát.</string>
+    <string name="tts_failed_voice">Hlas není v telefonu nainstalovaný. Stáhněte ho a pak klepněte na Přehrát.</string>
+    <string name="tts_failed_speaking">Převod textu na řeč v telefonu přestal fungovat (chyba %d). Zkontrolujte ho v nastavení telefonu a pak klepněte na Přehrát.</string>
+    <string name="tts_failed_page">Aplikaci se nepodařilo získat text tohoto dokumentu k předčítání.</string>
+    <string name="tts_download">Stáhnout</string>
     <string name="tts_status_paused">Pozastaveno.</string>
     <string name="tts_status_finished">Dokončeno.</string>
     <string name="toast_edit_status_saved">Dokument byl uložen.</string>

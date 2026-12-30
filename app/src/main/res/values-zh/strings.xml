@@ -113,6 +113,11 @@
     <string name="tts_status_reading">正在朗读…</string>
     <string name="tts_status_initializing">正在准备语音…</string>
     <string name="tts_status_failed">无法使用朗读功能。</string>
+    <string name="tts_failed_engine">手机的文字转语音功能未能启动。请在手机设置中进行设置，然后点按“播放”。</string>
+    <string name="tts_failed_voice">手机上未安装该语音。请先下载，然后点按“播放”。</string>
+    <string name="tts_failed_speaking">手机的文字转语音功能已停止工作（错误 %d）。请在手机设置中检查，然后点按“播放”。</string>
+    <string name="tts_failed_page">本应用无法获取此文档的文本，因此无法朗读。</string>
+    <string name="tts_download">下载</string>
     <string name="tts_status_paused">已暂停。</string>
     <string name="tts_status_finished">朗读结束。</string>
     <string name="toast_edit_status_saved">文档已保存。</string>

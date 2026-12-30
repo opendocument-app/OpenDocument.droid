@@ -16,6 +16,8 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Base64
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -90,11 +92,13 @@ import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.background.RecentDocumentsUtil
 import app.opendocument.droid.background.ReviewInvitation
 import app.opendocument.droid.background.UploadOnCloseProvider
+import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.Autosave
 import app.opendocument.droid.ui.EditActionModeCallback
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.SnackbarHelper
+import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentActions
@@ -107,12 +111,14 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
@@ -3989,6 +3995,100 @@ class MainActivityTests {
         )
         Assert.assertTrue("no end after $sent", waitFor(EDIT_MODE_TIMEOUT_MS) { finished.get() })
         Assert.assertTrue(sent.all { it.isNotBlank() })
+    }
+
+    /** Play stays, and starts whatever engine is set up by then. */
+    @Test
+    fun aSpeechEngineThatDoesNotStartLeadsToTheSettings() {
+        val started = AtomicInteger()
+        readAloudWith { activity, listener ->
+            started.incrementAndGet()
+            // as the framework does without any engine: before the constructor returned
+            listener.onInit(TextToSpeech.ERROR)
+            TextToSpeech(activity) {}
+        }
+
+        awaitText(R.string.tts_failed_engine)
+        onView(withContentDescription(R.string.action_tts_play)).perform(click())
+        Assert.assertTrue("Play did not try again", waitFor(10000) { started.get() == 2 })
+
+        awaitText(R.string.tts_failed_engine)
+        Intents.intending(hasAction(TtsActionModeCallback.ACTION_TTS_SETTINGS))
+            .respondWith(Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null))
+        onView(withText(R.string.dialog_network_denied_settings)).perform(click())
+        Intents.intended(hasAction(TtsActionModeCallback.ACTION_TTS_SETTINGS))
+    }
+
+    @Test
+    fun aMissingVoiceLeadsToItsDownload() {
+        readAloudWith { activity, listener ->
+            SilentEngine(activity, listener, TextToSpeech.ERROR_NOT_INSTALLED_YET)
+        }
+
+        awaitText(R.string.tts_failed_voice)
+        Intents.intending(hasAction(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+            .respondWith(Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null))
+        onView(withText(R.string.tts_download)).perform(click())
+        Intents.intended(hasAction(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+    }
+
+    /** Starts, and fails every text with [errorCode]. */
+    private class SilentEngine(
+        context: Context,
+        listener: TextToSpeech.OnInitListener,
+        private val errorCode: Int,
+    ) : TextToSpeech(context, {}) {
+
+        private var progress: UtteranceProgressListener? = null
+
+        init {
+            listener.onInit(SUCCESS)
+        }
+
+        override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener?): Int {
+            progress = listener
+            return SUCCESS
+        }
+
+        override fun isLanguageAvailable(loc: Locale?): Int = LANG_NOT_SUPPORTED
+
+        override fun speak(
+            text: CharSequence,
+            queueMode: Int,
+            params: Bundle?,
+            utteranceId: String,
+        ): Int {
+            progress?.onError(utteranceId, errorCode)
+            return SUCCESS
+        }
+    }
+
+    private fun readAloudWith(engine: (MainActivity, TextToSpeech.OnInitListener) -> TextToSpeech) {
+        val activity = mainActivityActivityTestRule.activity
+        val pageView =
+            checkNotNull(loadDocument(activity, requireTestFile("test.odt")).pageView) {
+                "no page view"
+            }
+        Assert.assertTrue(
+            "the page does not read aloud",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "!!(window.odr && odr.readAloud)")
+            },
+        )
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity.startSupportActionMode(
+                TtsActionModeCallback(activity, pageView, null, CrashManager()) {
+                    engine(activity, it)
+                }
+            )
+        }
+    }
+
+    private fun awaitText(text: Int) {
+        Assert.assertTrue(
+            "not shown: " + mainActivityActivityTestRule.activity.getString(text),
+            waitFor(10000) { holds { onView(withText(text)).check(matches(isDisplayed())) } },
+        )
     }
 
     /** A print waits for this, so it has to answer on a page without parts to load too. */

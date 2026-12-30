@@ -1,6 +1,9 @@
 package app.opendocument.droid.ui
 
-import android.content.Context
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.view.Menu
@@ -8,6 +11,7 @@ import android.view.MenuItem
 import android.widget.TextView
 import androidx.appcompat.view.ActionMode
 import app.opendocument.droid.R
+import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.widget.PageView
 import java.util.Locale
 
@@ -16,14 +20,19 @@ import java.util.Locale
  * document's language as a BCP 47 tag, read in where a voice has it.
  */
 class TtsActionModeCallback(
-    private val context: Context,
+    private val activity: Activity,
     private val pageView: PageView,
     private val locale: String?,
-) : ActionMode.Callback, TextToSpeech.OnInitListener, PageView.ReadAloudListener {
+    private val crashManager: CrashManager,
+    private val newEngine: (TextToSpeech.OnInitListener) -> TextToSpeech = {
+        TextToSpeech(activity, it)
+    },
+) : ActionMode.Callback, PageView.ReadAloudListener {
 
     private class Utterance(val id: String, val text: String)
 
-    private lateinit var textToSpeech: TextToSpeech
+    /** Null once it failed, as another one may be set up by the next Play, and once closed. */
+    private var textToSpeech: TextToSpeech? = null
     private lateinit var menu: Menu
     private lateinit var statusView: TextView
 
@@ -37,9 +46,11 @@ class TtsActionModeCallback(
     /** Paused, or the bar closed, before the voice was ready: then it does not start by itself. */
     private var held = false
 
+    private var failureShown = false
+    private var closed = false
+
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-        statusView = TextView(context)
-        statusView.setText(R.string.tts_status_initializing)
+        statusView = TextView(activity)
         mode.customView = statusView
 
         mode.menuInflater.inflate(R.menu.tts, menu)
@@ -47,35 +58,109 @@ class TtsActionModeCallback(
 
         pageView.readAloudListener = this
 
-        textToSpeech = TextToSpeech(context, this)
+        startEngine()
 
         return true
     }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            textToSpeech.setOnUtteranceProgressListener(progressListener)
+    private fun startEngine() {
+        statusView.setText(R.string.tts_status_initializing)
+        setControlsEnabled(false)
 
-            // otherwise the engine's own language, which is the phone's rather than the document's
-            locale
-                ?.let { Locale.forLanguageTag(it) }
-                ?.takeIf { textToSpeech.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
-                ?.let { textToSpeech.setLanguage(it) }
-
-            menu.findItem(R.id.tts_play_pause).isEnabled = true
-            menu.findItem(R.id.tts_previous).isEnabled = true
-            menu.findItem(R.id.tts_next).isEnabled = true
-
-            // Read aloud was tapped to be heard
-            if (!held) {
-                play()
+        var engine: TextToSpeech? = null
+        // posted: without any engine this is called before the constructor returns
+        engine = newEngine { status ->
+            pageView.post {
+                val started = engine
+                if (started != null && started === textToSpeech) {
+                    onEngineStarted(started, status)
+                }
             }
-        } else {
-            statusView.setText(R.string.tts_status_failed)
+        }
+        textToSpeech = engine
+    }
 
-            // TODO: download voices?
+    private fun onEngineStarted(engine: TextToSpeech, status: Int) {
+        if (status != TextToSpeech.SUCCESS) {
+            crashManager.log("text-to-speech did not start: $status")
+            failEngine(activity.getString(R.string.tts_failed_engine))
+            return
+        }
+
+        engine.setOnUtteranceProgressListener(progressListener)
+
+        // otherwise the engine's own language, which is the phone's rather than the document's
+        locale
+            ?.let { Locale.forLanguageTag(it) }
+            ?.takeIf { engine.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE }
+            ?.let { engine.setLanguage(it) }
+
+        setControlsEnabled(true)
+
+        // Read aloud was tapped to be heard
+        if (held) {
+            statusView.setText(R.string.tts_status_paused)
+        } else {
+            play()
         }
     }
+
+    private fun setControlsEnabled(enabled: Boolean) {
+        for (id in listOf(R.id.tts_previous, R.id.tts_play_pause, R.id.tts_next)) {
+            menu.findItem(id).isEnabled = enabled
+        }
+    }
+
+    /** Drops the engine and leaves Play, which starts the one set up by then. */
+    private fun failEngine(message: String, missingVoice: Boolean = false) {
+        val enginePackage = textToSpeech?.defaultEngine
+        halt(R.string.tts_status_failed)
+        textToSpeech?.shutdown()
+        textToSpeech = null
+
+        setControlsEnabled(false)
+        menu.findItem(R.id.tts_play_pause).isEnabled = true
+
+        showFailure(
+            message,
+            if (missingVoice) R.string.tts_download else R.string.dialog_network_denied_settings,
+        ) {
+            val download =
+                Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(enginePackage)
+            val opened = missingVoice && open(download)
+            if (!opened && !open(Intent(ACTION_TTS_SETTINGS))) {
+                open(Intent(Settings.ACTION_SETTINGS))
+            }
+        }
+    }
+
+    private fun showFailure(message: String, button: Int, action: Runnable?) {
+        failureShown = true
+        SnackbarHelper.show(
+            activity,
+            activity.getString(button),
+            message,
+            action,
+            isIndefinite = true,
+            isError = true,
+        )
+    }
+
+    private fun dismissFailure() {
+        if (failureShown) {
+            failureShown = false
+            SnackbarHelper.dismiss(activity)
+        }
+    }
+
+    private fun open(intent: Intent): Boolean =
+        try {
+            activity.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            crashManager.log(e)
+            false
+        }
 
     override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
 
@@ -95,6 +180,13 @@ class TtsActionModeCallback(
             return
         }
 
+        dismissFailure()
+        if (textToSpeech == null) {
+            held = false
+            startEngine()
+            return
+        }
+
         setPlaying()
 
         if (started) queue.forEach(::speak) else start()
@@ -108,10 +200,11 @@ class TtsActionModeCallback(
     }
 
     private fun skip(call: String) {
+        dismissFailure()
         setPlaying()
 
         if (started) {
-            textToSpeech.stop()
+            textToSpeech?.stop()
             pageView.readAloud(call)
         } else {
             start()
@@ -122,8 +215,14 @@ class TtsActionModeCallback(
         started = true
         pageView.readAloud("start('selection', {continuous: true})") { reads ->
             // the page has not loaded its scripts
-            if (!reads) {
+            if (!reads && !closed) {
+                crashManager.log("the page does not read aloud")
                 reset(R.string.tts_status_failed)
+                showFailure(
+                    activity.getString(R.string.tts_failed_page),
+                    android.R.string.ok,
+                    action = null,
+                )
             }
         }
     }
@@ -136,7 +235,7 @@ class TtsActionModeCallback(
 
     private fun halt(status: Int) {
         playing = false
-        textToSpeech.stop()
+        textToSpeech?.stop()
         statusView.setText(status)
         showPlayPause()
     }
@@ -157,7 +256,7 @@ class TtsActionModeCallback(
     override fun onReadAloud(id: String, text: String, flush: Boolean) {
         if (flush) {
             queue.clear()
-            textToSpeech.stop()
+            textToSpeech?.stop()
         }
 
         val utterance = Utterance(id, text)
@@ -176,7 +275,22 @@ class TtsActionModeCallback(
     }
 
     private fun speak(utterance: Utterance) {
-        textToSpeech.speak(utterance.text, TextToSpeech.QUEUE_ADD, null, utterance.id)
+        val engine = textToSpeech ?: return
+        val result = engine.speak(utterance.text, TextToSpeech.QUEUE_ADD, null, utterance.id)
+        if (result != TextToSpeech.SUCCESS) {
+            onSpeakingFailed(result)
+        }
+    }
+
+    private fun onSpeakingFailed(errorCode: Int) {
+        crashManager.log("text-to-speech failed: $errorCode")
+
+        val missingVoice = errorCode == TextToSpeech.ERROR_NOT_INSTALLED_YET
+        failEngine(
+            if (missingVoice) activity.getString(R.string.tts_failed_voice)
+            else activity.getString(R.string.tts_failed_speaking, errorCode),
+            missingVoice,
+        )
     }
 
     /** Called on a thread of the engine's. Stopping reports onStop, which needs no answer. */
@@ -199,21 +313,31 @@ class TtsActionModeCallback(
             }
 
             @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String) {
+            override fun onError(utteranceId: String) = onError(utteranceId, TextToSpeech.ERROR)
+
+            override fun onError(utteranceId: String, errorCode: Int) {
                 pageView.post {
                     if (playing && queue.firstOrNull()?.id == utteranceId) {
-                        halt(R.string.tts_status_failed)
+                        onSpeakingFailed(errorCode)
                     }
                 }
             }
         }
 
     override fun onDestroyActionMode(mode: ActionMode) {
+        closed = true
         held = true
         pageView.readAloudListener = null
         pageView.readAloud("stop()")
 
-        textToSpeech.stop()
-        textToSpeech.shutdown()
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        dismissFailure()
+    }
+
+    companion object {
+        /** The phone's text-to-speech settings, for which the SDK has no constant. */
+        const val ACTION_TTS_SETTINGS = "com.android.settings.TTS_SETTINGS"
     }
 }

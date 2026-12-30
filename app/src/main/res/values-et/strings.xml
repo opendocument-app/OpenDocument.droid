@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Loeb ette…</string>
     <string name="tts_status_initializing">Hääle ettevalmistamine…</string>
     <string name="tts_status_failed">Ettelugemine pole saadaval.</string>
+    <string name="tts_failed_engine">Sinu telefoni kõnesüntees ei käivitunud. Seadista see telefoni seadetes ja puuduta siis Esita.</string>
+    <string name="tts_failed_voice">Seda häält pole sinu telefoni installitud. Laadi see alla ja puuduta siis Esita.</string>
+    <string name="tts_failed_speaking">Sinu telefoni kõnesüntees lakkas töötamast (viga %d). Kontrolli seda telefoni seadetes ja puuduta siis Esita.</string>
+    <string name="tts_failed_page">Rakendusel ei õnnestunud saada selle dokumendi teksti ettelugemiseks.</string>
+    <string name="tts_download">Laadi alla</string>
     <string name="tts_status_paused">Peatatud.</string>
     <string name="tts_status_finished">Lõpetatud.</string>
     <string name="toast_edit_status_saved">Dokument salvestatud.</string>

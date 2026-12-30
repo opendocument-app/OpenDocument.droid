@@ -145,6 +145,13 @@
     <string name="tts_status_reading">Reading…</string>
     <string name="tts_status_initializing">Getting the voice ready…</string>
     <string name="tts_status_failed">Reading aloud is not available.</string>
+    <!-- why reading aloud failed, each below "Reading aloud is not available." Play is the button above -->
+    <string name="tts_failed_engine">Your phone\'s text-to-speech did not start. Set it up in the phone\'s settings, then tap Play.</string>
+    <string name="tts_failed_voice">The voice is not installed on your phone. Download it, then tap Play.</string>
+    <!-- %d is an error number -->
+    <string name="tts_failed_speaking">Your phone\'s text-to-speech stopped working (error %d). Check it in the phone\'s settings, then tap Play.</string>
+    <string name="tts_failed_page">The app could not get the text of this document to read aloud.</string>
+    <string name="tts_download">Download</string>
     <string name="tts_status_paused">Paused.</string>
     <string name="tts_status_finished">Finished.</string>
     <string name="toast_edit_status_saved">Document saved.</string>

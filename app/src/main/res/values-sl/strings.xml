@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Branje …</string>
     <string name="tts_status_initializing">Pripravljanje glasu …</string>
     <string name="tts_status_failed">Branje na glas ni na voljo.</string>
+    <string name="tts_failed_engine">Pretvorba besedila v govor v telefonu se ni zagnala. Nastavite jo v nastavitvah telefona in nato pritisnite Predvajaj.</string>
+    <string name="tts_failed_voice">Glas ni nameščen v telefonu. Prenesite ga in nato pritisnite Predvajaj.</string>
+    <string name="tts_failed_speaking">Pretvorba besedila v govor v telefonu je prenehala delovati (napaka %d). Preverite jo v nastavitvah telefona in nato pritisnite Predvajaj.</string>
+    <string name="tts_failed_page">Aplikacija ni mogla pridobiti besedila tega dokumenta za branje na glas.</string>
+    <string name="tts_download">Prenesi</string>
     <string name="tts_status_paused">Premor.</string>
     <string name="tts_status_finished">Končano.</string>
     <string name="toast_edit_status_saved">Dokument je shranjen.</string>

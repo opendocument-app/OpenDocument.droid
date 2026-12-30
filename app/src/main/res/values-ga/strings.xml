@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Ag léamh…</string>
     <string name="tts_status_initializing">An guth á ullmhú…</string>
     <string name="tts_status_failed">Níl léamh os ard ar fáil.</string>
+    <string name="tts_failed_engine">Níor thosaigh córas téacs go caint an ghutháin. Socraigh é i socruithe an ghutháin, ansin brúigh Seinn.</string>
+    <string name="tts_failed_voice">Níl an guth suiteáilte ar do ghuthán. Íoslódáil é, ansin brúigh Seinn.</string>
+    <string name="tts_failed_speaking">Stop córas téacs go caint an ghutháin ag obair (earráid %d). Seiceáil é i socruithe an ghutháin, ansin brúigh Seinn.</string>
+    <string name="tts_failed_page">Níorbh fhéidir leis an aip téacs na cáipéise seo a fháil le léamh os ard.</string>
+    <string name="tts_download">Íoslódáil</string>
     <string name="tts_status_paused">Curtha ar sos.</string>
     <string name="tts_status_finished">Críochnaithe.</string>
     <string name="toast_edit_status_saved">Sábháladh an cháipéis.</string>

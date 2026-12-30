@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Voorlezen…</string>
     <string name="tts_status_initializing">Stem voorbereiden…</string>
     <string name="tts_status_failed">Voorlezen is niet beschikbaar.</string>
+    <string name="tts_failed_engine">De tekst-naar-spraak van je telefoon is niet gestart. Stel deze in via de instellingen van de telefoon en tik daarna op Afspelen.</string>
+    <string name="tts_failed_voice">De stem is niet op je telefoon geïnstalleerd. Download de stem en tik daarna op Afspelen.</string>
+    <string name="tts_failed_speaking">De tekst-naar-spraak van je telefoon werkt niet meer (fout %d). Controleer deze in de instellingen van de telefoon en tik daarna op Afspelen.</string>
+    <string name="tts_failed_page">De app kon de tekst van dit document niet ophalen om voor te lezen.</string>
+    <string name="tts_download">Downloaden</string>
     <string name="tts_status_paused">Gepauzeerd.</string>
     <string name="tts_status_finished">Klaar.</string>
     <string name="toast_edit_status_saved">Document opgeslagen.</string>
