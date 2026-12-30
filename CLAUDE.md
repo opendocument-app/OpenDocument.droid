@@ -13,8 +13,12 @@ See README.md for build, release, signing, and translation commands.
 
 Source: `app/src/main/java/app/opendocument/droid/`.
 
-- `background/`: document loading, saving, cache, preferences, and recents.
-- `ui/`: activities, fragments, action modes, and widgets.
+- `document/`: loading, showing, and saving a document.
+- `library/`: open and recent documents, checkpoints, and grants.
+- `settings/`: what the reader set, and what the app counts.
+- `files/`: helpers around files and streams.
+- `ui/`: activities, fragments, dialogs, and widgets; `ui/document/` is around an open document,
+  `ui/support/` what asks for support or comes up by itself.
 - `nonfree/`: logging, billing, ads, and edition capabilities.
 
 `DocumentHalves` has a `DocumentLoader` for each document on screen. Its worker thread runs
@@ -24,7 +28,9 @@ formats belong in OpenDocument.core; documents stay on the device.
 
 `MainActivity` connects its parts and holds no logic of theirs: `OpenDocumentSwitcher` turns to
 another open document, `DocumentHalves` has the one or two on screen, `LaunchPrompts` decides what
-comes up by itself. An `OpenDocument` changes only through its own operations. Give a new concern
+comes up by itself. In `DocumentFragment`, `DocumentSaving` saves, `EditsKeeper` keeps
+unsaved edits, `DocumentEditing` drives the strip, and `DocumentMenu` says which actions a document
+takes. An `OpenDocument` changes only through its own operations. Give a new concern
 a class of its own rather than more members to `MainActivity`, `DocumentFragment` or `PageView`.
 
 `DocumentRequest` describes the open request; `IdentifiedFile` describes the cached
@@ -164,6 +170,8 @@ twice, and never again once either is taken. It does not ask as an externally op
 `tools/render-sweep` records corpus renders, text, and logs. `tools/screen-tour` walks the
 UI and compares builds. These are inspection tools, not assertions. Extend screen-tour's
 lookup lists before using raw coordinate taps.
+
+Device tests of an open document extend `DocumentTests`, one class per feature.
 
 `ScreenshotTests` runs only with a named device and requires API 35+. It writes to
 `additionalTestOutputDir`, which survives test APK cleanup. Generate fixtures with
