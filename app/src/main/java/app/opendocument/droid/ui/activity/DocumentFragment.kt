@@ -2343,6 +2343,8 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             val kept = CheckpointStore.of(context).read(session.id)
             if (it.error != null || kept == null) {
+                // the page goes on under the session it had
+                Checkpoints.delete(context, session)
                 stayUnsaved()
 
                 return@keep
@@ -2742,6 +2744,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
     private fun requireLastDocument(): LoadedDocument =
         checkNotNull(state.lastDocument) { "no document is open" }
+
+    /** Our copy of the open document, which tells it from any other. */
+    val cacheUri: Uri?
+        get() = state.lastDocument?.file?.cacheUri
 
     @get:VisibleForTesting
     val lastDocument: LoadedDocument?

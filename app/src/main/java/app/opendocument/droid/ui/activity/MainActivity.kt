@@ -265,7 +265,7 @@ class MainActivity : AppCompatActivity() {
 
             // another app can have opened another document over the picker
             val fragment = documentFragment
-            if (fragment == null || fragment.lastDocument?.file?.cacheUri != saved) {
+            if (fragment == null || fragment.cacheUri != saved) {
                 onSaveFailed(outFile)
                 SnackbarHelper.show(
                     this,
@@ -576,7 +576,7 @@ class MainActivity : AppCompatActivity() {
             documentFragment.lastFilename?.let { intent.putExtra(Intent.EXTRA_TITLE, it) }
 
             leftForOwnActivity = true
-            savingFile = documentFragment.lastDocument?.file?.cacheUri
+            savingFile = documentFragment.cacheUri
             createDocumentLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             // a device with nothing handling ACTION_CREATE_DOCUMENT - there is nowhere to save to

@@ -43,6 +43,9 @@ object Checkpoints {
         /** The length and hash of what was kept last. */
         internal var keptPayload: Pair<Int, Int>? = null
 
+        /** Set where the core refused some of those edits, and the rest was kept without them. */
+        internal var keptError: Throwable? = null
+
         /** When the last good one was written, or else when the document was opened. */
         @Volatile
         var lastGood: Long = System.currentTimeMillis()
@@ -114,18 +117,25 @@ object Checkpoints {
             val start = SystemClock.elapsedRealtime()
             val mark = payload.length to payload.hashCode()
             if (session.isDeleted || session.keptPayload == mark) {
-                main.post { onDone(Outcome(null, 0)) }
+                val error = session.keptError.takeIf { !session.isDeleted }
+                main.post { onDone(Outcome(error, 0)) }
                 return@execute
             }
 
             val store = CheckpointStore.of(app)
             val error =
                 try {
-                    write(app, store, session, document, payload, position)
+                    val isComplete = write(app, store, session, document, payload, position)
                     session.keptPayload = mark
-                    session.lastGood = System.currentTimeMillis()
+                    session.keptError =
+                        if (isComplete) null else IOException("the core refused some edits")
+                    if (isComplete) {
+                        session.lastGood = System.currentTimeMillis()
+                    } else {
+                        keepPayload(store, session, document, payload)
+                    }
 
-                    null
+                    session.keptError
                 } catch (e: Throwable) {
                     crashManager.log(e)
                     keepPayload(store, session, document, payload)
@@ -137,6 +147,7 @@ object Checkpoints {
         }
     }
 
+    /** Answers whether all edits went in. Where some were refused, the others are still kept. */
     private fun write(
         context: Context,
         store: CheckpointStore,
@@ -144,7 +155,7 @@ object Checkpoints {
         document: LoadedDocument,
         payload: String,
         position: ReadingPosition?,
-    ) {
+    ): Boolean {
         val file = document.file
         val request = document.request
         val opened =
@@ -160,18 +171,20 @@ object Checkpoints {
         session.origin = origin
 
         checkMemory(context)
+        var isComplete = true
         store.write(
             session.id,
             { prefix ->
-                CoreLoader(context)
-                    .writeEdits(
-                        opened.path,
-                        request.password,
-                        file.filename,
-                        document.editing,
-                        payload,
-                        prefix,
-                    )
+                CoreLoader(context).writeEdits(
+                    opened.path,
+                    request.password,
+                    file.filename,
+                    document.editing,
+                    payload,
+                    prefix,
+                ) {
+                    isComplete = false
+                }
             },
         ) { written ->
             Checkpoint(
@@ -189,6 +202,8 @@ object Checkpoints {
                 written,
             )
         }
+
+        return isComplete
     }
 
     /**

@@ -2365,7 +2365,7 @@ class MainActivityTests {
         Assert.assertTrue(contentOf(kept.document, "passwort").contains("SECRETWORD"))
 
         // edits that cannot be applied would be left as text, were it not for the password
-        Assert.assertNotNull(keepNonsense(kept, fragment).error)
+        Assert.assertNotNull(keepPayload(kept, fragment, UNREADABLE).error)
         val folder = requireNotNull(kept.document.parentFile)
         Assert.assertEquals(
             listOf("checkpoint.json", kept.document.name).sorted(),
@@ -2391,21 +2391,60 @@ class MainActivityTests {
         composeText(pageView, "KEPTWORD")
         val kept = awaitCheckpoint()
 
-        Assert.assertNotNull("it should be told", keepNonsense(kept, fragment).error)
+        Assert.assertNotNull("it should be told", keepPayload(kept, fragment, UNREADABLE).error)
         Assert.assertEquals(kept.time, requireNotNull(checkpoints().read(kept.id)).time)
         Assert.assertTrue(contentOf(kept.document).contains("KEPTWORD"))
         Assert.assertTrue(File(kept.document.parentFile, "payload.json").isFile)
     }
 
-    /** As if the page had handed over something the core refuses. */
-    private fun keepNonsense(kept: Checkpoint, fragment: DocumentFragment): Checkpoints.Outcome {
+    /** One refused edit must not end the protection of all the others. */
+    @Test
+    fun aRefusedEditLeavesTheOthersInTheCheckpoint() {
+        val (fragment, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        val kept = awaitCheckpoint()
+        settleCheckpoints()
+
+        val payload = AtomicReference<String?>()
+        onMain {
+            pageView.requestEditPayload(requireNotNull(fragment.lastDocument).editing) {
+                payload.set(it)
+            }
+        }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { payload.get() != null })
+        val edits = JSONObject(requireNotNull(payload.get()))
+        edits
+            .getJSONArray("ops")
+            .put(
+                JSONObject(
+                    """{"op":"setTextStyle","id":99999999,"from":{"bold":false},"style":{"bold":true}}"""
+                )
+            )
+
+        Assert.assertNotNull(
+            "it should be told",
+            keepPayload(kept, fragment, edits.toString()).error,
+        )
+        val partial = requireNotNull(checkpoints().read(kept.id))
+        Assert.assertNotEquals(kept.document, partial.document)
+        Assert.assertTrue(contentOf(partial.document).contains("KEPTWORD"))
+        Assert.assertTrue(File(partial.document.parentFile, "payload.json").isFile)
+    }
+
+    /** As if the page had handed over [payload]. */
+    private fun keepPayload(
+        kept: Checkpoint,
+        fragment: DocumentFragment,
+        payload: String,
+    ): Checkpoints.Outcome {
         val activity = mainActivityActivityTestRule.activity
         val done = AtomicReference<Checkpoints.Outcome>()
         Checkpoints.keep(
             activity,
             Checkpoints.Session(kept.id),
             requireNotNull(fragment.lastDocument),
-            "{\"version\":3,\"ops\":[{\"op\":\"nonsense\"}]}",
+            payload,
             null,
             activity.crashManager,
         ) {
@@ -4187,6 +4226,9 @@ class MainActivityTests {
         // a cold CI emulator needs more than the 10s this used to wait. more than 30s does not
         // help: what still failed at 60s was the core server failing to bind its port
         private const val EDIT_MODE_TIMEOUT_MS = 30000L
+
+        /** Cut off, so that nothing of it can be applied. */
+        private const val UNREADABLE = "{\"version\":3,\"ops\":["
 
         /** The paragraphs of the page that have text. */
         private const val TEXT_PARAGRAPHS =
