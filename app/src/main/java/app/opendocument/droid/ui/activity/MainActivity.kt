@@ -1551,7 +1551,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
                 documentFragment?.pageView?.let { pageView ->
                     val ttsActionMode =
-                        TtsActionModeCallback(this, pageView, documentFragment.locale)
+                        TtsActionModeCallback(this, pageView, documentFragment.locale, crashManager)
                     this.ttsActionMode = ttsActionMode
 
                     currentActionMode = startSupportActionMode(ttsActionMode)

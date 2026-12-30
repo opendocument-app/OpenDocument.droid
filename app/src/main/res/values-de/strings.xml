@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Wird vorgelesen…</string>
     <string name="tts_status_initializing">Stimme wird vorbereitet…</string>
     <string name="tts_status_failed">Vorlesen ist nicht verfügbar.</string>
+    <string name="tts_failed_engine">Die Sprachausgabe Ihres Telefons wurde nicht gestartet. Richten Sie sie in den Einstellungen des Telefons ein und tippen Sie dann auf „Abspielen“.</string>
+    <string name="tts_failed_voice">Die Stimme ist auf Ihrem Telefon nicht installiert. Laden Sie sie herunter und tippen Sie dann auf „Abspielen“.</string>
+    <string name="tts_failed_speaking">Die Sprachausgabe Ihres Telefons funktioniert nicht mehr (Fehler %d). Überprüfen Sie sie in den Einstellungen des Telefons und tippen Sie dann auf „Abspielen“.</string>
+    <string name="tts_failed_page">Die App konnte den Text dieses Dokuments nicht zum Vorlesen abrufen.</string>
+    <string name="tts_download">Herunterladen</string>
     <string name="tts_status_paused">Pausiert.</string>
     <string name="tts_status_finished">Beendet.</string>
     <string name="toast_edit_status_saved">Dokument gespeichert.</string>

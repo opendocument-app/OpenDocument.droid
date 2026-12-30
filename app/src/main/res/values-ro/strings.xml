@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Se citește…</string>
     <string name="tts_status_initializing">Se pregătește vocea…</string>
     <string name="tts_status_failed">Citirea cu voce tare nu este disponibilă.</string>
+    <string name="tts_failed_engine">Sinteza vocală a telefonului nu a pornit. Configurați-o în setările telefonului, apoi atingeți Redă.</string>
+    <string name="tts_failed_voice">Vocea nu este instalată pe telefon. Descărcați-o, apoi atingeți Redă.</string>
+    <string name="tts_failed_speaking">Sinteza vocală a telefonului nu mai funcționează (eroarea %d). Verificați-o în setările telefonului, apoi atingeți Redă.</string>
+    <string name="tts_failed_page">Aplicația nu a putut obține textul acestui document pentru a-l citi cu voce tare.</string>
+    <string name="tts_download">Descarcă</string>
     <string name="tts_status_paused">Întrerupt.</string>
     <string name="tts_status_finished">Terminat.</string>
     <string name="toast_edit_status_saved">Document salvat.</string>

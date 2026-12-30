@@ -113,6 +113,11 @@
     <string name="tts_status_reading">읽는 중…</string>
     <string name="tts_status_initializing">음성을 준비하는 중…</string>
     <string name="tts_status_failed">소리 내어 읽기를 사용할 수 없습니다.</string>
+    <string name="tts_failed_engine">휴대전화의 텍스트 음성 변환이 시작되지 않았습니다. 휴대전화 설정에서 텍스트 음성 변환을 설정한 후 재생을 누르세요.</string>
+    <string name="tts_failed_voice">휴대전화에 음성이 설치되어 있지 않습니다. 음성을 다운로드한 후 재생을 누르세요.</string>
+    <string name="tts_failed_speaking">휴대전화의 텍스트 음성 변환이 작동을 멈췄습니다(오류 %d). 휴대전화 설정에서 확인한 후 재생을 누르세요.</string>
+    <string name="tts_failed_page">소리 내어 읽을 문서의 텍스트를 가져오지 못했습니다.</string>
+    <string name="tts_download">다운로드</string>
     <string name="tts_status_paused">일시정지됨.</string>
     <string name="tts_status_finished">다 읽었습니다.</string>
     <string name="toast_edit_status_saved">문서를 저장했습니다.</string>

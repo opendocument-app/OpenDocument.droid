@@ -113,6 +113,11 @@
     <string name="tts_status_reading">पढ़ा जा रहा है…</string>
     <string name="tts_status_initializing">आवाज़ तैयार की जा रही है…</string>
     <string name="tts_status_failed">पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।</string>
+    <string name="tts_failed_engine">आपके फ़ोन की टेक्स्ट-टू-स्पीच सुविधा शुरू नहीं हुई। इसे फ़ोन की सेटिंग में सेट अप करें, फिर ‘चलाएँ’ पर टैप करें।</string>
+    <string name="tts_failed_voice">यह आवाज़ आपके फ़ोन में इंस्टॉल नहीं है। इसे डाउनलोड करें, फिर ‘चलाएँ’ पर टैप करें।</string>
+    <string name="tts_failed_speaking">आपके फ़ोन की टेक्स्ट-टू-स्पीच सुविधा ने काम करना बंद कर दिया (गड़बड़ी %d)। इसे फ़ोन की सेटिंग में जाँचें, फिर ‘चलाएँ’ पर टैप करें।</string>
+    <string name="tts_failed_page">पढ़कर सुनाने के लिए ऐप को इस दस्तावेज़ का टेक्स्ट नहीं मिल सका।</string>
+    <string name="tts_download">डाउनलोड करें</string>
     <string name="tts_status_paused">रुका हुआ।</string>
     <string name="tts_status_finished">समाप्त।</string>
     <string name="toast_edit_status_saved">दस्तावेज़ सहेज लिया गया।</string>

@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Lendo…</string>
     <string name="tts_status_initializing">Preparando a voz…</string>
     <string name="tts_status_failed">A leitura em voz alta não está disponível.</string>
+    <string name="tts_failed_engine">A conversão de texto em voz do seu celular não foi iniciada. Configure-a nas configurações do celular e toque em Reproduzir.</string>
+    <string name="tts_failed_voice">A voz não está instalada no seu celular. Baixe-a e toque em Reproduzir.</string>
+    <string name="tts_failed_speaking">A conversão de texto em voz do seu celular parou de funcionar (erro %d). Verifique-a nas configurações do celular e toque em Reproduzir.</string>
+    <string name="tts_failed_page">O app não conseguiu obter o texto deste documento para ler em voz alta.</string>
+    <string name="tts_download">Baixar</string>
     <string name="tts_status_paused">Pausado.</string>
     <string name="tts_status_finished">Concluído.</string>
     <string name="toast_edit_status_saved">Documento salvo.</string>

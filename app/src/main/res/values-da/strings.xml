@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Læser op…</string>
     <string name="tts_status_initializing">Gør stemmen klar…</string>
     <string name="tts_status_failed">Oplæsning er ikke tilgængelig.</string>
+    <string name="tts_failed_engine">Telefonens oplæsningsfunktion startede ikke. Konfigurer den i telefonens indstillinger, og tryk derefter på Afspil.</string>
+    <string name="tts_failed_voice">Stemmen er ikke installeret på din telefon. Download den, og tryk derefter på Afspil.</string>
+    <string name="tts_failed_speaking">Telefonens oplæsningsfunktion holdt op med at virke (fejl %d). Tjek den i telefonens indstillinger, og tryk derefter på Afspil.</string>
+    <string name="tts_failed_page">Appen kunne ikke hente teksten i dette dokument til oplæsning.</string>
+    <string name="tts_download">Download</string>
     <string name="tts_status_paused">Sat på pause.</string>
     <string name="tts_status_finished">Færdig.</string>
     <string name="toast_edit_status_saved">Dokumentet er gemt.</string>

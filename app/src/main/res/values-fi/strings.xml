@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Luetaan…</string>
     <string name="tts_status_initializing">Valmistellaan ääntä…</string>
     <string name="tts_status_failed">Ääneen lukeminen ei ole käytettävissä.</string>
+    <string name="tts_failed_engine">Puhelimen tekstistä puheeksi -toiminto ei käynnistynyt. Määritä se puhelimen asetuksissa ja napauta sitten Toista.</string>
+    <string name="tts_failed_voice">Ääntä ei ole asennettu puhelimeesi. Lataa se ja napauta sitten Toista.</string>
+    <string name="tts_failed_speaking">Puhelimen tekstistä puheeksi -toiminto lakkasi toimimasta (virhe %d). Tarkista se puhelimen asetuksista ja napauta sitten Toista.</string>
+    <string name="tts_failed_page">Sovellus ei saanut haettua tämän asiakirjan tekstiä ääneen luettavaksi.</string>
+    <string name="tts_download">Lataa</string>
     <string name="tts_status_paused">Keskeytetty.</string>
     <string name="tts_status_finished">Valmis.</string>
     <string name="toast_edit_status_saved">Asiakirja tallennettu.</string>

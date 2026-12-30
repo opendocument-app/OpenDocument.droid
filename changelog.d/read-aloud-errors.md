@@ -1,0 +1,1 @@
+- When reading aloud fails, the app says why and opens the phone's speech settings or the voice download.

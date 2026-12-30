@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Läser upp…</string>
     <string name="tts_status_initializing">Rösten förbereds…</string>
     <string name="tts_status_failed">Uppläsning är inte tillgänglig.</string>
+    <string name="tts_failed_engine">Telefonens talsyntes startade inte. Konfigurera den i telefonens inställningar och tryck sedan på Spela upp.</string>
+    <string name="tts_failed_voice">Rösten är inte installerad på telefonen. Ladda ned den och tryck sedan på Spela upp.</string>
+    <string name="tts_failed_speaking">Telefonens talsyntes slutade fungera (fel %d). Kontrollera den i telefonens inställningar och tryck sedan på Spela upp.</string>
+    <string name="tts_failed_page">Appen kunde inte hämta texten i det här dokumentet för uppläsning.</string>
+    <string name="tts_download">Ladda ned</string>
     <string name="tts_status_paused">Pausad.</string>
     <string name="tts_status_finished">Klart.</string>
     <string name="toast_edit_status_saved">Dokumentet har sparats.</string>

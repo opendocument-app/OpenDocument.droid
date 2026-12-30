@@ -113,6 +113,11 @@
     <string name="tts_status_reading">読み上げ中…</string>
     <string name="tts_status_initializing">音声を準備しています…</string>
     <string name="tts_status_failed">読み上げを利用できません。</string>
+    <string name="tts_failed_engine">スマートフォンの音声読み上げ機能を起動できませんでした。スマートフォンの設定で音声読み上げを設定してから、「再生」をタップしてください。</string>
+    <string name="tts_failed_voice">音声がスマートフォンにインストールされていません。ダウンロードしてから、「再生」をタップしてください。</string>
+    <string name="tts_failed_speaking">スマートフォンの音声読み上げ機能が停止しました（エラー %d）。スマートフォンの設定で確認してから、「再生」をタップしてください。</string>
+    <string name="tts_failed_page">読み上げるテキストをこのドキュメントから取得できませんでした。</string>
+    <string name="tts_download">ダウンロード</string>
     <string name="tts_status_paused">一時停止しました。</string>
     <string name="tts_status_finished">完了しました。</string>
     <string name="toast_edit_status_saved">ドキュメントを保存しました。</string>

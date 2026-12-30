@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Membacakan…</string>
     <string name="tts_status_initializing">Menyiapkan suara…</string>
     <string name="tts_status_failed">Fitur Bacakan tidak tersedia.</string>
+    <string name="tts_failed_engine">Fitur text-to-speech ponsel Anda tidak dapat dimulai. Siapkan di setelan ponsel, lalu ketuk Putar.</string>
+    <string name="tts_failed_voice">Suara belum terpasang di ponsel Anda. Download suaranya, lalu ketuk Putar.</string>
+    <string name="tts_failed_speaking">Fitur text-to-speech ponsel Anda berhenti berfungsi (error %d). Periksa di setelan ponsel, lalu ketuk Putar.</string>
+    <string name="tts_failed_page">Aplikasi tidak dapat mengambil teks dokumen ini untuk dibacakan.</string>
+    <string name="tts_download">Download</string>
     <string name="tts_status_paused">Dijeda.</string>
     <string name="tts_status_finished">Selesai.</string>
     <string name="toast_edit_status_saved">Dokumen disimpan.</string>

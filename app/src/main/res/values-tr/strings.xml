@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Okunuyor…</string>
     <string name="tts_status_initializing">Ses hazırlanıyor…</string>
     <string name="tts_status_failed">Sesli okuma kullanılamıyor.</string>
+    <string name="tts_failed_engine">Telefonunuzun metin okuma özelliği başlatılamadı. Telefonun ayarlarından kurun, ardından Oynat\'a dokunun.</string>
+    <string name="tts_failed_voice">Ses telefonunuzda yüklü değil. Sesi indirin, ardından Oynat\'a dokunun.</string>
+    <string name="tts_failed_speaking">Telefonunuzun metin okuma özelliği durdu (hata %d). Telefonun ayarlarından kontrol edin, ardından Oynat\'a dokunun.</string>
+    <string name="tts_failed_page">Uygulama, sesli okumak için bu belgenin metnini alamadı.</string>
+    <string name="tts_download">İndir</string>
     <string name="tts_status_paused">Duraklatıldı.</string>
     <string name="tts_status_finished">Bitti.</string>
     <string name="toast_edit_status_saved">Belge kaydedildi.</string>

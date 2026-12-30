@@ -113,6 +113,11 @@
     <string name="tts_status_reading">朗讀中…</string>
     <string name="tts_status_initializing">正在準備語音…</string>
     <string name="tts_status_failed">無法使用朗讀功能。</string>
+    <string name="tts_failed_engine">手機的文字轉語音功能未能啟動。請在手機的設定中完成設定，然後輕觸「播放」。</string>
+    <string name="tts_failed_voice">您的手機尚未安裝這個語音。請先下載，然後輕觸「播放」。</string>
+    <string name="tts_failed_speaking">手機的文字轉語音功能已停止運作（錯誤 %d）。請在手機的設定中檢查，然後輕觸「播放」。</string>
+    <string name="tts_failed_page">應用程式無法取得這份文件的文字來朗讀。</string>
+    <string name="tts_download">下載</string>
     <string name="tts_status_paused">已暫停。</string>
     <string name="tts_status_finished">已完成。</string>
     <string name="toast_edit_status_saved">文件已儲存。</string>

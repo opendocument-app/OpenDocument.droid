@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Ανάγνωση…</string>
     <string name="tts_status_initializing">Προετοιμασία φωνής…</string>
     <string name="tts_status_failed">Η ανάγνωση δυνατά δεν είναι διαθέσιμη.</string>
+    <string name="tts_failed_engine">Η μετατροπή κειμένου σε ομιλία του τηλεφώνου σας δεν ξεκίνησε. Ρυθμίστε την στις ρυθμίσεις του τηλεφώνου και μετά πατήστε «Αναπαραγωγή».</string>
+    <string name="tts_failed_voice">Η φωνή δεν είναι εγκατεστημένη στο τηλέφωνό σας. Κατεβάστε την και μετά πατήστε «Αναπαραγωγή».</string>
+    <string name="tts_failed_speaking">Η μετατροπή κειμένου σε ομιλία του τηλεφώνου σας σταμάτησε να λειτουργεί (σφάλμα %d). Ελέγξτε την στις ρυθμίσεις του τηλεφώνου και μετά πατήστε «Αναπαραγωγή».</string>
+    <string name="tts_failed_page">Η εφαρμογή δεν μπόρεσε να λάβει το κείμενο αυτού του εγγράφου για ανάγνωση δυνατά.</string>
+    <string name="tts_download">Λήψη</string>
     <string name="tts_status_paused">Σε παύση.</string>
     <string name="tts_status_finished">Ολοκληρώθηκε.</string>
     <string name="toast_edit_status_saved">Το έγγραφο αποθηκεύτηκε.</string>

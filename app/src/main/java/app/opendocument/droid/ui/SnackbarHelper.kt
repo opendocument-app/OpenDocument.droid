@@ -99,9 +99,8 @@ object SnackbarHelper {
 
             liftAboveBottomBars(snackbar, content)
 
-            // material stops at two lines, which toast_error_save_failed already fills in
-            // english and overflows once translated
-            snackbar.setTextMaxLines(3)
+            // material stops at two lines, which the longer messages overflow once translated
+            snackbar.setTextMaxLines(5)
 
             if (callback != null) {
                 snackbar.setAction(buttonText) {

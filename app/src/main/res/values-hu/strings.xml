@@ -113,6 +113,11 @@
     <string name="tts_status_reading">Felolvasás…</string>
     <string name="tts_status_initializing">Hang előkészítése…</string>
     <string name="tts_status_failed">A felolvasás nem érhető el.</string>
+    <string name="tts_failed_engine">A telefon szövegfelolvasója nem indult el. Állítsa be a telefon beállításaiban, majd koppintson a Lejátszás gombra.</string>
+    <string name="tts_failed_voice">A hang nincs telepítve a telefonra. Töltse le, majd koppintson a Lejátszás gombra.</string>
+    <string name="tts_failed_speaking">A telefon szövegfelolvasója leállt (hiba: %d). Ellenőrizze a telefon beállításaiban, majd koppintson a Lejátszás gombra.</string>
+    <string name="tts_failed_page">Az alkalmazásnak nem sikerült kinyernie a dokumentum szövegét a felolvasáshoz.</string>
+    <string name="tts_download">Letöltés</string>
     <string name="tts_status_paused">Szüneteltetve.</string>
     <string name="tts_status_finished">Befejezve.</string>
     <string name="toast_edit_status_saved">Dokumentum mentve.</string>
