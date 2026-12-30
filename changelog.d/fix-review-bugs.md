@@ -1,0 +1,3 @@
+- A signature drawn for one document only is no longer offered in another.
+- The password question stays when the app switches to dark mode.
+- A file shared or opened in another app keeps its name.
