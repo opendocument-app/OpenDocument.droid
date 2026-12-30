@@ -4,17 +4,21 @@ import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
+import android.database.MatrixCursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Hands out files the way cloud providers such as Nextcloud do: a write is "uploaded" when the
@@ -29,6 +33,9 @@ public class UploadOnCloseProvider extends ContentProvider {
     public static final String METHOD_PUT = "put";
     public static final String METHOD_AWAIT_CLOSE = "awaitClose";
 
+    /** Answers how often a file was opened for reading. */
+    public static final String METHOD_READS = "reads";
+
     /** Grants the app under test read and write on a file, as a document picker does. */
     public static final String METHOD_GRANT = "grant";
 
@@ -40,6 +47,7 @@ public class UploadOnCloseProvider extends ContentProvider {
     public static final String DISCARDED = "discarded";
 
     private static final Map<String, String> results = new HashMap<>();
+    private static final AtomicInteger reads = new AtomicInteger();
     private Handler closes;
 
     @Override
@@ -65,6 +73,7 @@ public class UploadOnCloseProvider extends ContentProvider {
 
         int bits = ParcelFileDescriptor.parseMode(mode);
         if (bits == ParcelFileDescriptor.MODE_READ_ONLY) {
+            reads.incrementAndGet();
             return ParcelFileDescriptor.open(file, bits);
         }
 
@@ -99,7 +108,17 @@ public class UploadOnCloseProvider extends ContentProvider {
     @Override
     public Cursor query(
             Uri uri, String[] projection, String selection, String[] args, String order) {
-        return null;
+        File file = fileFor(getContext(), uri.getLastPathSegment());
+        MatrixCursor cursor =
+                new MatrixCursor(
+                        new String[] {
+                            OpenableColumns.DISPLAY_NAME,
+                            OpenableColumns.SIZE,
+                            DocumentsContract.Document.COLUMN_LAST_MODIFIED
+                        });
+        cursor.addRow(new Object[] {file.getName(), file.length(), file.lastModified()});
+
+        return cursor;
     }
 
     @Override
@@ -150,6 +169,8 @@ public class UploadOnCloseProvider extends ContentProvider {
                                 Uri.parse(arg),
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION
                                         | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } else if (METHOD_READS.equals(method)) {
+                result.putInt(EXTRA_RESULT, reads.get());
             } else if (METHOD_AWAIT_CLOSE.equals(method)) {
                 result.putString(EXTRA_RESULT, awaitClose(arg));
             }

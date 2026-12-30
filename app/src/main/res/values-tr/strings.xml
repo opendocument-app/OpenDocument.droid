@@ -75,6 +75,12 @@
     <string name="landing_recent_removed">Son kullanılanlardan kaldırıldı</string>
     <string name="landing_undo">Geri al</string>
     <string name="landing_open_file">Dosya aç</string>
+    <string name="open_documents">Açık belgeler</string>
+    <string name="open_another">Başka dosya aç</string>
+    <string name="open_document_state">Açık</string>
+    <string name="open_documents_now">Şimdi</string>
+    <string name="close_document">Kapat</string>
+    <string name="side_by_side">Yan yana</string>
     <string name="landing_new_document">Yeni belge</string>
     <string name="landing_search">Ara</string>
     <string name="landing_no_match">Bu adda bir belge yok.</string>

@@ -31,6 +31,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.background.DocumentLoader
 import app.opendocument.droid.background.DocumentThumbnails
+import app.opendocument.droid.background.OpenDocuments
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -351,6 +352,8 @@ class PromoVideoTests {
 
     private fun launch(): MainActivity {
         finish()
+        // the pictures show one document, not the ones of the pictures before
+        instrumentation.runOnMainSync { OpenDocuments.clear(context) }
 
         val intent =
             Intent(context, MainActivity::class.java)

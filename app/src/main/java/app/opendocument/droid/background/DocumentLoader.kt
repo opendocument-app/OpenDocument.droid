@@ -65,17 +65,95 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundHandler.post { renderSync(request, file, restorePosition) }
     }
 
-    /** Opens [checkpoint] as the document [request] names. */
-    fun restore(request: DocumentRequest, checkpoint: Checkpoint) {
-        backgroundHandler.post { restoreSync(request, checkpoint) }
+    /**
+     * Opens [checkpoint] as the document [request] names, and looks whether the original changed.
+     * One that [hasChanged] before stays so.
+     */
+    fun restore(request: DocumentRequest, checkpoint: Checkpoint, hasChanged: Boolean = false) {
+        backgroundHandler.post { restoreSync(request, checkpoint, hasChanged) }
     }
 
-    private fun restoreSync(request: DocumentRequest, checkpoint: Checkpoint) {
+    /**
+     * Shows a document again of which [file] is the copy. The original is read again where it
+     * changed since, or where the copy [isOutdated]; the copy stays where that cannot be shown.
+     */
+    fun reopen(request: DocumentRequest, file: IdentifiedFile, isOutdated: Boolean) {
+        backgroundHandler.post { reopenSync(request, file, isOutdated) }
+    }
+
+    /** Tells where the original is no longer the file that [document] was opened from. */
+    fun checkOriginal(document: LoadedDocument, onChanged: () -> Unit) {
+        backgroundHandler.post {
+            val uri = readableUri(document.request.uri)
+            val checkpoint = document.request.checkpoint
+            val copy = FileCache.getCacheFile(context, document.file.cacheUri)
+            val hasChanged =
+                if (checkpoint != null) {
+                    // the copy is the checkpoint, which knows the file it was made from
+                    CheckpointStore.of(context).read(checkpoint)?.origin?.let { origin ->
+                        hasChanged(uri, origin.size, origin.modified) { origin.sha256 }
+                    }
+                } else {
+                    copy?.let {
+                        hasChanged(uri, it.length(), document.request.modified) {
+                            CheckpointStore.sha256(it)
+                        }
+                    }
+                }
+            if (hasChanged == true) {
+                mainHandler.post(onChanged)
+            }
+        }
+    }
+
+    private fun reopenSync(request: DocumentRequest, file: IdentifiedFile, isOutdated: Boolean) {
+        val copy = FileCache.getCacheFile(context, file.cacheUri)?.takeIf { it.exists() }
+        if (copy == null) {
+            loadSync(request)
+            return
+        }
+
+        val uri = readableUri(request.uri)
+        val modified = request.modified
+        val hasChanged =
+            isOutdated ||
+                hasChanged(uri, copy.length(), modified) { CheckpointStore.sha256(copy) } == true
+        if (!hasChanged) {
+            renderSync(request, file, restorePosition = false)
+            return
+        }
+
+        // it is not the original any more, so a save has to ask where to
+        val showCopy = {
+            request.modified = modified
+            request.originChanged = true
+            renderSync(request, file, restorePosition = false)
+        }
+        val original =
+            try {
+                request.modified = CheckpointStore.lastModified(context, uri)
+                fileIdentifier.identify(context, uri, FileCache.store(context, uri))
+            } catch (e: Throwable) {
+                crashManager.log(e)
+                showCopy()
+                return
+            }
+        renderSync(request, original, restorePosition = false, orElse = showCopy)
+    }
+
+    private fun restoreSync(
+        request: DocumentRequest,
+        checkpoint: Checkpoint,
+        hasChanged: Boolean,
+    ) {
         val file =
             try {
-                val hasChanged = isChanged(checkpoint)
-                request.originChanged = hasChanged == true
-                request.originMissing = hasChanged == null
+                val origin = checkpoint.origin
+                request.modified = origin.modified
+                val changed =
+                    hasChanged(checkpoint.uri, origin.size, origin.modified) { origin.sha256 }
+                request.originChanged = hasChanged || changed == true
+                request.originMissing = changed == null
                 IdentifiedFile(
                     FileCache.getCacheFileUri(
                         context,
@@ -95,20 +173,29 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         renderSync(request, file, restorePosition = false)
     }
 
-    /** Null where the original cannot be read. */
-    private fun isChanged(checkpoint: Checkpoint): Boolean? {
-        val origin = checkpoint.origin
-        val modified = CheckpointStore.lastModified(context, checkpoint.uri)
+    /**
+     * Whether [uri] is no longer the file of this [size], [modified] then, with this [sha256]. Read
+     * whole where its provider does not say that both are the same. Null where it cannot be read.
+     */
+    private fun hasChanged(
+        uri: Uri,
+        size: Long,
+        modified: Long?,
+        sha256: () -> String,
+    ): Boolean? {
+        val now = CheckpointStore.lastModified(context, uri)
+        if (modified != null && modified == now && CheckpointStore.size(context, uri) == size) {
+            return false
+        }
+
         val copy = File.createTempFile("original", null, context.cacheDir)
         try {
-            val input = context.contentResolver.openInputStream(checkpoint.uri) ?: return null
+            val input = context.contentResolver.openInputStream(uri) ?: return null
             StreamUtil.copy(input, copy)
 
-            return copy.length() != origin.size || CheckpointStore.sha256(copy) != origin.sha256
+            return copy.length() != size || CheckpointStore.sha256(copy) != sha256()
         } catch (_: Exception) {
-            return if (modified != null && origin.modified != null && modified != origin.modified)
-                true
-            else null
+            return if (modified != null && now != null && modified != now) true else null
         } finally {
             copy.delete()
         }
@@ -179,6 +266,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     private fun loadSync(request: DocumentRequest) {
         val uri = readableUri(request.uri)
 
+        // before it is read: what changes in between is noticed later
+        request.modified = CheckpointStore.lastModified(context, uri)
         val file =
             try {
                 fileIdentifier.identify(context, uri, FileCache.store(context, uri))
@@ -202,10 +291,12 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         renderSync(request, file, restorePosition = true)
     }
 
+    /** [orElse] shows something else where [file] cannot be shown. */
     private fun renderSync(
         request: DocumentRequest,
         file: IdentifiedFile,
         restorePosition: Boolean,
+        orElse: (() -> Unit)? = null,
     ) {
         try {
             val document = coreLoader.render(request, file)
@@ -248,7 +339,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         } catch (e: Throwable) {
             failed("load_odf_error", file, request, e)
 
-            if (SupportedDocumentTypes.isRenderedByCore(file.mimeType)) {
+            if (orElse != null) {
+                orElse()
+            } else if (SupportedDocumentTypes.isRenderedByCore(file.mimeType)) {
                 // the core names the format and still said no, so the file is what is wrong,
                 // not the format
                 deliver { it.onError(request, file, e) }

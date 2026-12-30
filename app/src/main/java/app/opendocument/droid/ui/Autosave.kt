@@ -10,6 +10,7 @@ import app.opendocument.droid.background.LoadedDocument
 import app.opendocument.droid.background.ReadingPosition
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.widget.PageView
+import java.io.IOException
 
 /**
  * Decides when the edits of the open document are kept as a checkpoint: soon after the last one,
@@ -68,6 +69,78 @@ class Autosave(
     fun onLeave() {
         if (unkeptSince != null || source.document?.request?.editable == true) {
             keep(leaving = true)
+        }
+    }
+
+    /**
+     * Another document takes the place of this one, whose page goes on to [onKept] with the
+     * checkpoint of its edits: null where there are none, and an error where they are not kept.
+     */
+    fun keepNow(onKept: (String?, Throwable?) -> Unit) {
+        val document = source.document
+        val pageView = source.pageView
+        val session = source.session
+        // an open cell editor may hold the first edit, of which the page has not told
+        val mayHoldEdits = source.isDirty || document?.request?.editable == true
+        if (document == null || pageView == null || !mayHoldEdits) {
+            onKept(null, null)
+            return
+        }
+
+        val answer = { id: String?, error: Throwable? ->
+            if (error != null) {
+                source.onNotKept(session?.lastGood ?: System.currentTimeMillis())
+            }
+            onKept(id, error)
+        }
+        if (session == null) {
+            answer(null, IOException("there is nowhere to keep the edits"))
+            return
+        }
+        keepNow(document, pageView, session, kept = null, answer)
+    }
+
+    /** Asks the page again until it has nothing newer than what was [kept]. */
+    private fun keepNow(
+        document: LoadedDocument,
+        pageView: PageView,
+        session: Checkpoints.Session,
+        kept: String?,
+        answer: (String?, Throwable?) -> Unit,
+    ) {
+        var isAnswered = false
+        val timeout = Runnable {
+            isAnswered = true
+            answer(null, IOException("the page does not answer"))
+        }
+        handler.postDelayed(timeout, ANSWER_MS)
+
+        val position = source.position
+        val keep = { payload: String ->
+            Checkpoints.keep(context, session, document, payload, position, crashManager) {
+                if (it.error == null) keepNow(document, pageView, session, payload, answer)
+                else answer(null, it.error)
+            }
+        }
+        pageView.requestEditsToKeep(document.editing, evenIfBusy = true) { payload ->
+            if (isAnswered) {
+                return@requestEditsToKeep
+            }
+            handler.removeCallbacks(timeout)
+
+            when {
+                payload == null && !source.isDirty -> answer(null, null)
+                payload == null || (source.isPageDirty && isEmpty(payload)) ->
+                    answer(null, IOException("the page has lost its edits"))
+                payload == kept -> answer(session.id, null)
+                isEmpty(payload) && !session.isRestored -> answer(null, null)
+                // as it was restored, which its checkpoint still holds
+                isEmpty(payload) && unkeptSince == null && kept == null ->
+                    Checkpoints.isKept(context, session.id) { isKept ->
+                        if (isKept) answer(session.id, null) else keep(payload)
+                    }
+                else -> keep(payload)
+            }
         }
     }
 
@@ -178,6 +251,9 @@ class Autosave(
 
         /** How long a page that is gone from the screen may take to hand over its edits. */
         private const val LEAVE_MS = 5_000L
+
+        /** How long another document waits for the edits of this one. */
+        private const val ANSWER_MS = 20_000L
         private const val NO_OPERATIONS = "\"ops\":[]}"
         private const val NO_ANNOTATIONS = "\"annotations\":[]}"
 

@@ -8,6 +8,9 @@ import java.nio.charset.StandardCharsets
 import org.json.JSONArray
 import org.json.JSONObject
 
+internal fun JSONObject.stringOrNull(name: String): String? =
+    if (isNull(name)) null else getString(name)
+
 /** Reads and replaces lists of JSON objects in app-private storage. */
 internal object JsonFileStore {
 

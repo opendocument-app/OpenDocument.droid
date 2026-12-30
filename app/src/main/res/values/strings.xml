@@ -91,6 +91,17 @@
     <string name="landing_recent_removed">Removed from recent</string>
     <string name="landing_undo">Undo</string>
     <string name="landing_open_file">Open a file</string>
+    <!-- several documents open at once: the list of them, and the row of the reader menu -->
+    <string name="open_documents">Open documents</string>
+    <string name="open_another">Open another file</string>
+    <!-- under a document of the home screen that is still open: an adjective, not a command -->
+    <string name="open_document_state">Open</string>
+    <!-- when a document was last looked at: it is on screen -->
+    <string name="open_documents_now">Now</string>
+    <!-- a button that closes one of several open documents -->
+    <string name="close_document">Close</string>
+    <!-- shows two open documents next to each other -->
+    <string name="side_by_side">Side by side</string>
     <!-- the home screen: the first tile, the search over the documents' names, and the menu a
          long press on a document opens -->
     <string name="landing_new_document">New document</string>

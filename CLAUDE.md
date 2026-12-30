@@ -19,7 +19,8 @@ Source: `app/src/main/java/app/opendocument/droid/`.
 
 `MainActivity` owns an activity-scoped `DocumentLoader`. Its worker thread runs
 `FileCache` → `FileIdentifier` → `CoreLoader`; results return on the main thread.
-`DocumentSaver` writes edits. Keep one loader and one rendering backend. Unsupported
+`DocumentSaver` writes edits. Side by side, the second half has a `DocumentLoader` of its own.
+Keep one kind of loader and one rendering backend. Unsupported
 formats belong in OpenDocument.core; documents stay on the device.
 
 `DocumentRequest` describes the open request; `IdentifiedFile` describes the cached
@@ -101,6 +102,12 @@ use the unsupported callback, reopen offer, and contact dialog.
 - `Autosave` decides when edits are kept, `Checkpoints` writes them on its own thread by applying
   the payload to a fresh decode. They never touch the user's file, and a payload of a file with a
   password never reaches the disk.
+- `OpenDocuments` is the list of open documents, shared by every window and stored. Only the ones on
+  screen are loaded; another one is its cached copy, or its checkpoint where it has edits.
+  `FileCache` keeps the copies of the open ones.
+- From 600dp the open documents are tabs (`DocumentTabs`), and from 800dp two fit side by side, each
+  with its own fragment, loader and core server. The strip, the bar and the keys act on
+  `MainActivity.documentFragment`, the one last touched.
 - Let the page arm PDF tools through `odr.annotation.press` and `markOnSelection`.
 - The signature is a stamp: `odr.annotation.setStamp`, then the `stamp` tool. `SignatureStore`
   keeps it by folder, `noBackupFilesDir` for this device and `filesDir` for backups; add no
