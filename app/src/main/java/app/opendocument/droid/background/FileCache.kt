@@ -54,6 +54,20 @@ object FileCache {
         }
     }
 
+    /** Copies [file] of ours into a fresh cache directory. */
+    fun storeCopy(context: Context, file: File): File {
+        cleanup(context)
+
+        val cacheFile = createCacheFile(context)
+        try {
+            StreamUtil.copy(file, cacheFile)
+            return cacheFile
+        } catch (e: Throwable) {
+            deleteCacheFile(cacheFile)
+            throw e
+        }
+    }
+
     fun getCacheDirectory(cacheFile: File): File {
         // !!: reaching the filesystem root means the file was never below a cache directory
         val parentDirectory = cacheFile.parentFile!!
