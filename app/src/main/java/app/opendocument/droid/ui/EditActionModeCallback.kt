@@ -57,9 +57,6 @@ class EditActionModeCallback(
             SnackbarHelper.show(
                 activity,
                 R.string.action_annotate_banner,
-                null,
-                isIndefinite = false,
-                isError = false,
             )
         }
 

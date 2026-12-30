@@ -165,7 +165,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             val locked = !Features.advancedEditing
             items.add(
                 LandingItem.New(
-                    proDot = locked || mainActivity.trialDaysLeft() != null,
+                    proDot = locked || mainActivity.support.trialDaysLeft != null,
                     locked = locked,
                 )
             )
@@ -213,8 +213,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
         // lite's pass, or foss's sponsors; the same row counts the trial's days while it runs.
         // asked here rather than carried in the state: what billing knows lives on the activity
-        if (query.isEmpty() && mainActivity.offersSupport()) {
-            val trialDays = mainActivity.trialDaysLeft()
+        if (query.isEmpty() && mainActivity.support.isOffered) {
+            val trialDays = mainActivity.support.trialDaysLeft
             items.add(
                 LandingItem.Action(
                     LandingItem.ACTION_SUPPORT,
@@ -258,8 +258,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         )
 
         val open = document.open
-        if (open != null) mainActivity.showOpenDocument(open)
-        else mainActivity.loadUri(document.uri)
+        if (open != null) mainActivity.switcher.show(open) else mainActivity.loadUri(document.uri)
     }
 
     /** The menu under the full name: the star, sharing, and taking the tile away. */
@@ -282,7 +281,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         menu.menu.findItem(MENU_REMOVE).isVisible = isRecent && document.open == null
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                MENU_CLOSE -> document.open?.let { mainActivity.closeOpenDocument(it) }
+                MENU_CLOSE -> document.open?.let { mainActivity.switcher.close(it) }
                 MENU_FAVORITE -> {
                     mainActivity.analyticsManager.report(
                         if (document.favorite) "recent_unfavorite" else "recent_favorite"
@@ -323,10 +322,9 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         SnackbarHelper.show(
             requireActivity(),
             R.string.landing_recent_removed,
-            R.string.landing_undo,
-            { viewModel.restoreRecentDocument(entry, index) },
-            isIndefinite = false,
-            isError = false,
+            SnackbarHelper.Action(R.string.landing_undo) {
+                viewModel.restoreRecentDocument(entry, index)
+            },
         )
     }
 
@@ -334,7 +332,7 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         if (action == LandingItem.ACTION_SUPPORT) {
             mainActivity.analyticsManager.report("landing_support")
 
-            mainActivity.offerSupport()
+            mainActivity.support.offerSupport()
         }
     }
 

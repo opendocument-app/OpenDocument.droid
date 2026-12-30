@@ -60,7 +60,7 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
         adapter.submitList(
             documents
                 .sortedWith(
-                    compareByDescending<OpenDocument> { it.id in activity.shownIds }
+                    compareByDescending<OpenDocument> { it.id in activity.halves.shownIds }
                         .thenByDescending { it.seen }
                 )
                 .map { itemOf(activity, it, closable = true, time = timeOf(it)) }
@@ -68,7 +68,7 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
     }
 
     private fun timeOf(document: OpenDocument): String =
-        if (document.id in activity.shownIds) activity.getString(R.string.open_documents_now)
+        if (document.id in activity.halves.shownIds) activity.getString(R.string.open_documents_now)
         else
             DateUtils.getRelativeTimeSpanString(
                     document.seen,
@@ -79,11 +79,11 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
 
     override fun onDocumentClicked(document: LandingItem.Document) {
         dialog.dismiss()
-        document.open?.let { activity.showOpenDocument(it) }
+        document.open?.let { activity.switcher.show(it) }
     }
 
     override fun onDocumentClosed(document: LandingItem.Document) {
-        document.open?.let { activity.closeOpenDocument(it) }
+        document.open?.let { activity.switcher.close(it) }
     }
 
     override fun onDocumentHeld(document: LandingItem.Document, anchor: View) = Unit

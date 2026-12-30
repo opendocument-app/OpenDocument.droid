@@ -106,7 +106,7 @@ class SettingsFragment : Fragment() {
             report("settings_whats_new")
             mainActivity.showWhatsNew(onRequest = true)
         }
-        val trialDays = mainActivity.trialDaysLeft()
+        val trialDays = mainActivity.support.trialDaysLeft
         when {
             trialDays != null ->
                 addRow(
@@ -119,18 +119,18 @@ class SettingsFragment : Fragment() {
                         ),
                 ) {
                     report("settings_support")
-                    mainActivity.offerSupport()
+                    mainActivity.support.offerSupport()
                 }
-            mainActivity.offersSupport() ->
+            mainActivity.support.isOffered ->
                 addRow(getString(R.string.menu_support)) {
                     report("settings_support")
-                    mainActivity.offerSupport()
+                    mainActivity.support.offerSupport()
                 }
             // pro's way to give something back, kept out of the way: its users have paid already
             !Features.promotesSupport ->
                 addRow(getString(R.string.landing_sponsor)) {
                     report("settings_sponsor")
-                    mainActivity.openSponsorPage()
+                    mainActivity.support.openSponsorPage()
                 }
         }
         addRow(getString(R.string.settings_help)) {

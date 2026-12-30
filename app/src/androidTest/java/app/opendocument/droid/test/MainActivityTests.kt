@@ -2362,7 +2362,7 @@ class MainActivityTests {
         Assert.assertFalse(documents[1].hasUnsavedEdits)
         Assert.assertFalse("the edit mode ends", requireNotNull(documentFragment()).isEditing())
 
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         val back = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(back.hasUnsavedEdits())
         Assert.assertTrue("goes on being edited", awaitEditingTools())
@@ -2383,7 +2383,7 @@ class MainActivityTests {
         composeText(pageView, "KEPTWORD")
         openNext("style-various-1.docx")
 
-        onMain { activity.closeOpenDocument(id) }
+        onMain { activity.switcher.close(id) }
         awaitViewWithText(R.string.alert_unsaved_changes)
         Assert.assertEquals("not closed before the answer", 2, openDocuments().size)
         onView(withText(R.string.alert_discard_changes))
@@ -2405,7 +2405,7 @@ class MainActivityTests {
         openNext("style-various-1.docx")
 
         val shown = requireNotNull(documentFragment()?.openId)
-        onMain { activity.closeOpenDocument(shown) }
+        onMain { activity.switcher.close(shown) }
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
@@ -2536,7 +2536,7 @@ class MainActivityTests {
         )
         Assert.assertEquals(false, documentFragment()?.hasUnsavedEdits())
 
-        onMain { activity.closeOpenDocument(id) }
+        onMain { activity.switcher.close(id) }
         assertShows(R.string.alert_unsaved_changes)
         Assert.assertEquals(2, openDocuments().size)
         onView(withText(R.string.alert_discard_changes))
@@ -2559,7 +2559,7 @@ class MainActivityTests {
         composeText(pageView, "KEPTWORD")
         openNext("style-various-1.docx")
 
-        onMain { activity.closeOpenDocument(id) }
+        onMain { activity.switcher.close(id) }
         assertShows(R.string.alert_unsaved_changes)
         onView(withText(R.string.action_edit_save)).inRoot(isDialog()).perform(tapWithoutTouch())
 
@@ -2652,7 +2652,7 @@ class MainActivityTests {
             }
         onMain { requireNotNull(OpenDocuments.byId(activity, elsewhere)).attach(other) }
 
-        onMain { activity.closeOpenDocument(closed) }
+        onMain { activity.switcher.close(closed) }
 
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment() == null })
         Assert.assertFalse(wasAsked.get())
@@ -2716,7 +2716,7 @@ class MainActivityTests {
         settleCheckpoints()
         Assert.assertTrue(checkpoints().list().isEmpty())
 
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         val back = awaitDocumentWith("KEPTWORD")
         Assert.assertFalse(back.hasUnsavedEdits())
         Assert.assertFalse(back.isApartFromOriginal)
@@ -2737,13 +2737,13 @@ class MainActivityTests {
         val open = openDocuments().first { it.id == id }
         onMain {
             open.forgetPassword()
-            activity.showOpenDocument(id)
+            activity.switcher.show(id)
         }
         assertShows(R.string.toast_error_password_protected)
         onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(tapWithoutTouch())
         Assert.assertTrue(waitFor(DIALOG_TIMEOUT_MS) { activity.hasWindowFocus() })
 
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         assertShows(R.string.toast_error_password_protected)
         onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
@@ -2875,7 +2875,7 @@ class MainActivityTests {
         val kept = checkpoints().list().first().document
         kept.writeBytes(kept.readBytes().copyOf(200))
 
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
 
         assertShows(R.string.checkpoint_gone)
         val back = awaitDocumentWith("simple test document")
@@ -2914,7 +2914,7 @@ class MainActivityTests {
 
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
-                activity.shownIds.size == 2 && secondFragment() != null
+                activity.halves.shownIds.size == 2 && secondFragment() != null
             }
         )
         val left = requireNotNull(documentFragment())
@@ -2929,7 +2929,7 @@ class MainActivityTests {
                     )
             },
         )
-        Assert.assertTrue(activity.isFocused(left))
+        Assert.assertTrue(activity.halves.isFocused(left))
         Assert.assertFalse(right.isEditing())
         Assert.assertTrue(
             "the first is still served",
@@ -2938,10 +2938,10 @@ class MainActivityTests {
 
         // a touch brings the bar over, and the edit mode the document was left in
         onView(withId(R.id.document_half_second)).perform(click())
-        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { activity.isFocused(right) })
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { activity.halves.isFocused(right) })
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { right.isEditing() })
         onView(withId(R.id.document_half_first)).perform(click())
-        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { activity.isFocused(left) })
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { activity.halves.isFocused(left) })
         Assert.assertFalse(right.isEditing())
         Assert.assertTrue("nothing is lost on the way", right.hasUnsavedEdits())
 
@@ -3020,13 +3020,13 @@ class MainActivityTests {
         composeText(pageView, "KEPTWORD")
 
         openNext("dummy.pdf")
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         val back = awaitDocumentWith("KEPTWORD")
         Assert.assertFalse(requireNotNull(back.lastRequest).originChanged)
 
         openNext("dummy.pdf")
         requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         val again = awaitDocumentWith("KEPTWORD")
         Assert.assertTrue(
             "a save would overwrite the newer file",
@@ -3045,19 +3045,19 @@ class MainActivityTests {
 
         openNext("dummy.pdf")
         requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         awaitDocumentWith("Table of Contents")
 
         // what cannot be read leaves the copy there is
         openNext("dummy.pdf")
         original.delete()
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         awaitDocumentWith("Table of Contents")
 
         openNext("dummy.pdf")
         val bytes = requireTestFile("test.odt").readBytes()
         original.writeBytes(bytes.copyOf(bytes.size / 2))
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         val back = awaitDocumentWith("Table of Contents")
         Assert.assertTrue(requireNotNull(back.lastRequest).originChanged)
         original.delete()
@@ -3118,13 +3118,13 @@ class MainActivityTests {
 
         openNext("dummy.pdf")
         val before = reads()
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         awaitDocumentWith("simple test document")
         Assert.assertEquals(before, reads())
 
         openNext("dummy.pdf")
         put("style-various-1.docx")
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         awaitDocumentWith("Table of Contents")
     }
 
@@ -3153,7 +3153,7 @@ class MainActivityTests {
         openNext("dummy.pdf")
 
         checkpoints().clear()
-        onMain { activity.showOpenDocument(id) }
+        onMain { activity.switcher.show(id) }
         awaitDocumentWith("simple test document")
         assertShows(R.string.checkpoint_gone)
         Assert.assertFalse(openDocuments().first { it.id == id }.hasUnsavedEdits)

@@ -123,22 +123,23 @@ class TtsActionModeCallback(
 
         showFailure(
             message,
-            if (missingVoice) R.string.tts_download else R.string.dialog_network_denied_settings,
-        ) {
-            val download =
-                Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(enginePackage)
-            val opened = missingVoice && open(download)
-            if (!opened && !open(Intent(ACTION_TTS_SETTINGS))) {
-                open(Intent(Settings.ACTION_SETTINGS))
-            }
-        }
+            SnackbarHelper.Action(
+                if (missingVoice) R.string.tts_download else R.string.dialog_network_denied_settings
+            ) {
+                val download =
+                    Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).setPackage(enginePackage)
+                val opened = missingVoice && open(download)
+                if (!opened && !open(Intent(ACTION_TTS_SETTINGS))) {
+                    open(Intent(Settings.ACTION_SETTINGS))
+                }
+            },
+        )
     }
 
-    private fun showFailure(message: String, button: Int, action: Runnable?) {
+    private fun showFailure(message: String, action: SnackbarHelper.Action? = null) {
         failureShown = true
         SnackbarHelper.show(
             activity,
-            activity.getString(button),
             message,
             action,
             isIndefinite = true,
@@ -218,11 +219,7 @@ class TtsActionModeCallback(
             if (!reads && !closed) {
                 crashManager.log("the page does not read aloud")
                 reset(R.string.tts_status_failed)
-                showFailure(
-                    activity.getString(R.string.tts_failed_page),
-                    android.R.string.ok,
-                    action = null,
-                )
+                showFailure(activity.getString(R.string.tts_failed_page))
             }
         }
     }

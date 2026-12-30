@@ -100,9 +100,7 @@ class PrintingManager {
         SnackbarHelper.show(
             activity,
             R.string.crouton_printing,
-            null,
             isIndefinite = true,
-            isError = false,
         )
         checkPrintJob.run()
     }

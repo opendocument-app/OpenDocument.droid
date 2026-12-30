@@ -237,7 +237,7 @@ class OverviewController(
         val locked = !Features.advancedEditing
         view.setTools(
             if (changes) TOOLS.getValue(checkNotNull(kind)) else emptyList(),
-            marked = locked || (fragment.activity as? MainActivity)?.trialDaysLeft() != null,
+            marked = locked || (fragment.activity as? MainActivity)?.support?.trialDaysLeft != null,
             locked = locked,
         )
     }
