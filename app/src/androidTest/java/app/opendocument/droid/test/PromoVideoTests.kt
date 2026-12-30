@@ -36,7 +36,7 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
-import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.FileOutputStream
@@ -195,7 +195,7 @@ class PromoVideoTests {
         record("04-listen") {
             pause(400)
             instrumentation.runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_TTS)
+                activity.onDocumentAction(DocumentAction.TTS)
             }
             pause(4200)
         }
@@ -457,7 +457,7 @@ class PromoVideoTests {
     }
 
     private fun startEditing(activity: MainActivity): PageView {
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.EDIT) }
 
         val page = requireNotNull(documentFragment(activity).pageView)
         Assert.assertTrue(

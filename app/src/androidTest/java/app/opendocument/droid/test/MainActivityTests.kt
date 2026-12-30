@@ -101,7 +101,7 @@ import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
-import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
 import com.google.android.material.tabs.TabLayout
@@ -626,7 +626,7 @@ class MainActivityTests {
         )
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_PRESENT)
+            activity.onDocumentAction(DocumentAction.PRESENT)
             Assert.assertTrue(pageView.presenting)
         }
 
@@ -1513,7 +1513,7 @@ class MainActivityTests {
         val pageView = requireNotNull(fragment.pageView)
         waitForDocumentActions()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+            activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue("the strip should come up", awaitEditingTools())
         openOverview()
@@ -1684,7 +1684,7 @@ class MainActivityTests {
     private fun openOverview() {
         val activity = mainActivityActivityTestRule.activity
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_OVERVIEW)
+            activity.onDocumentAction(DocumentAction.OVERVIEW)
         }
         Assert.assertTrue(
             "the overview should list the pages",
@@ -2169,7 +2169,7 @@ class MainActivityTests {
         val activity = mainActivityActivityTestRule.activity
         val fragment = requireNotNull(waitForDocumentFragment(activity, 10000))
         val kept = awaitCheckpoint()
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_SAVE) }
+        onMain { activity.onDocumentAction(DocumentAction.SAVE) }
 
         assertShows(R.string.toast_error_save_failed)
         settleCheckpoints()
@@ -2206,7 +2206,7 @@ class MainActivityTests {
     fun aPdfWithoutAMarkIsNotKept() {
         val activity = mainActivityActivityTestRule.activity
         val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 fragment.pageView?.let { pageAnswers(it, "!!(window.odr && odr.annotation)") } ==
@@ -2227,7 +2227,7 @@ class MainActivityTests {
         val margins = PaginationSetting.isEnabled(activity)
         val before = fragment.lastDocument
         try {
-            onMain { activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS) }
+            onMain { activity.onDocumentAction(DocumentAction.PAGE_MARGINS) }
             onView(withText(R.string.alert_discard_changes))
                 .inRoot(isDialog())
                 .perform(tapWithoutTouch())
@@ -2518,7 +2518,7 @@ class MainActivityTests {
         openNext("spreadsheet-test.ods")
         val id = requireNotNull(documentFragment()?.openId)
         val page = requireNotNull(documentFragment()?.pageView)
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         evaluateJavascript(
             page,
@@ -2580,7 +2580,7 @@ class MainActivityTests {
         composeText(firstPage, "FIRSTWORD")
         openNext("style-various-1.docx")
         requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         val page = requireNotNull(documentFragment()?.pageView)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         placeCaret(page)
@@ -2617,7 +2617,7 @@ class MainActivityTests {
         )
         val edited = requireNotNull(secondFragment()?.openId)
         // leaving takes its time only where the page has to be asked
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         Assert.assertEquals(true, documentFragment()?.isEditing())
 
         onMain {
@@ -2771,7 +2771,7 @@ class MainActivityTests {
                 }
             )
             waitForDocumentActions()
-            onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+            onMain { activity.onDocumentAction(DocumentAction.EDIT) }
             Assert.assertTrue("the strip should come up", awaitEditingTools())
 
             val tools = activity.findViewById<EditingTools>(R.id.editing_tools)
@@ -2810,7 +2810,7 @@ class MainActivityTests {
         placeCaret(firstPage)
         composeText(firstPage, "KEPTWORD")
         openNext("style-various-1.docx")
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         val page = requireNotNull(documentFragment()?.pageView)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
         placeCaret(page)
@@ -2823,7 +2823,7 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) { shows(secondFragment()?.pageView, "KEPTWORD") }
         )
 
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_NIGHT_MODE) }
+        onMain { activity.onDocumentAction(DocumentAction.NIGHT_MODE) }
         for (answer in listOf(android.R.id.button2, android.R.id.button3)) {
             assertShows(R.string.alert_unsaved_changes)
             onView(withId(answer)).inRoot(isDialog()).perform(tapWithoutTouch())
@@ -2975,7 +2975,7 @@ class MainActivityTests {
             }
         )
         onView(withId(R.id.document_half_first)).perform(click())
-        onMain { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         val secondPage = requireNotNull(documentFragment()?.pageView)
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(secondPage, EDITABLE_AND_LOADED) }
@@ -3222,7 +3222,7 @@ class MainActivityTests {
             }
         )
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+            activity.onDocumentAction(DocumentAction.EDIT)
         }
         val pageView = requireNotNull(fragment.pageView)
         Assert.assertTrue(
@@ -3515,7 +3515,7 @@ class MainActivityTests {
         val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
         waitForDocumentActions()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+            activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue("the strip should come up", awaitEditingTools())
         val pageView = requireNotNull(documentFragment.pageView)
@@ -3612,7 +3612,7 @@ class MainActivityTests {
             Assert.assertTrue(pageAnswers(pageView, HIGHLIGHT_FIRST_RUN))
             Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+                activity.onDocumentAction(DocumentAction.SAVE)
             }
 
             Assert.assertTrue(
@@ -3635,7 +3635,7 @@ class MainActivityTests {
         val pageView = checkNotNull(fragment.pageView)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.annotation") })
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_EDIT)
+            activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { selectPageText(pageView).isNotEmpty() })
         onView(withTool(R.string.tool_mark_highlight)).perform(tapWithoutTouch())
@@ -3784,7 +3784,7 @@ class MainActivityTests {
                 fragment.pageView!!.editingListener!!.onEditChanged(true, true, false)
                 fragment.onUnlocked()
                 Assert.assertTrue(fragment.hasUnsavedEdits())
-                activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
+                activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
             onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(tapWithoutTouch())
             Assert.assertEquals(margins, PaginationSetting.isEnabled(activity))
@@ -3812,7 +3812,7 @@ class MainActivityTests {
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 fragment.setEditing(false)
-                activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+                activity.onDocumentAction(DocumentAction.SAVE)
             }
 
             Assert.assertTrue(
@@ -3883,7 +3883,7 @@ class MainActivityTests {
 
         instrumentation.runOnMainSync {
             fragment.setEditing(false)
-            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+            activity.onDocumentAction(DocumentAction.SAVE)
         }
 
         val written =
@@ -3926,7 +3926,7 @@ class MainActivityTests {
 
         instrumentation.runOnMainSync {
             fragment.setEditing(false)
-            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+            activity.onDocumentAction(DocumentAction.SAVE)
         }
 
         val failed = activity.getString(R.string.toast_error_save_failed)
@@ -3946,7 +3946,7 @@ class MainActivityTests {
         )
         Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(0))
 
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_SAVE) }
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.SAVE) }
 
         Assert.assertTrue(
             "the second save did not ask where",
@@ -3992,7 +3992,7 @@ class MainActivityTests {
             )
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity.onDocumentAction(DocumentActions.ACTION_SAVE)
+            activity.onDocumentAction(DocumentAction.SAVE)
         }
 
         // a plain wait: this asserts something does not happen, after a web view round trip
@@ -4179,7 +4179,7 @@ class MainActivityTests {
         val margins = PaginationSetting.isEnabled(activity)
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
+                activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
             Assert.assertEquals(
@@ -4245,7 +4245,7 @@ class MainActivityTests {
         val margins = PaginationSetting.isEnabled(activity)
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
+                activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
             Assert.assertTrue(
@@ -4311,7 +4311,7 @@ class MainActivityTests {
         val margins = PaginationSetting.isEnabled(activity)
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_PAGE_MARGINS)
+                activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
             Assert.assertTrue(
@@ -4501,7 +4501,7 @@ class MainActivityTests {
             Assert.assertFalse(PageByPageSetting.isEnabled(activity, PDF))
 
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                activity.onDocumentAction(DocumentActions.ACTION_PAGE_BY_PAGE)
+                activity.onDocumentAction(DocumentAction.PAGE_BY_PAGE)
             }
             Assert.assertFalse(PageByPageSetting.isEnabled(activity, ODT))
             Assert.assertTrue(
