@@ -1,8 +1,8 @@
 package app.opendocument.droid.background
 
-import android.content.Context
 import android.util.AtomicFile
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 import org.json.JSONArray
@@ -15,10 +15,10 @@ internal fun JSONObject.stringOrNull(name: String): String? =
 internal object JsonFileStore {
 
     /** Parses entries in file order. Missing or malformed files return an empty list. */
-    fun <T> read(context: Context, filename: String, parse: (JSONObject) -> T?): List<T> {
+    fun <T> read(file: File, parse: (JSONObject) -> T?): List<T> {
         val jsonArray =
             try {
-                file(context, filename).openRead().use { input ->
+                AtomicFile(file).openRead().use { input ->
                     BufferedReader(InputStreamReader(input, StandardCharsets.UTF_8)).use { reader ->
                         JSONArray(reader.readText())
                     }
@@ -37,29 +37,16 @@ internal object JsonFileStore {
         return entries
     }
 
-    /** Replaces [filename] with [entries], or leaves it as it was where that fails. */
-    fun <T> write(
-        context: Context,
-        filename: String,
-        entries: List<T>,
-        serialize: (T) -> JSONObject,
-    ) {
-        val jsonArray = JSONArray()
-        for (entry in entries) {
-            jsonArray.put(serialize(entry))
-        }
-
-        val file = file(context, filename)
-        val output = file.startWrite()
+    /** Replaces [file] with [entries], or leaves it as it was where that fails. */
+    fun write(file: File, entries: List<JSONObject>) {
+        val atomic = AtomicFile(file)
+        val output = atomic.startWrite()
         try {
-            output.write(jsonArray.toString().toByteArray())
-            file.finishWrite(output)
+            output.write(JSONArray(entries).toString().toByteArray())
+            atomic.finishWrite(output)
         } catch (e: Throwable) {
-            file.failWrite(output)
+            atomic.failWrite(output)
             throw e
         }
     }
-
-    private fun file(context: Context, filename: String) =
-        AtomicFile(context.getFileStreamPath(filename))
 }

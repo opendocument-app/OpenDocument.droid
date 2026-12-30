@@ -129,7 +129,7 @@ object RecentDocumentsUtil {
 
     private fun read(context: Context): List<RecentDocumentList.Entry> {
         val entries =
-            JsonFileStore.read(context, FILENAME) { document ->
+            JsonFileStore.read(file(context)) { document ->
                 val filename = document.optString(KEY_FILENAME, "")
                 val uri = document.optString(KEY_URI, "")
 
@@ -154,17 +154,20 @@ object RecentDocumentsUtil {
     }
 
     private fun write(context: Context, entries: List<RecentDocumentList.Entry>) {
-        JsonFileStore.write(context, FILENAME, entries.reversed()) { entry ->
-            JSONObject().apply {
-                put(KEY_URI, entry.uri)
-                put(KEY_FILENAME, entry.filename)
-                put(KEY_LAST_OPENED_AT, entry.lastOpenedAt)
-                put(KEY_FILE_TYPE, entry.fileType?.name)
-                if (entry.favorite) put(KEY_FAVORITE, true)
-                entry.position?.let { put(KEY_POSITION, writePosition(it)) }
-            }
-        }
+        JsonFileStore.write(file(context), entries.reversed().map(::writeEntry))
     }
+
+    private fun file(context: Context) = context.getFileStreamPath(FILENAME)
+
+    private fun writeEntry(entry: RecentDocumentList.Entry) =
+        JSONObject().apply {
+            put(KEY_URI, entry.uri)
+            put(KEY_FILENAME, entry.filename)
+            put(KEY_LAST_OPENED_AT, entry.lastOpenedAt)
+            put(KEY_FILE_TYPE, entry.fileType?.name)
+            if (entry.favorite) put(KEY_FAVORITE, true)
+            entry.position?.let { put(KEY_POSITION, writePosition(it)) }
+        }
 
     private fun readPosition(json: JSONObject): ReadingPosition {
         val tab = json.optInt(KEY_TAB, 0)

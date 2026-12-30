@@ -805,9 +805,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         }
 
         val isGone = expected != null || open.hasLostEdits
-        open.checkpoint = null
-        open.isLost = false
-        open.hasLostEdits = false
+        open.forgetEdits()
 
         initializePageView()
 
@@ -847,15 +845,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (state.lastDocument == null || state.pending != null || isStale || open == null) {
             // the reload after a save has a page in the edit mode still
             (activity as? MainActivity)?.endModeOf(this)
-            open?.isDirty = false
-            open?.window = null
-            open?.session = null
-            open?.wasEditing = wasEditing || open?.wasEditing == true
             state.openId = null
             state.session = null
             editWhenFocused = false
             dismissProgress()
-            context?.let { OpenDocuments.changed(it) }
+            open?.leaveUnloaded(wasEditing)
             onLeft(true)
 
             return
@@ -870,13 +864,6 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         autosave.keepNow { checkpoint, error ->
             dismissProgress()
             if (error == null) {
-                open.position = position
-                open.checkpoint = checkpoint
-                open.isDirty = false
-                open.wasEditing = wasEditing
-                open.seen = System.currentTimeMillis()
-                open.session = null
-                open.window = null
                 // the checkpoint stays: it is what the document lives as from here on
                 autosave.reset()
                 state.session = null
@@ -885,7 +872,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
                 state.openId = null
                 editWhenFocused = false
                 unload()
-                context?.let { OpenDocuments.changed(it) }
+                open.leave(position, checkpoint, wasEditing)
             }
             onLeft(error == null)
         }
@@ -920,14 +907,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val open = OpenDocuments.byId(context, state.openId) ?: return
         // that of a process that ended under the picker
         open.checkpoint?.let { Checkpoints.delete(context, it) }
-        open.checkpoint = checkpoint
-        open.isLost = false
-        open.isDirty = false
-        open.uri = DocumentLoader.readableUri(target)
-        open.persistentUri = PersistedUriPermissions.isRetained(context, target)
-        open.modified = null
-        open.originChanged = false
-        OpenDocuments.changed(context)
+        open.saveTo(target, PersistedUriPermissions.isRetained(context, target), checkpoint)
     }
 
     /** Asks for the password once more, where that was cancelled or the view is a new one. */
@@ -968,7 +948,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             }
             if (hasUnsavedEdits()) {
                 document.request.originChanged = true
-                openDocument?.originChanged = true
+                openDocument?.markOriginChanged()
                 (activity as? MainActivity)?.sayOriginalChanged(this)
             } else {
                 val request = document.request
@@ -1011,12 +991,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** The open entry follows what is on screen. */
     private fun followOpenDocument(document: LoadedDocument) {
         val context = requireContext()
-        val uri = DocumentLoader.readableUri(document.request.uri)
         var open = OpenDocuments.byId(context, state.openId)
         if (open == null) {
             open =
                 OpenDocument(
-                    uri,
+                    document.request.uri,
                     document.request.persistentUri,
                     document.file,
                     id = state.openId ?: UUID.randomUUID().toString(),
@@ -1025,20 +1004,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             OpenDocuments.add(context, open)
         }
 
-        open.uri = uri
-        open.persistentUri = document.request.persistentUri
-        open.file = document.file
-        open.password = document.request.password
-        open.checkpoint = null
-        open.isLost = false
-        open.session = state.session?.id
-        open.window = activity as? MainActivity
-        open.isDirty = hasUnsavedEdits()
-        open.originChanged = document.request.originChanged
-        open.modified = document.request.modified
-        open.hasLostEdits = false
-        open.seen = System.currentTimeMillis()
-        OpenDocuments.changed(context)
+        open.show(document, activity as? MainActivity, state.session?.id, hasUnsavedEdits())
     }
 
     /** The window is gone, and the document lives on as what was kept of it. */
@@ -1048,28 +1014,10 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        val app = requireContext().applicationContext
-        val session = open.session
-        open.window = null
-        if (session == null || !(open.isDirty || state.wasEditing)) {
-            open.isDirty = false
-            open.session = null
-            OpenDocuments.changed(app)
-
-            return
-        }
-
+        val session = open.loseWindow(state.wasEditing) ?: return
         // the last edits may still be on their way, or there were none
-        OpenDocuments.changed(app)
-        Checkpoints.isKept(app, session) { isKept ->
-            if (open.window == null && open.session == session) {
-                open.checkpoint = session.takeIf { isKept }
-                open.isLost = isKept
-                open.hasLostEdits = !isKept && open.isDirty
-                open.isDirty = false
-                open.session = null
-                OpenDocuments.changed(app)
-            }
+        Checkpoints.isKept(requireContext().applicationContext, session) { isKept ->
+            open.settle(session, isKept)
         }
     }
 
@@ -1078,8 +1026,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val context = context ?: return
         val open = OpenDocuments.byId(context, state.openId) ?: return
         if (state.pending == null && open.checkpoint == null && open.isDirty != hasUnsavedEdits()) {
-            open.isDirty = hasUnsavedEdits()
-            OpenDocuments.changed(context)
+            open.setDirty(hasUnsavedEdits())
         }
     }
 
@@ -1168,8 +1115,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     private fun followSession() {
         val open = openDocument ?: return
         if (open.window != null && open.session != state.session?.id) {
-            open.session = state.session?.id
-            OpenDocuments.changed(requireContext())
+            open.followSession(state.session?.id)
         }
     }
 
@@ -2655,8 +2601,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val open = OpenDocuments.byId(activity, state.openId)
         if (open != null) {
             // the document itself may still be fine, and says that its edits are gone
-            open.checkpoint = null
-            open.hasLostEdits = true
+            open.loseEdits()
             reopen(open)
 
             return

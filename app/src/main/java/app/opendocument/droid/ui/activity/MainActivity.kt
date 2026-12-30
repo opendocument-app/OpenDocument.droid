@@ -572,7 +572,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         }
 
         for (id in shownIds) {
-            OpenDocuments.byId(this, id)?.window = this
+            OpenDocuments.byId(this, id)?.attach(this)
         }
         if (!isTablet) {
             OpenDocuments.expire(this, System.currentTimeMillis())
@@ -610,12 +610,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         super.onStop()
 
         OpenDocuments.removeListener(followOpenDocuments)
-        val now = System.currentTimeMillis()
-        val shown = shownIds.mapNotNull { OpenDocuments.byId(this, it) }
-        shown.forEach { it.seen = now }
-        if (shown.isNotEmpty()) {
-            OpenDocuments.changed(this)
-        }
+        shownIds.forEach { OpenDocuments.byId(this, it)?.touch() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1090,8 +1085,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         if (window != null && window !== this) {
             window.handOver(id, discard = false) { left ->
                 if (left) {
-                    open.window = null
-                    open.session = null
+                    open.release()
                     showOpenDocument(id)
                 } else {
                     saveWhenShown = null
@@ -1100,7 +1094,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
 
             return
         }
-        if (window == null && open.session != null) {
+        if (open.isSettling) {
             // its last window just went, and may still owe the edits
             Checkpoints.settle { if (!isDestroyed) showOpenDocument(id) }
 
@@ -1331,15 +1325,14 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         if (window != null && window !== this) {
             window.handOver(open.id, discard = false) { left ->
                 if (left) {
-                    open.window = null
-                    open.session = null
+                    open.release()
                     toggleSideBySide()
                 }
             }
 
             return
         }
-        if (window == null && open.session != null) {
+        if (open.isSettling) {
             Checkpoints.settle { if (!isDestroyed) toggleSideBySide() }
 
             return
@@ -2399,7 +2392,7 @@ class MainActivity : AppCompatActivity(), OpenDocuments.Window {
         // one that failed to come back still has its edits, and the fragment sees to those of a
         // page that failed later
         if (open?.checkpoint != null) {
-            open.window = null
+            open.release()
         } else if (!hasFailed || open?.isDirty != true) {
             OpenDocuments.remove(this, open?.id)
         }
