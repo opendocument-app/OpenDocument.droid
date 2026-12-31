@@ -1,0 +1,1 @@
+- A palm resting on the pad no longer draws into a signature, and a full phone no longer loses the signature kept before.

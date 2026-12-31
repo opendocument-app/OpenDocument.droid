@@ -184,13 +184,10 @@ class DocumentInserts(private val fragment: DocumentFragment) {
                     if (drawNew) R.string.signature_draw_new else R.string.signature_draw,
                 ) { strokes, keep ->
                     signatureDialog = null
-                    if (keep == SignatureStore.Keep.DOCUMENT) {
-                        SignatureStore.setKeep(context, keep)
-                        fragment.openDocument?.signature = strokes
-                    } else {
-                        SignatureStore.save(context, strokes, keep)
-                        fragment.openDocument?.signature = null
-                    }
+                    val isKept =
+                        SignatureStore.save(context, strokes, keep) &&
+                            keep != SignatureStore.Keep.DOCUMENT
+                    fragment.openDocument?.signature = strokes.takeUnless { isKept }
                     armSignature(strokes, toggle = false)
                 }
                 .also { it.show() }

@@ -261,11 +261,7 @@ class SettingsFragment : Fragment() {
                 if (!isAdded) return@SignatureDialog
                 report("settings_signature_drawn")
                 // only a document can use one that is not kept
-                if (keep == SignatureStore.Keep.DOCUMENT) {
-                    SignatureStore.setKeep(requireContext(), keep)
-                } else {
-                    SignatureStore.save(requireContext(), strokes, keep)
-                }
+                SignatureStore.save(requireContext(), strokes, keep)
                 render()
             }
             .show()

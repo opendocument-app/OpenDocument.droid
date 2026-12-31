@@ -2,7 +2,9 @@ package app.opendocument.droid.settings
 
 import android.content.Context
 import androidx.core.content.edit
+import app.opendocument.droid.files.JsonFileStore
 import java.io.File
+import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -45,32 +47,41 @@ object SignatureStore {
             null
         }
 
-    /** Keeps [strokes] as [keep] says, and forgets any copy elsewhere. */
-    fun save(context: Context, strokes: JSONArray, keep: Keep) {
-        setKeep(context, keep)
-        val file = fileOf(context, keep) ?: return
-
-        val written = File(file.parentFile, "$FILENAME.new")
-        written.writeText(JSONObject().put("strokes", strokes).toString())
-        if (!written.renameTo(file)) {
-            written.delete()
+    /**
+     * Keeps [strokes] as [keep] says, and forgets any copy elsewhere. False where they cannot be
+     * written, and all stays as it was.
+     */
+    fun save(context: Context, strokes: JSONArray, keep: Keep): Boolean {
+        val file = fileOf(context, keep)
+        if (file != null) {
+            try {
+                JsonFileStore.write(file, JSONObject().put("strokes", strokes).toString())
+            } catch (_: IOException) {
+                return false
+            }
         }
+        forgetElsewhere(context, keep)
+
+        return true
     }
 
-    /** Moves a kept signature to where [keep] keeps it, or deletes it. */
-    fun setKeep(context: Context, keep: Keep) {
+    /** Moves a kept signature to where [keep] keeps it, or deletes it. False as for [save]. */
+    fun setKeep(context: Context, keep: Keep): Boolean {
         val kept = load(context)
-        AppPreferences.of(context).edit { putString(PREF_KEEP, keep.name) }
+        if (kept != null) {
+            return save(context, kept, keep)
+        }
+        forgetElsewhere(context, keep)
 
+        return true
+    }
+
+    private fun forgetElsewhere(context: Context, keep: Keep) {
+        AppPreferences.of(context).edit { putString(PREF_KEEP, keep.name) }
         for (other in Keep.entries) {
             if (other != keep) {
                 fileOf(context, other)?.delete()
             }
-        }
-
-        val file = fileOf(context, keep)
-        if (kept != null && file != null && !file.isFile) {
-            file.writeText(JSONObject().put("strokes", kept).toString())
         }
     }
 
