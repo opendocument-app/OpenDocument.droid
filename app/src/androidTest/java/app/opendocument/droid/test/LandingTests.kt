@@ -107,7 +107,7 @@ class LandingTests {
 
         val activity = launch()
 
-        awaitView(withText(TEST_DOCUMENT)).perform(closeSoftKeyboard(), click())
+        awaitView(withText(TEST_DOCUMENT)).perform(closeSoftKeyboard(), tapWithoutTouch())
 
         Assert.assertTrue(
             "the document did not load after tapping its tile",
@@ -227,7 +227,7 @@ class LandingTests {
 
         launch()
 
-        awaitView(withText(BROKEN_DOCUMENT)).perform(closeSoftKeyboard(), click())
+        awaitView(withText(BROKEN_DOCUMENT)).perform(closeSoftKeyboard(), tapWithoutTouch())
 
         // espresso waits out the load itself: OpenFileIdling is busy until a loader callback runs
         onView(withText(R.string.toast_error_illegal_file_reopen)).check(matches(isDisplayed()))
