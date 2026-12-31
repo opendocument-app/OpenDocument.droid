@@ -108,6 +108,28 @@ class CheckpointTests : DocumentTests() {
         Assert.assertEquals("one checkpoint for one document", 1, checkpoints().list().size)
     }
 
+    /** Its timer may be due by then, and what it kept would take the place of what is offered. */
+    @Test
+    fun aPageThatIsLeftKeepsItsEditsOnlyOnce() {
+        val (_, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "FIRSTWORD")
+        recreate(mainActivityActivityTestRule.activity)
+        restoreFromDialog()
+
+        val restored = requireNotNull(awaitDocumentWith("FIRSTWORD").pageView)
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(restored, EDITABLE_AND_LOADED) }
+        )
+        placeCaret(restored)
+        composeText(restored, "SECONDWORD")
+        onMain { restored.evaluateJavascript(BUSY_FOR_A_WHILE, null) }
+        recreate(requireNotNull(resumedMainActivity()))
+        restoreFromDialog()
+
+        awaitDocumentWith("SECONDWORD")
+    }
+
     @Test
     fun undoingALaterEditLeavesTheRestoredOnes() {
         val (_, pageView) = openForEditing("test.odt")
@@ -587,5 +609,9 @@ class CheckpointTests : DocumentTests() {
     private companion object {
         /** Cut off, so that nothing of it can be applied. */
         const val UNREADABLE = "{\"version\":3,\"ops\":["
+
+        /** Longer than the edits rest before they are kept. */
+        const val BUSY_FOR_A_WHILE =
+            "(function () { var end = Date.now() + 1000; while (Date.now() < end); })()"
     }
 }
