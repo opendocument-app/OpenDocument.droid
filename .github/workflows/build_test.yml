@@ -18,7 +18,9 @@ on:
       - '.github/FUNDING.yml'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # a push to main gets a group of its own, so that the next merge does not cancel its run;
+  # `cancel-in-progress: false` would still drop runs that wait
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 permissions:
