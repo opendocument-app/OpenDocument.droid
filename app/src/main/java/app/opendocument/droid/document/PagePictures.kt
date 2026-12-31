@@ -18,6 +18,7 @@ import app.opendocument.core.Html
 import app.opendocument.core.HtmlColorScheme
 import app.opendocument.core.HtmlConfig
 import app.opendocument.core.HtmlService
+import app.opendocument.core.HtmlViewKind
 import java.util.concurrent.Executors
 import org.json.JSONArray
 
@@ -141,7 +142,10 @@ class PagePictures(
                     service = null
                     service = render(operations, dark)
                     paths =
-                        service!!.listViews().filter { it.name() != "document" }.map { it.path() }
+                        service!!
+                            .listViews()
+                            .filter { it.kind() != HtmlViewKind.DOCUMENT }
+                            .map { it.path() }
                     true
                 } catch (t: Throwable) {
                     onError(t)

@@ -261,6 +261,41 @@ class CoreTest {
         result.delete()
     }
 
+    /** Markdown is edited as a text document, and what was not edited keeps its spelling. */
+    @Test
+    fun testMarkdownEdit() {
+        val markdown = File(cacheDir(), "notes.md")
+        markdown.writeText("Title\n=====\n\nSome *text*.\n")
+        extracted += markdown
+
+        val views =
+            coreLoader.host(
+                "markdown-edit",
+                markdown.absolutePath,
+                askEditing = true,
+                filename = markdown.name,
+            )
+        Assert.assertEquals(EditingKind.DOCUMENT, coreLoader.editing)
+
+        val id = RUN_ID.findAll(URL(views[0].url).readText()).last().groupValues[1]
+        val result =
+            coreLoader.writeEdits(
+                markdown.absolutePath,
+                null,
+                markdown.name,
+                coreLoader.editing,
+                """{"version":3,"ops":[{"op":"insertText","id":$id,"offset":0,"text":"$EDITED"}]}""",
+                File(cacheDir(), "markdown-edit-result").path,
+            )
+
+        Assert.assertEquals("md", result.extension)
+        val saved = result.readText()
+        Assert.assertTrue(saved, saved.startsWith("Title\n=====\n\n"))
+        Assert.assertTrue(saved, saved.contains(EDITED))
+
+        result.delete()
+    }
+
     /**
      * The formats that used to be sent off for conversion instead: presentations, and the legacy
      * binary microsoft ones. The core renders all four, so the app hands them to it.
@@ -627,6 +662,29 @@ class CoreTest {
         Assert.assertEquals("First sheet should be named 'hey'", "hey", views[0].name)
         Assert.assertEquals("Second sheet should be named 'ho'", "ho", views[1].name)
         Assert.assertEquals("Third sheet should be named 'Sheet3'", "Sheet3", views[2].name)
+    }
+
+    /** The core names the view of the whole workbook the same. */
+    @Test
+    fun testASheetCalledDocumentKeepsItsTab() {
+        val workbook = File(cacheDir(), "sheet-called-document.ods")
+        extracted += workbook
+        Odr.open(spreadsheetTestFile.absolutePath).use { file ->
+            file.asDocumentFile().document().use {
+                it.edit(
+                    """{"version":3,"ops":[{"op":"insertSheet","index":1,"name":"document"}]}"""
+                )
+                it.save(workbook.path)
+            }
+        }
+        val names = listOf("hey", "document", "ho", "Sheet3")
+
+        val views = coreLoader.host("called-document", workbook.path)
+        Assert.assertEquals(names, views.map { it.name })
+
+        val whole = coreLoader.host("called-document-whole", workbook.path, askEditing = true)
+        Assert.assertEquals(1, whole.size)
+        Assert.assertEquals(names, coreLoader.workbook?.map { it.name })
     }
 
     companion object {
