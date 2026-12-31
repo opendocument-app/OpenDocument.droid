@@ -21,8 +21,11 @@ import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
+import androidx.test.espresso.matcher.ViewMatchers
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
@@ -57,6 +60,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -637,6 +641,18 @@ abstract class DocumentTests {
             withContentDescription(context.getString(R.string.tool_pro_label, name)),
         )
     }
+
+    /** The button of a folded group: a tool can have the same name. */
+    protected fun withGroup(@StringRes label: Int): Matcher<View> =
+        allOf(
+            withTool(label),
+            hasDescendant(
+                allOf(
+                    withId(R.id.editing_tool_group_mark),
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE),
+                )
+            ),
+        )
 
     /** Whether the strip of editing tools reaches the screen, which a slow device delays. */
     protected fun awaitEditingTools(): Boolean =

@@ -3,8 +3,10 @@ package app.opendocument.droid.test
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.SystemClock
+import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import androidx.test.espresso.Espresso.onView
@@ -27,6 +29,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.widget.DocumentAction
 import java.io.File
 import java.util.concurrent.Callable
@@ -392,6 +395,45 @@ class OpeningTests : DocumentTests() {
             before!!.request.uri,
             afterRecreation.lastDocument?.request?.uri,
         )
+    }
+
+    @Test
+    fun aDocumentClosedWhileItLoadsLeavesNothing() {
+        val activity = mainActivityActivityTestRule.activity
+        onMain { activity.loadUri(uriOf(longDocument())) }
+        onMain { activity.onBackPressedDispatcher.onBackPressed() }
+        val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
+        SystemClock.sleep(2000)
+
+        Assert.assertEquals("dummy.pdf", fragment.lastDocument?.file?.filename)
+        Assert.assertFalse(SnackbarHelper.isShowing())
+        onView(withText(R.string.dialog_broken_file_title)).check(doesNotExist())
+    }
+
+    /**
+     * A wide window has the tabs at the bottom: the buttons stand above them, and come down after.
+     */
+    @Test
+    fun theButtonsStandAboveTheTabsOnlyWhileThereAreTabs() {
+        val activity = mainActivityActivityTestRule.activity
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val originalOrientation = activity.requestedOrientation
+        val lifted = { activity.findViewById<View>(R.id.document_actions).paddingBottom > 0 }
+
+        try {
+            instrumentation.runOnMainSync {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+            Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
+
+            loadDocument(activity, requireTestFile("spreadsheet-test.ods"))
+            Assert.assertTrue("the buttons should be lifted", waitFor(10000) { lifted() })
+
+            loadDocument(activity, requireTestFile("dummy.pdf"))
+            Assert.assertTrue("the buttons should come down", waitFor(10000) { !lifted() })
+        } finally {
+            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+        }
     }
 
     private companion object {
