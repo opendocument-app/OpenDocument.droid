@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import app.opendocument.droid.R
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -35,6 +36,8 @@ class PageScript(context: Context) {
 
         fun json(answer: String?): JSONObject? = parse(answer) as? JSONObject
 
+        fun strings(answer: String?): List<String> = strings(parse(answer) as? JSONArray)
+
         fun strings(array: JSONArray?): List<String> =
             (0 until (array?.length() ?: 0)).map { array!!.optString(it) }
 
@@ -48,7 +51,7 @@ class PageScript(context: Context) {
         private fun parse(answer: String?): Any? =
             try {
                 JSONTokener(answer ?: "null").nextValue()
-            } catch (e: org.json.JSONException) {
+            } catch (e: JSONException) {
                 null
             }
     }

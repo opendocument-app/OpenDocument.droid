@@ -1,12 +1,12 @@
 package app.opendocument.droid.ui.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewGroup
-import android.view.ViewGroup.MarginLayoutParams
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -70,7 +70,7 @@ internal class EditingToolRow(private val row: LinearLayout) {
         markIfPro(tool, name)
 
         // no label beside it, so the name is what a long press turns up - on the tools whose long
-        // press is not the colours, see addColorPress
+        // press does nothing else, see onLongPress
         TooltipCompat.setTooltipText(tool, context.getString(label))
 
         fitted.add(tool)
@@ -192,19 +192,20 @@ internal class EditingToolRow(private val row: LinearLayout) {
     }
 
     /** The button that was pressed is gone, so the screen reader starts on the new row. */
+    @SuppressLint("AccessibilityFocus")
     fun focusFirst() {
         row.getChildAt(0)
             ?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
-    private companion object {
+    companion object {
         /** How wide a tool is drawn, and how narrow it may get before the strip scrolls. */
-        const val TOOL_DP = 48
-        const val MIN_TOOL_DP = 40
+        private const val TOOL_DP = 48
+        private const val MIN_TOOL_DP = 40
 
         /** What a tool that only offers pro is drawn at, against the free one beside it. */
         const val PRO_ALPHA = 0.45f
 
-        val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        private val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     }
 }

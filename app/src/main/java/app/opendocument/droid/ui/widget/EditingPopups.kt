@@ -4,12 +4,14 @@ import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.TooltipCompat
 import app.opendocument.droid.R
@@ -18,7 +20,7 @@ import app.opendocument.droid.ui.widget.EditingToolSpecs.FONT_SIZES
 import app.opendocument.droid.ui.widget.EditingToolSpecs.NamedColor
 
 /** What opens over the document from a tool of the [strip]. One at a time. */
-internal class EditingPopups(private val strip: View) {
+internal class EditingPopups(private val strip: ViewGroup) {
 
     private val context: Context = strip.context
     private val colorPicker = EditingColorPicker(context)
@@ -36,7 +38,7 @@ internal class EditingPopups(private val strip: View) {
     /** Every size at once, under the strip, so that none of them covers the document. */
     fun showSizes(current: String?, picked: (Int) -> Unit) {
         val grid =
-            LayoutInflater.from(context).inflate(R.layout.view_editing_tool_sizes, null)
+            LayoutInflater.from(context).inflate(R.layout.view_editing_tool_sizes, strip, false)
                 as GridLayout
 
         for (size in FONT_SIZES) {
@@ -80,7 +82,8 @@ internal class EditingPopups(private val strip: View) {
 
     /** A pdf tool's colours, as a row under it. */
     fun showPalette(anchor: View, colors: List<NamedColor>, picked: (Int) -> Unit) {
-        val content = LayoutInflater.from(context).inflate(R.layout.view_editing_tool_popup, null)
+        val content =
+            LayoutInflater.from(context).inflate(R.layout.view_editing_tool_popup, strip, false)
         val row: LinearLayout = content.findViewById(R.id.editing_tool_popup_row)
         val size = (44 * context.resources.displayMetrics.density).toInt()
         val margin = (2 * context.resources.displayMetrics.density).toInt()
@@ -90,9 +93,10 @@ internal class EditingPopups(private val strip: View) {
             swatch.layoutParams =
                 LinearLayout.LayoutParams(size, size).apply { setMargins(margin, 0, margin, 0) }
             swatch.background =
-                context.getDrawable(R.drawable.bg_color_swatch)!!.mutate().also {
-                    (it as GradientDrawable).setColor(named.color)
-                }
+                AppCompatResources.getDrawable(context, R.drawable.bg_color_swatch)!!.mutate()
+                    .also {
+                        (it as GradientDrawable).setColor(named.color)
+                    }
             swatch.contentDescription = context.getString(named.name)
             TooltipCompat.setTooltipText(swatch, context.getString(named.name))
             swatch.isClickable = true

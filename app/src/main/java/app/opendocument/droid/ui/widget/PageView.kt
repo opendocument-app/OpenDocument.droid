@@ -23,7 +23,7 @@ import app.opendocument.droid.ui.activity.DocumentFragment
 import org.json.JSONObject
 
 /**
- * The WebView the documents are displayed in, plus the javascript bridge the page talks back on.
+ * The WebView the documents are displayed in. [editor] and [pages] are what is done to its page.
  */
 @SuppressLint("SetJavaScriptEnabled")
 class PageView
@@ -614,7 +614,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
     }
 
     private fun onMessage(type: String, message: JSONObject) {
-        // from a page that has been replaced since
+        // posted from the bridge's thread, so it can arrive after the page is gone
         if (destroyed) {
             return
         }

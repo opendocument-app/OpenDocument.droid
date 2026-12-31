@@ -161,8 +161,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     /** Whether the caret of a text is in a table, whose tools show only then. */
     private var inTable = false
 
-    /** Whether pro's tools only offer pro, rather than doing anything - see [showFormatting]. */
-    private var locked = false
+    private val locked: Boolean
+        get() = row.isLocked
 
     /** The trial's days left, while pro's tools work but are still marked. */
     private var trialDays: Int? = null
@@ -313,7 +313,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             style = SelectionStyle()
         }
         this.kind = kind
-        this.locked = locked
         this.trialDays = trialDays
         row.setPro(isLocked = locked, isTrial = trialDays != null)
 
@@ -979,7 +978,8 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             val restarts = tool.tag == RESTART_TAG
             val usable = locked || (if (restarts) style.canRestartList else list != null)
             tool.isEnabled = usable
-            tool.alpha = if (locked) PRO_ALPHA else if (usable) 1f else DISABLED_ALPHA
+            tool.alpha =
+                if (locked) EditingToolRow.PRO_ALPHA else if (usable) 1f else DISABLED_ALPHA
             tool.isSelected = restarts && !locked && usable && style.restartsList
         }
 
@@ -1057,9 +1057,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
 
         /** Material's opacity for a disabled icon, 38%. */
         private const val DISABLED_ALPHA = 0.38f
-
-        /** What a tool that only offers pro is drawn at, against the free one beside it. */
-        private const val PRO_ALPHA = 0.45f
 
         private const val GLYPH_LIST_STYLE = "1.a"
         private const val RESTART_TAG = "restart"

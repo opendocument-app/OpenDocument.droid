@@ -1,7 +1,6 @@
 package app.opendocument.droid.ui.widget
 
 import android.view.inputmethod.InputMethodManager
-import org.json.JSONArray
 
 /** The pages of a pdf, the slides of a presentation or the sheets of a workbook in [view]. */
 class PageList(private val view: PageView, private val script: PageScript) {
@@ -101,15 +100,8 @@ class PageList(private val view: PageView, private val script: PageScript) {
     fun slideLayouts(callback: (List<String>) -> Unit) {
         view.evaluateJavascript(
             "window.odr && odr.editing && odr.editing.slideLayouts ? odr.editing.slideLayouts() : []"
-        ) { result ->
-            val names =
-                try {
-                    val array = JSONArray(result ?: "[]")
-                    (0 until array.length()).map { array.optString(it) }
-                } catch (_: Exception) {
-                    emptyList()
-                }
-            callback(names)
+        ) {
+            callback(PageScript.strings(it))
         }
     }
 

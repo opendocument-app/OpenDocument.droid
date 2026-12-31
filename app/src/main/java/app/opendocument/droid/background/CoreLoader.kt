@@ -200,7 +200,7 @@ class CoreLoader(private val context: Context) {
 
         htmlConfig.editingFramePrompt = context.getString(R.string.edit_frame_prompt)
 
-        // every odr.on* callback, as one json string to PageView.postMessage
+        // every odr.on* callback, as one json string to PageBridge.postMessage
         htmlConfig.hostMessageHandler = PageBridge.HOST_MESSAGE_HANDLER
 
         // a phone has no double click to spare, and the pointer is not asked: a WebView answers

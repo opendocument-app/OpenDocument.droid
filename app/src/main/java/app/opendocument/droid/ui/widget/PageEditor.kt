@@ -72,14 +72,14 @@ class PageEditor(private val page: PageView, private val script: PageScript) {
             return
         }
         val url = page.url
-        val script = "window.odr && odr.editing ? {colors: odr.editing.documentColors()} : null"
+        val script = "window.odr && odr.editing ? odr.editing.documentColors() : []"
         page.evaluateJavascript(script) { answer ->
             if (!page.showsOwnContent || page.url != url) {
                 callback(emptyList())
                 return@evaluateJavascript
             }
             callback(
-                PageScript.strings(PageScript.json(answer)?.optJSONArray("colors"))
+                PageScript.strings(answer)
                     .take(MOST_COLORS)
                     .filter { it.matches(Regex("#[0-9a-fA-F]{6}")) }
                     .map { Color.parseColor(it) }
