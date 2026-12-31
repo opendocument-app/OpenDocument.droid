@@ -58,11 +58,12 @@ import app.opendocument.droid.ui.SupportOffers
 import app.opendocument.droid.ui.TrialScreens
 import app.opendocument.droid.ui.TtsActionModeCallback
 import app.opendocument.droid.ui.UnsavedEditsDialog
+import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.DocumentTabs
 import app.opendocument.droid.ui.widget.EditingTools
 
-class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
+class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentActions.Listener {
 
     private lateinit var handler: Handler
 
@@ -750,7 +751,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
     private fun editIfDue(fragment: DocumentFragment) {
         if (fragment.editWhenFocused && fragment.isShowingDocument()) {
             fragment.editWhenFocused = false
-            onDocumentAction(DocumentActions.ACTION_EDIT)
+            onDocumentAction(DocumentAction.EDIT)
         }
     }
 
@@ -919,22 +920,22 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
         currentActionMode?.finish()
     }
 
-    /**
-     * A button of the open document was tapped. These used to be the toolbar menu, and the ids are
-     * now [DocumentActions]' own - the handling stays here, where the action modes and the printing
-     * manager already live.
-     */
-    fun onDocumentAction(action: Int) {
+    override fun onListOpenDocuments() = openDocumentsBar.showList()
+
+    override fun onPreviousDocument() = switcher.showPrevious()
+
+    /** Handled here, where the action modes and the printing manager live. */
+    override fun onDocumentAction(action: DocumentAction) {
         val documentFragment = this.documentFragment
 
         when (action) {
-            DocumentActions.ACTION_SUPPORT -> {
+            DocumentAction.SUPPORT -> {
                 analyticsManager.report("menu_support")
 
                 support.offerSupport()
             }
 
-            DocumentActions.ACTION_SEARCH -> {
+            DocumentAction.SEARCH -> {
                 if (documentFragment?.startSearch() != true) {
                     return
                 }
@@ -943,25 +944,25 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
                 analyticsManager.report(AnalyticsConstants.EVENT_SEARCH)
             }
 
-            DocumentActions.ACTION_OPEN_WITH -> {
-                documentFragment?.openWith(this)
+            DocumentAction.OPEN_WITH -> {
+                documentFragment?.openWith()
 
                 analyticsManager.report("menu_open_with")
             }
 
-            DocumentActions.ACTION_SAVE -> {
+            DocumentAction.SAVE -> {
                 documentFragment?.prepareSave { requestSave(documentFragment) }
 
                 analyticsManager.report("menu_save")
             }
 
-            DocumentActions.ACTION_SHARE -> {
-                documentFragment?.share(this)
+            DocumentAction.SHARE -> {
+                documentFragment?.share()
 
                 analyticsManager.report("menu_share")
             }
 
-            DocumentActions.ACTION_FULLSCREEN -> {
+            DocumentAction.FULLSCREEN -> {
                 if (screen.isFullscreen) {
                     analyticsManager.report("menu_fullscreen_leave")
 
@@ -971,50 +972,46 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
                 }
             }
 
-            DocumentActions.ACTION_OPEN_ANOTHER -> {
+            DocumentAction.OPEN_ANOTHER -> {
                 analyticsManager.report("menu_open_another")
 
                 findDocument()
             }
 
-            DocumentActions.ACTION_OPEN_DOCUMENTS -> openDocumentsBar.showList()
-
-            DocumentActions.ACTION_PREVIOUS_DOCUMENT -> switcher.showPrevious()
-
-            DocumentActions.ACTION_OVERVIEW -> {
+            DocumentAction.OVERVIEW -> {
                 analyticsManager.report("menu_overview")
 
                 documentFragment?.openOverview()
             }
 
-            DocumentActions.ACTION_PRESENT -> {
+            DocumentAction.PRESENT -> {
                 analyticsManager.report("menu_present")
 
                 present()
             }
 
-            DocumentActions.ACTION_NIGHT_MODE -> toggleNightMode()
+            DocumentAction.NIGHT_MODE -> toggleNightMode()
 
-            DocumentActions.ACTION_DOCUMENT_DARKENING -> {
+            DocumentAction.DOCUMENT_DARKENING -> {
                 analyticsManager.report("menu_document_darkening")
 
                 documentFragment?.toggleDarkening()
             }
 
-            DocumentActions.ACTION_PAGE_MARGINS -> togglePageMargins()
+            DocumentAction.PAGE_MARGINS -> togglePageMargins()
 
-            DocumentActions.ACTION_PAGE_BY_PAGE -> {
+            DocumentAction.PAGE_BY_PAGE -> {
                 analyticsManager.report("menu_page_by_page")
 
                 // a render of its own, like Present, which the page's edits do not survive
                 confirmLeavingEdits { documentFragment?.togglePageByPage() }
             }
 
-            DocumentActions.ACTION_PRINT -> print()
+            DocumentAction.PRINT -> print()
 
-            DocumentActions.ACTION_TTS -> readAloud()
+            DocumentAction.TTS -> readAloud()
 
-            DocumentActions.ACTION_EDIT_ENCRYPTED -> {
+            DocumentAction.EDIT_ENCRYPTED -> {
                 analyticsManager.report("menu_edit_encrypted")
 
                 SnackbarHelper.show(
@@ -1023,7 +1020,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host {
                 )
             }
 
-            DocumentActions.ACTION_EDIT -> startEditing()
+            DocumentAction.EDIT -> startEditing()
         }
     }
 

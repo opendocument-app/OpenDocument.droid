@@ -29,7 +29,7 @@ import app.opendocument.droid.background.DocumentDarkening
 import app.opendocument.droid.background.NightModeSetting
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
-import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.FileOutputStream
@@ -105,10 +105,10 @@ class DarkModeTests {
         openPageView("style-various-1.pptx")
         val activity = mainActivityActivityTestRule.activity
         Assume.assumeTrue(activity.isWide)
-        onMainThread { activity.onDocumentAction(DocumentActions.ACTION_OVERVIEW) }
+        onMainThread { activity.onDocumentAction(DocumentAction.OVERVIEW) }
         Assert.assertTrue("the slides should be dark", waitFor(30000) { showsSlides(dark = true) })
 
-        onMainThread { activity.onDocumentAction(DocumentActions.ACTION_DOCUMENT_DARKENING) }
+        onMainThread { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
 
         Assert.assertTrue("and turn light", waitFor(30000) { showsSlides(dark = false) })
     }
@@ -151,7 +151,7 @@ class DarkModeTests {
 
         Assert.assertFalse("the pdf started out darkened", pageView.isDarkeningAllowed)
 
-        onMainThread { activity.onDocumentAction(DocumentActions.ACTION_DOCUMENT_DARKENING) }
+        onMainThread { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
 
         // no reload: darkening is a webview setting, not something the page was translated with
         assertDarkened(pageView)
@@ -195,7 +195,7 @@ class DarkModeTests {
 
         onMainThread {
             mainActivityActivityTestRule.activity.onDocumentAction(
-                DocumentActions.ACTION_DOCUMENT_DARKENING
+                DocumentAction.DOCUMENT_DARKENING
             )
         }
 
@@ -232,9 +232,7 @@ class DarkModeTests {
         openPageView("test.odt")
 
         onMainThread {
-            mainActivityActivityTestRule.activity.onDocumentAction(
-                DocumentActions.ACTION_NIGHT_MODE
-            )
+            mainActivityActivityTestRule.activity.onDocumentAction(DocumentAction.NIGHT_MODE)
         }
 
         // 60s and the last reading kept, for the reason theDrawnPageIsDark gives - and an

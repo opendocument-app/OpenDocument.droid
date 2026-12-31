@@ -10,7 +10,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.AccessibilityDelegateCompat
@@ -30,15 +29,12 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     FrameLayout(context, attributeSet) {
 
     /**
-     * One action, identified by one of the ACTION_ ids the caller gets back when it is tapped.
-     * [value] sits at the end of its row. [checked] makes the row a switch. A [dimmed] button looks
-     * unavailable but still answers a tap, to say why.
+     * An [action] on offer. [checked] makes its row a switch. A [dimmed] button looks unavailable
+     * but still answers a tap, to say why.
      */
-    class Action(
-        val id: Int,
-        @param:StringRes val label: Int,
-        @param:DrawableRes val icon: Int,
-        val value: String? = null,
+    class Item(
+        val action: DocumentAction,
+        @param:StringRes val label: Int = action.label,
         val checked: Boolean? = null,
         /** Said instead of [label], where the words need a number. */
         val text: String? = null,
@@ -53,15 +49,19 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
      * Without a [textScale] the page has no text size to set.
      */
     class Menu(
-        val file: List<Action>,
-        val reading: List<Action>,
-        val look: List<Action>,
-        val support: Action?,
+        val file: List<Item>,
+        val reading: List<Item>,
+        val look: List<Item>,
+        val support: Item?,
         val textScale: Float? = null,
     )
 
-    fun interface Listener {
-        fun onDocumentActionClicked(id: Int)
+    interface Listener {
+        fun onDocumentAction(action: DocumentAction)
+
+        fun onListOpenDocuments()
+
+        fun onPreviousDocument()
     }
 
     var listener: Listener? = null
@@ -94,10 +94,10 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
         openButton = findViewById(R.id.document_actions_open)
         openButton.setOnClickListener {
-            listener?.onDocumentActionClicked(ACTION_OPEN_DOCUMENTS)
+            listener?.onListOpenDocuments()
         }
         openButton.setOnLongClickListener {
-            listener?.onDocumentActionClicked(ACTION_PREVIOUS_DOCUMENT)
+            listener?.onPreviousDocument()
             true
         }
 
@@ -112,12 +112,12 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     }
 
     /** [standing] is ordered top-to-bottom. Without a [menu] there is no More. */
-    fun setActions(standing: List<Action>, menu: Menu?) {
+    fun setActions(standing: List<Item>, menu: Menu?) {
         dismissMenu()
 
         standingButtons.removeAllViews()
-        for (action in standing) {
-            standingButtons.addView(newStandingButton(action))
+        for (item in standing) {
+            standingButtons.addView(newStandingButton(item))
         }
 
         this.menu = menu
@@ -129,24 +129,24 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         sheet = null
     }
 
-    private fun newStandingButton(action: Action): View {
+    private fun newStandingButton(item: Item): View {
         val button =
             LayoutInflater.from(context)
                 .inflate(R.layout.item_document_action_standing, standingButtons, false)
                 as FloatingActionButton
 
-        button.setImageResource(action.icon)
-        button.contentDescription = action.label(context)
+        button.setImageResource(item.action.icon)
+        button.contentDescription = item.label(context)
 
         // no label plate beside it, so the name is what a long press turns up
         TooltipCompat.setTooltipText(button, button.contentDescription)
 
-        if (action.dimmed) {
+        if (item.dimmed) {
             button.alpha = DIMMED_ALPHA
             ViewCompat.setStateDescription(button, context.getString(R.string.action_unavailable))
         }
 
-        button.setOnClickListener { listener?.onDocumentActionClicked(action.id) }
+        button.setOnClickListener { listener?.onDocumentAction(item.action) }
 
         return button
     }
@@ -159,19 +159,21 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         val dialog = BottomSheetDialog(context)
         val inflater = LayoutInflater.from(dialog.context)
         val content = LinearLayout(dialog.context).apply { orientation = LinearLayout.VERTICAL }
-        val pick = { action: Action ->
+        val pick = { item: Item ->
             dialog.dismiss()
-            listener?.onDocumentActionClicked(action.id)
+            listener?.onDocumentAction(item.action)
             Unit
         }
 
         val file = LinearLayout(dialog.context).apply { setPadding(0, dp(16), 0, dp(8)) }
-        for (action in menu.file) {
-            val item = inflater.inflate(R.layout.item_reader_menu_quick, file, false)
-            item.findViewById<ImageView>(R.id.reader_menu_quick_icon).setImageResource(action.icon)
-            item.findViewById<TextView>(R.id.reader_menu_quick_label).text = action.label(context)
-            item.setOnClickListener { pick(action) }
-            file.addView(item)
+        for (item in menu.file) {
+            val button = inflater.inflate(R.layout.item_reader_menu_quick, file, false)
+            button
+                .findViewById<ImageView>(R.id.reader_menu_quick_icon)
+                .setImageResource(item.action.icon)
+            button.findViewById<TextView>(R.id.reader_menu_quick_label).text = item.label(context)
+            button.setOnClickListener { pick(item) }
+            file.addView(button)
         }
         content.addView(file)
 
@@ -179,8 +181,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         val groups = listOf(menu.reading, menu.look, listOfNotNull(menu.support))
         for (group in groups.filter { it.isNotEmpty() }) {
             content.addView(MaterialDivider(dialog.context))
-            for (action in group) {
-                content.addView(newRow(inflater, content, action, pick))
+            for (item in group) {
+                content.addView(newRow(inflater, content, item, pick))
             }
             // with the look of the page, which night mode always opens
             if (group === menu.look && menu.textScale != null) {
@@ -198,18 +200,14 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
     private fun newRow(
         inflater: LayoutInflater,
         parent: ViewGroup,
-        action: Action,
-        pick: (Action) -> Unit,
+        item: Item,
+        pick: (Item) -> Unit,
     ): View {
         val row = inflater.inflate(R.layout.item_reader_menu_row, parent, false)
-        row.findViewById<ImageView>(R.id.reader_menu_row_icon).setImageResource(action.icon)
-        row.findViewById<TextView>(R.id.reader_menu_row_label).text = action.label(context)
-        row.findViewById<TextView>(R.id.reader_menu_row_value).apply {
-            text = action.value
-            visibility = if (action.value == null) View.GONE else View.VISIBLE
-        }
+        row.findViewById<ImageView>(R.id.reader_menu_row_icon).setImageResource(item.action.icon)
+        row.findViewById<TextView>(R.id.reader_menu_row_label).text = item.label(context)
 
-        val checked = action.checked
+        val checked = item.checked
         if (checked != null) {
             row.findViewById<MaterialSwitch>(R.id.reader_menu_row_switch).apply {
                 visibility = View.VISIBLE
@@ -235,7 +233,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
             )
         }
 
-        row.setOnClickListener { pick(action) }
+        row.setOnClickListener { pick(item) }
 
         return row
     }
@@ -253,28 +251,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    companion object {
-        const val ACTION_SEARCH: Int = 1
-        const val ACTION_EDIT: Int = 2
-        const val ACTION_TTS: Int = 3
-        const val ACTION_SHARE: Int = 4
-        const val ACTION_PRINT: Int = 5
-        const val ACTION_OPEN_WITH: Int = 6
-        const val ACTION_SAVE: Int = 7
-        const val ACTION_FULLSCREEN: Int = 8
-        const val ACTION_NIGHT_MODE: Int = 9
-        const val ACTION_PAGE_MARGINS: Int = 10
-        const val ACTION_DOCUMENT_DARKENING: Int = 11
-        const val ACTION_SUPPORT: Int = 12
-        const val ACTION_PRESENT: Int = 13
-        const val ACTION_PAGE_BY_PAGE: Int = 14
-        const val ACTION_EDIT_ENCRYPTED: Int = 15
-        const val ACTION_OVERVIEW: Int = 16
-        const val ACTION_OPEN_ANOTHER: Int = 17
-        const val ACTION_OPEN_DOCUMENTS: Int = 18
-        const val ACTION_PREVIOUS_DOCUMENT: Int = 19
-
+    private companion object {
         // material's disabled-content opacity
-        private const val DIMMED_ALPHA = 0.38f
+        const val DIMMED_ALPHA = 0.38f
     }
 }

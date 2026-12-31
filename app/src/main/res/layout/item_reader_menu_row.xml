@@ -27,15 +27,6 @@
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
 
-    <TextView
-            android:id="@+id/reader_menu_row_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
-
     <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/reader_menu_row_switch"
             android:layout_width="wrap_content"

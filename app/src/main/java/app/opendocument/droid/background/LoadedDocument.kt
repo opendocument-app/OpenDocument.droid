@@ -24,6 +24,9 @@ class LoadedDocument(
     val singlePage: Boolean,
     val wholeWorkbook: Boolean = false,
 ) : Parcelable {
+    /** A drawing or a template of one, which takes a picture without a caret. */
+    val isDrawing: Boolean
+        get() = file.mimeType?.startsWith("application/vnd.oasis.opendocument.graphics") == true
 
     /** This document as [request] asks for it: what it was rendered from stays the same. */
     fun with(request: DocumentRequest): LoadedDocument =

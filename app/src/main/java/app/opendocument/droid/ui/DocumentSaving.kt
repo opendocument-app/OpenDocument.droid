@@ -1,0 +1,291 @@
+package app.opendocument.droid.ui
+
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import app.opendocument.droid.R
+import app.opendocument.droid.background.CheckpointStore
+import app.opendocument.droid.background.Checkpoints
+import app.opendocument.droid.background.DocumentLoader
+import app.opendocument.droid.background.DocumentRequest
+import app.opendocument.droid.background.LoadedDocument
+import app.opendocument.droid.background.OpenDocuments
+import app.opendocument.droid.background.Origin
+import app.opendocument.droid.background.PersistedUriPermissions
+import app.opendocument.droid.background.WritableUri
+import app.opendocument.droid.nonfree.CrashManager
+import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.activity.DocumentViewModel
+import app.opendocument.droid.ui.activity.MainActivity
+
+/** Saves the document on screen, and goes on with it as the file it was saved to. */
+class DocumentSaving(
+    private val fragment: DocumentFragment,
+    private val state: DocumentViewModel,
+    private val keeper: EditsKeeper,
+    private val loader: DocumentLoader,
+    private val crashManager: CrashManager,
+) {
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** What waits for the save under way, until which its edits belong to no other file. */
+    private val afterSave = mutableListOf<(Boolean) -> Unit>()
+
+    /** Whether what a save had to say stays up while the saved document loads. */
+    private var keepsMessage = false
+
+    val isUnderWay: Boolean
+        get() = state.saving != null
+
+    /** [action] hears whether the save under way went through. */
+    fun afterwards(action: (Boolean) -> Unit) {
+        afterSave += action
+    }
+
+    /** Asked once, as the next document loads. */
+    fun takeKeepsMessage(): Boolean = keepsMessage.also { keepsMessage = false }
+
+    /**
+     * Edits can remain on the page after the editor closes. Both Save buttons must include them.
+     */
+    fun prepare(callback: () -> Unit) {
+        // the file is being written already, and what came later stays unsaved
+        if (state.saving != null) return
+
+        val page = fragment.pageView ?: return
+        val document = state.lastDocument ?: return
+        if (!fragment.hasUnsavedEdits() && !fragment.isEditing()) {
+            state.currentEditPayload = null
+            callback()
+            return
+        }
+
+        page.requestEditPayload(document.editing) { payload ->
+            if (
+                !fragment.isAdded || page !== fragment.pageView || document !== state.lastDocument
+            ) {
+                return@requestEditPayload
+            }
+            // a page that lost its edits must not write a file without them
+            val isLost = state.editsDirty && payload != null && Autosave.isEmpty(payload)
+            if (isLost || (payload == null && fragment.hasUnsavedEdits())) {
+                onFailed(document, null)
+                return@requestEditPayload
+            }
+
+            state.currentEditPayload = payload
+            callback()
+        }
+    }
+
+    /** The open document, if the edits about to be saved can be written back into it. */
+    fun writableOriginal(): Uri? {
+        if (state.currentEditPayload == null) {
+            return null
+        }
+
+        return state.lastRequest?.uri?.takeIf {
+            it != state.refusedWriteBack &&
+                state.lastRequest?.originChanged != true &&
+                state.lastRequest?.originMissing != true &&
+                WritableUri.canWrite(fragment.requireContext(), it)
+        }
+    }
+
+    fun save(outFile: Uri?) {
+        if (outFile == null) {
+            SnackbarHelper.show(
+                fragment.requireActivity(),
+                R.string.toast_error_save_nofile,
+                isIndefinite = true,
+                isError = true,
+            )
+
+            return
+        }
+
+        if (state.saving != null) return
+
+        state.saving = DocumentViewModel.Saving(state.currentEditPayload)
+        loader.save(
+            checkNotNull(state.lastDocument) { "no document is open" },
+            outFile,
+            state.currentEditPayload,
+        )
+    }
+
+    fun onSaved(
+        document: LoadedDocument,
+        target: Uri,
+        saved: Origin,
+        complete: Boolean,
+    ) {
+        val payload = state.saving?.payload
+        if (document !== state.lastDocument || fragment.isReplaced(document.request)) {
+            end()
+            return
+        }
+
+        state.currentEditPayload = null
+
+        SnackbarHelper.show(
+            fragment.requireActivity(),
+            if (complete) R.string.toast_edit_status_saved else R.string.edits_dropped,
+            isIndefinite = !complete,
+            isError = !complete,
+        )
+        keepsMessage = true
+
+        // nothing is typed while the written document takes the place of the page
+        fragment.showProgress()
+        handler.post { goOnWithSaved(document, target, saved, payload) }
+    }
+
+    /** [payload] was saved. What the page has beyond that was typed meanwhile. */
+    private fun goOnWithSaved(
+        document: LoadedDocument,
+        target: Uri,
+        saved: Origin,
+        payload: String?,
+    ) {
+        val page = fragment.pageView
+        val isReplaced = {
+            !fragment.isAdded ||
+                page !== fragment.pageView ||
+                document !== state.lastDocument ||
+                fragment.isReplaced(document.request)
+        }
+        if (isReplaced()) {
+            end()
+            return
+        }
+
+        // a stale one has nothing but what was saved
+        if (page == null || !page.isAlive || fragment.isStale) {
+            showSaved(document, target)
+            return
+        }
+
+        page.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
+            when {
+                isReplaced() -> end()
+                edits == payload -> showSaved(document, target)
+                edits == null -> stayUnsaved()
+                // undone meanwhile, unless the page lost what was saved
+                Autosave.isEmpty(edits) && (payload == null || state.editsDirty) ->
+                    showSaved(document, target)
+                else -> keepLaterEdits(document, target, saved, edits)
+            }
+        }
+    }
+
+    /** The page may have later edits that nothing else has. They are tried again. */
+    private fun stayUnsaved() {
+        keepsMessage = false
+        fragment.dismissProgress()
+        keeper.autosave.onEdited()
+        end()
+    }
+
+    /** The written document, in the mode the user left the old one in. */
+    private fun showSaved(document: LoadedDocument, target: Uri) {
+        keeper.endSession()
+        followSave(target, checkpoint = null)
+        (fragment.activity as? MainActivity)?.onSavedTo(fragment, target)
+        fragment.loadUri(
+            target,
+            PersistedUriPermissions.isRetained(fragment.requireContext(), target),
+            fragment.requireLastRequest().editable,
+            freshOpen = false,
+            // written with the password it was opened with
+            password = document.request.password,
+        )
+        end()
+    }
+
+    /** [edits] go on as the unsaved edits of the document as it was [saved] to [target]. */
+    private fun keepLaterEdits(
+        document: LoadedDocument,
+        target: Uri,
+        saved: Origin,
+        edits: String,
+    ) {
+        val context = fragment.requireContext()
+        val request =
+            DocumentRequest(target, PersistedUriPermissions.isRetained(context, target)).apply {
+                password = document.request.password
+                editable = document.request.editable
+            }
+        val session = Checkpoints.Session(origin = saved)
+        Checkpoints.keep(
+            context,
+            session,
+            document.with(request),
+            edits,
+            fragment.currentPosition(),
+            crashManager,
+        ) {
+            if (!fragment.isAdded || document !== state.lastDocument) {
+                end()
+                return@keep
+            }
+
+            val kept = CheckpointStore.of(context).read(session.id)
+            if (it.error != null || kept == null) {
+                // the page goes on under the session it had
+                Checkpoints.delete(context, session)
+                stayUnsaved()
+
+                return@keep
+            }
+
+            keeper.endSession()
+            followSave(target, checkpoint = kept.id)
+            (fragment.activity as? MainActivity)?.onSavedTo(fragment, target)
+            fragment.restore(kept, request, restored = false)
+            end()
+        }
+    }
+
+    fun onFailed(document: LoadedDocument, target: Uri?) {
+        target?.let { (fragment.activity as? MainActivity)?.onSaveFailed(it) }
+        if (target != null && target == document.request.uri) {
+            state.refusedWriteBack = target
+        }
+
+        // said over another document too: nothing else tells that the edits were not written
+        if (document === state.lastDocument && !fragment.isReplaced(document.request)) {
+            state.currentEditPayload = null
+        }
+
+        SnackbarHelper.show(
+            fragment.requireActivity(),
+            R.string.toast_error_save_failed,
+            isIndefinite = true,
+            isError = true,
+        )
+        // another document would take the message away
+        end(isOver = false)
+    }
+
+    /** The save under way is over: the document is what was saved, or as unsaved as before. */
+    fun end(isOver: Boolean = true) {
+        state.saving = null
+        val waiting = afterSave.toList()
+        afterSave.clear()
+        if (!isOver && waiting.isNotEmpty()) {
+            fragment.dismissProgress()
+        }
+        waiting.forEach { it(isOver) }
+    }
+
+    /** The open entry is of [target] already while that loads, with [checkpoint] as its edits. */
+    private fun followSave(target: Uri, checkpoint: String?) {
+        val context = fragment.requireContext()
+        val open = OpenDocuments.byId(context, state.openId) ?: return
+        // that of a process that ended under the picker
+        open.checkpoint?.let { Checkpoints.delete(context, it) }
+        open.saveTo(target, PersistedUriPermissions.isRetained(context, target), checkpoint)
+    }
+}

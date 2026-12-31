@@ -39,7 +39,7 @@ import app.opendocument.droid.background.OpenDocuments
 import app.opendocument.droid.ui.OpenFileIdling
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
-import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
@@ -216,7 +216,7 @@ class ScreenshotTests {
 
         // as the button does it: an edit bar the activity does not know of keeps undo and redo
         // where a wide window has them in the strip
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_EDIT) }
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.EDIT) }
         Assert.assertNotNull("edit mode did not start", activity.editActionMode)
 
         val pageView = requireNotNull(fragment.pageView) { "the edit has no page to tap into" }
@@ -259,7 +259,7 @@ class ScreenshotTests {
     private fun searching(locale: String, uri: Uri, query: String) {
         val activity = launchWith(uri)
 
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentActions.ACTION_SEARCH) }
+        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.SEARCH) }
 
         Assert.assertTrue(
             "the search bar never came up",
