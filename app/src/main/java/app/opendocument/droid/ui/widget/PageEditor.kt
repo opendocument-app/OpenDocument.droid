@@ -160,10 +160,9 @@ class PageEditor(private val page: PageView, private val script: PageScript) {
         callback: (armed: String?) -> Unit,
     ) {
         val pen =
-            JSONObject()
-                .put("color", String.format("#%06x", color and 0xffffff))
-                .put("width", "2pt")
-                .takeIf { tool == EditingTools.PEN_TOOL }
+            JSONObject().put("color", EditingToolSpecs.hex(color)).put("width", "2pt").takeIf {
+                tool == EditingTools.PEN_TOOL
+            }
         page.evaluateJavascript(script.call("pressDrawTool", tool, pen, recolor)) {
             callback(PageScript.string(it))
         }

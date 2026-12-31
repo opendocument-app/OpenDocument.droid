@@ -269,7 +269,7 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
                     Tool.DELETE -> pages.size > 1 && !isLastOfFile(current)
                     else -> pages.isNotEmpty()
                 }
-            view.alpha = if (!view.isEnabled) DISABLED_ALPHA else if (locked) PRO_ALPHA else 1f
+            view.alpha = if (!view.isEnabled) DISABLED_ALPHA else if (locked) LOCKED_ALPHA else 1f
         }
     }
 
@@ -396,7 +396,5 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
     private companion object {
         const val TILE_DP = 112
         const val MAX_COLUMNS = 6
-        const val DISABLED_ALPHA = 0.38f
-        const val PRO_ALPHA = 0.45f
     }
 }

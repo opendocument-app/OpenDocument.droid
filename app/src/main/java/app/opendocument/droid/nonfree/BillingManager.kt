@@ -71,7 +71,6 @@ class BillingManager {
         Features.unlocked = trialState?.unlocked ?: isPro()
 
         if (!enabled) {
-            adManager.showGoogleAds()
             return
         }
 

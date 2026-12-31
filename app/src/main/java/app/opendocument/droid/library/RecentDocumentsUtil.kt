@@ -26,12 +26,7 @@ object RecentDocumentsUtil {
     private const val KEY_PAGE = "page"
     private const val KEY_PLACE = "place"
 
-    /**
-     * The recently opened documents, newest first.
-     *
-     * Returns an empty list when nothing was ever saved, rather than making every caller catch the
-     * [java.io.FileNotFoundException] that reading a missing file throws.
-     */
+    /** The recently opened documents, newest first. */
     @Synchronized
     fun getRecentDocuments(context: Context): List<RecentDocumentList.Entry> = read(context)
 
@@ -44,13 +39,9 @@ object RecentDocumentsUtil {
     @Synchronized
     fun addRecentDocument(
         context: Context,
-        title: String?,
+        title: String,
         uri: Uri,
     ): List<RecentDocumentList.Entry> {
-        if (title == null) {
-            return emptyList()
-        }
-
         // documents copied into our own cache are reachable through the cache, not through the
         // uri we were handed, so remembering them would hand back a uri that no longer resolves
         if (FileCache.isCached(context, uri)) {
@@ -70,36 +61,31 @@ object RecentDocumentsUtil {
         return update.evicted
     }
 
-    /** Record the type actually opened by core without reordering or reviving a removed entry. */
-    @Synchronized
-    fun setFileType(context: Context, uri: Uri, fileType: FileType) {
-        val current = read(context)
-        val updated = current.map {
-            if (it.uri == uri.toString()) it.copy(fileType = fileType) else it
-        }
-        if (updated != current) write(context, updated)
-    }
+    /** Remembers the type the core found, which the name does not always tell. */
+    fun setFileType(context: Context, uri: Uri, fileType: FileType) =
+        change(context, uri) { it.copy(fileType = fileType) }
 
     /** Where the reader of [uri] was when they last left it, if it is in the list. */
     @Synchronized
     fun getReadingPosition(context: Context, uri: Uri): ReadingPosition? =
         read(context).firstOrNull { it.uri == uri.toString() }?.position
 
-    /** Remembers where the reader of [uri] is, without reordering or reviving a removed entry. */
-    @Synchronized
-    fun setReadingPosition(context: Context, uri: Uri, position: ReadingPosition) {
-        val current = read(context)
-        val updated = RecentDocumentList.withPosition(current, uri.toString(), position)
-        if (updated != current) write(context, updated)
-    }
+    fun setReadingPosition(context: Context, uri: Uri, position: ReadingPosition) =
+        change(context, uri) { it.copy(position = position) }
 
     /** Stars [uri] on the home screen, or takes its star away. */
+    fun setFavorite(context: Context, uri: Uri, favorite: Boolean) =
+        change(context, uri) { it.copy(favorite = favorite) }
+
+    /** Without reordering the list or reviving a removed entry. */
     @Synchronized
-    fun setFavorite(context: Context, uri: Uri, favorite: Boolean) {
+    private fun change(
+        context: Context,
+        uri: Uri,
+        change: (RecentDocumentList.Entry) -> RecentDocumentList.Entry,
+    ) {
         val current = read(context)
-        val updated = current.map {
-            if (it.uri == uri.toString()) it.copy(favorite = favorite) else it
-        }
+        val updated = RecentDocumentList.change(current, uri.toString(), change)
         if (updated != current) write(context, updated)
     }
 

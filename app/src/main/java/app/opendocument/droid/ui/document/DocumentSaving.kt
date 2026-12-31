@@ -88,24 +88,12 @@ class DocumentSaving(
 
         return state.lastRequest?.uri?.takeIf {
             it != state.refusedWriteBack &&
-                state.lastRequest?.originChanged != true &&
-                state.lastRequest?.originMissing != true &&
+                !fragment.isApartFromOriginal &&
                 WritableUri.canWrite(fragment.requireContext(), it)
         }
     }
 
-    fun save(outFile: Uri?) {
-        if (outFile == null) {
-            SnackbarHelper.show(
-                fragment.requireActivity(),
-                R.string.toast_error_save_nofile,
-                isIndefinite = true,
-                isError = true,
-            )
-
-            return
-        }
-
+    fun save(outFile: Uri) {
         if (state.saving != null) return
 
         state.saving = DocumentViewModel.Saving(state.currentEditPayload)
@@ -123,7 +111,7 @@ class DocumentSaving(
         complete: Boolean,
     ) {
         val payload = state.saving?.payload
-        if (document !== state.lastDocument || state.isReplaced(document.request)) {
+        if (!state.isShown(document)) {
             end()
             return
         }
@@ -152,10 +140,7 @@ class DocumentSaving(
     ) {
         val page = fragment.pageView
         val isReplaced = {
-            !fragment.isAdded ||
-                page !== fragment.pageView ||
-                document !== state.lastDocument ||
-                state.isReplaced(document.request)
+            !fragment.isAdded || page !== fragment.pageView || !state.isShown(document)
         }
         if (isReplaced()) {
             end()
@@ -256,7 +241,7 @@ class DocumentSaving(
         }
 
         // said over another document too: nothing else tells that the edits were not written
-        if (document === state.lastDocument && !state.isReplaced(document.request)) {
+        if (state.isShown(document)) {
             state.currentEditPayload = null
         }
 

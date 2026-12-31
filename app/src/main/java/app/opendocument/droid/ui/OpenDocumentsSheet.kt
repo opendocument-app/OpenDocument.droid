@@ -3,7 +3,6 @@ package app.opendocument.droid.ui
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.TextView
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
 import app.opendocument.droid.document.DocumentThumbnails
@@ -25,15 +24,8 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
     fun show() {
         dialog.setContentView(R.layout.dialog_open_documents)
 
-        val columns = maxOf(3, activity.resources.configuration.screenWidthDp / 120)
-        val grid = GridLayoutManager(activity, minOf(columns, 5))
-        grid.spanSizeLookup =
-            object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int =
-                    if (adapter.isFullWidth(position)) grid.spanCount else 1
-            }
         val list = checkNotNull(dialog.findViewById<RecyclerView>(R.id.open_documents_list))
-        list.layoutManager = grid
+        list.layoutManager = adapter.newGrid(activity, maxColumns = 5)
         list.adapter = adapter
         checkNotNull(dialog.findViewById<TextView>(R.id.open_documents_file)).setOnClickListener {
             dialog.dismiss()
@@ -109,11 +101,7 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
                 time,
                 null,
                 favorite = favorite,
-                // the time it was taken tells a new picture from the one the screen holds
-                picture =
-                    DocumentThumbnails.fileFor(activity, document.uri)?.let {
-                        it.path + "?" + it.lastModified()
-                    },
+                picture = DocumentThumbnails.keyFor(activity, document.uri),
                 open = document.id,
                 unsaved = document.hasUnsavedEdits,
                 closable = closable,

@@ -11,7 +11,6 @@
     <string name="toast_hint_sheet_cut_columns">यह शीट पूरी दिखाने के लिए बहुत बड़ी है। %2$s में से पहले %1$s कॉलम दिखाए जा रहे हैं।</string>
     <string name="toast_hint_sheet_cut_rows_and_columns">यह शीट पूरी दिखाने के लिए बहुत बड़ी है। %2$s में से पहली %1$s पंक्तियाँ और %4$s में से पहले %3$s कॉलम दिखाए जा रहे हैं।</string>
     <string name="toast_hint_unsupported_file">फ़ाइल जिस तरह दिख रही है, उससे संतुष्ट नहीं हैं? इसे किसी दूसरे ऐप में खोलें।</string>
-    <string name="toast_error_save_nofile">फ़ाइल सहेजने के लिए कोई जगह नहीं चुनी गई।</string>
     <string name="toast_error_save_failed">फ़ाइल सहेजी नहीं जा सकी। कृपया support@opendocument.app पर संपर्क करें</string>
     <string name="toast_error_out_of_memory">डिवाइस की मेमोरी भर गई! बहुत ज़्यादा तस्वीरें हैं, या फ़ाइल बहुत बड़ी है।</string>
     <string name="toast_error_password_protected">यह दस्तावेज़ पासवर्ड से सुरक्षित है</string>

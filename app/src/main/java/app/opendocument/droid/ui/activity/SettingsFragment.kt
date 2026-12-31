@@ -8,12 +8,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.core.view.AccessibilityDelegateCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
@@ -24,6 +20,7 @@ import app.opendocument.droid.settings.TextSizeSetting
 import app.opendocument.droid.ui.widget.SignatureDialog
 import app.opendocument.droid.ui.widget.SignaturePad
 import app.opendocument.droid.ui.widget.TextSizeStepper
+import app.opendocument.droid.ui.widget.describeAsSwitch
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -93,7 +90,7 @@ class SettingsFragment : Fragment() {
 
         // the way back into the consent form, which the ump sdk requires while a decision can be
         // withdrawn; shown in the app with ads at all times, as on ios
-        if (mainActivity.offersPrivacyOptions()) {
+        if (Features.withAds) {
             addHeader(R.string.settings_privacy)
             addRow(getString(R.string.menu_privacy_options)) {
                 report("settings_privacy_options")
@@ -298,24 +295,7 @@ class SettingsFragment : Fragment() {
         switch.isChecked = checked
         switch.setOnCheckedChangeListener { _, isChecked -> changed(isChecked) }
         row.setOnClickListener { switch.toggle() }
-        // the row is what a screen reader focuses, so it says on or off
-        ViewCompat.setAccessibilityDelegate(
-            row,
-            object : AccessibilityDelegateCompat() {
-                override fun onInitializeAccessibilityNodeInfo(
-                    host: View,
-                    info: AccessibilityNodeInfoCompat,
-                ) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-                    info.className = Switch::class.java.name
-                    info.isCheckable = true
-                    info.setChecked(
-                        if (switch.isChecked) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
-                        else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
-                    )
-                }
-            },
-        )
+        row.describeAsSwitch { switch.isChecked }
     }
 
     private fun addRow(

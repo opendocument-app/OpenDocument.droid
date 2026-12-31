@@ -16,7 +16,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
-import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
@@ -103,7 +102,7 @@ internal class EditingToolRow(private val row: LinearLayout) {
 
         // a tool that only offers pro is dimmed, so the free one is the one that stands out
         if (isLocked(name)) {
-            tool.alpha = PRO_ALPHA
+            tool.alpha = LOCKED_ALPHA
         }
     }
 
@@ -140,23 +139,11 @@ internal class EditingToolRow(private val row: LinearLayout) {
             true
         }
 
-        ViewCompat.setAccessibilityDelegate(
+        ViewCompat.replaceAccessibilityAction(
             tool,
-            object : AccessibilityDelegateCompat() {
-                override fun onInitializeAccessibilityNodeInfo(
-                    host: View,
-                    info: AccessibilityNodeInfoCompat,
-                ) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-
-                    info.addAction(
-                        AccessibilityNodeInfoCompat.AccessibilityActionCompat(
-                            AccessibilityNodeInfoCompat.ACTION_LONG_CLICK,
-                            description,
-                        )
-                    )
-                }
-            },
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+            description,
+            null,
         )
     }
 
@@ -202,12 +189,6 @@ internal class EditingToolRow(private val row: LinearLayout) {
         /** How wide a tool is drawn, and how narrow it may get before the strip scrolls. */
         private const val TOOL_DP = 48
         private const val MIN_TOOL_DP = 40
-
-        /** What a tool that only offers pro is drawn at, against the free one beside it. */
-        const val PRO_ALPHA = 0.45f
-
-        /** Material's opacity for a disabled icon, 38%. */
-        const val DISABLED_ALPHA = 0.38f
 
         private val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     }

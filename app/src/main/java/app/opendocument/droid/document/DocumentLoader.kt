@@ -279,7 +279,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
                 // a document that cannot be read is not one the recent list should offer again
                 try {
-                    RecentDocumentsUtil.removeRecentDocument(context, request.uri)
+                    RecentDocumentsUtil.removeRecentDocument(context, uri)
                 } catch (e1: Exception) {
                     crashManager.log(e1)
                 }

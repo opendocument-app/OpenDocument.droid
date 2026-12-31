@@ -8,13 +8,10 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.TooltipCompat
-import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import app.opendocument.droid.R
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.divider.MaterialDivider
@@ -155,7 +152,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         TooltipCompat.setTooltipText(button, button.contentDescription)
 
         if (item.dimmed) {
-            button.alpha = DIMMED_ALPHA
+            button.alpha = DISABLED_ALPHA
             ViewCompat.setStateDescription(button, context.getString(R.string.action_unavailable))
         }
 
@@ -178,7 +175,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
             Unit
         }
 
-        val file = LinearLayout(dialog.context).apply { setPadding(0, dp(16), 0, dp(8)) }
+        val file =
+            LinearLayout(dialog.context).apply { setPadding(0, context.dp(16), 0, context.dp(8)) }
         for (item in menu.file) {
             val button = inflater.inflate(R.layout.item_reader_menu_quick, file, false)
             button
@@ -203,7 +201,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
             }
         }
 
-        content.setPadding(0, 0, 0, dp(16))
+        content.setPadding(0, 0, 0, context.dp(16))
         dialog.setContentView(content)
         dialog.setOnDismissListener { if (sheet === dialog) sheet = null }
         sheet = dialog
@@ -226,24 +224,7 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
                 visibility = View.VISIBLE
                 isChecked = checked
             }
-            // the row is what a screen reader focuses, so it says on or off
-            ViewCompat.setAccessibilityDelegate(
-                row,
-                object : AccessibilityDelegateCompat() {
-                    override fun onInitializeAccessibilityNodeInfo(
-                        host: View,
-                        info: AccessibilityNodeInfoCompat,
-                    ) {
-                        super.onInitializeAccessibilityNodeInfo(host, info)
-                        info.className = Switch::class.java.name
-                        info.isCheckable = true
-                        info.setChecked(
-                            if (checked) AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
-                            else AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
-                        )
-                    }
-                },
-            )
+            row.describeAsSwitch { checked }
         }
 
         row.setOnClickListener { pick(item) }
@@ -258,12 +239,5 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         }
 
         return row
-    }
-
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-
-    private companion object {
-        // material's disabled-content opacity
-        const val DIMMED_ALPHA = 0.38f
     }
 }

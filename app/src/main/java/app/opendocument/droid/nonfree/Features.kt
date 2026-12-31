@@ -1,7 +1,5 @@
 package app.opendocument.droid.nonfree
 
-import app.opendocument.droid.document.EditingKind
-
 /**
  * What this build links and what it sells, asked by name rather than by flavor.
  *
@@ -19,7 +17,8 @@ object Features {
 
     /**
      * Formatting, new and joined paragraphs, and pdf marks: pro and foss, and lite once it holds
-     * the pass or an old purchase for life.
+     * the pass or an old purchase for life. Every edition opens the edit mode, where one tool of
+     * each kind is free.
      */
     val advancedEditing: Boolean
         get() = ADVANCED_EDITING || unlocked
@@ -38,11 +37,4 @@ object Features {
      * sells the pass, and foss has nothing but the sponsors. Pro was bought already.
      */
     val promotesSupport = withAds || !onPlay
-
-    /**
-     * Whether this build opens the edit mode for [kind], which the core decided. Every edition
-     * opens every kind it can: what lite does not sell is the individual tool, which carries pro's
-     * badge in the strip, and one of each kind is free so that the mode is worth opening.
-     */
-    fun offersEditing(kind: EditingKind): Boolean = kind.isEditable
 }

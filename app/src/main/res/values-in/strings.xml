@@ -11,7 +11,6 @@
     <string name="toast_hint_sheet_cut_columns">Sheet ini terlalu besar untuk ditampilkan sepenuhnya. Menampilkan %1$s kolom pertama dari %2$s kolom.</string>
     <string name="toast_hint_sheet_cut_rows_and_columns">Sheet ini terlalu besar untuk ditampilkan sepenuhnya. Menampilkan %1$s baris pertama dari %2$s baris dan %3$s kolom pertama dari %4$s kolom.</string>
     <string name="toast_hint_unsupported_file">Tidak puas dengan tampilan file ini? Buka saja di aplikasi lain.</string>
-    <string name="toast_error_save_nofile">Lokasi penyimpanan file belum dipilih.</string>
     <string name="toast_error_save_failed">File tidak dapat disimpan. Silakan hubungi support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Memori perangkat habis! Terlalu banyak gambar, atau file terlalu besar.</string>
     <string name="toast_error_password_protected">Dokumen ini dilindungi sandi</string>

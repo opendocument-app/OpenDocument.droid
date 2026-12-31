@@ -57,7 +57,7 @@ class EditsKeeper(
                         CheckpointTime.format(activity, time),
                     ),
                     SnackbarHelper.Action(R.string.action_save_copy) {
-                        fragment.prepareSave { activity.saves.save(fragment, asCopy = true) }
+                        activity.saves.save(fragment, asCopy = true)
                     },
                     isIndefinite = true,
                     isError = true,
@@ -122,12 +122,7 @@ class EditsKeeper(
             own = state.session?.id,
         ) {
             val isShown = it.id == document.request.checkpoint && it.time == state.restoredTime
-            if (
-                fragment.isAdded &&
-                    !isShown &&
-                    document === state.lastDocument &&
-                    !state.isReplaced(document.request)
-            ) {
+            if (fragment.isAdded && !isShown && state.isShown(document)) {
                 (fragment.activity as? MainActivity)?.checkpointOffers?.offer(it, fragment)
             }
         }

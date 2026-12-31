@@ -1,8 +1,6 @@
 package app.opendocument.droid.ui.document
 
 import android.content.Context
-import app.opendocument.core.DocumentType
-import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.document.EditingKind
 import app.opendocument.droid.document.LoadedDocument
@@ -49,7 +47,9 @@ class DocumentMenu(
                     listOfNotNull(
                         overview(),
                         DocumentActions.Item(DocumentAction.TTS).takeIf { document.hasText },
-                        DocumentActions.Item(DocumentAction.PRESENT).takeIf { isPresentation() },
+                        DocumentActions.Item(DocumentAction.PRESENT).takeIf {
+                            document.isPresentation
+                        },
                         DocumentActions.Item(DocumentAction.OPEN_ANOTHER),
                         DocumentActions.Item(DocumentAction.FULLSCREEN),
                     ),
@@ -86,12 +86,6 @@ class DocumentMenu(
         OverviewController.kindOf(document)
             ?.takeUnless { it == OverviewController.Kind.SHEETS && isWide }
             ?.let { DocumentActions.Item(DocumentAction.OVERVIEW, label = it.label) }
-
-    private fun isPresentation(): Boolean {
-        val fileType = mimeType?.let { Odr.fileTypeByMimetype(it) } ?: return false
-
-        return Odr.documentTypeByFileType(fileType) == DocumentType.PRESENTATION
-    }
 
     /**
      * odrcore applies them to a text document and nothing else, see [PaginationSetting.affects]. A

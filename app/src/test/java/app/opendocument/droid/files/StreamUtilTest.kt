@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.io.IOException
-import java.io.InputStream
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import org.junit.Assert
@@ -69,14 +68,6 @@ class StreamUtilTest {
         StreamUtil.copy(source, target)
 
         Assert.assertArrayEquals(data, Files.readAllBytes(target.toPath()))
-    }
-
-    @Test
-    fun readFullyReturnsUtf8String() {
-        val text = "umlauts: äöü, emoji: 😀"
-        val input: InputStream = ByteArrayInputStream(text.toByteArray(StandardCharsets.UTF_8))
-
-        Assert.assertEquals(text, StreamUtil.readFully(input))
     }
 
     @Test

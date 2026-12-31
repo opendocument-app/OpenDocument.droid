@@ -47,8 +47,8 @@ import app.opendocument.droid.ui.document.OverviewController
 import app.opendocument.droid.ui.document.PasswordPrompt
 import app.opendocument.droid.ui.document.SearchBar
 import app.opendocument.droid.ui.widget.DocumentActions
-import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
+import app.opendocument.droid.ui.widget.WIDE_DP
 import java.io.File
 import org.json.JSONObject
 
@@ -140,9 +140,7 @@ class DocumentFragment : Fragment() {
     /** The page of the next document, in place of the one on screen. */
     fun renewPageView() {
         // the search was the old page's
-        if (::searchBar.isInitialized) {
-            searchBar.end()
-        }
+        searchBar.end()
 
         pageView?.let {
             pageContainer.removeAllViews()
@@ -387,7 +385,7 @@ class DocumentFragment : Fragment() {
         get() {
             val width = view?.width ?: 0
             return if (width == 0) (activity as? MainActivity)?.isWide == true
-            else width >= EditingTools.WIDE_DP * resources.displayMetrics.density
+            else width >= WIDE_DP * resources.displayMetrics.density
         }
 
     private fun layOutForWidth() {
@@ -447,10 +445,8 @@ class DocumentFragment : Fragment() {
 
         // closing the document, or leaving the app with it open
         rememberPosition()
-        if (::keeper.isInitialized) {
-            state.wasEditing = state.lastRequest?.editable == true
-            keeper.autosave.onLeave()
-        }
+        state.wasEditing = state.lastRequest?.editable == true
+        keeper.autosave.onLeave()
     }
 
     override fun onStart() {
@@ -539,12 +535,15 @@ class DocumentFragment : Fragment() {
     val isApartFromOriginal: Boolean
         get() = state.lastRequest?.let { it.originChanged || it.originMissing } == true
 
-    /** The edit mode ended as the other half was touched, and comes back with the focus. */
+    /**
+     * Goes into the edit mode once it is shown and has the focus: a new document, or one whose edit
+     * mode ended as the other half was touched.
+     */
     var editWhenFocused = false
 
     /** Which of the open documents this shows. */
     var openId: String?
-        get() = if (::state.isInitialized) state.openId else null
+        get() = state.openId
         set(value) {
             state.openId = value
         }
@@ -615,7 +614,7 @@ class DocumentFragment : Fragment() {
 
     /** Whether the edits of [checkpoint] are what is on screen, or an older state of them. */
     fun shows(checkpoint: Checkpoint): Boolean =
-        ::state.isInitialized && state.lastDocument?.request?.checkpoint == checkpoint.id
+        state.lastDocument?.request?.checkpoint == checkpoint.id
 
     /** The old page is going away, but a theme change keeps the view model. */
     fun forgetDiscardedEdits() {
@@ -643,7 +642,7 @@ class DocumentFragment : Fragment() {
 
         if (savesWhenLoaded) {
             savesWhenLoaded = false
-            prepareSave { (activity as? MainActivity)?.saves?.save(this) }
+            (activity as? MainActivity)?.saves?.save(this)
         }
     }
 
@@ -698,10 +697,6 @@ class DocumentFragment : Fragment() {
         }
 
     fun setEditState(dirty: Boolean, canUndo: Boolean, canRedo: Boolean) {
-        if (!::state.isInitialized) {
-            return
-        }
-
         state.editsDirty = dirty
         state.canUndo = canUndo
         state.canRedo = canRedo
@@ -709,15 +704,9 @@ class DocumentFragment : Fragment() {
         if (hasTools) {
             (activity as? MainActivity)?.actionModes?.editing?.setUndoState(canUndo, canRedo)
         }
-        if (::editing.isInitialized) {
-            editing.setUndoState(canUndo, canRedo)
-        }
-        if (::parts.isInitialized) {
-            parts.onEdited()
-        }
-        if (::overview.isInitialized) {
-            overview.onEdited()
-        }
+        editing.setUndoState(canUndo, canRedo)
+        parts.onEdited()
+        overview.onEdited()
         keeper.followUnsavedEdits()
     }
 
@@ -770,10 +759,6 @@ class DocumentFragment : Fragment() {
     fun rememberPosition() {
         val document = state.lastDocument ?: return
 
-        if (!::documentLoader.isInitialized) {
-            return
-        }
-
         currentPosition()?.let { documentLoader.rememberPosition(document.request, it) }
     }
 
@@ -784,7 +769,7 @@ class DocumentFragment : Fragment() {
 
     fun writableOriginal(): Uri? = saving.writableOriginal()
 
-    fun save(outFile: Uri?) = saving.save(outFile)
+    fun save(outFile: Uri) = saving.save(outFile)
 
     fun unload() {
         // nothing left to save or to switch tabs on. the request and the file stay: they are what
@@ -825,7 +810,7 @@ class DocumentFragment : Fragment() {
         }
 
         actions.dismissMenu()
-        val searching = ::searchBar.isInitialized && searchBar.isOpen
+        val searching = searchBar.isOpen
         actions.visibility = if (visible && !searching) View.VISIBLE else View.GONE
     }
 
@@ -843,7 +828,7 @@ class DocumentFragment : Fragment() {
         return true
     }
 
-    fun endSearch() {
+    private fun endSearch() {
         searchBar.end()
     }
 
@@ -866,21 +851,17 @@ class DocumentFragment : Fragment() {
     val lastRequest: DocumentRequest?
         get() = state.lastRequest
 
-    fun hasLastResult(): Boolean {
-        // the activity can hold a freshly constructed fragment that has not been created yet
-        return ::state.isInitialized && state.lastRequest != null
-    }
+    fun hasLastResult(): Boolean = state.lastRequest != null
 
     /** Whether a document has rendered and is on screen. */
-    fun isShowingDocument(): Boolean = ::state.isInitialized && state.lastDocument != null
+    fun isShowingDocument(): Boolean = state.lastDocument != null
 
     /** Whether the document is in edit mode. */
-    fun isEditing(): Boolean = ::state.isInitialized && state.lastRequest?.editable == true
+    fun isEditing(): Boolean = state.lastRequest?.editable == true
 
     /** Whether the page holds edits or marks no save has written. */
     fun hasUnsavedEdits(): Boolean =
-        ::state.isInitialized &&
-            (state.editsDirty || state.lastDocument?.request?.checkpoint != null)
+        state.editsDirty || state.lastDocument?.request?.checkpoint != null
 
     /** Like [hasUnsavedEdits], but hears of an open cell too, which the page does not tell of. */
     fun askForEdits(onAnswer: (Boolean) -> Unit) {
@@ -901,7 +882,7 @@ class DocumentFragment : Fragment() {
 
     /** Our copy of the document, where it prints itself - see [PrintingManager.printsOriginal]. */
     fun printableOriginal(): File? {
-        val document = (if (::state.isInitialized) state.lastDocument else null) ?: return null
+        val document = state.lastDocument ?: return null
         if (
             !PrintingManager.printsOriginal(
                 document.file.mimeType,
@@ -919,11 +900,11 @@ class DocumentFragment : Fragment() {
 
     /** The paper the document is laid out for - see [CoreLoader.pageSize]. */
     val pageSize: PageSize?
-        get() = if (::state.isInitialized) state.lastDocument?.pageSize else null
+        get() = state.lastDocument?.pageSize
 
     /** The language the document states - see [CoreLoader.locale]. */
     val locale: String?
-        get() = if (::state.isInitialized) state.lastDocument?.locale else null
+        get() = state.lastDocument?.locale
 
     val lastFileType: String?
         get() = state.lastFile?.mimeType
@@ -935,26 +916,16 @@ class DocumentFragment : Fragment() {
         super.onDestroyView()
 
         // a dialog, not a fragment: it would leak the window of an activity being recreated
-        if (::actions.isInitialized) {
-            actions.dismissMenu()
-        }
+        actions.dismissMenu()
         inserts.dismissDialogs()
-        if (::passwordPrompt.isInitialized) {
-            passwordPrompt.dismiss()
-        }
-        if (::overview.isInitialized) {
-            overview.close()
-        }
+        passwordPrompt.dismiss()
+        overview.close()
 
         // closing a document ends no edit mode here
-        if (::editing.isInitialized) {
-            editing.releaseTools()
-        }
+        editing.releaseTools()
 
-        if (::documentLoader.isInitialized) {
-            documentLoader.loadListener = null
-            documentLoader.saveListener = null
-        }
+        documentLoader.loadListener = null
+        documentLoader.saveListener = null
 
         // no callback is coming, except on a configuration change - there the recreated
         // fragment inherits both the listener and the view model
@@ -963,9 +934,7 @@ class DocumentFragment : Fragment() {
             saving.end(isOver = false)
             progress.dismiss()
             keeper.leaveWithWindow()
-            if (::documentLoader.isInitialized) {
-                documentLoader.release()
-            }
+            documentLoader.release()
         }
 
         pageView?.let {

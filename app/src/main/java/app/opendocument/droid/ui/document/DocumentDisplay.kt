@@ -59,11 +59,7 @@ class DocumentDisplay(
         }
 
         pageView.evaluateJavascript("window.odr && odr.getPage ? odr.getPage() : null") { result ->
-            if (
-                !fragment.isAdded ||
-                    state.lastDocument !== document ||
-                    state.isReplaced(document.request)
-            ) {
+            if (!fragment.isAdded || !state.isShown(document)) {
                 return@evaluateJavascript
             }
 

@@ -54,7 +54,7 @@ import app.opendocument.droid.ui.support.SupportOffers
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.DocumentTabs
-import app.opendocument.droid.ui.widget.EditingTools
+import app.opendocument.droid.ui.widget.WIDE_DP
 
 class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentActions.Listener {
 
@@ -83,9 +83,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         get() =
             supportFragmentManager.findFragmentByTag(SettingsFragment.FRAGMENT_TAG)
                 as SettingsFragment?
-
-    /** A new document goes into the edit mode once it is up. */
-    private var editWhenShown = false
 
     // predictive back (default from targetSdk 36) delivers neither KEYCODE_BACK nor
     // onBackPressed(), so back is intercepted through the dispatcher
@@ -399,8 +396,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         if (documentFragment != null) {
             landingContainer.visibility = View.GONE
             documentContainer.visibility = View.VISIBLE
-
-            landingFragment?.setLandingVisible(false)
         }
 
         for (id in halves.shownIds) {
@@ -415,13 +410,10 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         crashManager.log("onStart")
 
         // Ask only on an idle landing screen. onStart also handles returning to an existing task.
-        if (documentFragment == null && loadOnStart == null) {
-            if (leftForOwnActivity) {
-                leftForOwnActivity = false
-            } else {
-                prompts.askForReviewIfEarned()
-            }
+        if (documentFragment == null && loadOnStart == null && !leftForOwnActivity) {
+            prompts.askForReviewIfEarned()
         }
+        leftForOwnActivity = false
 
         if (documentFragment?.isStale == true) {
             lastUri = loadOnStart
@@ -475,10 +467,10 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      * Whether the window has room for what a tablet shows: words in the bar, tabs at the bottom.
      */
     val isWide: Boolean
-        get() = resources.configuration.screenWidthDp >= EditingTools.WIDE_DP
+        get() = resources.configuration.screenWidthDp >= WIDE_DP
 
     private val isTablet: Boolean
-        get() = resources.configuration.smallestScreenWidthDp >= EditingTools.WIDE_DP
+        get() = resources.configuration.smallestScreenWidthDp >= WIDE_DP
 
     val hasRoomForTwo: Boolean
         get() = resources.configuration.screenWidthDp >= SIDE_BY_SIDE_DP
@@ -558,7 +550,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             this,
             getString(R.string.checkpoint_original_changed, fragment.lastFilename.orEmpty()),
             SnackbarHelper.Action(R.string.action_save_copy) {
-                fragment.prepareSave { saves.save(fragment, asCopy = true) }
+                saves.save(fragment, asCopy = true)
             },
             isIndefinite = true,
         )
@@ -608,7 +600,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         switcher.leaveShown {
             val fragment = prepareToShow(uri, openedExternally)
             fragment.openId = open?.id
-            editWhenShown = edit
+            fragment.editWhenFocused = edit
 
             crashManager.log("loading document at: $uri")
             analyticsManager.report(
@@ -650,8 +642,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         }
 
         documentOpenedExternally = openedExternally
-        // only the document New made goes straight into editing, not one opened while it loads
-        editWhenShown = false
 
         saves.forgetPlace()
         lastUri = uri
@@ -659,8 +649,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         if (documentFragment == null) {
             landingContainer.visibility = View.GONE
             documentContainer.visibility = View.VISIBLE
-
-            landingFragment?.setLandingVisible(false)
 
             // the manager can still be holding one the field has not been handed yet, e.g. after
             // the process was recreated - taking that one keeps whatever it had already loaded
@@ -770,12 +758,10 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         super.onSupportActionModeFinished(mode)
 
         actionModes.onFinished()
-
-        updateDocumentActionsVisible()
-
         actionModes.forget()
         openDocumentsBar.onBarClosed()
-        showOpenDocuments()
+
+        updateDocumentActionsVisible()
 
         // what waited for the edit or the reading to end; posted, as the fragment hears of it too
         handler.post { prompts.showScreenIfDue() }
@@ -824,8 +810,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
     /** Coming back from the pages is not the user opening the app, see [LaunchPrompts]. */
     fun showWhatsNew(onRequest: Boolean) {
-        // over a document onStart does not read the flag, and it would skip a later ask
-        leftForOwnActivity = documentFragment == null
+        leftForOwnActivity = true
         startActivity(WhatsNewActivity.intent(this, onRequest))
     }
 
@@ -833,8 +818,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      * Ad privacy settings: in the app with ads, always, trial and pass included, as on ios. Never
      * in the others. A tap brings the form, or says there is none to show where the phone is.
      */
-    fun offersPrivacyOptions(): Boolean = Features.withAds
-
     fun showPrivacyOptions() = store.showPrivacyOptions()
 
     /**
@@ -974,7 +957,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 this,
                 analyticsManager,
                 fragment.lastFilename.takeIf { edited.size > 1 },
-                save = { fragment.prepareSave { saves.save(fragment) } },
+                save = { saves.save(fragment) },
                 discard = { askAbout(index + 1) },
             )
         }
@@ -985,10 +968,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     fun onDocumentShown(fragment: DocumentFragment) {
         store.onDocumentOpened()
 
-        if (editWhenShown) {
-            editWhenShown = false
-            fragment.editWhenFocused = true
-        }
         if (fragment === documentFragment) {
             editIfDue(fragment)
         }
@@ -1075,7 +1054,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     private fun showLanding(keepMessage: Boolean) {
         store.onDocumentClosed()
         leavePresenting()
-        editWhenShown = false
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
         // about a document that is no longer on the screen. unless it is the reason we are leaving
         if (!keepMessage) {
@@ -1099,7 +1077,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
         // the fragment is only hidden, not stopped, so it has to be told to pick the document
         // that was just closed up into the recently opened list
-        landingFragment?.setLandingVisible(true)
+        landingFragment?.reload()
 
         // what waited for the document to close. posted, so a failure's dialog shown right after
         // comes first, and the screen waits for it

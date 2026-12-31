@@ -13,7 +13,6 @@ import android.widget.EditText
 import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
 import app.opendocument.droid.library.OpenDocuments
@@ -54,16 +53,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
         adapter = LandingAdapter(this)
 
-        val columns = maxOf(MIN_COLUMNS, resources.configuration.screenWidthDp / COLUMN_DP)
-        val grid = GridLayoutManager(requireContext(), columns)
-        grid.spanSizeLookup =
-            object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int =
-                    if (adapter.isFullWidth(position)) columns else 1
-            }
-
         val list: RecyclerView = view.findViewById(R.id.landing_list)
-        list.layoutManager = grid
+        list.layoutManager = adapter.newGrid(requireContext())
         list.adapter = adapter
 
         val fab: ExtendedFloatingActionButton = view.findViewById(R.id.landing_open_fab)
@@ -112,17 +103,12 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
     }
 
     /**
-     * Refreshes recents when MainActivity reveals this fragment; hiding it does not stop its
+     * Reads the recents again when MainActivity reveals this fragment; hiding it does not stop its
      * lifecycle.
      */
-    fun setLandingVisible(visible: Boolean) {
-        // MainActivity can swap the containers before the view exists, on a launch that goes
-        // straight into a document; onViewCreated reloads anyway once it gets there
-        if (!::viewModel.isInitialized) {
-            return
-        }
-
-        if (visible) {
+    fun reload() {
+        // without a view yet, onResume does it
+        if (::viewModel.isInitialized) {
             viewModel.reload()
         }
     }
@@ -347,10 +333,6 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
     companion object {
         const val FRAGMENT_TAG: String = "landing_fragment"
-
-        /** A phone's columns, and how wide a column gets before a wider screen adds one. */
-        private const val MIN_COLUMNS = 3
-        private const val COLUMN_DP = 120
 
         private const val MENU_FAVORITE = 1
         private const val MENU_SHARE = 2

@@ -238,8 +238,8 @@ class AdManager {
         houseTurns.postDelayed(houseTurnEnd, HouseAdTurn.LENGTH_MILLIS)
     }
 
-    /** Swaps the slot between the two views already in it, or hides both while neither has run. */
-    private fun show(view: View?) {
+    /** Swaps the slot between the two views already in it. */
+    private fun show(view: View) {
         if (!enabled) {
             return
         }
@@ -247,7 +247,7 @@ class AdManager {
         adView?.visibility = if (view === adView) View.VISIBLE else View.GONE
         houseAd?.visibility = if (view === houseAd) View.VISIBLE else View.GONE
 
-        adContainer.visibility = if (view == null) View.GONE else View.VISIBLE
+        adContainer.visibility = View.VISIBLE
     }
 
     private fun hideGoogleAds() {

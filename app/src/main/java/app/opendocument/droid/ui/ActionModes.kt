@@ -1,7 +1,6 @@
 package app.opendocument.droid.ui
 
 import androidx.appcompat.view.ActionMode
-import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.document.EditActionModeCallback
@@ -30,9 +29,7 @@ class ActionModes(private val activity: MainActivity) {
         get() = readingAloud != null
 
     fun edit(fragment: DocumentFragment) {
-        // the button stands on the core's answer, and every edition opens what it
-        // names: what lite does not sell is the tool, which says so in the strip
-        if (!Features.offersEditing(fragment.editingKind)) {
+        if (!fragment.editingKind.isEditable) {
             return
         }
 

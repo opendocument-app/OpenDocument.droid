@@ -3,6 +3,8 @@ package app.opendocument.droid.document
 import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
+import app.opendocument.core.DocumentType
+import app.opendocument.core.Odr
 import app.opendocument.droid.files.ParcelUtil
 
 /**
@@ -28,6 +30,12 @@ class LoadedDocument(
     /** A drawing or a template of one, which takes a picture without a caret. */
     val isDrawing: Boolean
         get() = file.mimeType?.startsWith("application/vnd.oasis.opendocument.graphics") == true
+
+    val isPresentation: Boolean
+        get() {
+            val type = file.mimeType?.let { Odr.fileTypeByMimetype(it) } ?: return false
+            return Odr.documentTypeByFileType(type) == DocumentType.PRESENTATION
+        }
 
     /** This document as [request] asks for it: what it was rendered from stays the same. */
     fun with(request: DocumentRequest): LoadedDocument =

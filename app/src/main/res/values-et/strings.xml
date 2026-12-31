@@ -11,7 +11,6 @@
     <string name="toast_hint_sheet_cut_columns">See tööleht on liiga suur, et seda tervikuna kuvada. Kuvatakse %2$s veerust esimesed %1$s.</string>
     <string name="toast_hint_sheet_cut_rows_and_columns">See tööleht on liiga suur, et seda tervikuna kuvada. Kuvatakse %2$s reast esimesed %1$s ja %4$s veerust esimesed %3$s.</string>
     <string name="toast_hint_unsupported_file">Ei ole rahul sellega, kuidas faili kuvatakse? Ava see hoopis mõnes teises rakenduses.</string>
-    <string name="toast_error_save_nofile">Faili salvestamiseks ei valitud asukohta.</string>
     <string name="toast_error_save_failed">Faili ei õnnestunud salvestada. Võta ühendust aadressil support@opendocument.app</string>
     <string name="toast_error_out_of_memory">Seadme mälu sai otsa! Liiga palju pilte või liiga suur fail.</string>
     <string name="toast_error_password_protected">See dokument on parooliga kaitstud</string>

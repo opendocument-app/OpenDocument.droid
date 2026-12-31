@@ -17,7 +17,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import app.opendocument.droid.document.CoreLoader
 import app.opendocument.droid.document.ReadingPosition
-import app.opendocument.droid.files.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import org.json.JSONObject
@@ -155,7 +154,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
         settings.setSupportZoom(true)
-        settings.defaultTextEncodingName = StreamUtil.ENCODING
+        settings.defaultTextEncodingName = "UTF-8"
         settings.javaScriptEnabled = true
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
