@@ -4,42 +4,81 @@
 
 set -u
 
+# Fails when the device is not up after a few minutes.
+wait_for_boot() {
+  timeout 3m adb wait-for-device || return 1
+  for _ in $(seq 90); do
+    [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && return 0
+    sleep 2
+  done
+  return 1
+}
+
 # the api 29 image leaves dalvik.vm.heapsize empty, or the emulator sets it only after the
 # framework has started. either way its processes can be stuck at the runtime's default of 16m,
 # whatever the property says by now: system_server then dies of OutOfMemoryError during an
 # install ("Can't find service: package") and the run hangs. restart the framework with the heap set
-heapsize=$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')
-echo "dalvik.vm.heapsize: '${heapsize}'"
-if [ -z "$heapsize" ] || [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 29 ]; then
-  adb root && adb wait-for-device
-  adb shell "setprop dalvik.vm.heapsize ${heapsize:-512m} && setprop sys.boot_completed 0 && stop && start"
-  for _ in $(seq 90); do
-    [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
-    sleep 2
-  done
-  adb unroot && adb wait-for-device
-  echo "dalvik.vm.heapsize now: '$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')'," \
-    "booted: '$(adb shell getprop sys.boot_completed | tr -d '\r')'"
-fi
+prepare_device() {
+  heapsize=$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')
+  echo "dalvik.vm.heapsize: '${heapsize}'"
+  if [ -z "$heapsize" ] || [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 29 ]; then
+    adb root && adb wait-for-device
+    adb shell "setprop dalvik.vm.heapsize ${heapsize:-512m} && setprop sys.boot_completed 0 && stop && start"
+    wait_for_boot
+    adb unroot && adb wait-for-device
+    echo "dalvik.vm.heapsize now: '$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')'," \
+      "booted: '$(adb shell getprop sys.boot_completed | tr -d '\r')'"
+  fi
+
+  # a system app that stops responding puts its dialog over the screen, and the
+  # dark mode tests read the middle of the screen: "Pixel Launcher isn't
+  # responding" failed them on api 34 over a page that was dark. with this set,
+  # the system stops a stuck app in the background and shows nothing
+  adb shell settings put global hide_error_dialogs 1 || true
+}
+
+# Changes each time the device boots.
+boot_id() {
+  adb shell cat /proc/sys/kernel/random/boot_id 2> /dev/null | tr -d '\r'
+}
+
+# Fails too when the device is gone for good, or either id is unknown.
+rebooted_since() {
+  wait_for_boot || return 1
+  local now
+  now=$(boot_id)
+  [ -n "$1" ] && [ -n "$now" ] && [ "$now" != "$1" ]
+}
+
+# the three editions take up to 25 minutes on api 26; anything past 33 is hung, and a hang has to
+# end as an ordinary failure so the logcat below still gets dumped and uploaded -
+# that is the only view into what the guest was doing. the workflow resolved and built
+# everything before the emulator started, so nothing here needs the repositories
+run_tests() {
+  # Old reports must not hide an installation or runner failure.
+  rm -rf app/build/outputs/androidTest-results/connected
+  timeout --kill-after=1m "$((33 * 60 - SECONDS))" ./gradlew connectedCheck
+}
+
+prepare_device
 
 # Clear logcat before the tests. Fails with "failed to clear the 'main' log" on
 # some system images (api 26 among them) and must not abort the run.
 adb logcat -c || true
 
-# a system app that stops responding puts its dialog over the screen, and the
-# dark mode tests read the middle of the screen: "Pixel Launcher isn't
-# responding" failed them on api 34 over a page that was dark. with this set,
-# the system stops a stuck app in the background and shows nothing
-adb shell settings put global hide_error_dialogs 1 || true
-
-# Old reports must not hide an installation or runner failure.
-rm -rf app/build/outputs/androidTest-results/connected
 status=0
-# the three editions take up to 25 minutes on api 26; anything past 33 is hung, and a hang has to
-# end as an ordinary failure so the logcat below still gets dumped and uploaded -
-# that is the only view into what the guest was doing. the workflow resolved and built
-# everything before the emulator started, so nothing here needs the repositories
-timeout --kill-after=1m 33m ./gradlew connectedCheck || status=$?
+booted_as=$(boot_id)
+run_tests || status=$?
+
+# the api 26 emulator now and then reboots in the middle of a test, which ends the run with "Test
+# run failed to complete" and says nothing about the app. early enough, there is time to start over
+if [ "$status" != 0 ] && [ "$SECONDS" -lt 600 ] && rebooted_since "$booted_as"; then
+  echo "::warning::The emulator rebooted during the tests, which start over."
+  prepare_device
+  status=0
+  run_tests || status=$?
+fi
+
 if [ "$status" = 0 ]; then
   python3 .github/scripts/verify-instrumented-tests.py || status=$?
 fi
