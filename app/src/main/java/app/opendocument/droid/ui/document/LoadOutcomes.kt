@@ -85,7 +85,6 @@ class LoadOutcomes(
         keeper.startSession(document)
         keeper.followOpenDocument(document)
 
-        // clears lastSelectedTab, so what renderAgain put aside is read after it
         parts.clear()
 
         val load = state.pending

@@ -162,7 +162,7 @@ class DocumentFragment : Fragment() {
             pageView.offersListener = { isFirst -> onOffersKnown(isFirst) }
             pageView.pageListener = { onPageShown(it) }
         } catch (t: Throwable) {
-            // crashManager is not set yet: onViewCreated has not run
+            crashManager.log(t)
 
             val errorString =
                 "Please install \"Android System WebView\" and restart the app afterwards."
