@@ -9,7 +9,6 @@ import androidx.test.espresso.matcher.ViewMatchers.isSelected
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.DocumentAction
@@ -94,7 +93,7 @@ class MarkingTests : DocumentTests() {
         val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
         val pageView = checkNotNull(fragment.pageView)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.annotation") })
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { selectPageText(pageView).isNotEmpty() })
@@ -141,7 +140,7 @@ class MarkingTests : DocumentTests() {
         val saved = File(requireTestFile("dummy.pdf").parentFile, "saved.pdf")
         saved.writeText("")
         val before = documentFragment.lastDocument
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
         }
         Assert.assertTrue(

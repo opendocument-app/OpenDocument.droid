@@ -17,7 +17,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.ui.widget.DocumentAction
 import org.hamcrest.Matchers.not
@@ -34,10 +33,9 @@ class SearchTests : DocumentTests() {
     fun searchNavigationStaysAccessibleAcrossRotation() {
         val activity = mainActivityActivityTestRule.activity
         val originalOrientation = activity.requestedOrientation
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
 
         fun rotateTo(requested: Int, expected: Int) {
-            instrumentation.runOnMainSync { activity.requestedOrientation = requested }
+            onMain { activity.requestedOrientation = requested }
             Assert.assertTrue(
                 "activity did not rotate",
                 waitFor(10000) { activity.resources.configuration.orientation == expected },
@@ -109,7 +107,7 @@ class SearchTests : DocumentTests() {
             onView(withContentDescription(R.string.menu_edit)).check(matches(isDisplayed()))
             waitForDocumentActions()
         } finally {
-            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+            onMain { activity.requestedOrientation = originalOrientation }
         }
     }
 
@@ -180,7 +178,7 @@ class SearchTests : DocumentTests() {
 
         // what another sheet's tab does: the page goes, and the count with it
         val fragment = waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)!!
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val page = fragment.pageView!!
             page.loadUrl(page.url!!)
         }

@@ -25,7 +25,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
@@ -53,7 +52,7 @@ class OpeningTests : DocumentTests() {
         waitForDocumentActions()
 
         val fragment = waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)!!
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val page = fragment.pageView!!
             Assert.assertFalse(page.settings.allowFileAccess)
             Assert.assertFalse(page.settings.allowContentAccess)
@@ -82,7 +81,7 @@ class OpeningTests : DocumentTests() {
         waitForDocumentActions()
 
         val fragment = waitForDocumentFragment(mainActivityActivityTestRule.activity, 10000)!!
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val page = fragment.pageView!!
             val detail =
                 object : RenderProcessGoneDetail() {
@@ -273,7 +272,7 @@ class OpeningTests : DocumentTests() {
             // the highlighter, which every edition offers
             Assert.assertTrue(pageAnswers(pageView, HIGHLIGHT_FIRST_RUN))
             Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.SAVE)
             }
 
@@ -295,7 +294,7 @@ class OpeningTests : DocumentTests() {
         val activity = mainActivityActivityTestRule.activity
 
         val testFileUri = uriOf(requireTestFile("encrypted.doc"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.loadUri(testFileUri) }
+        onMain { activity.loadUri(testFileUri) }
 
         awaitViewWithText(R.string.toast_error_cannot_decrypt)
 
@@ -309,7 +308,7 @@ class OpeningTests : DocumentTests() {
         // the core claims the format and fails on the file, which is final. not loadDocument(),
         // which waits for a fragment this path takes back down
         val testFileUri = uriOf(requireTestFile("corrupt.odt"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.loadUri(testFileUri) }
+        onMain { activity.loadUri(testFileUri) }
 
         awaitViewWithText(R.string.dialog_broken_file)
 
@@ -330,7 +329,7 @@ class OpeningTests : DocumentTests() {
         Assert.assertNotNull(pageView)
 
         // a path the server has nothing under, which errors the same way a page it cannot render
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             pageView!!.loadUrl("$partUri.missing")
         }
 
@@ -357,14 +356,14 @@ class OpeningTests : DocumentTests() {
         Assert.assertNotNull(pageView)
 
         // what the webview is left to try when shouldOverrideUrlLoading finds no app for a link
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             pageView!!.loadUrl("nosuchscheme://example")
         }
 
         // a plain wait: this asserts something does not happen, after a webview round trip
         // that nothing idles on
         SystemClock.sleep(3000)
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        instrumentation.waitForIdleSync()
 
         Assert.assertNotNull("the document was given up on", documentFragment.lastDocument)
         onView(withText(R.string.dialog_broken_file)).check(doesNotExist())
@@ -416,12 +415,11 @@ class OpeningTests : DocumentTests() {
     @Test
     fun theButtonsStandAboveTheTabsOnlyWhileThereAreTabs() {
         val activity = mainActivityActivityTestRule.activity
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val originalOrientation = activity.requestedOrientation
         val lifted = { activity.findViewById<View>(R.id.document_actions).paddingBottom > 0 }
 
         try {
-            instrumentation.runOnMainSync {
+            onMain {
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             }
             Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
@@ -432,7 +430,7 @@ class OpeningTests : DocumentTests() {
             loadDocument(activity, requireTestFile("dummy.pdf"))
             Assert.assertTrue("the buttons should come down", waitFor(10000) { !lifted() })
         } finally {
-            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+            onMain { activity.requestedOrientation = originalOrientation }
         }
     }
 

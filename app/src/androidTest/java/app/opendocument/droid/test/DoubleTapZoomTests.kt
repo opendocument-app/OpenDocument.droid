@@ -1,4 +1,3 @@
-// ActivityTestRule instead of ActivityScenario, for the reason MainActivityTests gives.
 @file:Suppress("DEPRECATION")
 
 package app.opendocument.droid.test
@@ -6,15 +5,11 @@ package app.opendocument.droid.test
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.PageView
-import java.io.File
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Rule
@@ -101,9 +96,9 @@ class DoubleTapZoomTests {
         Assert.assertTrue("zoomed after a hold", settledScale() < fitted * 1.5f)
     }
 
-    private fun tapThenPutDown(x: Float, y: Float) = onMainThread { dispatchTapThenDown(x, y) }
+    private fun tapThenPutDown(x: Float, y: Float) = onMain { dispatchTapThenDown(x, y) }
 
-    private fun doubleTap(x: Float, y: Float) = onMainThread {
+    private fun doubleTap(x: Float, y: Float) = onMain {
         dispatchTapThenDown(x, y)
         dispatch(MotionEvent.ACTION_UP, x, y)
     }
@@ -119,7 +114,7 @@ class DoubleTapZoomTests {
 
     private var downTime = 0L
 
-    private fun touch(action: Int, x: Float, y: Float) = onMainThread { dispatch(action, x, y) }
+    private fun touch(action: Int, x: Float, y: Float) = onMain { dispatch(action, x, y) }
 
     private fun dispatch(
         action: Int,
@@ -139,7 +134,7 @@ class DoubleTapZoomTests {
         var since = 0L
         waitFor(20000) {
             var scale = 0f
-            onMainThread { scale = pageView.scale }
+            onMain { scale = pageView.scale }
             if (scale != last) {
                 last = scale
                 since = SystemClock.elapsedRealtime()
@@ -151,49 +146,17 @@ class DoubleTapZoomTests {
 
     private fun openPageView(name: String): PageView {
         val activity = mainActivityActivityTestRule.launchActivity(null)
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
         // a name of its own, as the app reopens a document where it was left
-        val file = File(context.cacheDir, "zoom-${SystemClock.uptimeMillis()}-$name")
-        instrumentation.context.assets.open(name).use { input ->
-            file.outputStream().use { input.copyTo(it) }
-        }
-        val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", file)
-        onMainThread { activity.loadUri(uri) }
-
-        var fragment: DocumentFragment? = null
-        Assert.assertTrue(
-            "$name never loaded",
-            waitFor(60000) {
-                fragment =
-                    activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                        as DocumentFragment?
-                fragment?.lastDocument?.request?.uri == uri
-            },
-        )
-        val view = checkNotNull(fragment?.pageView) { "no page view" }
+        val file = extract(name, "zoom-${SystemClock.uptimeMillis()}-$name")
+        val view = checkNotNull(activity.show(file).pageView) { "no page view" }
         Assert.assertTrue(
             "$name was never drawn",
             waitFor(60000) {
                 var drawn = false
-                onMainThread { drawn = view.progress == 100 && view.contentHeight > 0 }
+                onMain { drawn = view.progress == 100 && view.contentHeight > 0 }
                 drawn
             },
         )
         return view
     }
-
-    private fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
-            if (condition()) {
-                return true
-            }
-            SystemClock.sleep(50)
-        }
-        return false
-    }
-
-    private fun onMainThread(block: () -> Unit) =
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 }

@@ -22,7 +22,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.DocumentAction
@@ -79,7 +78,7 @@ class OverviewTests : DocumentTests() {
         val fragment = loadDocument(activity, requireTestFile("dummy.pdf"))
         val pageView = requireNotNull(fragment.pageView)
         waitForDocumentActions()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue("the strip should come up", awaitEditingTools())
@@ -166,7 +165,6 @@ class OverviewTests : DocumentTests() {
         openOverview()
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tileCenter(1) != null })
 
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val (startX, startY) = checkNotNull(tileCenter(0))
         val (nextX, nextY) = checkNotNull(tileCenter(1))
         // a tile makes room once the dragged one is past it
@@ -204,7 +202,7 @@ class OverviewTests : DocumentTests() {
 
     private fun tileCenter(index: Int): Pair<Float, Float>? {
         val center = AtomicReference<Pair<Float, Float>?>()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val tile = overviewList().findViewHolderForAdapterPosition(index)?.itemView
             if (tile != null) {
                 val at = IntArray(2)
@@ -218,7 +216,7 @@ class OverviewTests : DocumentTests() {
 
     private fun tileNumber(index: Int): String? {
         val number = AtomicReference<String?>()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val tile = overviewList().findViewHolderForAdapterPosition(index)?.itemView
             number.set(tile?.findViewById<TextView>(R.id.page_tile_name)?.text?.toString())
         }
@@ -250,7 +248,7 @@ class OverviewTests : DocumentTests() {
 
     private fun openOverview() {
         val activity = mainActivityActivityTestRule.activity
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.OVERVIEW)
         }
         Assert.assertTrue(
@@ -263,7 +261,7 @@ class OverviewTests : DocumentTests() {
         mainActivityActivityTestRule.activity.findViewById(R.id.page_overview_list)
 
     private fun tapTile(index: Int) {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             overviewList().findViewHolderForAdapterPosition(index)!!.itemView.performClick()
         }
     }
@@ -271,7 +269,7 @@ class OverviewTests : DocumentTests() {
     /** Whether the sheet of a tile shows a white page with something on it. */
     private fun tileShowsText(index: Int): Boolean {
         val shows = AtomicReference(false)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             val sheet =
                 overviewList()
                     .findViewHolderForAdapterPosition(index)
@@ -299,30 +297,29 @@ class OverviewTests : DocumentTests() {
     @Test
     fun theMenuOffersTheSheetsOnceTheWindowIsNarrow() {
         val activity = mainActivityActivityTestRule.activity
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         Assume.assumeFalse(activity.isWide)
         val originalOrientation = activity.requestedOrientation
 
         try {
-            instrumentation.runOnMainSync {
+            onMain {
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             }
             Assert.assertTrue("the window should be wide", waitFor(10000) { activity.isWide })
             loadDocument(activity, requireTestFile("spreadsheet-test.ods"))
             waitForDocumentActions()
 
-            instrumentation.runOnMainSync {
+            onMain {
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
             Assert.assertTrue("the window should be narrow", waitFor(10000) { !activity.isWide })
             instrumentation.waitForIdleSync()
-            instrumentation.runOnMainSync {
+            onMain {
                 activity.findViewById<View>(R.id.document_actions_more).performClick()
             }
             awaitViewWithText(R.string.overview_sheets)
             onView(withText(R.string.overview_sheets)).check(matches(isDisplayed()))
         } finally {
-            instrumentation.runOnMainSync { activity.requestedOrientation = originalOrientation }
+            onMain { activity.requestedOrientation = originalOrientation }
         }
     }
 

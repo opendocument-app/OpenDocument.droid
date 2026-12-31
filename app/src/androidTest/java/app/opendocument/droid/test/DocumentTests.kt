@@ -11,7 +11,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.annotation.StringRes
-import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
@@ -27,18 +26,13 @@ import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
 import app.opendocument.core.Html
 import app.opendocument.core.HtmlConfig
 import app.opendocument.droid.R
 import app.opendocument.droid.document.CoreLoader
 import app.opendocument.droid.files.UploadOnCloseProvider
 import app.opendocument.droid.library.Checkpoint
-import app.opendocument.droid.library.CheckpointStore
-import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.ui.OpenFileIdling
@@ -49,12 +43,9 @@ import app.opendocument.droid.ui.document.EditActionModeCallback
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -82,7 +73,7 @@ abstract class DocumentTests {
     fun setUp() {
         Autosave.quietMs = 500
         Autosave.longestMs = 3_000
-        forgetCheckpoints()
+        forgetOpenDocuments()
 
         val mainActivity = mainActivityActivityTestRule.launchActivity(null)
 
@@ -100,12 +91,7 @@ abstract class DocumentTests {
         Intents.init()
 
         // a recent colour is a second swatch of its colour
-        InstrumentationRegistry.getInstrumentation()
-            .targetContext
-            .getSharedPreferences("editing_colors", Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .commit()
+        context.getSharedPreferences("editing_colors", Context.MODE_PRIVATE).edit().clear().commit()
 
         // espresso picks its root by window focus and fails where it finds none, so wait for
         // focus here rather than in the first onView of a test
@@ -113,31 +99,6 @@ abstract class DocumentTests {
             "the activity never took window focus",
             waitForWindowFocus(mainActivity, WINDOW_FOCUS_TIMEOUT_MS),
         )
-    }
-
-    /** A test that ends with edits left leaves a question about them for the next start. */
-    private fun forgetCheckpoints() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // an activity hands in its last edits as it stops
-        waitFor(EDIT_MODE_TIMEOUT_MS) {
-            val left = AtomicReference(false)
-            instrumentation.runOnMainSync {
-                val monitor = ActivityLifecycleMonitorRegistry.getInstance()
-                left.set(
-                    (Stage.entries - Stage.DESTROYED).none { stage ->
-                        monitor.getActivitiesInStage(stage).any { it is MainActivity }
-                    }
-                )
-            }
-            left.get()
-        }
-        val settled = CountDownLatch(1)
-        instrumentation.runOnMainSync { Checkpoints.settle { settled.countDown() } }
-        settled.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        checkpoints().clear()
-        instrumentation.runOnMainSync {
-            OpenDocuments.clear(instrumentation.targetContext)
-        }
     }
 
     @After
@@ -152,16 +113,16 @@ abstract class DocumentTests {
         // about, and it would still be around when the next test launches its own
         val resumed = resumedMainActivity()
         if (resumed != null && resumed !== mainActivityActivityTestRule.activity) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { resumed.finish() }
+            onMain { resumed.finish() }
         }
 
         if (mainActivityActivityTestRule.activity != null) {
             mainActivityActivityTestRule.finishActivity()
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            instrumentation.waitForIdleSync()
         }
 
         // the question would cover the first screen of the next test class
-        forgetCheckpoints()
+        forgetOpenDocuments()
     }
 
     protected fun page(): PageView =
@@ -212,17 +173,8 @@ abstract class DocumentTests {
             .orEmpty()
     }
 
-    protected fun onMain(action: () -> Unit) =
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
-
     protected fun shows(pageView: PageView?, text: String): Boolean =
         pageView != null && pageAnswers(pageView, "document.body.textContent.includes('$text')")
-
-    protected fun settleCheckpoints() {
-        val settled = CountDownLatch(1)
-        onMain { Checkpoints.settle { settled.countDown() } }
-        Assert.assertTrue(settled.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
-    }
 
     /** A copy of [name] for a test that writes to it. */
     protected fun copyOf(name: String, copy: String): File =
@@ -235,9 +187,7 @@ abstract class DocumentTests {
     protected fun openDocuments(): List<OpenDocument> {
         val documents = AtomicReference<List<OpenDocument>>(emptyList())
         onMain {
-            documents.set(
-                OpenDocuments.all(InstrumentationRegistry.getInstrumentation().targetContext)
-            )
+            documents.set(OpenDocuments.all(context))
         }
 
         return documents.get()
@@ -245,23 +195,8 @@ abstract class DocumentTests {
 
     protected fun documentFragment() = fragmentWithTag("document_fragment")
 
-    protected fun fragmentWithTag(tag: String): DocumentFragment? {
-        val activity = resumedMainActivity() ?: return null
-
-        return findFragment(activity, tag)
-    }
-
-    /** On the main thread, where the fragments come and go. */
-    private fun findFragment(activity: MainActivity, tag: String): DocumentFragment? {
-        val fragment = AtomicReference<DocumentFragment?>()
-        onMain {
-            fragment.set(
-                activity.supportFragmentManager.findFragmentByTag(tag) as DocumentFragment?
-            )
-        }
-
-        return fragment.get()
-    }
+    protected fun fragmentWithTag(tag: String): DocumentFragment? =
+        resumedMainActivity()?.findDocumentFragment(tag)
 
     /** Opens [name] while another document is on screen. */
     protected fun openNext(name: String) {
@@ -278,9 +213,6 @@ abstract class DocumentTests {
         )
     }
 
-    protected fun checkpoints() =
-        CheckpointStore.of(InstrumentationRegistry.getInstrumentation().targetContext)
-
     protected fun awaitCheckpoint(timeoutMs: Long = EDIT_MODE_TIMEOUT_MS): Checkpoint {
         Assert.assertTrue(
             "the edits should be kept by themselves",
@@ -291,10 +223,9 @@ abstract class DocumentTests {
     }
 
     protected fun placeCaret(pageView: PageView) {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         fun takesText(): Boolean {
             val connection = AtomicReference<InputConnection?>()
-            instrumentation.runOnMainSync {
+            onMain {
                 connection.set(pageView.onCreateInputConnection(EditorInfo()))
             }
 
@@ -303,7 +234,7 @@ abstract class DocumentTests {
 
         // the renderer tells of its caret a while after it has one, and not without the focus
         repeat(10) {
-            instrumentation.runOnMainSync { pageView.requestFocus() }
+            onMain { pageView.requestFocus() }
             pageAnswers(pageView, CARET_IN_FIRST_RUN)
             if (waitFor(TAP_TIMEOUT_MS) { takesText() }) return
         }
@@ -314,7 +245,7 @@ abstract class DocumentTests {
     protected fun startAgain() {
         val rule = mainActivityActivityTestRule
         rule.finishActivity()
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        instrumentation.waitForIdleSync()
         rule.launchActivity(null)
     }
 
@@ -372,7 +303,7 @@ abstract class DocumentTests {
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = loadDocument(activity, requireTestFile("dummy.pdf"))
         waitForDocumentActions()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.EDIT)
         }
         Assert.assertTrue("the strip should come up", awaitEditingTools())
@@ -393,7 +324,7 @@ abstract class DocumentTests {
         Assert.assertTrue(
             "the page should take a keyboard",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
-                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                onMain {
                     connection = pageView.onCreateInputConnection(EditorInfo())
                 }
                 connection != null
@@ -421,17 +352,15 @@ abstract class DocumentTests {
         return task.get(2 * EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
     }
 
-    protected val uploadOnClose =
-        InstrumentationRegistry.getInstrumentation().context.packageName + ".uploadonclose"
+    protected val uploadOnClose = instrumentation.context.packageName + ".uploadonclose"
 
     protected val uploadOnCloseControl = Uri.parse("content://$uploadOnClose.control")
 
     /** The formula sheet at [path] in [UploadOnCloseProvider], granted as a picker would. */
     protected fun grantedFormulaSheet(path: String): Uri {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val document = Uri.parse("content://$uploadOnClose/$path")
         val control = uploadOnCloseControl
-        instrumentation.targetContext.contentResolver.call(
+        context.contentResolver.call(
             control,
             UploadOnCloseProvider.METHOD_PUT,
             document.lastPathSegment,
@@ -443,14 +372,14 @@ abstract class DocumentTests {
             },
         )
 
-        instrumentation.targetContext.contentResolver.call(
+        context.contentResolver.call(
             control,
             UploadOnCloseProvider.METHOD_GRANT,
             document.toString(),
             Bundle().apply {
                 putString(
                     UploadOnCloseProvider.EXTRA_PACKAGE,
-                    instrumentation.targetContext.packageName,
+                    context.packageName,
                 )
             },
         )
@@ -490,38 +419,21 @@ abstract class DocumentTests {
     }
 
     protected fun recreate(activity: MainActivity): MainActivity? {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.recreate() }
+        onMain { activity.recreate() }
 
-        val startMs = SystemClock.elapsedRealtime()
-        do {
-            val current = resumedMainActivity()
-            if (current != null && current !== activity) {
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-                return current
-            }
-            SystemClock.sleep(100)
-        } while (SystemClock.elapsedRealtime() - startMs < 10000)
-
-        return null
-    }
-
-    protected fun resumedMainActivity(): MainActivity? {
-        val current = AtomicReference<MainActivity>()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            for (candidate in
-                ActivityLifecycleMonitorRegistry.getInstance()
-                    .getActivitiesInStage(Stage.RESUMED)) {
-                if (candidate is MainActivity) {
-                    current.set(candidate)
-                }
-            }
+        var current: MainActivity? = null
+        waitFor(10000) {
+            current = resumedMainActivity()?.takeIf { it !== activity }
+            current != null
         }
-        return current.get()
+        instrumentation.waitForIdleSync()
+
+        return current
     }
 
     protected fun loadDocument(activity: MainActivity, testFile: File): DocumentFragment {
         val testFileUri = uriOf(testFile)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.loadUri(testFileUri) }
+        onMain { activity.loadUri(testFileUri) }
 
         val fragment = waitForDocumentFragment(activity, 10000)
         Assert.assertNotNull(fragment)
@@ -538,7 +450,7 @@ abstract class DocumentTests {
      */
     protected fun loadRemembered(fragment: DocumentFragment, testFile: File): PageView {
         val uri = uriOf(testFile)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             fragment.opening.load(uri, persistentUri = true)
         }
 
@@ -548,26 +460,15 @@ abstract class DocumentTests {
                 fragment.lastDocument?.request?.uri == uri
             },
         )
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        instrumentation.waitForIdleSync()
 
         return checkNotNull(fragment.pageView) { "no page view" }
-    }
-
-    protected fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        do {
-            if (condition()) {
-                return true
-            }
-            SystemClock.sleep(100)
-        } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
-        return false
     }
 
     protected fun waitForWindowFocus(activity: Activity, timeoutMs: Long): Boolean =
         waitFor(timeoutMs) {
             val focused = AtomicReference(false)
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 focused.set(activity.window.decorView.hasWindowFocus())
             }
             focused.get()
@@ -579,24 +480,11 @@ abstract class DocumentTests {
      * better than a deadline.
      */
     protected fun awaitViewWithText(textId: Int, timeoutMs: Long = DIALOG_TIMEOUT_MS) {
-        waitFor(timeoutMs) {
-            try {
-                onView(withText(textId)).check(matches(isDisplayed()))
-                true
-            } catch (e: RuntimeException) {
-                // no matching view yet, or no root focused yet - both mean "not up"
-                false
-            } catch (e: AssertionError) {
-                false
-            }
-        }
+        waitFor(timeoutMs) { holds { onView(withText(textId)).check(matches(isDisplayed())) } }
     }
 
     protected fun assertSaysThatTheOriginalChanged(name: String) {
-        val said =
-            InstrumentationRegistry.getInstrumentation()
-                .targetContext
-                .getString(R.string.checkpoint_original_changed, name)
+        val said = context.getString(R.string.checkpoint_original_changed, name)
         Assert.assertTrue(
             "the notice should name the file",
             waitFor(DIALOG_TIMEOUT_MS) {
@@ -615,31 +503,17 @@ abstract class DocumentTests {
         activity: MainActivity,
         timeoutMs: Long,
     ): DocumentFragment? {
-        val startMs = SystemClock.elapsedRealtime()
-        do {
-            val fragment = findFragment(activity, "document_fragment")
-            if (fragment != null) {
-                return fragment
-            }
-            SystemClock.sleep(100)
-        } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
-        return null
+        var fragment: DocumentFragment? = null
+        waitFor(timeoutMs) { activity.findDocumentFragment().also { fragment = it } != null }
+
+        return fragment
     }
 
-    protected fun waitForLastResult(fragment: DocumentFragment, timeoutMs: Long): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
-            if (fragment.hasLastResult()) {
-                return true
-            }
-            SystemClock.sleep(100)
-        }
-        return false
-    }
+    protected fun waitForLastResult(fragment: DocumentFragment, timeoutMs: Long): Boolean =
+        waitFor(timeoutMs) { fragment.hasLastResult() }
 
     /** An edit tool by its name, spoken alone or, with the free app's dot, as "Bold, Pro". */
     protected fun withTool(@StringRes label: Int): Matcher<View> {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = context.getString(label)
         return anyOf(
             withContentDescription(name),
@@ -667,7 +541,7 @@ abstract class DocumentTests {
             val activity = resumedMainActivity()
             val shown = AtomicReference(false)
             if (activity != null) {
-                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                onMain {
                     shown.set(
                         activity.findViewById<View>(R.id.editing_tools)?.visibility == View.VISIBLE
                     )
@@ -689,20 +563,9 @@ abstract class DocumentTests {
         Assert.fail("three taps did not take")
     }
 
-    /** Whether an Espresso check passes now, for polling one. */
-    protected fun holds(check: () -> Unit): Boolean =
-        try {
-            check()
-            true
-        } catch (e: RuntimeException) {
-            false
-        } catch (e: AssertionError) {
-            false
-        }
-
     protected fun enterEditMode(activity: MainActivity, documentFragment: DocumentFragment) {
         val started = AtomicReference(false)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             started.set(
                 activity.startSupportActionMode(
                     EditActionModeCallback(activity, documentFragment)
@@ -791,16 +654,7 @@ abstract class DocumentTests {
         pageView: PageView,
         expected: Boolean,
         timeoutMs: Long,
-    ): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
-            if (expected == isEditableDom(pageView)) {
-                return true
-            }
-            SystemClock.sleep(250)
-        }
-        return false
-    }
+    ): Boolean = waitFor(timeoutMs) { expected == isEditableDom(pageView) }
 
     protected fun isEditableDom(pageView: PageView): Boolean {
         val result =
@@ -816,37 +670,8 @@ abstract class DocumentTests {
         return "true".equals(result.replace("\"", ""), ignoreCase = true)
     }
 
-    /**
-     * Null when the webview did not answer in time, which is not itself a failure: the caller's
-     * poll owns the deadline and asks again.
-     */
-    protected fun evaluateJavascript(pageView: PageView, script: String): String? {
-        val result = AtomicReference<String>()
-        val latch = CountDownLatch(1)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            pageView.evaluateJavascript(script) { value ->
-                result.set(value)
-                latch.countDown()
-            }
-        }
-        if (!latch.await(JS_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-            return null
-        }
-        return result.get()
-    }
-
-    /** Whether [expression] is true in the page; false too where the page did not answer. */
-    protected fun pageAnswers(pageView: PageView, expression: String): Boolean =
-        evaluateJavascript(pageView, "!!(window.odr && $expression)")?.replace("\"", "") == "true"
-
     protected fun requireTestFile(name: String): File =
         checkNotNull(testFiles[name]) { "test file was not extracted: $name" }
-
-    protected fun uriOf(file: File): Uri {
-        val appCtx = InstrumentationRegistry.getInstrumentation().targetContext
-
-        return FileProvider.getUriForFile(appCtx, appCtx.packageName + ".provider", file)
-    }
 
     companion object {
         // a cold CI emulator needs more than the 10s this used to wait. more than 30s does not
@@ -872,9 +697,6 @@ abstract class DocumentTests {
                 "return true;" +
                 "})()"
 
-        // one round trip to the webview, not the state the test waits for: the poll owns that
-        const val JS_ANSWER_TIMEOUT_MS = 10000L
-
         const val WINDOW_FOCUS_TIMEOUT_MS = 10000L
 
         // how long a scroll has to hold before the test counts it as the reading position
@@ -891,14 +713,8 @@ abstract class DocumentTests {
         @JvmStatic
         @BeforeClass
         fun extractTestFiles() {
-            val instrumentation = InstrumentationRegistry.getInstrumentation()
-
-            val testDocumentsDir = File(instrumentation.targetContext.cacheDir, "test-documents")
-
-            testDocumentsDir.mkdirs()
-            Assert.assertTrue(testDocumentsDir.exists())
-
-            val testAssetManager = instrumentation.context.assets
+            val directory = "test-documents"
+            File(context.cacheDir, directory).mkdirs()
 
             for (filename in
                 arrayOf(
@@ -912,9 +728,7 @@ abstract class DocumentTests {
                     "spreadsheet-test.ods",
                     "test-formula.ods",
                 )) {
-                val targetFile = File(testDocumentsDir, filename)
-                copy(testAssetManager.open(filename), targetFile)
-                testFiles[filename] = targetFile
+                testFiles[filename] = extract(filename, "$directory/$filename")
             }
         }
 
@@ -924,10 +738,6 @@ abstract class DocumentTests {
             for (file in testFiles.values) {
                 file.delete()
             }
-        }
-
-        private fun copy(source: InputStream, target: File) {
-            source.use { input -> FileOutputStream(target).use { output -> input.copyTo(output) } }
         }
     }
 }

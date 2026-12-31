@@ -1,8 +1,5 @@
 package app.opendocument.droid.test
 
-import android.app.Instrumentation
-import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -13,8 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.IdlingRegistry
-import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.click
@@ -31,27 +26,19 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.document.DocumentLoader
 import app.opendocument.droid.document.DocumentThumbnails
-import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.nonfree.Features
-import app.opendocument.droid.ui.OpenFileIdling
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.FileOutputStream
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.startsWith
 import org.json.JSONObject
-import org.junit.After
 import org.junit.Assert
 import org.junit.Assume
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -72,31 +59,7 @@ import org.junit.runner.RunWith
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
-class PromoVideoTests {
-
-    private var activity: MainActivity? = null
-
-    private var idlingResource: IdlingResource? = null
-
-    private var dressed = false
-
-    @Before
-    fun setUp() {
-        val idlingResource = OpenFileIdling.idlingResource
-        this.idlingResource = idlingResource
-        IdlingRegistry.getInstance().register(idlingResource)
-    }
-
-    @After
-    fun tearDown() {
-        finish()
-
-        if (dressed) {
-            ScreenshotTests.undressTheDevice()
-        }
-
-        idlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
-    }
+class PromoVideoTests : StoreCaptureTests() {
 
     @Test
     fun recordsThePromoClips() {
@@ -135,7 +98,7 @@ class PromoVideoTests {
         val activity = launch()
         Assert.assertTrue(
             "the landing screen never listed the documents",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
+            waitFor(LOAD_TIMEOUT_MS) {
                 (activity.findViewById<ViewGroup>(R.id.landing_list)?.childCount ?: 0) > 4
             },
         )
@@ -168,7 +131,7 @@ class PromoVideoTests {
 
         record("02-edit") {
             pause(600)
-            javascript(page, SELECT_A_LINE)
+            evaluateJavascript(page, SELECT_A_LINE)
             pause(900)
             onView(withContentDescription(R.string.tool_highlight)).perform(press())
             pause(1100)
@@ -194,7 +157,7 @@ class PromoVideoTests {
 
         record("04-listen") {
             pause(400)
-            instrumentation.runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.TTS)
             }
             pause(4200)
@@ -207,7 +170,7 @@ class PromoVideoTests {
         val page = startEditing(activity)
 
         // the typed cell and the month's total under it, in view
-        javascript(
+        evaluateJavascript(
             page,
             "odr.sheet.cellAt($TYPED_COLUMN, $TOTAL_ROW).scrollIntoView({block: 'end'})",
         )
@@ -217,20 +180,20 @@ class PromoVideoTests {
 
         record("05-sheet") {
             pause(700)
-            javascript(
+            evaluateJavascript(
                 page,
                 "odr.sheet.cellAt($TYPED_COLUMN, $TYPED_ROW)" +
                     ".dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))",
             )
             Assert.assertTrue(
                 "the cell never opened its editor",
-                ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
-                    answers(page, "document.querySelector('.odr-sheet-editor') !== null")
+                waitFor(EDIT_TIMEOUT_MS) {
+                    pageAnswers(page, "document.querySelector('.odr-sheet-editor') !== null")
                 },
             )
             // a digit at a time, as somebody typing
             for (typed in TYPED.indices.map { TYPED.substring(0, it + 1) }) {
-                javascript(
+                evaluateJavascript(
                     page,
                     "(function(){var e=document.querySelector('.odr-sheet-editor');" +
                         "e.value='$typed';e.dispatchEvent(new Event('input',{bubbles:true}));})()",
@@ -238,7 +201,7 @@ class PromoVideoTests {
                 pause(250)
             }
             pause(300)
-            javascript(
+            evaluateJavascript(
                 page,
                 "document.querySelector('.odr-sheet-editor').dispatchEvent(" +
                     "new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))",
@@ -247,7 +210,7 @@ class PromoVideoTests {
             val after = before.first + added to before.second + added
             Assert.assertTrue(
                 "the totals never took the typed $TYPED",
-                ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
+                waitFor(EDIT_TIMEOUT_MS) {
                     number(page, TYPED_COLUMN, TOTAL_ROW) to
                         number(page, TOTAL_COLUMN, TYPED_ROW) == after
                 },
@@ -275,7 +238,7 @@ class PromoVideoTests {
         val fragment = documentFragment(activity)
         Assert.assertTrue(
             "the new presentation never loaded",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+            waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
         )
         SystemClock.sleep(SETTLE_MS)
         record("06-new.2") { pause(OPENED_MS) }
@@ -309,7 +272,7 @@ class PromoVideoTests {
             // none: redrawn, the window pushes the beat's last picture into the clip
             repeat(3) {
                 activity?.let { shown ->
-                    instrumentation.runOnMainSync { shown.window.decorView.invalidate() }
+                    onMain { shown.window.decorView.invalidate() }
                 }
                 pause(FRAME_MS)
             }
@@ -350,28 +313,9 @@ class PromoVideoTests {
 
     // --- driving the app ----------------------------------------------------
 
-    private fun launch(): MainActivity {
-        finish()
-        // the pictures show one document, not the ones of the pictures before
-        instrumentation.runOnMainSync { OpenDocuments.clear(context) }
-
-        val intent =
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        val launched = instrumentation.startActivitySync(intent) as MainActivity
-        activity = launched
-
-        Assert.assertTrue(
-            "the activity never took window focus",
-            ScreenshotTests.waitFor(FOCUS_TIMEOUT_MS) { launched.hasWindowFocus() },
-        )
-
-        return launched
-    }
-
     private fun launchWith(uri: Uri): MainActivity {
         val activity = launch()
-        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        onMain { activity.loadUri(uri) }
         awaitDrawn(activity)
         SystemClock.sleep(SETTLE_MS)
 
@@ -384,11 +328,11 @@ class PromoVideoTests {
      */
     private fun takePreview(uri: Uri) {
         val activity = launch()
-        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        onMain { activity.loadUri(uri) }
         val fragment = documentFragment(activity)
         Assert.assertTrue(
             "$uri never loaded",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+            waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
         )
         SystemClock.sleep(SETTLE_MS)
         val page = requireNotNull(fragment.pageView) { "$uri produced no page" }
@@ -400,7 +344,7 @@ class PromoVideoTests {
         // picture counts once two in a row agree and show something
         var picture: Bitmap? = null
         val settled =
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
+            waitFor(LOAD_TIMEOUT_MS) {
                 val before = picture
                 picture =
                     instrumentation.uiAutomation
@@ -447,23 +391,14 @@ class PromoVideoTests {
         }
     }
 
-    private fun finish() {
-        val running = activity ?: return
-        activity = null
-
-        instrumentation.runOnMainSync { running.finish() }
-        instrumentation.waitForIdleSync()
-        ScreenshotTests.waitFor(FOCUS_TIMEOUT_MS) { running.isDestroyed }
-    }
-
     private fun startEditing(activity: MainActivity): PageView {
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
 
         val page = requireNotNull(documentFragment(activity).pageView)
         Assert.assertTrue(
             "the page never became editable",
-            ScreenshotTests.waitFor(EDIT_TIMEOUT_MS) {
-                answers(page, "document.readyState === 'complete' && odr.editing.isEnabled()")
+            waitFor(EDIT_TIMEOUT_MS) {
+                pageAnswers(page, "document.readyState === 'complete' && odr.editing.isEnabled()")
             },
         )
         SystemClock.sleep(SETTLE_MS)
@@ -475,33 +410,18 @@ class PromoVideoTests {
         val fragment = documentFragment(activity)
         Assert.assertTrue(
             "the document never finished loading",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
+            waitFor(LOAD_TIMEOUT_MS) { fragment.hasLastResult() },
         )
         val page = requireNotNull(fragment.pageView) { "the document produced no page" }
         Assert.assertTrue(
             "the page never drew anything",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
-                answers(
+            waitFor(LOAD_TIMEOUT_MS) {
+                pageAnswers(
                     page,
                     "document.readyState === 'complete' && document.body.innerText.trim().length > 0",
                 )
             },
         )
-    }
-
-    private fun documentFragment(activity: MainActivity): DocumentFragment {
-        var fragment: DocumentFragment? = null
-        Assert.assertTrue(
-            "no document fragment came up",
-            ScreenshotTests.waitFor(LOAD_TIMEOUT_MS) {
-                fragment =
-                    activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                        as DocumentFragment?
-                fragment != null
-            },
-        )
-
-        return checkNotNull(fragment)
     }
 
     /** Shows the tappable view pressed, as a finger on it would, without letting go. */
@@ -549,30 +469,13 @@ class PromoVideoTests {
 
     private fun number(page: PageView, column: Int, row: Int): Double {
         val text =
-            javascript(page, "odr.sheet.cellAt($column, $row).textContent.trim()")
+            evaluateJavascript(page, "odr.sheet.cellAt($column, $row).textContent.trim()")
                 ?.replace("\"", "")
                 .orEmpty()
 
         return requireNotNull(text.replace(",", "").toDoubleOrNull()) {
             "cell $column,$row reads '$text', not a number"
         }
-    }
-
-    private fun answers(page: PageView, expression: String): Boolean =
-        javascript(page, "!!(window.odr && $expression)")?.replace("\"", "") == "true"
-
-    private fun javascript(page: PageView, script: String): String? {
-        val result = AtomicReference<String>()
-        val latch = CountDownLatch(1)
-
-        instrumentation.runOnMainSync {
-            page.evaluateJavascript(script) { value ->
-                result.set(value)
-                latch.countDown()
-            }
-        }
-
-        return if (latch.await(JS_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) result.get() else null
     }
 
     /**
@@ -615,7 +518,7 @@ class PromoVideoTests {
     private fun where(page: PageView, element: String): Spot {
         val numbers =
             requireNotNull(
-                    javascript(
+                    evaluateJavascript(
                         page,
                         "(function(){var t=document.createRange();t.selectNodeContents($element);" +
                             "var r=t.getBoundingClientRect(),v=visualViewport,k=v.scale*devicePixelRatio;" +
@@ -632,7 +535,7 @@ class PromoVideoTests {
 
     private fun View.locationOnScreen(): Pair<Int, Int> {
         val at = IntArray(2)
-        instrumentation.runOnMainSync { getLocationOnScreen(at) }
+        onMain { getLocationOnScreen(at) }
         return at[0] to at[1]
     }
 
@@ -703,12 +606,6 @@ class PromoVideoTests {
         instrumentation.waitForIdleSync()
     }
 
-    private val instrumentation: Instrumentation
-        get() = InstrumentationRegistry.getInstrumentation()
-
-    private val context: Context
-        get() = instrumentation.targetContext
-
     companion object {
         /** English first; the captions are in frames.json for when the rest follow. */
         private const val LANGUAGE = "en"
@@ -761,9 +658,6 @@ class PromoVideoTests {
 
         private const val PREVIEWS_MS = 3000L
         private const val SETTLE_MS = 1500L
-        private const val LOAD_TIMEOUT_MS = 60000L
         private const val EDIT_TIMEOUT_MS = 30000L
-        private const val FOCUS_TIMEOUT_MS = 10000L
-        private const val JS_ANSWER_TIMEOUT_MS = 10000L
     }
 }

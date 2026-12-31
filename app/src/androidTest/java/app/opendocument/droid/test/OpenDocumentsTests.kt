@@ -23,7 +23,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.document.IdentifiedFile
 import app.opendocument.droid.files.UploadOnCloseProvider
@@ -191,7 +190,7 @@ class OpenDocumentsTests : DocumentTests() {
             val now = SystemClock.uptimeMillis()
             val event = MotionEvent.obtain(now, now, action, at[0] + x, at[1] + view.height / 2f, 0)
             event.source = InputDevice.SOURCE_MOUSE
-            InstrumentationRegistry.getInstrumentation().uiAutomation.injectInputEvent(event, true)
+            instrumentation.uiAutomation.injectInputEvent(event, true)
             event.recycle()
         }
         Assert.assertTrue(
@@ -279,7 +278,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun aCopyOfTheOtherHalfIsOfThatHalf() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
         val target = File.createTempFile("copy", ".odt", activity.cacheDir)
         respondToCreateDocumentWith(target)
         val original = copyOf("test.odt", "changing.odt")
@@ -314,7 +313,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun aFocusThatMovesOnDoesNotCostTheOtherHalfItsEdits() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
         val (_, firstPage) = openForEditing("test.odt")
         placeCaret(firstPage)
         composeText(firstPage, "KEPTWORD")
@@ -371,7 +370,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun aFailureOfOneHalfLeavesTheOther() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
         val (_, firstPage) = openForEditing("test.odt")
         placeCaret(firstPage)
         composeText(firstPage, "KEPTWORD")
@@ -433,7 +432,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun bothHalvesAreAskedAboutBeforeEitherIsGivenUp() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
         val (_, firstPage) = openForEditing("test.odt")
         placeCaret(firstPage)
         composeText(firstPage, "KEPTWORD")
@@ -483,7 +482,6 @@ class OpenDocumentsTests : DocumentTests() {
 
     @Test
     fun onlyDocumentsWithoutEditsCloseThemselves() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = IdentifiedFile(Uri.EMPTY, "a.odt", null, "odt")
         val long = System.currentTimeMillis() - OpenDocuments.MAX_UNSEEN_MS - 1
         onMain {
@@ -501,7 +499,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun twoDocumentsShowSideBySide() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
 
         val (first, pageView) = openForEditing("test.odt")
         val firstId = requireNotNull(first.openId)
@@ -606,7 +604,7 @@ class OpenDocumentsTests : DocumentTests() {
 
         val intent = Intent(Intent.ACTION_VIEW, uriOf(requireTestFile("test.odt")))
         onMain {
-            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, intent)
+            instrumentation.callActivityOnNewIntent(activity, intent)
         }
         awaitDocumentWith("KEPTWORD")
         onMain { activity.onBackPressedDispatcher.onBackPressed() }
@@ -622,7 +620,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun bothHalvesKeepTheirEditsAsTheScreenIsMadeAnew() {
         val activity = mainActivityActivityTestRule.activity
-        Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
+        Assume.assumeTrue(activity.hasRoomForTwo)
 
         val (_, firstPage) = openForEditing("test.odt")
         placeCaret(firstPage)
@@ -750,9 +748,7 @@ class OpenDocumentsTests : DocumentTests() {
     @Test
     fun anUnchangedOriginalIsNotReadAgain() {
         val activity = mainActivityActivityTestRule.activity
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val authority =
-            InstrumentationRegistry.getInstrumentation().context.packageName + ".uploadonclose"
+        val authority = instrumentation.context.packageName + ".uploadonclose"
         val control = Uri.parse("content://$authority.control")
         val uri = Uri.parse("content://$authority/plain/dated.odt")
         fun call(method: String, arg: String?, extras: Bundle?) =

@@ -1,40 +1,31 @@
-// ActivityTestRule instead of ActivityScenario, for the reason MainActivityTests gives.
 @file:Suppress("DEPRECATION")
 
 package app.opendocument.droid.test
 
-import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.net.Uri
-import android.os.SystemClock
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.opendocument.droid.R
 import app.opendocument.droid.settings.DocumentDarkening
 import app.opendocument.droid.settings.NightModeSetting
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.After
 import org.junit.Assert
@@ -69,17 +60,17 @@ class DarkModeTests {
         setNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
 
         // both switches keep their answer on disk, where the next test would find it
-        NightModeSetting.setNight(targetContext(), systemIsNight())
+        NightModeSetting.setNight(context, systemIsNight())
 
         for (kind in DocumentDarkening.Kind.entries) {
-            DocumentDarkening.clear(targetContext(), kind)
+            DocumentDarkening.clear(context, kind)
         }
 
         // switching night mode recreates the activity, leaving one behind the rule knows nothing
         // of - and it would still be up when the next test launches its own
         val resumed = resumedMainActivity()
         if (resumed != null && resumed !== mainActivityActivityTestRule.activity) {
-            onMainThread { resumed.finish() }
+            onMain { resumed.finish() }
         }
     }
 
@@ -105,17 +96,17 @@ class DarkModeTests {
         openPageView("style-various-1.pptx")
         val activity = mainActivityActivityTestRule.activity
         Assume.assumeTrue(activity.isWide)
-        onMainThread { activity.onDocumentAction(DocumentAction.OVERVIEW) }
+        onMain { activity.onDocumentAction(DocumentAction.OVERVIEW) }
         Assert.assertTrue("the slides should be dark", waitFor(30000) { showsSlides(dark = true) })
 
-        onMainThread { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
+        onMain { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
 
         Assert.assertTrue("and turn light", waitFor(30000) { showsSlides(dark = false) })
     }
 
     private fun showsSlides(dark: Boolean): Boolean {
         var shows = false
-        onMainThread {
+        onMain {
             val list =
                 mainActivityActivityTestRule.activity.findViewById<RecyclerView>(
                     R.id.page_overview_list
@@ -151,7 +142,7 @@ class DarkModeTests {
 
         Assert.assertFalse("the pdf started out darkened", pageView.isDarkeningAllowed)
 
-        onMainThread { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
+        onMain { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
 
         // no reload: darkening is a webview setting, not something the page was translated with
         assertDarkened(pageView)
@@ -193,7 +184,7 @@ class DarkModeTests {
     fun aDocumentKeptLightIsDrawnLight() {
         openPageView("test.odt")
 
-        onMainThread {
+        onMain {
             mainActivityActivityTestRule.activity.onDocumentAction(
                 DocumentAction.DOCUMENT_DARKENING
             )
@@ -231,7 +222,7 @@ class DarkModeTests {
 
         openPageView("test.odt")
 
-        onMainThread {
+        onMain {
             mainActivityActivityTestRule.activity.onDocumentAction(DocumentAction.NIGHT_MODE)
         }
 
@@ -248,7 +239,7 @@ class DarkModeTests {
         Assert.assertEquals(
             "the switch was not remembered",
             AppCompatDelegate.MODE_NIGHT_YES,
-            NightModeSetting.mode(targetContext()),
+            NightModeSetting.mode(context),
         )
     }
 
@@ -259,7 +250,7 @@ class DarkModeTests {
 
         fun prepareJob(): () -> Unit {
             val finish = AtomicReference<() -> Unit>()
-            onMainThread {
+            onMain {
                 pageView.preparePrint { finish.set(it) }
                 // A second tap while waiting must not take another hold on the page.
                 pageView.preparePrint { Assert.fail("duplicate print") }
@@ -272,10 +263,10 @@ class DarkModeTests {
         val second = prepareJob()
         assertNotDarkened(pageView)
 
-        onMainThread(first)
+        onMain(first)
         assertNotDarkened(pageView)
 
-        onMainThread(second)
+        onMain(second)
         assertDarkened(pageView)
     }
 
@@ -300,7 +291,7 @@ class DarkModeTests {
     private fun darkeningSetting(pageView: PageView): Boolean? {
         val darkening = AtomicReference<Boolean?>(null)
 
-        onMainThread {
+        onMain {
             if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
                 darkening.set(WebSettingsCompat.isAlgorithmicDarkeningAllowed(pageView.settings))
             } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
@@ -324,15 +315,15 @@ class DarkModeTests {
 
         val webView =
             try {
-                WebViewCompat.getCurrentWebViewPackage(targetContext())?.versionName ?: "none"
+                WebViewCompat.getCurrentWebViewPackage(context)?.versionName ?: "none"
             } catch (t: Throwable) {
                 "unknown (${t.javaClass.simpleName})"
             }
 
-        val pageView = resumedMainActivity()?.let { waitForFragment(it)?.pageView }
+        val pageView = resumedMainActivity()?.findDocumentFragment()?.pageView
 
         return "webview $webView, algorithmicDarkening=$algorithmic, forceDark=$force, " +
-            "night=${NightModeSetting.isNight(targetContext())}, " +
+            "night=${NightModeSetting.isNight(context)}, " +
             "allowed=${pageView?.isDarkeningAllowed}, setting=${pageView?.let(::darkeningSetting)}"
     }
 
@@ -351,7 +342,7 @@ class DarkModeTests {
 
     private fun webViewMajorVersion(): Int =
         try {
-            WebViewCompat.getCurrentWebViewPackage(targetContext())
+            WebViewCompat.getCurrentWebViewPackage(context)
                 ?.versionName
                 ?.substringBefore('.')
                 ?.toIntOrNull() ?: Int.MAX_VALUE
@@ -367,9 +358,7 @@ class DarkModeTests {
      * middle, so the bars and the buttons over the page do not count towards the answer.
      */
     private fun meanLuminance(): Int {
-        val screen =
-            InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-                ?: return WHITE
+        val screen = instrumentation.uiAutomation.takeScreenshot() ?: return WHITE
 
         val left = screen.width / 4
         val right = screen.width * 3 / 4
@@ -412,7 +401,7 @@ class DarkModeTests {
             val target = File(directory, "$name.png")
 
             val screen =
-                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                instrumentation.uiAutomation.takeScreenshot()
                     ?: return "; the screen could not be photographed either"
 
             FileOutputStream(target).use { screen.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -429,26 +418,19 @@ class DarkModeTests {
         // where the document has to be for the app's own FileProvider to hand it back - is only
         // there once the app process has started
         val activity = mainActivityActivityTestRule.launchActivity(null)
-        val uri = uriOf(extract(name))
 
-        onMainThread { activity.loadUri(uri) }
-
-        val fragment = checkNotNull(waitForFragment(activity)) { "no document fragment" }
-        Assert.assertTrue(
-            "$name never loaded",
-            waitForOnMainThread(30000) { fragment.lastDocument?.request?.uri == uri },
-        )
-
-        return checkNotNull(fragment.pageView) { "no page view" }
+        return checkNotNull(activity.show(darkCopyOf(name)).pageView) { "no page view" }
     }
+
+    private fun darkCopyOf(name: String) = extract(name, "dark-mode-$name")
 
     /** The same file again in the activity already up: a page view that was told nothing yet. */
     private fun reopenPageView(activity: MainActivity, name: String): PageView {
-        val fragment = checkNotNull(waitForFragment(activity)) { "no document fragment" }
+        val fragment = checkNotNull(activity.findDocumentFragment()) { "no document fragment" }
         val before = fragment.lastDocument
 
-        val uri = uriOf(extract(name))
-        onMainThread { activity.loadUri(uri) }
+        val uri = uriOf(darkCopyOf(name))
+        onMain { activity.loadUri(uri) }
 
         // not the uri, which is the one it already had: what says this load landed is a document
         // that is not the one from the load before
@@ -462,43 +444,16 @@ class DarkModeTests {
         return checkNotNull(fragment.pageView) { "no page view" }
     }
 
-    private fun waitForFragment(activity: MainActivity): DocumentFragment? {
-        var fragment: DocumentFragment? = null
-        waitFor(30000) {
-            fragment =
-                activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                    as DocumentFragment?
-            fragment != null
-        }
-        return fragment
-    }
-
-    private fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        do {
-            if (condition()) {
-                return true
-            }
-            SystemClock.sleep(250)
-        } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
-        return false
-    }
-
     /** [waitFor], never answered from the middle of what the main thread is doing to the page. */
     private fun waitForOnMainThread(timeoutMs: Long, condition: () -> Boolean): Boolean =
         waitFor(timeoutMs) {
             var holds = false
-            onMainThread { holds = condition() }
+            onMain { holds = condition() }
             holds
         }
 
-    /** Everything touching a WebView, its settings included, has to run where it was made. */
-    private fun onMainThread(block: () -> Unit) {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
-    }
-
     private fun setNightMode(mode: Int) {
-        onMainThread { AppCompatDelegate.setDefaultNightMode(mode) }
+        onMain { AppCompatDelegate.setDefaultNightMode(mode) }
     }
 
     /** The device's own answer, which an activity carrying a local mode no longer gives. */
@@ -506,47 +461,11 @@ class DarkModeTests {
         Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
 
-    private fun targetContext(): Context =
-        InstrumentationRegistry.getInstrumentation().targetContext
-
-    /** Whatever is on screen, which after a night mode switch is not what the rule launched. */
-    private fun resumedMainActivity(): MainActivity? {
-        val current = AtomicReference<MainActivity>()
-        onMainThread {
-            for (candidate in
-                ActivityLifecycleMonitorRegistry.getInstance()
-                    .getActivitiesInStage(Stage.RESUMED)) {
-                if (candidate is MainActivity) {
-                    current.set(candidate)
-                }
-            }
-        }
-        return current.get()
-    }
-
-    private fun uriOf(file: File): Uri {
-        val appCtx = InstrumentationRegistry.getInstrumentation().targetContext
-
-        return FileProvider.getUriForFile(appCtx, appCtx.packageName + ".provider", file)
-    }
-
-    /** The asset [name], copied where the app can read it back through its FileProvider. */
-    private fun extract(name: String): File {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val target = File(instrumentation.targetContext.cacheDir, "dark-mode-$name")
-
-        instrumentation.context.assets.open(name).use { input: InputStream ->
-            FileOutputStream(target).use { output -> input.copyTo(output) }
-        }
-
-        return target
-    }
-
     private companion object {
-        /** Below this the page is dark rather than the white a document is authored on. */
         /** Force dark landed in this one; 74, which api 29 ships, takes the setting and lies. */
         private const val FORCE_DARK_MIN_WEBVIEW = 76
 
+        /** Below this the page is dark rather than the white a document is authored on. */
         private const val DARK_LUMINANCE = 128
 
         private const val WHITE = 255

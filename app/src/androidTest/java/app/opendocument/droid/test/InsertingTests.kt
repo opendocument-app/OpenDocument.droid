@@ -23,7 +23,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.nonfree.Features
@@ -132,7 +131,6 @@ class InsertingTests : DocumentTests() {
     fun aTextTakesAListATableAPictureAndAComment() {
         Assume.assumeTrue(Features.advancedEditing)
         val (documentFragment, pageView) = openForEditing("test.odt")
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val wrote = { what: String ->
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(pageView, "odr.editing.getOperations().indexOf('$what') >= 0")
@@ -172,14 +170,14 @@ class InsertingTests : DocumentTests() {
         Assert.assertTrue("the table should get a row", wrote("insertRows"))
 
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
-        instrumentation.runOnMainSync {
+        onMain {
             pageView.editor.keepSelection()
             pageView.editor.insertPicture(InsertedPicture(ONE_PIXEL, "image/png", "1cm", "1cm"))
         }
         Assert.assertTrue("a picture should be added", wrote("insertImage"))
 
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
-        instrumentation.runOnMainSync {
+        onMain {
             pageView.editor.keepSelection()
             pageView.editor.insertComment("a remark", "Somebody")
         }

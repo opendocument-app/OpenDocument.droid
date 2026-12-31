@@ -1,9 +1,6 @@
 package app.opendocument.droid.test
 
-import android.content.Context
 import android.net.Uri
-import androidx.core.content.FileProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.library.RecentDocumentList
 import app.opendocument.droid.library.RecentDocumentsUtil
 import java.io.File
@@ -40,8 +37,7 @@ internal object StoreDocuments {
                 out.write(asset("screenshots/sample-$source-$language.$extension"))
             }
 
-            laid[name] =
-                FileProvider.getUriForFile(context, context.packageName + ".provider", file)
+            laid[name] = uriOf(file)
         }
 
         return laid
@@ -74,12 +70,9 @@ internal object StoreDocuments {
     }
 
     fun asset(name: String): ByteArray =
-        InstrumentationRegistry.getInstrumentation().context.assets.open(name).use {
+        instrumentation.context.assets.open(name).use {
             it.readBytes()
         }
-
-    private val context: Context
-        get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     /**
      * The folder, in the order the landing screen should list it: the nine documents the

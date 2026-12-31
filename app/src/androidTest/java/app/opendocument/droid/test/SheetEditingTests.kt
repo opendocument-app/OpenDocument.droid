@@ -12,7 +12,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.PageView
@@ -91,10 +90,7 @@ class SheetEditingTests : DocumentTests() {
 
         if (!Features.advancedEditing) {
             // bold is pro's, and says so: its dot is spoken, and a tap shows a sheet's words
-            val bold =
-                InstrumentationRegistry.getInstrumentation()
-                    .targetContext
-                    .getString(R.string.tool_bold)
+            val bold = context.getString(R.string.tool_bold)
             onView(withContentDescription("$bold, Pro")).perform(scrollTo(), tapWithoutTouch())
 
             awaitViewWithText(R.string.pro_offer_sheet)
@@ -146,11 +142,7 @@ class SheetEditingTests : DocumentTests() {
         )
 
         // and says so, pointing to pro
-        val said =
-            InstrumentationRegistry.getInstrumentation()
-                .targetContext
-                .resources
-                .getQuantityString(R.plurals.edit_cells_stale_lite, 1, 1)
+        val said = context.resources.getQuantityString(R.plurals.edit_cells_stale_lite, 1, 1)
         onView(withText(said)).check(matches(isDisplayed()))
     }
 
@@ -233,7 +225,7 @@ class SheetEditingTests : DocumentTests() {
         val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
         val names = {
             val names = AtomicReference<List<String>>()
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 names.set((0 until tabs.tabCount).map { tabs.getTabAt(it)?.text.toString() })
             }
             names.get()
@@ -253,7 +245,7 @@ class SheetEditingTests : DocumentTests() {
         // only the tab of the sheet shown has a menu
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 1 })
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             tabs.getTabAt(1)!!.view.performClick()
         }
         awaitViewWithText(R.string.sheet_move_left)
@@ -264,7 +256,7 @@ class SheetEditingTests : DocumentTests() {
         )
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { tabs.selectedTabPosition == 0 })
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             tabs.getTabAt(0)!!.view.performClick()
         }
         awaitViewWithText(R.string.sheet_delete)
@@ -274,7 +266,7 @@ class SheetEditingTests : DocumentTests() {
             waitFor(EDIT_MODE_TIMEOUT_MS) { names() == listOf("hey", "ho", "Sheet3") },
         )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.editor.undo() }
+        onMain { pageView.editor.undo() }
         Assert.assertTrue(
             "undo should bring it back",
             waitFor(EDIT_MODE_TIMEOUT_MS) { names().firstOrNull() == added },
