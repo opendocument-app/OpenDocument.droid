@@ -58,10 +58,8 @@ class LargeTextTests {
         // changing inside a pause rather than at the end, and the search would run against a page
         // still filling
         var needles = -1
-        Assert.assertTrue(
-            "the text never finished arriving - $NEEDLE is in the page $needles times, not $lines",
-            waitFor(TIMEOUT_MS) { needlesInDom(pageView).also { needles = it } == lines },
-        )
+        waitFor(TIMEOUT_MS) { needlesInDom(pageView).also { needles = it } == lines }
+        Assert.assertEquals("the text never finished arriving", lines, needles)
 
         // the scripts come after the text, and a search before the last of them is never answered
         Assert.assertTrue(

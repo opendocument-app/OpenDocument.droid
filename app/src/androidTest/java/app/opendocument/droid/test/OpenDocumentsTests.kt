@@ -183,7 +183,9 @@ class OpenDocumentsTests : DocumentTests() {
             }
             return shows
         }
-        fun hover(action: Int, view: View, x: Float) {
+        // Android 14 crashes on an ACTION_HOVER_ENTER for a pointer that is there already, and
+        // makes one out of a move where it is not
+        fun hover(view: View, x: Float, action: Int = MotionEvent.ACTION_HOVER_MOVE) {
             val at = IntArray(2)
             view.getLocationOnScreen(at)
             val now = SystemClock.uptimeMillis()
@@ -198,18 +200,22 @@ class OpenDocumentsTests : DocumentTests() {
         val tab = requireNotNull(hidden())
         Assert.assertFalse(crossShows())
 
-        hover(MotionEvent.ACTION_HOVER_ENTER, tab, 20f)
-        hover(MotionEvent.ACTION_HOVER_MOVE, tab, 21f)
+        hover(tab, 20f)
+        hover(tab, 21f)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { crossShows() })
 
         val onCross = tab.width - 10f
-        hover(MotionEvent.ACTION_HOVER_MOVE, tab, onCross)
-        hover(MotionEvent.ACTION_HOVER_MOVE, tab, onCross - 1)
+        hover(tab, onCross)
+        hover(tab, onCross - 1)
+        // changes nothing the tabs show
+        onMain { OpenDocuments.all(activity).forEach { it.touch() } }
         SystemClock.sleep(200)
         Assert.assertTrue("it stays under the pointer", crossShows())
 
-        hover(MotionEvent.ACTION_HOVER_MOVE, activity.findViewById(R.id.document_container), 50f)
+        val container = activity.findViewById<View>(R.id.document_container)
+        hover(container, 50f)
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { !crossShows() })
+        hover(container, 50f, MotionEvent.ACTION_HOVER_EXIT)
     }
 
     /** The page tells of a cell only once it is left. */

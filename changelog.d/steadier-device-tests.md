@@ -1,0 +1,1 @@
+- Searching right after a document opened no longer comes back without an answer.

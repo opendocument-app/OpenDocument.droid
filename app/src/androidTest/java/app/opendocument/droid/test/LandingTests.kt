@@ -35,7 +35,6 @@ import androidx.test.rule.ActivityTestRule
 import app.opendocument.droid.R
 import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.library.RecentDocumentsUtil
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.LandingFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import java.io.File
@@ -111,7 +110,7 @@ class LandingTests {
 
         Assert.assertTrue(
             "the document did not load after tapping its tile",
-            waitForDocumentFragment(activity),
+            waitForDocument(activity),
         )
     }
 
@@ -229,8 +228,7 @@ class LandingTests {
 
         awaitView(withText(BROKEN_DOCUMENT)).perform(closeSoftKeyboard(), tapWithoutTouch())
 
-        // espresso waits out the load itself: OpenFileIdling is busy until a loader callback runs
-        onView(withText(R.string.toast_error_illegal_file_reopen)).check(matches(isDisplayed()))
+        awaitView(withText(R.string.toast_error_illegal_file_reopen))
         onView(withId(R.id.landing_list)).check(matches(isDisplayed()))
     }
 
@@ -303,14 +301,15 @@ class LandingTests {
         }
     }
 
-    private fun waitForDocumentFragment(activity: MainActivity): Boolean {
+    private fun waitForDocument(activity: MainActivity): Boolean {
         val deadline = SystemClock.uptimeMillis() + LOAD_TIMEOUT_MS
 
         while (SystemClock.uptimeMillis() < deadline) {
-            val fragment =
-                activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                    as DocumentFragment?
-            if (fragment != null) {
+            var isLoaded = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                isLoaded = activity.halves.focused?.lastDocument != null
+            }
+            if (isLoaded) {
                 return true
             }
 

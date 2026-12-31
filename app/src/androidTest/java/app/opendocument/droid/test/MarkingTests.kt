@@ -16,7 +16,6 @@ import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.EditingTools
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
-import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONArray
 import org.junit.Assert
 import org.junit.Assume
@@ -45,14 +44,9 @@ class MarkingTests : DocumentTests() {
             waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.annotation") },
         )
 
-        val selected = AtomicReference("")
         Assert.assertTrue(
-            "the page should have text to select, and answered '${'$'}{selected.get()}'",
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                selected.set(selectPageText(pageView))
-
-                selected.get().isNotEmpty()
-            },
+            "the page should have text to select",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { selectPageText(pageView).isNotEmpty() },
         )
 
         // the highlighter, because it is the one tool every edition offers

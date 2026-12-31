@@ -50,14 +50,16 @@ rebooted_since() {
   [ -n "$1" ] && [ -n "$now" ] && [ "$now" != "$1" ]
 }
 
+# Runs the tests of the edition $1.
+#
 # the three editions take up to 25 minutes on api 26; anything past 33 is hung, and a hang has to
 # end as an ordinary failure so the logcat below still gets dumped and uploaded -
 # that is the only view into what the guest was doing. the workflow resolved and built
 # everything before the emulator started, so nothing here needs the repositories
 run_tests() {
   # Old reports must not hide an installation or runner failure.
-  rm -rf app/build/outputs/androidTest-results/connected
-  timeout --kill-after=1m "$((33 * 60 - SECONDS))" ./gradlew connectedCheck
+  rm -rf "app/build/outputs/androidTest-results/connected/debug/flavors/$1"
+  timeout --kill-after=1m "$((33 * 60 - SECONDS))" ./gradlew "connected${1^}DebugAndroidTest"
 }
 
 prepare_device
@@ -67,17 +69,27 @@ prepare_device
 adb logcat -c || true
 
 status=0
-booted_as=$(boot_id)
-run_tests || status=$?
+for edition in lite pro foss; do
+  booted_as=$(boot_id)
+  result=0
+  run_tests "$edition" || result=$?
 
-# the api 26 emulator now and then reboots in the middle of a test, which ends the run with "Test
-# run failed to complete" and says nothing about the app. early enough, there is time to start over
-if [ "$status" != 0 ] && [ "$SECONDS" -lt 600 ] && rebooted_since "$booted_as"; then
-  echo "::warning::The emulator rebooted during the tests, which start over."
-  prepare_device
-  status=0
-  run_tests || status=$?
-fi
+  # the api 26 emulator now and then reboots in the middle of a test, which ends the run with
+  # "Test run failed to complete" and says nothing about the app
+  if [ "$result" != 0 ] && [ "$SECONDS" -lt 1500 ] && rebooted_since "$booted_as"; then
+    echo "::warning::The emulator rebooted during the tests of $edition, which start over."
+    prepare_device
+    # what the interrupted run left there cannot be installed over
+    for app in at.tomtasche.reader{,.pro,.foss,.test}; do
+      adb uninstall "$app" || true
+    done
+    result=0
+    run_tests "$edition" || result=$?
+  fi
+  [ "$result" = 0 ] || status=$result
+  # a hang has used up the time of the others
+  [ "$result" != 124 ] && [ "$result" != 137 ] || break
+done
 
 if [ "$status" = 0 ]; then
   python3 .github/scripts/verify-instrumented-tests.py || status=$?

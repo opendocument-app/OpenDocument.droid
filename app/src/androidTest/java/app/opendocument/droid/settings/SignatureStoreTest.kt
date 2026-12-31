@@ -18,13 +18,10 @@ class SignatureStoreTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    /** A folder where the new signature is written first makes that fail, as a full disk does. */
-    private val obstacle = File(context.filesDir, "signature.json.new")
-
     @Before
     @After
     fun forget() {
-        obstacle.delete()
+        context.filesDir.setWritable(true)
         SignatureStore.delete(context)
         SignatureStore.setKeep(context, Keep.DEVICE)
     }
@@ -46,7 +43,8 @@ class SignatureStoreTest {
     @Test
     fun aSignatureThatCannotBeWrittenLeavesTheOneBefore() {
         Assert.assertTrue(SignatureStore.save(context, signature(1), Keep.DEVICE))
-        Assert.assertTrue(obstacle.mkdir())
+        // nothing can be written there, as on a full disk
+        Assert.assertTrue(context.filesDir.setWritable(false))
 
         Assert.assertFalse(SignatureStore.save(context, signature(2), Keep.BACKUP))
         Assert.assertFalse(SignatureStore.setKeep(context, Keep.BACKUP))
