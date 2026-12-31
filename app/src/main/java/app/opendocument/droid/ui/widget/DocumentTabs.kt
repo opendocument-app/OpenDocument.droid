@@ -15,7 +15,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import app.opendocument.droid.R
-import app.opendocument.droid.background.OpenDocument
+import app.opendocument.droid.library.OpenDocument
 import com.google.android.material.color.MaterialColors
 
 /**

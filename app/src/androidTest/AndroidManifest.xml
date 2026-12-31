@@ -3,13 +3,13 @@
 
     <application>
         <provider
-            android:name="app.opendocument.droid.background.UploadOnCloseProvider"
+            android:name="app.opendocument.droid.files.UploadOnCloseProvider"
             android:authorities="${applicationId}.uploadonclose"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS" />
         <provider
-            android:name="app.opendocument.droid.background.UploadOnCloseProvider$Control"
+            android:name="app.opendocument.droid.files.UploadOnCloseProvider$Control"
             android:authorities="${applicationId}.uploadonclose.control"
             android:exported="true" />
     </application>

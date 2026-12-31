@@ -177,7 +177,7 @@ OPEN_BUTTON = [
     (r"^Open document$", "content-desc"),
 ]
 # the system picker answers to either name depending on the device - the instrumented
-# tests match the same pair, see MainActivityTests.openDocumentThroughPicker
+# tests match the same pair, see DocumentTests.openDocumentThroughPicker
 FILE_MANAGER_CHOICE = [(r"^Files$", "text"), (r"^Documents$", "text")]
 ROOTS_DRAWER = [(r"^Show roots$", "content-desc")]
 DOWNLOADS_ROOT = [(r"^Downloads$", "text")]

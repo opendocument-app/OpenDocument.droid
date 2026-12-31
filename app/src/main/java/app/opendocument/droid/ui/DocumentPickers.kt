@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.provider.DocumentsContract
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import app.opendocument.droid.background.RecentDocumentsUtil
+import app.opendocument.droid.library.RecentDocumentsUtil
 
 /** The system's picker for a document to open. Made with the activity, before it starts. */
 class OpenDocumentPicker(private val activity: ComponentActivity, onPicked: (Uri) -> Unit) {

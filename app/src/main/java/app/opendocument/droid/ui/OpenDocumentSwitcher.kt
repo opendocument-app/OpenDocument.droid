@@ -1,11 +1,12 @@
 package app.opendocument.droid.ui
 
 import android.app.Activity
-import app.opendocument.droid.background.Checkpoints
-import app.opendocument.droid.background.OpenDocument
-import app.opendocument.droid.background.OpenDocuments
+import app.opendocument.droid.library.Checkpoints
+import app.opendocument.droid.library.OpenDocument
+import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.document.DocumentHalves
 
 /**
  * Puts open documents on screen and takes them off it, each with the edits it has: in the focused

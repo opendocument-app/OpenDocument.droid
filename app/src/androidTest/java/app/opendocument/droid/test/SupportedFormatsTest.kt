@@ -7,8 +7,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.Odr
-import app.opendocument.droid.background.CatchAllSetting
-import app.opendocument.droid.background.SupportedDocumentTypes
+import app.opendocument.droid.document.SupportedDocumentTypes
+import app.opendocument.droid.settings.CatchAllSetting
 import org.junit.Assert
 import org.junit.BeforeClass
 import org.junit.Test

@@ -2,8 +2,8 @@ package app.opendocument.droid.ui.widget
 
 import android.graphics.Color
 import android.util.Base64
-import app.opendocument.droid.background.EditingKind
-import app.opendocument.droid.background.InsertedPicture
+import app.opendocument.droid.document.EditingKind
+import app.opendocument.droid.document.InsertedPicture
 import org.json.JSONArray
 import org.json.JSONObject
 

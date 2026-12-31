@@ -30,8 +30,8 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import app.opendocument.droid.R
-import app.opendocument.droid.background.OpenDocuments
-import app.opendocument.droid.background.RecentDocumentsUtil
+import app.opendocument.droid.library.OpenDocuments
+import app.opendocument.droid.library.RecentDocumentsUtil
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.LandingFragment
 import app.opendocument.droid.ui.activity.MainActivity

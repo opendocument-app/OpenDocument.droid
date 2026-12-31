@@ -4,8 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import app.opendocument.droid.background.RecentDocumentList
-import app.opendocument.droid.background.RecentDocumentsUtil
+import app.opendocument.droid.library.RecentDocumentList
+import app.opendocument.droid.library.RecentDocumentsUtil
 import java.io.File
 import java.io.FileOutputStream
 import org.json.JSONObject

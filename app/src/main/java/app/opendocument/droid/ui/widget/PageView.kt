@@ -15,9 +15,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import app.opendocument.droid.background.CoreLoader
-import app.opendocument.droid.background.ReadingPosition
-import app.opendocument.droid.background.StreamUtil
+import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.ReadingPosition
+import app.opendocument.droid.files.StreamUtil
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import org.json.JSONObject

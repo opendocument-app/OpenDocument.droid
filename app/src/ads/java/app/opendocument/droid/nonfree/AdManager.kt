@@ -10,7 +10,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.opendocument.droid.R
-import app.opendocument.droid.background.AppPreferences
+import app.opendocument.droid.settings.AppPreferences
 import app.opendocument.droid.ui.SnackbarHelper
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest

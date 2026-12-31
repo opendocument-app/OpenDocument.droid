@@ -16,11 +16,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
 import app.opendocument.droid.R
-import app.opendocument.droid.background.CatchAllSetting
-import app.opendocument.droid.background.PaginationSetting
-import app.opendocument.droid.background.SignatureStore
-import app.opendocument.droid.background.TextSizeSetting
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.settings.CatchAllSetting
+import app.opendocument.droid.settings.PaginationSetting
+import app.opendocument.droid.settings.SignatureStore
+import app.opendocument.droid.settings.TextSizeSetting
 import app.opendocument.droid.ui.widget.SignatureDialog
 import app.opendocument.droid.ui.widget.SignaturePad
 import app.opendocument.droid.ui.widget.TextSizeStepper

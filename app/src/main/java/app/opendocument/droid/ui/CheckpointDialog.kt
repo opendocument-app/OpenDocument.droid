@@ -3,8 +3,9 @@ package app.opendocument.droid.ui
 import android.app.Activity
 import androidx.appcompat.app.AlertDialog
 import app.opendocument.droid.R
-import app.opendocument.droid.background.Checkpoint
+import app.opendocument.droid.library.Checkpoint
 import app.opendocument.droid.nonfree.AnalyticsManager
+import app.opendocument.droid.ui.document.CheckpointTime
 
 /**
  * Asks what to do with edits an earlier run left behind. Closing the question keeps them, and they

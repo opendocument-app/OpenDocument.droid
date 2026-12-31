@@ -6,7 +6,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import app.opendocument.core.FileType
 import app.opendocument.droid.R
-import app.opendocument.droid.background.NewDocument
+import app.opendocument.droid.document.NewDocument
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup

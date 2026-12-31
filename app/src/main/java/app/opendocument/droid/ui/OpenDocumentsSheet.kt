@@ -6,9 +6,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
-import app.opendocument.droid.background.DocumentThumbnails
-import app.opendocument.droid.background.OpenDocument
-import app.opendocument.droid.background.OpenDocuments
+import app.opendocument.droid.document.DocumentThumbnails
+import app.opendocument.droid.library.OpenDocument
+import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.LandingAdapter
 import app.opendocument.droid.ui.widget.LandingItem
