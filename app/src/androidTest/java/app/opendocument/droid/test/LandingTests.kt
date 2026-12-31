@@ -9,9 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import android.view.View
 import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.ViewAssertion
+import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.longClick
@@ -38,6 +41,7 @@ import app.opendocument.droid.ui.activity.MainActivity
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -82,8 +86,8 @@ class LandingTests {
     fun theIntroShowsWhenNothingWasOpenedYet() {
         launch()
 
-        onView(withText(R.string.landing_new_document)).check(matches(isDisplayed()))
-        onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
+        awaitView(withText(R.string.landing_new_document))
+        awaitView(withId(R.id.landing_intro))
         onView(withId(R.id.landing_search)).check(matches(not(isDisplayed())))
     }
 
@@ -93,7 +97,7 @@ class LandingTests {
 
         launch()
 
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        awaitView(withText(TEST_DOCUMENT))
         onView(withId(R.id.landing_intro)).check(doesNotExist())
     }
 
@@ -103,7 +107,7 @@ class LandingTests {
 
         val activity = launch()
 
-        onView(withText(TEST_DOCUMENT)).perform(closeSoftKeyboard(), click())
+        awaitView(withText(TEST_DOCUMENT)).perform(closeSoftKeyboard(), click())
 
         Assert.assertTrue(
             "the document did not load after tapping its tile",
@@ -132,15 +136,15 @@ class LandingTests {
 
         hold(TEST_DOCUMENT, R.string.landing_remove)
 
-        onView(withText(R.string.landing_recent_removed)).check(matches(isDisplayed()))
-        onView(withText(TEST_DOCUMENT)).check(doesNotExist())
+        awaitView(withText(R.string.landing_recent_removed))
+        awaitView(withText(TEST_DOCUMENT), doesNotExist())
     }
 
     @Test
     fun anEmptyListClearsTheSearchAndBringsBackNew() {
         seedRecentDocument()
         val activity = launch()
-        onView(withId(R.id.landing_search)).perform(replaceText("test"), closeSoftKeyboard())
+        awaitView(withId(R.id.landing_search)).perform(replaceText("test"), closeSoftKeyboard())
 
         RecentDocumentsUtil.removeRecentDocument(context(), uriOf(requireTestFile()))
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -148,11 +152,9 @@ class LandingTests {
                 activity.supportFragmentManager.findFragmentByTag(LandingFragment.FRAGMENT_TAG)
             (landing as LandingFragment).refresh()
         }
-        settle()
-
-        onView(withId(R.id.landing_search)).check(matches(not(isDisplayed())))
-        onView(withText(R.string.landing_new_document)).check(matches(isDisplayed()))
-        onView(withId(R.id.landing_intro)).check(matches(isDisplayed()))
+        awaitView(withId(R.id.landing_search), matches(not(isDisplayed())))
+        awaitView(withText(R.string.landing_new_document))
+        awaitView(withId(R.id.landing_intro))
     }
 
     @Test
@@ -164,9 +166,7 @@ class LandingTests {
         hold(TEST_DOCUMENT, R.string.landing_remove)
         onView(withText(R.string.landing_undo)).perform(click())
 
-        settle()
-
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        awaitView(withText(TEST_DOCUMENT))
     }
 
     /** The star is set from the long press, and the next one offers to take it away. */
@@ -177,10 +177,9 @@ class LandingTests {
         launch()
 
         hold(TEST_DOCUMENT, R.string.landing_favorite)
-        settle()
 
-        onView(allOf(withId(R.id.landing_tile_star), isDisplayed())).check(matches(isDisplayed()))
-        onView(withText(TEST_DOCUMENT)).perform(longClick())
+        awaitView(allOf(withId(R.id.landing_tile_star), isDisplayed()))
+        awaitView(withText(TEST_DOCUMENT)).perform(longClick())
         onView(withText(R.string.landing_unfavorite))
             .inRoot(isPlatformPopup())
             .check(matches(isDisplayed()))
@@ -193,13 +192,13 @@ class LandingTests {
 
         launch()
 
-        onView(withId(R.id.landing_search))
+        awaitView(withId(R.id.landing_search))
             .perform(typeText("nothing like it"), closeSoftKeyboard())
-        onView(withText(R.string.landing_no_match)).check(matches(isDisplayed()))
-        onView(withText(TEST_DOCUMENT)).check(doesNotExist())
+        awaitView(withText(R.string.landing_no_match))
+        awaitView(withText(TEST_DOCUMENT), doesNotExist())
 
         onView(withId(R.id.landing_search)).perform(replaceText("TEST"), closeSoftKeyboard())
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        awaitView(withText(TEST_DOCUMENT))
     }
 
     /** The settings are a screen behind the gear, and back returns to the documents. */
@@ -215,7 +214,7 @@ class LandingTests {
 
         pressBack()
 
-        onView(withText(TEST_DOCUMENT)).check(matches(isDisplayed()))
+        awaitView(withText(TEST_DOCUMENT))
     }
 
     /**
@@ -228,7 +227,7 @@ class LandingTests {
 
         launch()
 
-        onView(withText(BROKEN_DOCUMENT)).perform(closeSoftKeyboard(), click())
+        awaitView(withText(BROKEN_DOCUMENT)).perform(closeSoftKeyboard(), click())
 
         // espresso waits out the load itself: OpenFileIdling is busy until a loader callback runs
         onView(withText(R.string.toast_error_illegal_file_reopen)).check(matches(isDisplayed()))
@@ -237,25 +236,31 @@ class LandingTests {
 
     /** Long-presses the tile named [filename] and picks [item] from its menu. */
     private fun hold(filename: String, item: Int) {
-        onView(withText(filename)).perform(closeSoftKeyboard(), longClick())
+        awaitView(withText(filename)).perform(closeSoftKeyboard(), longClick())
         onView(withText(item)).inRoot(isPlatformPopup()).perform(click())
     }
 
-    /** The grid is filled from a background executor. */
-    private fun settle() {
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        SystemClock.sleep(500)
+    /** The grid is filled and filtered on a background thread, which espresso does not wait for. */
+    private fun awaitView(
+        view: Matcher<View>,
+        assertion: ViewAssertion = matches(isDisplayed()),
+    ): ViewInteraction {
+        val deadline = SystemClock.uptimeMillis() + LOAD_TIMEOUT_MS
+        while (true) {
+            try {
+                return onView(view).check(assertion)
+            } catch (e: Throwable) {
+                if (SystemClock.uptimeMillis() > deadline) throw e
+            }
+            SystemClock.sleep(100)
+        }
     }
 
     private fun launch(): MainActivity {
         val activity = activityRule.launchActivity(null)
 
         activity.sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS))
-
-        // the list is filled from a background executor, so give it a moment to arrive
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        SystemClock.sleep(1000)
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        awaitView(withId(R.id.landing_list))
 
         return activity
     }

@@ -127,7 +127,7 @@ class OpenDocumentsTests : DocumentTests() {
         Assert.assertEquals(listOf("test.odt"), openDocuments().map { it.file.filename })
 
         awaitViewWithText(R.string.open_document_state)
-        onView(withText(R.string.open_document_state)).tapUntil { documentFragment() != null }
+        onView(withText(R.string.open_document_state)).perform(tapWithoutTouch())
         Assert.assertTrue(
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"

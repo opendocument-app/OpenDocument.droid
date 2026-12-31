@@ -693,7 +693,11 @@ abstract class DocumentTests {
             override fun getDescription() = "run the tap of the tool"
 
             override fun perform(uiController: UiController, view: View) {
-                view.performClick()
+                // a text in a tile leaves the tap to the tile
+                val target =
+                    generateSequence(view) { it.parent as? View }
+                        .firstOrNull { it.hasOnClickListeners() }
+                (target ?: view).performClick()
                 uiController.loopMainThreadUntilIdle()
             }
         }
