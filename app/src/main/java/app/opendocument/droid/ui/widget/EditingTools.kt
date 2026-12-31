@@ -409,14 +409,18 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
             Group.LISTS -> listTools?.add(wide)
             Group.INSERT -> {
                 addInserts(offered)
-                if (offered.takes("setTool")) {
-                    markTools?.addDrawing()
-                }
+                addDrawing(offered)
             }
             Group.TABLE -> addStructureEdits(offered)
-            Group.DRAW -> markTools?.addDrawing()
+            Group.DRAW -> addDrawing(offered)
             Group.SLIDES -> addSlideEdits()
             Group.LINES -> LINE_MARKS.forEach { markTools?.addMark(it) }
+        }
+    }
+
+    private fun addDrawing(offered: OfferedTools) {
+        if (offered.takes("setTool")) {
+            markTools?.addDrawing()
         }
     }
 
