@@ -36,6 +36,9 @@ class SignaturePad(context: Context, attributeSet: AttributeSet?) : View(context
             invalidate()
         }
 
+    /** The finger that draws: a palm on the pad does not. Null between two strokes. */
+    private var pointer: Int? = null
+
     private val strokes = mutableListOf<MutableList<Float>>()
     private val density = resources.displayMetrics.density
 
@@ -176,20 +179,31 @@ class SignaturePad(context: Context, attributeSet: AttributeSet?) : View(context
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
+                pointer = event.getPointerId(0)
                 strokes.add(mutableListOf())
                 add(event.x, event.y)
             }
             MotionEvent.ACTION_MOVE -> {
+                val index = pointer?.let(event::findPointerIndex) ?: return true
                 for (h in 0 until event.historySize) {
-                    add(event.getHistoricalX(h), event.getHistoricalY(h))
+                    add(event.getHistoricalX(index, h), event.getHistoricalY(index, h))
                 }
-                add(event.x, event.y)
+                add(event.getX(index), event.getY(index))
             }
+            MotionEvent.ACTION_POINTER_UP,
             MotionEvent.ACTION_UP -> {
-                add(event.x, event.y)
+                val index = event.actionIndex
+                if (event.getPointerId(index) != pointer) {
+                    return true
+                }
+                pointer = null
+                add(event.getX(index), event.getY(index))
                 changed()
             }
-            MotionEvent.ACTION_CANCEL -> changed()
+            MotionEvent.ACTION_CANCEL -> {
+                pointer = null
+                changed()
+            }
             else -> return true
         }
         invalidate()

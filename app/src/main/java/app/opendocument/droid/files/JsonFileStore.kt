@@ -11,7 +11,7 @@ import org.json.JSONObject
 internal fun JSONObject.stringOrNull(name: String): String? =
     if (isNull(name)) null else getString(name)
 
-/** Reads and replaces lists of JSON objects in app-private storage. */
+/** Reads and replaces JSON in app-private storage. */
 internal object JsonFileStore {
 
     /** Parses entries in file order. Missing or malformed files return an empty list. */
@@ -38,11 +38,14 @@ internal object JsonFileStore {
     }
 
     /** Replaces [file] with [entries], or leaves it as it was where that fails. */
-    fun write(file: File, entries: List<JSONObject>) {
+    fun write(file: File, entries: List<JSONObject>) = write(file, JSONArray(entries).toString())
+
+    /** Replaces [file] with [json], or leaves it as it was where that fails. */
+    fun write(file: File, json: String) {
         val atomic = AtomicFile(file)
         val output = atomic.startWrite()
         try {
-            output.write(JSONArray(entries).toString().toByteArray())
+            output.write(json.toByteArray())
             atomic.finishWrite(output)
         } catch (e: Throwable) {
             atomic.failWrite(output)
