@@ -80,7 +80,7 @@ class OpenDocumentsBar(
         if (hasTabs) {
             val state =
                 DocumentTabs.State(
-                    documents,
+                    documents.map { DocumentTabs.Tab(it.id, it.file.filename, it.hasUnsavedEdits) },
                     halves.focused?.openId,
                     halves.shownIds.toSet(),
                     if (activity.hasRoomForTwo) halves.other != null else null,

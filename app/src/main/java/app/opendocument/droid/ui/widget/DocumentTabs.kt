@@ -15,7 +15,6 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import app.opendocument.droid.R
-import app.opendocument.droid.library.OpenDocument
 import com.google.android.material.color.MaterialColors
 
 /**
@@ -35,9 +34,11 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
         fun onSideBySideClicked()
     }
 
+    data class Tab(val id: String, val name: String, val hasUnsavedEdits: Boolean)
+
     /** What the tabs show. [sideBySide] is null where the window has no room for it. */
-    class State(
-        val documents: List<OpenDocument>,
+    data class State(
+        val documents: List<Tab>,
         val focused: String?,
         val shown: Set<String?>,
         val sideBySide: Boolean?,
@@ -56,6 +57,8 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
     }
 
     fun show(state: State) {
+        // open documents change often, and a new tab knows nothing of the mouse or finger on it
+        if (state == this.state) return
         this.state = state
 
         if (width == 0) doOnLayout { build() } else build()
@@ -124,7 +127,7 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
     }
 
     /** The first ones, with those on screen always among them. */
-    private fun visibleOf(state: State, count: Int): List<OpenDocument> {
+    private fun visibleOf(state: State, count: Int): List<Tab> {
         val visible = state.documents.take(count).toMutableList()
         for (document in state.documents.drop(count).filter { it.id in state.shown }) {
             val last = visible.indexOfLast { it.id !in state.shown }
@@ -134,9 +137,9 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
         return visible
     }
 
-    private fun newTab(document: OpenDocument, state: State): View {
+    private fun newTab(document: Tab, state: State): View {
         val tab = LayoutInflater.from(context).inflate(R.layout.item_document_tab, this, false)
-        val name = document.file.filename
+        val name = document.name
         val isShown = document.id in state.shown
 
         tab.isSelected = document.id == state.focused

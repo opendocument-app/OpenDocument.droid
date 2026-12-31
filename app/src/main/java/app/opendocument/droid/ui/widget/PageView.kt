@@ -203,6 +203,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                         darkening.applyColorScheme()
                         askForTextScale()
                         askForOffers()
+                        searchListener?.onPageLoaded()
                     }
 
                     buggyWebViewHandler.postDelayed(
@@ -713,6 +714,9 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
          * [current] is the place of the selected hit, -1 if none; [complete] once all are counted.
          */
         fun onSearchChanged(count: Int, current: Int, complete: Boolean)
+
+        /** From here on the page answers. */
+        fun onPageLoaded() {}
 
         /** Another sheet or a reload took the page, and its marks with it. */
         fun onPageReplaced() {}

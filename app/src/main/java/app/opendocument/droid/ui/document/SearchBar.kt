@@ -110,6 +110,11 @@ class SearchBar(private val bar: View, private val onEnded: () -> Unit) : PageVi
         end()
     }
 
+    /** Asked before it had run its scripts, the page did not hear of the search. */
+    override fun onPageLoaded() {
+        if (searching && report == null) searchAll()
+    }
+
     override fun onSearchChanged(count: Int, current: Int, complete: Boolean) {
         // an empty field resets the search, which reports too
         if (!searching) {

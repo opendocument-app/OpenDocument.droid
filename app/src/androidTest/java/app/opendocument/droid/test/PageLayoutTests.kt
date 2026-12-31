@@ -526,8 +526,7 @@ class PageLayoutTests : DocumentTests() {
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 evaluateJavascript(
                     pageView,
-                    "window.scrollTo(0, $READING_POSITION *" +
-                        " (document.documentElement.scrollHeight - window.innerHeight))",
+                    "window.scrollTo(0, $MIDDLE); $CUT_THE_TOP_LINE_IN_HALF",
                 )
                 SystemClock.sleep(SCROLL_SETTLE_MS)
                 top = evaluateJavascript(pageView, TOP_PARAGRAPH)
@@ -535,7 +534,7 @@ class PageLayoutTests : DocumentTests() {
                 top?.startsWith("\"") == true &&
                     evaluateJavascript(pageView, IS_LAID_OUT) == "true" &&
                     evaluateJavascript(pageView, TOP_PARAGRAPH) == top &&
-                    evaluateJavascript(pageView, "window.scrollY > 100") == "true"
+                    evaluateJavascript(pageView, IS_IN_THE_MIDDLE) == "true"
             }
         Assert.assertTrue("the page did not scroll. dom=${describeDom(pageView)}", scrolled)
         assertKeepsThePlace(pageView)
@@ -582,7 +581,12 @@ class PageLayoutTests : DocumentTests() {
         const val ODT = "application/vnd.oasis.opendocument.text"
 
         /** Well down the document, and well clear of the last screenful - see the test. */
-        const val READING_POSITION = 0.5f
+        const val MIDDLE = "(document.documentElement.scrollHeight - window.innerHeight) / 2"
+
+        /** No more so where the text was laid out after the scroll. */
+        const val IS_IN_THE_MIDDLE =
+            "window.scrollY > 100 &&" +
+                " Math.abs(window.scrollY - $MIDDLE) < window.innerHeight / 2"
 
         /** Until then, text further down than the laid out pages still moves. */
         const val IS_LAID_OUT = "!document.querySelector('[aria-busy]')"
@@ -609,16 +613,26 @@ class PageLayoutTests : DocumentTests() {
                 "});" +
                 "})()"
 
-        /** How the first paragraph with text that is not above the view begins. */
+        /** The first paragraph with text that is not above the view. */
+        const val TOP_ELEMENT =
+            "Array.from(document.querySelectorAll('x-p')).find(function (p) {" +
+                "  return p.textContent.trim() && p.getBoundingClientRect().bottom > 4;" +
+                "})"
+
+        /** How it begins. */
         const val TOP_PARAGRAPH =
             "(function () {" +
-                "var all = document.querySelectorAll('x-p');" +
-                "for (var i = 0; i < all.length; i++) {" +
-                "  var text = all[i].textContent.trim();" +
-                "  if (text && all[i].getBoundingClientRect().bottom > 4)" +
-                "    return text.slice(0, 80);" +
-                "}" +
-                "return null;" +
+                "var top = $TOP_ELEMENT;" +
+                "return top ? top.textContent.trim().slice(0, 80) : null;" +
+                "})()"
+
+        /** At the edge of a line, a part of a pixel decides which one is at the top. */
+        const val CUT_THE_TOP_LINE_IN_HALF =
+            "(function () {" +
+                "var top = $TOP_ELEMENT;" +
+                "if (!top) return;" +
+                "var box = top.getBoundingClientRect();" +
+                "window.scrollBy(0, box.top + box.height / 2);" +
                 "})()"
 
         /** How long the app may take to learn where the reader is. */

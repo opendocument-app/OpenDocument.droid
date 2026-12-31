@@ -17,7 +17,6 @@ import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -246,8 +245,23 @@ abstract class DocumentTests {
 
     protected fun documentFragment() = fragmentWithTag("document_fragment")
 
-    protected fun fragmentWithTag(tag: String): DocumentFragment? =
-        resumedMainActivity()?.supportFragmentManager?.findFragmentByTag(tag) as DocumentFragment?
+    protected fun fragmentWithTag(tag: String): DocumentFragment? {
+        val activity = resumedMainActivity() ?: return null
+
+        return findFragment(activity, tag)
+    }
+
+    /** On the main thread, where the fragments come and go. */
+    private fun findFragment(activity: MainActivity, tag: String): DocumentFragment? {
+        val fragment = AtomicReference<DocumentFragment?>()
+        onMain {
+            fragment.set(
+                activity.supportFragmentManager.findFragmentByTag(tag) as DocumentFragment?
+            )
+        }
+
+        return fragment.get()
+    }
 
     /** Opens [name] while another document is on screen. */
     protected fun openNext(name: String) {
@@ -463,21 +477,14 @@ abstract class DocumentTests {
     // empty state has one of its own, but only while it is up, so matching either would be
     // ambiguous rather than tolerant.
     //
-    // closeSoftKeyboard first, and it is not decoration: the fab sits in the lower half of the
-    // screen, where a keyboard left over from an earlier test covers it. the ime window is
-    // above ours, so the tap lands on it, espresso reports the click as performed, and nothing
-    // happens - see the note on waitForDocumentActions.
+    // a touch can miss it: a keyboard may cover it, or the window still be moving after a rotation
     protected fun openDocumentThroughPicker() {
-        onView(withId(R.id.landing_open_fab)).perform(closeSoftKeyboard(), click())
+        onView(withId(R.id.landing_open_fab)).perform(tapWithoutTouch())
     }
 
     // the buttons of the open document are up once it has loaded, so this blocks on the idling
     // resource and then says whether anything came of the load. only the button that unfolds the
     // rest is checked: what is inside it differs per format, a pdf cannot be edited.
-    //
-    // a click that never reached the app fails here rather than where it happened: nothing was
-    // ever queued, so the idling resource stays idle, this does not wait, and the landing screen
-    // is still what is on screen.
     protected fun waitForDocumentActions() {
         onView(withId(R.id.document_actions_more)).check(matches(isDisplayed()))
     }
@@ -610,9 +617,7 @@ abstract class DocumentTests {
     ): DocumentFragment? {
         val startMs = SystemClock.elapsedRealtime()
         do {
-            val fragment =
-                activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                    as DocumentFragment?
+            val fragment = findFragment(activity, "document_fragment")
             if (fragment != null) {
                 return fragment
             }
