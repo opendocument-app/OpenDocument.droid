@@ -150,7 +150,8 @@ class ReadAloudTests : DocumentTests() {
         Assert.assertTrue(
             "the page does not read aloud",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
-                pageAnswers(pageView, "!!(window.odr && odr.readAloud)")
+                // before the page is complete, its messages do not reach the app yet
+                pageAnswers(pageView, "document.readyState === 'complete' && !!odr.readAloud")
             },
         )
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
