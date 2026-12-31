@@ -19,6 +19,9 @@ class DocumentCommands(private val activity: MainActivity) {
         get() = activity.halves.focused
 
     fun run(action: DocumentAction) {
+        // the one it was asked of, also after a question about its edits
+        val fragment = this.fragment
+
         when (action) {
             DocumentAction.SUPPORT -> {
                 analyticsManager.report("menu_support")
@@ -126,6 +129,8 @@ class DocumentCommands(private val activity: MainActivity) {
     }
 
     private fun togglePageMargins() {
+        val fragment = this.fragment
+
         activity.confirmLeavingEdits {
             val margins = !PaginationSetting.isEnabled(activity)
 
