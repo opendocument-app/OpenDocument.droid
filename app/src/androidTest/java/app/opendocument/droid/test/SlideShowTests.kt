@@ -29,8 +29,10 @@ class SlideShowTests : DocumentTests() {
             pageView.webViewClient.onPageFinished(pageView, requireNotNull(pageView.url))
             pageView.turnPage(1)
         }
-        SystemClock.sleep(SCROLL_SETTLE_MS)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(1)) })
 
+        // a show that started again would be back at the first slide
+        SystemClock.sleep(SCROLL_SETTLE_MS)
         Assert.assertTrue(pageAnswers(pageView, showsSlide(1)))
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             documentFragment.setPresenting(false)

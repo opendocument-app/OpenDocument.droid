@@ -15,8 +15,6 @@ import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
-import androidx.test.espresso.UiController
-import androidx.test.espresso.ViewAction
 import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
@@ -24,7 +22,6 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -56,6 +53,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
@@ -383,9 +381,26 @@ abstract class DocumentTests {
                 connection != null
             },
         )
-        for (end in 1..text.length) {
-            requireNotNull(connection).setComposingText(text.substring(0, end), 1)
-        }
+        val keyboard = requireNotNull(connection)
+        // typing is not in order with the scripts the app runs: asked at once, a page may have none
+        Assert.assertTrue(
+            "the page should take $text",
+            onKeyboardThread(keyboard) {
+                for (end in 1..text.length) {
+                    keyboard.setComposingText(text.substring(0, end), 1)
+                }
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    keyboard.getTextBeforeCursor(text.length, 0)?.toString() == text
+                }
+            },
+        )
+    }
+
+    /** The only thread on which a page tells a keyboard about its text. */
+    private fun <T> onKeyboardThread(keyboard: InputConnection, action: () -> T): T {
+        val task = FutureTask(action)
+        requireNotNull(keyboard.handler) { "the page has no keyboard thread" }.post(task)
+        return task.get(2 * EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
     }
 
     protected val uploadOnClose =
@@ -662,22 +677,6 @@ abstract class DocumentTests {
             false
         } catch (e: AssertionError) {
             false
-        }
-
-    /**
-     * Runs a button's tap without a touch. A slow emulator stretches a touch into a long press,
-     * which raises a tooltip, opens a colour tool's palette, or arms nothing.
-     */
-    protected fun tapWithoutTouch(): ViewAction =
-        object : ViewAction {
-            override fun getConstraints(): Matcher<View> = isEnabled()
-
-            override fun getDescription() = "run the tap of the tool"
-
-            override fun perform(uiController: UiController, view: View) {
-                view.performClick()
-                uiController.loopMainThreadUntilIdle()
-            }
         }
 
     protected fun enterEditMode(activity: MainActivity, documentFragment: DocumentFragment) {
