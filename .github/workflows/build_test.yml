@@ -122,8 +122,9 @@ jobs:
           - { arch: x86_64, api-level: 26 }
           - { arch: x86_64, api-level: 29 }
           - { arch: x86_64, api-level: 30 }
-          # a tablet: two documents side by side need 800dp, which no phone has
-          - { arch: x86_64, api-level: 32, profile: pixel_c }
+          # a tablet: two documents side by side need 800dp, which no phone has. one with few
+          # pixels, which are drawn in software: a pixel_c takes over 33 minutes
+          - { arch: x86_64, api-level: 32, profile: "10.1in WXGA (Tablet)" }
           - { arch: x86_64, api-level: 34 }
     steps:
     - name: checkout
