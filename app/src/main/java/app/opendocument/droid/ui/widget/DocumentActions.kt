@@ -124,6 +124,19 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
         moreButton.visibility = if (menu == null) View.GONE else View.VISIBLE
     }
 
+    /** What the menu shows the next time it opens, where the page has a text size. */
+    fun setTextScale(scale: Float) {
+        menu = menu?.let {
+            Menu(
+                it.file,
+                it.reading,
+                it.look,
+                it.support,
+                scale.takeIf { _ -> it.textScale != null },
+            )
+        }
+    }
+
     fun dismissMenu() {
         sheet?.dismiss()
         sheet = null
@@ -240,10 +253,8 @@ class DocumentActions(context: Context, attributeSet: AttributeSet?) :
 
     private fun newTextSizeRow(inflater: LayoutInflater, parent: ViewGroup, scale: Float): View {
         val row = inflater.inflate(R.layout.item_reader_menu_text_size, parent, false)
-        TextSizeStepper.bind(row.findViewById(R.id.reader_menu_text_size_stepper), scale) { next ->
-            // the next time the menu opens, it shows this one
-            menu = menu?.let { Menu(it.file, it.reading, it.look, it.support, next) }
-            textScaleListener?.invoke(next)
+        TextSizeStepper.bind(row.findViewById(R.id.reader_menu_text_size_stepper), scale) {
+            textScaleListener?.invoke(it)
         }
 
         return row

@@ -175,7 +175,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     lateinit var checkpointOffers: CheckpointOffers
         private set
 
-    private lateinit var commands: DocumentCommands
+    lateinit var commands: DocumentCommands
+        private set
 
     private var lastUri: Uri? = null
     private var loadOnStart: Uri? = null
@@ -636,7 +637,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     }
 
     override fun prepareToShow(open: OpenDocument): DocumentFragment =
-        prepareToShow(open.uri, documentOpenedExternally && documentFragment != null)
+        prepareToShow(open.uri, documentOpenedExternally)
 
     /** Puts up the half a document is about to be loaded into. */
     private fun prepareToShow(uri: Uri, openedExternally: Boolean): DocumentFragment {
@@ -1090,6 +1091,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         actionModes.finish()
 
         lastUri = null
+        documentOpenedExternally = false
 
         documentContainer.visibility = View.GONE
         landingContainer.visibility = View.VISIBLE

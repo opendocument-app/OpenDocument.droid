@@ -251,7 +251,6 @@ class OpenDocumentSwitcher(
 
         host.endModeOf(fragment)
         halves.remove(fragment)
-        halves.focused = null
         host.focus(other)
         host.showHalves()
     }

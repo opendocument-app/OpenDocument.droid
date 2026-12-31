@@ -544,6 +544,76 @@ class OpenDocumentsTests : DocumentTests() {
     }
 
     @Test
+    fun endingSideBySideKeepsTheToolsOfTheEditMode() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.hasRoomForTwo)
+        openTwoSideBySide()
+        val page = requireNotNull(documentFragment()?.pageView)
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, EDITABLE_AND_LOADED) })
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { showsTools() })
+
+        toggleSideBySide()
+
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment() == null })
+        Assert.assertEquals(true, documentFragment()?.isEditing())
+        Assert.assertTrue("the tools stay", showsTools())
+    }
+
+    @Test
+    fun aSharedLookChangesInBothHalves() {
+        val activity = mainActivityActivityTestRule.activity
+        Assume.assumeTrue(activity.hasRoomForTwo)
+        openTwoSideBySide()
+        val halves = activity.halves.all
+        fun allowDarkening() = halves.map { requireNotNull(it.pageView).isDarkeningAllowed }
+
+        val allowed = allowDarkening()
+        onMain { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
+        Assert.assertEquals(allowed.map { !it }, allowDarkening())
+        onMain { activity.onDocumentAction(DocumentAction.DOCUMENT_DARKENING) }
+
+        for (action in listOf(DocumentAction.PAGE_MARGINS, DocumentAction.PAGE_BY_PAGE)) {
+            // there and back, as both are kept
+            repeat(2) {
+                val shown = halves.map { it.lastDocument }
+                onMain { activity.onDocumentAction(action) }
+                Assert.assertTrue(
+                    "$action should render both again",
+                    waitFor(EDIT_MODE_TIMEOUT_MS) {
+                        halves.zip(shown).all { (half, before) -> half.lastDocument !== before }
+                    },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun aDocumentAnotherAppOpensLeadsBackThereAlsoWithItsEdits() {
+        val activity = mainActivityActivityTestRule.activity
+        val (_, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        openNext("style-various-1.docx")
+        onMain { activity.onBackPressedDispatcher.onBackPressed() }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment() == null })
+
+        val intent = Intent(Intent.ACTION_VIEW, uriOf(requireTestFile("test.odt")))
+        onMain {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, intent)
+        }
+        awaitDocumentWith("KEPTWORD")
+        onMain { activity.onBackPressedDispatcher.onBackPressed() }
+        assertShows(R.string.alert_unsaved_changes)
+        onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(tapWithoutTouch())
+
+        Assert.assertTrue(
+            "back leads to the other app",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { activity.isFinishing },
+        )
+    }
+
+    @Test
     fun bothHalvesKeepTheirEditsAsTheScreenIsMadeAnew() {
         val activity = mainActivityActivityTestRule.activity
         Assume.assumeTrue(activity.resources.configuration.screenWidthDp >= 800)
@@ -729,6 +799,17 @@ class OpenDocumentsTests : DocumentTests() {
     }
 
     /** Not by a touch, which a slow device turns into a long press. The edit bar has tabs too. */
+    private fun showsTools() = holds {
+        onView(withId(R.id.editing_tools)).check(matches(isDisplayed()))
+    }
+
+    private fun openTwoSideBySide() {
+        loadDocument(mainActivityActivityTestRule.activity, requireTestFile("test.odt"))
+        openNext("style-various-1.docx")
+        toggleSideBySide()
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment()?.lastDocument != null })
+    }
+
     private fun toggleSideBySide() {
         onView(allOf(withId(R.id.document_side_by_side), isDisplayed())).perform(tapWithoutTouch())
     }

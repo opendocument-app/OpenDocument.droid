@@ -2,11 +2,9 @@ package app.opendocument.droid.ui.document
 
 import app.opendocument.droid.document.IdentifiedFile
 import app.opendocument.droid.document.ReadingPosition
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.settings.DocumentDarkening
 import app.opendocument.droid.settings.PageByPageSetting
 import app.opendocument.droid.settings.PaginationSetting
-import app.opendocument.droid.settings.TextSizeSetting
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.DocumentViewModel
 
@@ -14,7 +12,6 @@ import app.opendocument.droid.ui.activity.DocumentViewModel
 class DocumentDisplay(
     private val fragment: DocumentFragment,
     private val state: DocumentViewModel,
-    private val analyticsManager: AnalyticsManager,
 ) {
 
     /** Tells the page whether it may follow the app into night mode - see [DocumentDarkening]. */
@@ -24,31 +21,12 @@ class DocumentDisplay(
         )
     }
 
-    /**
-     * Flips that answer for every document of this kind, and shows it straight away: darkening is a
-     * webview setting, so nothing is rendered again.
-     */
-    fun toggleDarkening() {
+    /** Follows [DocumentDarkening] at once: a webview setting, so nothing is rendered again. */
+    fun followDarkening() {
         val document = state.lastDocument ?: return
-
-        val context = fragment.requireContext()
-        val mimeType = document.file.mimeType
-        DocumentDarkening.setAllowed(
-            context,
-            DocumentDarkening.kindOf(mimeType),
-            !DocumentDarkening.isAllowed(context, mimeType),
-        )
 
         applyDarkening(document.file)
         fragment.onDarkeningChanged(document)
-    }
-
-    /** Sets the reading size of every text document, and lays this one out anew at it. */
-    fun setTextScale(scale: Float) {
-        analyticsManager.report("text_size_" + TextSizeSetting.percent(scale))
-
-        TextSizeSetting.setScale(fragment.requireContext(), scale)
-        fragment.pageView?.setTextScale(scale)
     }
 
     /**
@@ -63,25 +41,17 @@ class DocumentDisplay(
     }
 
     /** A pdf or a text one page at a time, or in one column again - see [PageByPageSetting]. */
-    fun togglePageByPage() {
-        val context = fragment.requireContext()
-        val mimeType = state.lastDocument?.file?.mimeType ?: return
-        val enabled = !PageByPageSetting.isEnabled(context, mimeType)
-
+    fun followPageByPage() {
         // a page of a text is another one in the other layout, the text at the top is not
-        if (PaginationSetting.affects(mimeType)) {
-            PageByPageSetting.setEnabled(context, mimeType, enabled)
-            renderAgain()
-        } else {
-            renderAgainAtPage { PageByPageSetting.setEnabled(context, mimeType, enabled) }
-        }
+        if (PaginationSetting.affects(state.lastDocument?.file?.mimeType)) renderAgain()
+        else renderAgainAtPage()
     }
 
     /**
-     * [change]s how the document is laid out, and renders it again at the page on screen: from one
-     * layout to the other, no scroll position means the same place.
+     * Renders the document again at the page on screen: from one layout to the other, no scroll
+     * position means the same place.
      */
-    private fun renderAgainAtPage(change: () -> Unit) {
+    private fun renderAgainAtPage() {
         val pageView = fragment.pageView
         val document = state.lastDocument
         if (!fragment.isAdded || pageView == null || document == null) {
@@ -97,7 +67,6 @@ class DocumentDisplay(
                 return@evaluateJavascript
             }
 
-            change()
             val position =
                 ReadingPosition.atPage(maxOf(state.lastSelectedTab, 0), result?.toIntOrNull())
             fragment.opening.reload(document, position)
