@@ -528,7 +528,7 @@ abstract class DocumentTests {
     protected fun loadRemembered(fragment: DocumentFragment, testFile: File): PageView {
         val uri = uriOf(testFile)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            fragment.loadUri(uri, persistentUri = true)
+            fragment.opening.load(uri, persistentUri = true)
         }
 
         Assert.assertTrue(

@@ -26,7 +26,7 @@ class DocumentSaving(
     private val keeper: EditsKeeper,
     private val loader: DocumentLoader,
     private val crashManager: CrashManager,
-) {
+) : DocumentLoader.SaveListener {
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -71,7 +71,7 @@ class DocumentSaving(
             // a page that lost its edits must not write a file without them
             val isLost = state.editsDirty && payload != null && Autosave.isEmpty(payload)
             if (isLost || (payload == null && fragment.hasUnsavedEdits())) {
-                onFailed(document, null)
+                onSaveError(document, null)
                 return@requestEditPayload
             }
 
@@ -116,14 +116,14 @@ class DocumentSaving(
         )
     }
 
-    fun onSaved(
+    override fun onSaveSuccess(
         document: LoadedDocument,
         target: Uri,
         saved: Origin,
         complete: Boolean,
     ) {
         val payload = state.saving?.payload
-        if (document !== state.lastDocument || fragment.isReplaced(document.request)) {
+        if (document !== state.lastDocument || state.isReplaced(document.request)) {
             end()
             return
         }
@@ -139,7 +139,7 @@ class DocumentSaving(
         keepsMessage = true
 
         // nothing is typed while the written document takes the place of the page
-        fragment.showProgress()
+        fragment.progress.show()
         handler.post { goOnWithSaved(document, target, saved, payload) }
     }
 
@@ -155,7 +155,7 @@ class DocumentSaving(
             !fragment.isAdded ||
                 page !== fragment.pageView ||
                 document !== state.lastDocument ||
-                fragment.isReplaced(document.request)
+                state.isReplaced(document.request)
         }
         if (isReplaced()) {
             end()
@@ -184,7 +184,7 @@ class DocumentSaving(
     /** The page may have later edits that nothing else has. They are tried again. */
     private fun stayUnsaved() {
         keepsMessage = false
-        fragment.dismissProgress()
+        fragment.progress.dismiss()
         keeper.autosave.onEdited()
         end()
     }
@@ -194,7 +194,7 @@ class DocumentSaving(
         keeper.endSession()
         followSave(target, checkpoint = null)
         (fragment.activity as? MainActivity)?.onSavedTo(fragment, target)
-        fragment.loadUri(
+        fragment.opening.load(
             target,
             PersistedUriPermissions.isRetained(fragment.requireContext(), target),
             fragment.requireLastRequest().editable,
@@ -244,19 +244,19 @@ class DocumentSaving(
             keeper.endSession()
             followSave(target, checkpoint = kept.id)
             (fragment.activity as? MainActivity)?.onSavedTo(fragment, target)
-            fragment.restore(kept, request, restored = false)
+            fragment.opening.restore(kept, request, restored = false)
             end()
         }
     }
 
-    fun onFailed(document: LoadedDocument, target: Uri?) {
+    override fun onSaveError(document: LoadedDocument, target: Uri?) {
         target?.let { (fragment.activity as? MainActivity)?.onSaveFailed(it) }
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target
         }
 
         // said over another document too: nothing else tells that the edits were not written
-        if (document === state.lastDocument && !fragment.isReplaced(document.request)) {
+        if (document === state.lastDocument && !state.isReplaced(document.request)) {
             state.currentEditPayload = null
         }
 
@@ -276,7 +276,7 @@ class DocumentSaving(
         val waiting = afterSave.toList()
         afterSave.clear()
         if (!isOver && waiting.isNotEmpty()) {
-            fragment.dismissProgress()
+            fragment.progress.dismiss()
         }
         waiting.forEach { it(isOver) }
     }

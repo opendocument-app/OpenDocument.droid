@@ -93,7 +93,7 @@ class OpenDocumentSwitcher(
         val shown = halves.all.firstOrNull { it.openId == id }
         if (shown != null) {
             host.focus(shown)
-            shown.askForPasswordAgain()
+            shown.passwordPrompt.askAgain()
 
             return
         }
@@ -103,7 +103,7 @@ class OpenDocumentSwitcher(
         }
 
         analyticsManager.report("open_document_shown")
-        leaveShown { host.prepareToShow(open).reopen(open) }
+        leaveShown { host.prepareToShow(open).opening.reopen(open) }
     }
 
     fun showPrevious() {
@@ -282,7 +282,7 @@ class OpenDocumentSwitcher(
             return
         }
 
-        halves.add().reopen(open)
+        halves.add().opening.reopen(open)
         host.showHalves()
     }
 }

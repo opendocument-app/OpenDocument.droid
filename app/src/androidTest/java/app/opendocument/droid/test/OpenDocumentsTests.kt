@@ -376,7 +376,7 @@ class OpenDocumentsTests : DocumentTests() {
         )
 
         val other = requireNotNull(secondFragment())
-        onMain { other.onPageFailed() }
+        onMain { other.outcomes.onPageFailed() }
 
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { secondFragment() == null })
         Assert.assertEquals(

@@ -228,7 +228,7 @@ class PageLayoutTests : DocumentTests() {
             // Request the next workbook before the first one's reload can answer.
             instrumentation.runOnMainSync {
                 tabs.getTabAt(2)!!.select()
-                fragment.renderAgain()
+                fragment.display.renderAgain()
                 activity.loadUri(uri)
             }
             Assert.assertTrue(

@@ -266,6 +266,10 @@ class DocumentEditing(
         }
     }
 
+    fun ifUnlocked(edit: () -> Unit) {
+        if (Features.advancedEditing) edit() else onLocked()
+    }
+
     /** A tool of pro's was tapped without it, or the badge of the trial was. */
     fun onLocked() {
         // the trial's badge, which leads to the purchase sheet like the other counters

@@ -247,7 +247,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             if (fragment !== documentFragment && !hasRoomForTwo) {
                 switcher.leaveHalf(fragment)
             } else {
-                fragment.loadAgain()
+                fragment.opening.loadAgain()
             }
         }
     }
@@ -684,7 +684,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         if (fragment?.shows(checkpoint) == true) {
             // the page shows an older state of these edits
             fragment.forgetDiscardedEdits()
-            fragment.discardEdits()
+            fragment.opening.discardEdits()
         } else {
             Checkpoints.delete(this, checkpoint.id)
         }
@@ -765,12 +765,12 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         if (open != null && shown != null) {
             focus(shown)
             if (!shown.isShowingDocument()) {
-                shown.askForPasswordAgain()
+                shown.passwordPrompt.askAgain()
                 return
             }
             // with nothing to lose it is read again, as the file may be another one by now
             if (open.hasUnsavedEdits || shown.isEditing()) {
-                shown.followOriginal()
+                shown.opening.followOriginal()
                 return
             }
         }
@@ -805,7 +805,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             val isPersistentUri =
                 PersistedUriPermissions.takeRead(this, uri) ||
                     PersistedUriPermissions.isRetained(this, uri)
-            fragment.loadUri(uri, isPersistentUri)
+            fragment.opening.load(uri, isPersistentUri)
         }
     }
 
@@ -816,7 +816,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         if (fragment.openId == null) {
             fragment.openId = (open ?: OpenDocuments.find(this, checkpoint.uri))?.id
         }
-        fragment.restore(checkpoint)
+        fragment.opening.restore(checkpoint)
     }
 
     override fun prepareToShow(open: OpenDocument): DocumentFragment =
@@ -995,7 +995,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             DocumentAction.DOCUMENT_DARKENING -> {
                 analyticsManager.report("menu_document_darkening")
 
-                documentFragment?.toggleDarkening()
+                documentFragment?.display?.toggleDarkening()
             }
 
             DocumentAction.PAGE_MARGINS -> togglePageMargins()
@@ -1004,7 +1004,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 analyticsManager.report("menu_page_by_page")
 
                 // a render of its own, like Present, which the page's edits do not survive
-                confirmLeavingEdits { documentFragment?.togglePageByPage() }
+                confirmLeavingEdits { documentFragment?.display?.togglePageByPage() }
             }
 
             DocumentAction.PRINT -> print()
@@ -1045,7 +1045,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
             PaginationSetting.setEnabled(this, margins)
 
-            documentFragment?.renderAgain()
+            documentFragment?.display?.renderAgain()
         }
     }
 

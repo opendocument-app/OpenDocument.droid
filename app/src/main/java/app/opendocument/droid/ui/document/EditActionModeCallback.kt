@@ -135,7 +135,7 @@ class EditActionModeCallback(
         // asked already
         if (asksAboutEdits && documentFragment.isAdded && documentFragment.hasUnsavedEdits()) {
             activity.confirmLeavingEdits(listOf(documentFragment)) {
-                documentFragment.discardEdits()
+                documentFragment.opening.discardEdits()
             }
         }
     }
