@@ -303,9 +303,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         if (offered?.kind != Kind.DOCUMENT) {
             return
         }
-        if (group == Group.TABLE) {
-            group = null
-        }
         build()
     }
 
@@ -318,7 +315,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         history.visibility = if (wide) View.VISIBLE else View.GONE
         listener?.onHistoryMoved()
 
-        val open = group
+        // the caret may have left the table since, or another page takes less
+        val open = group?.takeIf { it in offered.groups }
+        group = open
         if (open != null) {
             fill(offered) {
                 addBack()

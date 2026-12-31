@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** The strip on a phone, where the groups are swapped in, with Pro's marks of the free app. */
@@ -38,6 +39,24 @@ class EditingToolsTest {
                 R.string.tool_size_larger,
             )) {
             assertNotNull(tools.find(proLabel(label)))
+        }
+    }
+
+    /** As after a save, which loads the page anew. */
+    @Test
+    fun theTableGroupClosesWithTheTable() = onMain {
+        val tools = tools(widthDp = 360)
+        tools.showFormatting(sheet = false, locked = false, trialDays = null)
+        val leave = listOf({ tools.setInTable(false) }, { tools.onNewPage() })
+        for (leaveTable in leave) {
+            tools.setInTable(true)
+            tools.find(context.getString(R.string.tool_group_table))!!.performClick()
+            assertNotNull(tools.find(context.getString(R.string.tool_insert_rows_above)))
+
+            leaveTable()
+
+            assertNull(tools.find(context.getString(R.string.tool_insert_rows_above)))
+            assertNotNull(tools.find(context.getString(R.string.tool_group_text)))
         }
     }
 
