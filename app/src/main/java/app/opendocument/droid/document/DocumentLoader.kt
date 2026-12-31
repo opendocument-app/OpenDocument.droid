@@ -1,7 +1,6 @@
 package app.opendocument.droid.document
 
 import android.app.Application
-import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
@@ -26,7 +25,7 @@ import java.io.IOException
  */
 class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
-    private val context: Context = application
+    private val context = application
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -436,8 +435,6 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
         // quitSafely, not quit: quit() would drop the teardown just posted
         backgroundThread.quitSafely()
-
-        super.onCleared()
     }
 
     interface Listener {
