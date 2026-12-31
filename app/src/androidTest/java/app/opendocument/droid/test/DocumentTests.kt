@@ -403,7 +403,7 @@ abstract class DocumentTests {
     private fun <T> onKeyboardThread(keyboard: InputConnection, action: () -> T): T {
         val task = FutureTask(action)
         requireNotNull(keyboard.handler) { "the page has no keyboard thread" }.post(task)
-        return task.get()
+        return task.get(2 * EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
     }
 
     protected val uploadOnClose =
