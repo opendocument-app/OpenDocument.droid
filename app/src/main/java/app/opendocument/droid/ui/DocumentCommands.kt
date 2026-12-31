@@ -3,8 +3,11 @@ package app.opendocument.droid.ui
 import app.opendocument.droid.R
 import app.opendocument.droid.document.PrintingManager
 import app.opendocument.droid.nonfree.AnalyticsConstants
+import app.opendocument.droid.settings.DocumentDarkening
 import app.opendocument.droid.settings.NightModeSetting
+import app.opendocument.droid.settings.PageByPageSetting
 import app.opendocument.droid.settings.PaginationSetting
+import app.opendocument.droid.settings.TextSizeSetting
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
@@ -78,20 +81,11 @@ class DocumentCommands(private val activity: MainActivity) {
 
             DocumentAction.NIGHT_MODE -> toggleNightMode()
 
-            DocumentAction.DOCUMENT_DARKENING -> {
-                analyticsManager.report("menu_document_darkening")
-
-                fragment?.display?.toggleDarkening()
-            }
+            DocumentAction.DOCUMENT_DARKENING -> toggleDarkening()
 
             DocumentAction.PAGE_MARGINS -> togglePageMargins()
 
-            DocumentAction.PAGE_BY_PAGE -> {
-                analyticsManager.report("menu_page_by_page")
-
-                // a render of its own, like Present, which the page's edits do not survive
-                activity.confirmLeavingEdits { fragment?.display?.togglePageByPage() }
-            }
+            DocumentAction.PAGE_BY_PAGE -> togglePageByPage()
 
             DocumentAction.PRINT -> print()
 
@@ -128,10 +122,49 @@ class DocumentCommands(private val activity: MainActivity) {
         }
     }
 
-    private fun togglePageMargins() {
-        val fragment = this.fragment
+    /** For every document of this kind. */
+    private fun toggleDarkening() {
+        analyticsManager.report("menu_document_darkening")
 
-        activity.confirmLeavingEdits {
+        val fragment = this.fragment ?: return
+        val mimeType = fragment.lastFileType
+        DocumentDarkening.setAllowed(
+            activity,
+            DocumentDarkening.kindOf(mimeType),
+            !DocumentDarkening.isAllowed(activity, mimeType),
+        )
+        activity.halves.all.forEach { it.display.followDarkening() }
+    }
+
+    /** For every pdf, or every text. */
+    private fun togglePageByPage() {
+        analyticsManager.report("menu_page_by_page")
+
+        val fragment = this.fragment ?: return
+        val mimeType = fragment.lastFileType
+        val enabled = !PageByPageSetting.isEnabled(activity, mimeType)
+        val shown =
+            activity.halves.all.filter { PageByPageSetting.isShared(it.lastFileType, mimeType) }
+        // a render of its own, like Present, which the page's edits do not survive
+        activity.confirmLeavingEdits(shown) {
+            PageByPageSetting.setEnabled(activity, mimeType, enabled)
+            shown.forEach { it.display.followPageByPage() }
+        }
+    }
+
+    /** The reading size of every text document. */
+    fun setTextScale(scale: Float) {
+        analyticsManager.report("text_size_" + TextSizeSetting.percent(scale))
+
+        TextSizeSetting.setScale(activity, scale)
+        activity.halves.all.forEach { it.setTextScale(scale) }
+    }
+
+    /** For every text document. */
+    private fun togglePageMargins() {
+        val shown = activity.halves.all.filter { PaginationSetting.affects(it.lastFileType) }
+
+        activity.confirmLeavingEdits(shown) {
             val margins = !PaginationSetting.isEnabled(activity)
 
             analyticsManager.report(
@@ -140,7 +173,7 @@ class DocumentCommands(private val activity: MainActivity) {
 
             PaginationSetting.setEnabled(activity, margins)
 
-            fragment?.display?.renderAgain()
+            shown.forEach { it.display.renderAgain() }
         }
     }
 

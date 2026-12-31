@@ -220,7 +220,7 @@ class DocumentFragment : Fragment() {
         handover = DocumentHandover(documentLoader, analyticsManager, crashManager)
         progress = LoadProgress(this, crashManager)
         opening = DocumentOpening(this, state, documentLoader, saving)
-        display = DocumentDisplay(this, state, analyticsManager)
+        display = DocumentDisplay(this, state)
         passwordPrompt = PasswordPrompt(this, state)
         parts =
             DocumentParts(
@@ -260,7 +260,9 @@ class DocumentFragment : Fragment() {
     private fun setUpBars(view: View, mainActivity: MainActivity) {
         actions = view.findViewById(R.id.document_actions)
         actions.listener = mainActivity
-        actions.textScaleListener = { scale -> display.setTextScale(scale) }
+        actions.textScaleListener = { scale ->
+            (requireActivity() as MainActivity).commands.setTextScale(scale)
+        }
         parts.place(isWide)
         parts.onLaidOut { liftActions() }
 
@@ -727,6 +729,11 @@ class DocumentFragment : Fragment() {
     }
 
     fun addSlide(layouts: List<String>, index: Int? = null) = inserts.slide(layouts, index)
+
+    fun setTextScale(scale: Float) {
+        pageView?.setTextScale(scale)
+        actions.setTextScale(scale)
+    }
 
     /** The page answered whether it has a text size: the menu offers one where it does. */
     private fun onTextScaleKnown() {

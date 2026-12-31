@@ -20,6 +20,10 @@ object PageByPageSetting {
      */
     fun affects(mimeType: String?): Boolean = keyOf(mimeType) != null
 
+    /** Whether [mimeType] and [other] follow the same switch. */
+    fun isShared(mimeType: String?, other: String?): Boolean =
+        affects(mimeType) && keyOf(mimeType) == keyOf(other)
+
     fun isEnabled(context: Context, mimeType: String?): Boolean {
         val key = keyOf(mimeType) ?: return false
 
