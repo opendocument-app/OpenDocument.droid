@@ -112,7 +112,7 @@ class EditActionModeCallback(
                 // OpenDocument.ios' name for this; menu_save is the button on the document itself
                 activity.analyticsManager.report("menu_edit_save")
 
-                documentFragment.prepareSave { activity.requestSave(documentFragment) }
+                documentFragment.prepareSave { activity.saves.save(documentFragment) }
             }
 
             R.id.edit_done -> mode.finish()

@@ -57,7 +57,7 @@ class EditsKeeper(
                         CheckpointTime.format(activity, time),
                     ),
                     SnackbarHelper.Action(R.string.action_save_copy) {
-                        fragment.prepareSave { activity.requestSave(fragment, asCopy = true) }
+                        fragment.prepareSave { activity.saves.save(fragment, asCopy = true) }
                     },
                     isIndefinite = true,
                     isError = true,
@@ -128,7 +128,7 @@ class EditsKeeper(
                     document === state.lastDocument &&
                     !state.isReplaced(document.request)
             ) {
-                (fragment.activity as? MainActivity)?.offerCheckpoint(it, fragment)
+                (fragment.activity as? MainActivity)?.checkpointOffers?.offer(it, fragment)
             }
         }
     }

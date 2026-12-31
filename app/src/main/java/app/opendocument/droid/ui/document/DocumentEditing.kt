@@ -89,7 +89,7 @@ class DocumentEditing(
             }
 
             override fun onHistoryMoved() {
-                (fragment.activity as? MainActivity)?.editActionMode?.layOut()
+                (fragment.activity as? MainActivity)?.actionModes?.editing?.layOut()
             }
 
             override fun onUndo() {

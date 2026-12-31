@@ -217,7 +217,7 @@ class ScreenshotTests {
         // as the button does it: an edit bar the activity does not know of keeps undo and redo
         // where a wide window has them in the strip
         instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.EDIT) }
-        Assert.assertNotNull("edit mode did not start", activity.editActionMode)
+        Assert.assertNotNull("edit mode did not start", activity.actionModes.editing)
 
         val pageView = requireNotNull(fragment.pageView) { "the edit has no page to tap into" }
         Assert.assertTrue(

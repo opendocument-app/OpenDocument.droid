@@ -641,7 +641,7 @@ class DocumentFragment : Fragment() {
 
         if (savesWhenLoaded) {
             savesWhenLoaded = false
-            prepareSave { (activity as? MainActivity)?.requestSave(this) }
+            prepareSave { (activity as? MainActivity)?.saves?.save(this) }
         }
     }
 
@@ -705,7 +705,7 @@ class DocumentFragment : Fragment() {
         state.canRedo = canRedo
 
         if (hasTools) {
-            (activity as? MainActivity)?.editActionMode?.setUndoState(canUndo, canRedo)
+            (activity as? MainActivity)?.actionModes?.editing?.setUndoState(canUndo, canRedo)
         }
         if (::editing.isInitialized) {
             editing.setUndoState(canUndo, canRedo)

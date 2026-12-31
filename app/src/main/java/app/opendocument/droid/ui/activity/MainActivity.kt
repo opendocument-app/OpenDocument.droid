@@ -10,11 +10,9 @@ import android.os.Looper
 import android.view.ActionMode
 import android.view.KeyEvent
 import android.view.View
-import android.widget.LinearLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.view.ActionMode as SupportActionMode
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -23,41 +21,36 @@ import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.document.DocumentThumbnails
 import app.opendocument.droid.document.NewDocument
-import app.opendocument.droid.document.PrintingManager
 import app.opendocument.droid.library.Checkpoint
 import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.library.PersistedUriPermissions
 import app.opendocument.droid.library.RecentDocumentsUtil
-import app.opendocument.droid.nonfree.AdManager
 import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
-import app.opendocument.droid.nonfree.BillingManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
-import app.opendocument.droid.nonfree.PlayServices
 import app.opendocument.droid.settings.CatchAllSetting
 import app.opendocument.droid.settings.NightModeSetting
-import app.opendocument.droid.settings.PaginationSetting
 import app.opendocument.droid.settings.WhatsNew
-import app.opendocument.droid.ui.CheckpointDialog
+import app.opendocument.droid.ui.ActionModes
+import app.opendocument.droid.ui.CheckpointOffers
+import app.opendocument.droid.ui.DocumentCommands
 import app.opendocument.droid.ui.NewDocumentSheet
 import app.opendocument.droid.ui.OpenDocumentPicker
 import app.opendocument.droid.ui.OpenDocumentSwitcher
 import app.opendocument.droid.ui.OpenDocumentsBar
-import app.opendocument.droid.ui.SaveDocumentPicker
+import app.opendocument.droid.ui.SaveRequests
 import app.opendocument.droid.ui.ScreenMode
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.UnsavedEditsDialog
 import app.opendocument.droid.ui.document.DocumentHalves
-import app.opendocument.droid.ui.document.EditActionModeCallback
 import app.opendocument.droid.ui.document.OverviewBackCallback
-import app.opendocument.droid.ui.document.TtsActionModeCallback
 import app.opendocument.droid.ui.support.LaunchPrompts
 import app.opendocument.droid.ui.support.ProFeature
+import app.opendocument.droid.ui.support.Store
 import app.opendocument.droid.ui.support.SupportOffers
-import app.opendocument.droid.ui.support.TrialScreens
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.DocumentActions
 import app.opendocument.droid.ui.widget.DocumentTabs
@@ -69,7 +62,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
     private lateinit var landingContainer: View
     private lateinit var documentContainer: View
-    private lateinit var adContainer: LinearLayout
 
     val halves = DocumentHalves(this)
 
@@ -161,15 +153,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         backCallback.isEnabled = true
     }
 
-    // kept because onPause has to stop it
-    private var ttsActionMode: TtsActionModeCallback? = null
-
-    /** Kept because the page's undo state is reported to the bar this owns. */
-    var editActionMode: EditActionModeCallback? = null
-        private set
-
-    /** The action mode on screen, so [closeFocused] and [onDestroy] can take it down with them. */
-    private var currentActionMode: SupportActionMode? = null
+    val actionModes = ActionModes(this)
 
     lateinit var crashManager: CrashManager
         private set
@@ -177,24 +161,24 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     lateinit var analyticsManager: AnalyticsManager
         private set
 
-    private lateinit var adManager: AdManager
-    private lateinit var billingManager: BillingManager
+    private lateinit var store: Store
 
-    lateinit var support: SupportOffers
-        private set
+    val support: SupportOffers
+        get() = store.offers
 
     lateinit var prompts: LaunchPrompts
         private set
 
     private lateinit var openDocumentsBar: OpenDocumentsBar
-    private lateinit var checkpointDialog: CheckpointDialog
     private lateinit var screen: ScreenMode
 
-    private lateinit var printingManager: PrintingManager
+    lateinit var checkpointOffers: CheckpointOffers
+        private set
+
+    private lateinit var commands: DocumentCommands
 
     private var lastUri: Uri? = null
     private var loadOnStart: Uri? = null
-    private var lastSaveUri: Uri? = null
 
     // back returns to the calling app for these, rather than to the landing screen
     private var documentOpenedExternally = false
@@ -210,30 +194,12 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             loadUri(uri)
         }
 
-    private val savePicker = SaveDocumentPicker(this, ::saveTo, onCancelled = { loadStale() })
-
-    /** The place picked for the document that has [copy]. */
-    private fun saveTo(copy: Uri?, target: Uri) {
-        PersistedUriPermissions.takeRead(this, target)
-
-        // another app can have opened another document over the picker
-        val fragment = halves.all.firstOrNull { copy != null && it.cacheUri == copy }
-        if (fragment == null) {
-            onSaveFailed(target)
-            SnackbarHelper.show(
-                this,
-                R.string.toast_error_save_failed,
-                isIndefinite = true,
-                isError = true,
-            )
-            return
-        }
-
-        if (halves.isFocused(fragment)) {
-            lastSaveUri = target
-        }
-        fragment.save(target)
-    }
+    val saves =
+        SaveRequests(
+            this,
+            onPicking = { leftForOwnActivity = true },
+            onOver = { loadStale() },
+        )
 
     /**
      * Loads what was on screen as the process ended. The document a place is being picked for waits
@@ -241,7 +207,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      */
     private fun loadStale() {
         for (fragment in halves.all.filter { it.isStale }) {
-            if (savePicker.savingCopy != null && fragment.cacheUri == savePicker.savingCopy) {
+            if (saves.savingCopy != null && fragment.cacheUri == saves.savingCopy) {
                 continue
             }
             if (fragment !== documentFragment && !hasRoomForTwo) {
@@ -250,14 +216,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 fragment.opening.loadAgain()
             }
         }
-    }
-
-    fun onSaveFailed(target: Uri) {
-        // the next save asks where to instead
-        if (lastSaveUri == target) {
-            lastSaveUri = null
-        }
-        loadStale()
     }
 
     /** The document of [fragment] goes on as what is at [uri]. */
@@ -275,14 +233,12 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.main)
-        window.callback =
-            OverviewBackCallback(window.callback, halves) { currentActionMode != null }
+        window.callback = OverviewBackCallback(window.callback, halves) { actionModes.isOpen }
 
         onBackPressedDispatcher.addCallback(this, backCallback)
 
         handler = Handler(Looper.getMainLooper())
 
-        adContainer = findViewById(R.id.ad_container)
         landingContainer = findViewById(R.id.landing_container)
         documentContainer = findViewById(R.id.document_container)
         openDocumentsBar = OpenDocumentsBar(this, findViewById(R.id.open_document_tabs))
@@ -301,13 +257,25 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         crashManager.initialize()
         analyticsManager = AnalyticsManager()
         analyticsManager.initialize(this)
-        printingManager = PrintingManager()
 
-        checkpointDialog = CheckpointDialog(this, analyticsManager)
+        commands = DocumentCommands(this)
+        checkpointOffers =
+            CheckpointOffers(this) {
+                actionModes.finish()
+                restore(it)
+            }
         prompts = LaunchPrompts(this, promptsHost, analyticsManager)
         screen = ScreenMode(this, insetRoot) { updateDocumentActionsVisible() }
         switcher = OpenDocumentSwitcher(this, this, halves, analyticsManager)
-        initializeStore()
+        store =
+            Store(
+                this,
+                findViewById(R.id.ad_container),
+                prompts,
+                onChanged = { refreshLanding() },
+                onUnlocked = { onUnlocked(it) },
+            )
+        store.open(GOOGLE_REQUEST_CODE)
 
         // has to happen here rather than in LandingFragment: users upgrading from a version
         // with different alias defaults have to be corrected even when the app is launched
@@ -336,7 +304,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 savedInstanceState.getBoolean(SAVED_KEY_OPENED_EXTERNALLY, false)
             leftForOwnActivity =
                 savedInstanceState.getBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, false)
-            savePicker.restoreState(savedInstanceState)
+            saves.restoreState(savedInstanceState)
 
             // posted: the restored fragment has no page view before onStart
             if (savedInstanceState.getBoolean(SAVED_KEY_PRESENTING, false)) {
@@ -482,7 +450,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         outState.putString(SAVED_KEY_FOCUSED, documentFragment?.tag)
 
         outState.putParcelable(SAVED_KEY_LAST_CACHE_URI, lastUri)
-        savePicker.saveState(outState)
+        saves.saveState(outState)
         outState.putBoolean(SAVED_KEY_OPENED_EXTERNALLY, documentOpenedExternally)
         outState.putBoolean(SAVED_KEY_LEFT_FOR_OWN_ACTIVITY, leftForOwnActivity)
         outState.putBoolean(SAVED_KEY_PRESENTING, screen.isPresenting)
@@ -491,10 +459,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
 
-        // the banner's size follows the orientation; the consent flow behind it does not
-        adManager.refreshAds()
+        store.onConfigurationChanged()
 
-        editActionMode?.layOut()
+        actionModes.editing?.layOut()
 
         val other = halves.other
         if (other != null && !hasRoomForTwo) {
@@ -514,107 +481,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
     val hasRoomForTwo: Boolean
         get() = resources.configuration.screenWidthDp >= SIDE_BY_SIDE_DP
-
-    /**
-     * Saves the document of [documentFragment]. [asCopy] asks for a place also where the edits
-     * could go back into the document.
-     */
-    fun requestSave(documentFragment: DocumentFragment, asCopy: Boolean = false) {
-        // edits go back into the document they were made in, where it can be written. not kept
-        // in lastSaveUri: once that write fails, the next save asks where instead
-        val lastSaveUri =
-            this.lastSaveUri?.takeIf {
-                halves.isFocused(documentFragment) && !documentFragment.isApartFromOriginal
-            } ?: documentFragment.writableOriginal()
-        if (lastSaveUri != null && !asCopy) {
-            documentFragment.save(lastSaveUri)
-
-            return
-        }
-
-        try {
-            leftForOwnActivity = true
-            savePicker.launch(
-                documentFragment.cacheUri,
-                documentFragment.lastFileType,
-                documentFragment.lastFilename,
-            )
-        } catch (e: ActivityNotFoundException) {
-            // a device with nothing handling ACTION_CREATE_DOCUMENT - there is nowhere to save to
-            crashManager.log(e)
-        }
-    }
-
-    /** The ads and what is for sale. */
-    private fun initializeStore() {
-        // the play services dialog can bring us back here; the first manager still owns a slot,
-        // and the first billing manager a connection
-        if (::adManager.isInitialized) {
-            adManager.destroyAds()
-        }
-        if (::billingManager.isInitialized) {
-            prompts.close()
-            billingManager.destroy()
-        }
-
-        // the ad and consent sdks are the only thing left that needs play services on the device,
-        // and a flavor without them never asks - the dialog would offer a fix for nothing
-        val adsAvailable =
-            Features.withAds && PlayServices.isAvailableOrOffersFix(this, GOOGLE_REQUEST_CODE)
-
-        // first: what the ads ask to show reaches the trial's screens
-        billingManager = BillingManager()
-        billingManager.setEnabled(adsAvailable)
-        support = SupportOffers(this, analyticsManager, crashManager, billingManager)
-        val trialScreens =
-            TrialScreens(
-                this,
-                analyticsManager,
-                billingManager,
-                support,
-                onAdsChosen = { prompts.onAdsChosen() },
-                onAnswered = { refreshLanding() },
-            )
-
-        adManager = AdManager()
-        prompts.follow(adManager, trialScreens)
-        adManager.setEnabled(adsAvailable && !Features.adsOff)
-        adManager.setAdContainer(adContainer)
-        // the landing screen is drawn long before the consent update comes back, and the privacy
-        // options row only exists once it has
-        adManager.setConsentListener {
-            refreshLanding()
-
-            prompts.onConsentSettled()
-        }
-        adManager.setPurchaseListener { support.offerPass(null) }
-        adManager.initialize(this, analyticsManager, crashManager)
-
-        // the support row goes once play reports a purchase, and the open document is rendered
-        // again with the editing scope the pass brings
-        billingManager.setEntitlementListener { unlocked, purchased ->
-            refreshLanding()
-
-            if (unlocked) {
-                onUnlocked(purchased)
-            }
-        }
-        // the intro waits for play, and goes again if play says pro is held
-        billingManager.setTrialListener {
-            if (billingManager.isPro()) {
-                trialScreens.dismiss()
-            }
-
-            refreshLanding()
-
-            prompts.showScreenIfDue()
-        }
-        billingManager.initialize(this, adManager, crashManager)
-
-        if (billingManager.startedTrial()) {
-            analyticsManager.report("trial_started")
-        }
-    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -640,7 +506,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         super.onActivityResult(requestCode, resultCode, intent)
 
         if (requestCode == GOOGLE_REQUEST_CODE) {
-            initializeStore()
+            store.open(GOOGLE_REQUEST_CODE)
         }
     }
 
@@ -648,60 +514,10 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         loadUri(uri, false)
     }
 
-    /**
-     * Asks what to do with edits an earlier run left behind. Closing the question keeps them, and
-     * asks again at the next start. [fragment] is the half that shows the document, if one does.
-     */
-    fun offerCheckpoint(checkpoint: Checkpoint, fragment: DocumentFragment? = null) {
-        if (isFinishing || isDestroyed) {
-            return
-        }
-        if (checkpointDialog.isShowing) {
-            // the other half has lost edits too
-            if (fragment != null) {
-                checkpointDialog.afterwards { offerCheckpoint(checkpoint, fragment) }
-            }
-
-            return
-        }
-
-        checkpointDialog.show(
-            checkpoint,
-            // the next edit on an older state would replace the newer one
-            isCancelable = (fragment ?: documentFragment)?.shows(checkpoint) != true,
-            restore = {
-                if (fragment != null) {
-                    focus(fragment)
-                }
-                currentActionMode?.finish()
-                restore(checkpoint)
-            },
-            discard = { discard(checkpoint, fragment ?: documentFragment) },
-        )
-    }
-
-    private fun discard(checkpoint: Checkpoint, fragment: DocumentFragment?) {
-        if (fragment?.shows(checkpoint) == true) {
-            // the page shows an older state of these edits
-            fragment.forgetDiscardedEdits()
-            fragment.opening.discardEdits()
-        } else {
-            Checkpoints.delete(this, checkpoint.id)
-        }
-        OpenDocuments.forgetCheckpoint(this, checkpoint.id)
-    }
-
     /** At a start that opens no document, the edits of any are offered, once in a run. */
     private fun offerCheckpointAtStart() {
-        if (documentFragment != null || prompts.isTrialScreenPending) {
-            return
-        }
-
-        // those of the other open documents wait in the list
-        Checkpoints.find(this, except = OpenDocuments.checkpoints(this)) {
-            if (documentFragment == null && offeredCheckpoints.add(it.id)) {
-                offerCheckpoint(it)
-            }
+        if (documentFragment == null && !prompts.isTrialScreenPending) {
+            checkpointOffers.offerAny()
         }
     }
 
@@ -741,7 +557,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             this,
             getString(R.string.checkpoint_original_changed, fragment.lastFilename.orEmpty()),
             SnackbarHelper.Action(R.string.action_save_copy) {
-                fragment.prepareSave { requestSave(fragment, asCopy = true) }
+                fragment.prepareSave { saves.save(fragment, asCopy = true) }
             },
             isIndefinite = true,
         )
@@ -824,19 +640,19 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
     /** Puts up the half a document is about to be loaded into. */
     private fun prepareToShow(uri: Uri, openedExternally: Boolean): DocumentFragment {
-        adManager.onDocumentClosed()
+        store.onDocumentClosed()
         // a document opened from another app comes in as a column, over a slide show
         leavePresenting()
         // the new document is rendered with the trial's phase as it stands now
         if (documentFragment?.isEditing() != true) {
-            recheckTrial()
+            store.recheckTrial()
         }
 
         documentOpenedExternally = openedExternally
         // only the document New made goes straight into editing, not one opened while it loads
         editWhenShown = false
 
-        lastSaveUri = null
+        saves.forgetPlace()
         lastUri = uri
 
         if (documentFragment == null) {
@@ -869,7 +685,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
             // a window that was just closed may let go of its document after this one is up
             if (
-                OpenDocuments.all(this).any { it.isLost && it.checkpoint !in offeredCheckpoints } &&
+                checkpointOffers.hasNew() &&
                     lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {
                 offerCheckpointAtStart()
@@ -903,7 +719,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             endModeOf(last)
         }
         halves.focused = fragment
-        lastSaveUri = null
+        saves.forgetPlace()
         lastUri = OpenDocuments.byId(this, fragment.openId)?.uri
         fragment.takeTools()
         editIfDue(fragment)
@@ -916,214 +732,23 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             return
         }
 
-        editActionMode?.asksAboutEdits = false
-        currentActionMode?.finish()
+        actionModes.finishKeepingEdits()
     }
 
     override fun onListOpenDocuments() = openDocumentsBar.showList()
 
     override fun onPreviousDocument() = switcher.showPrevious()
 
-    /** Handled here, where the action modes and the printing manager live. */
-    override fun onDocumentAction(action: DocumentAction) {
-        val documentFragment = this.documentFragment
-
-        when (action) {
-            DocumentAction.SUPPORT -> {
-                analyticsManager.report("menu_support")
-
-                support.offerSupport()
-            }
-
-            DocumentAction.SEARCH -> {
-                if (documentFragment?.startSearch() != true) {
-                    return
-                }
-
-                analyticsManager.report("menu_search")
-                analyticsManager.report(AnalyticsConstants.EVENT_SEARCH)
-            }
-
-            DocumentAction.OPEN_WITH -> {
-                documentFragment?.openWith()
-
-                analyticsManager.report("menu_open_with")
-            }
-
-            DocumentAction.SAVE -> {
-                documentFragment?.prepareSave { requestSave(documentFragment) }
-
-                analyticsManager.report("menu_save")
-            }
-
-            DocumentAction.SHARE -> {
-                documentFragment?.share()
-
-                analyticsManager.report("menu_share")
-            }
-
-            DocumentAction.FULLSCREEN -> {
-                if (screen.isFullscreen) {
-                    analyticsManager.report("menu_fullscreen_leave")
-
-                    leaveFullscreen()
-                } else {
-                    enterFullscreen()
-                }
-            }
-
-            DocumentAction.OPEN_ANOTHER -> {
-                analyticsManager.report("menu_open_another")
-
-                findDocument()
-            }
-
-            DocumentAction.OVERVIEW -> {
-                analyticsManager.report("menu_overview")
-
-                documentFragment?.openOverview()
-            }
-
-            DocumentAction.PRESENT -> {
-                analyticsManager.report("menu_present")
-
-                present()
-            }
-
-            DocumentAction.NIGHT_MODE -> toggleNightMode()
-
-            DocumentAction.DOCUMENT_DARKENING -> {
-                analyticsManager.report("menu_document_darkening")
-
-                documentFragment?.display?.toggleDarkening()
-            }
-
-            DocumentAction.PAGE_MARGINS -> togglePageMargins()
-
-            DocumentAction.PAGE_BY_PAGE -> {
-                analyticsManager.report("menu_page_by_page")
-
-                // a render of its own, like Present, which the page's edits do not survive
-                confirmLeavingEdits { documentFragment?.display?.togglePageByPage() }
-            }
-
-            DocumentAction.PRINT -> print()
-
-            DocumentAction.TTS -> readAloud()
-
-            DocumentAction.EDIT_ENCRYPTED -> {
-                analyticsManager.report("menu_edit_encrypted")
-
-                SnackbarHelper.show(
-                    this,
-                    R.string.edit_refused_encrypted,
-                )
-            }
-
-            DocumentAction.EDIT -> startEditing()
-        }
-    }
-
-    private fun toggleNightMode() {
-        confirmLeavingEdits(halves.all) {
-            val night = !NightModeSetting.isNight(this)
-
-            analyticsManager.report(if (night) "menu_night_mode_enter" else "menu_night_mode_leave")
-
-            // Changing the theme recreates the WebView and loses any unsaved edits.
-            delegate.localNightMode = NightModeSetting.setNight(this, night)
-        }
-    }
-
-    private fun togglePageMargins() {
-        confirmLeavingEdits {
-            val margins = !PaginationSetting.isEnabled(this)
-
-            analyticsManager.report(
-                if (margins) "menu_page_margins_on" else "menu_page_margins_off"
-            )
-
-            PaginationSetting.setEnabled(this, margins)
-
-            documentFragment?.display?.renderAgain()
-        }
-    }
-
-    private fun print() {
-        analyticsManager.report("menu_print")
-
-        val fragment = documentFragment ?: return
-        val original = fragment.printableOriginal()
-        if (original != null) {
-            printingManager.print(this, original)
-
-            return
-        }
-
-        val pageView = fragment.pageView ?: return
-        val pageSize = fragment.pageSize
-        pageView.preparePrint { finished ->
-            printingManager.print(this, pageView, pageSize, finished)
-        }
-    }
-
-    private fun readAloud() {
-        analyticsManager.report("menu_tts")
-
-        val fragment = documentFragment ?: return
-        val pageView = fragment.pageView ?: return
-        val mode = TtsActionModeCallback(this, pageView, fragment.locale, crashManager)
-        ttsActionMode = mode
-        currentActionMode = startSupportActionMode(mode)
-    }
-
-    private fun startEditing() {
-        analyticsManager.report("menu_edit")
-
-        // the button stands on the core's answer, and every edition opens what it
-        // names: what lite does not sell is the tool, which says so in the strip
-        val fragment = documentFragment ?: return
-        if (!Features.offersEditing(fragment.editingKind)) {
-            return
-        }
-
-        val mode = EditActionModeCallback(this, fragment)
-        editActionMode = mode
-        currentActionMode = startSupportActionMode(mode)
-    }
-
-    private fun offerPurchase() {
-        // an ended pass brings the ads back only at the next launch, and so does this offer
-        if (!billingManager.showsAds()) {
-            return
-        }
-
-        analyticsManager.report("present_offer")
-        SnackbarHelper.show(
-            this,
-            R.string.crouton_pass,
-            SnackbarHelper.Action {
-                analyticsManager.report("present_offer_clicked")
-
-                support.offerPass(null)
-            },
-            isIndefinite = true,
-        )
-    }
-
-    /**
-     * Hides document actions during fullscreen or action modes. Counts overlapping framework and
-     * AppCompat modes.
-     */
-    private var actionModes = 0
+    override fun onDocumentAction(action: DocumentAction) = commands.run(action)
 
     /** The search bar closed: Edit and the menu come back, unless something else holds them. */
     fun onSearchEnded() {
         updateDocumentActionsVisible()
     }
 
+    /** Hides document actions during fullscreen or action modes. */
     private fun updateDocumentActionsVisible() {
-        val isVisible = actionModes == 0 && screen.isReading
+        val isVisible = !actionModes.isAnyOpen && screen.isReading
         for (fragment in halves.all) {
             // side by side, the buttons are on the half they act on
             fragment.setActionsVisible(isVisible && fragment === documentFragment)
@@ -1135,7 +760,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun onSupportActionModeStarted(mode: androidx.appcompat.view.ActionMode) {
         super.onSupportActionModeStarted(mode)
 
-        actionModes++
+        actionModes.onStarted()
 
         updateDocumentActionsVisible()
     }
@@ -1143,13 +768,11 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun onSupportActionModeFinished(mode: androidx.appcompat.view.ActionMode) {
         super.onSupportActionModeFinished(mode)
 
-        actionModes--
+        actionModes.onFinished()
 
         updateDocumentActionsVisible()
 
-        currentActionMode = null
-        ttsActionMode = null
-        editActionMode = null
+        actionModes.forget()
         openDocumentsBar.onBarClosed()
         showOpenDocuments()
 
@@ -1161,7 +784,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun onActionModeStarted(mode: ActionMode?) {
         super.onActionModeStarted(mode)
 
-        actionModes++
+        actionModes.onStarted()
 
         updateDocumentActionsVisible()
     }
@@ -1169,15 +792,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun onActionModeFinished(mode: ActionMode?) {
         super.onActionModeFinished(mode)
 
-        actionModes--
+        actionModes.onFinished()
 
         updateDocumentActionsVisible()
-    }
-
-    /** Reads the trial's phase again, never under an open document; the counters follow. */
-    private fun recheckTrial() {
-        billingManager.recheckTrial()
-        refreshLanding()
     }
 
     private val promptsHost =
@@ -1197,7 +814,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             override val isBusy: Boolean
                 get() =
                     loadOnStart != null ||
-                        ttsActionMode != null ||
+                        actionModes.isReadingAloud ||
                         documentFragment?.let { !it.isShowingDocument() || it.isEditing() } == true
 
             override fun showWhatsNew(onRequest: Boolean) =
@@ -1217,10 +834,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      */
     fun offersPrivacyOptions(): Boolean = Features.withAds
 
-    /** Only from a tap - the sdk preloads the form for exactly this. */
-    fun showPrivacyOptions() {
-        adManager.showPrivacyOptions()
-    }
+    fun showPrivacyOptions() = store.showPrivacyOptions()
 
     /**
      * Says thank you after a purchase, or that a purchase is restored, and gives the open document
@@ -1257,7 +871,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 else -> 0
             }
         val pageView = documentFragment?.pageView
-        if (by == 0 || pageView == null || actionModes > 0) {
+        if (by == 0 || pageView == null || actionModes.isAnyOpen) {
             return super.dispatchKeyEvent(event)
         }
         if (!pageView.turnsPages && !pageView.presenting) {
@@ -1271,7 +885,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         return true
     }
 
-    private fun confirmLeavingEdits(leave: () -> Unit) =
+    /** Asks before the edits of the focused document go, then runs [leave]. */
+    fun confirmLeavingEdits(leave: () -> Unit) =
         confirmLeavingEdits(listOfNotNull(documentFragment), leave = leave)
 
     private fun leaveFullscreen() {
@@ -1280,17 +895,25 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         }
     }
 
-    private fun enterFullscreen() {
+    fun toggleFullscreen() {
+        if (screen.isFullscreen) {
+            analyticsManager.report("menu_fullscreen_leave")
+
+            leaveFullscreen()
+
+            return
+        }
+
         analyticsManager.report("menu_fullscreen_enter")
 
         screen.enterFullscreen()
 
         // once the animation is over
-        handler.postDelayed({ if (!isFinishing) offerPurchase() }, PURCHASE_OFFER_DELAY_MS)
+        handler.postDelayed({ if (!isFinishing) store.offerNoAds() }, PURCHASE_OFFER_DELAY_MS)
     }
 
     /** The slides one at a time as the page plays them. Back leaves. */
-    private fun present() {
+    fun present() {
         val documentFragment = this.documentFragment ?: return
 
         leaveFullscreen()
@@ -1350,7 +973,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 this,
                 analyticsManager,
                 fragment.lastFilename.takeIf { edited.size > 1 },
-                save = { fragment.prepareSave { requestSave(fragment) } },
+                save = { fragment.prepareSave { saves.save(fragment) } },
                 discard = { askAbout(index + 1) },
             )
         }
@@ -1359,7 +982,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
     /** Called once a fresh open has rendered. */
     fun onDocumentShown(fragment: DocumentFragment) {
-        adManager.onDocumentOpened()
+        store.onDocumentOpened()
 
         if (editWhenShown) {
             editWhenShown = false
@@ -1449,7 +1072,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     override fun showLanding() = showLanding(keepMessage = false)
 
     private fun showLanding(keepMessage: Boolean) {
-        adManager.onDocumentClosed()
+        store.onDocumentClosed()
         leavePresenting()
         editWhenShown = false
         // whatever the document had to say goes with it - an indefinite "could not be opened" is
@@ -1464,7 +1087,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         }
 
         // an edit or tts mode would otherwise outlive the document it acts on
-        currentActionMode?.finish()
+        actionModes.finish()
 
         lastUri = null
 
@@ -1478,7 +1101,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
         // what waited for the document to close. posted, so a failure's dialog shown right after
         // comes first, and the screen waits for it
-        recheckTrial()
+        store.recheckTrial()
         handler.post { prompts.showScreenIfDue() }
 
         analyticsManager.setCurrentScreen(this, "screen_main")
@@ -1508,9 +1131,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     }
 
     override fun onPause() {
-        ttsActionMode?.pause()
+        actionModes.pauseReading()
 
-        adManager.pauseAds()
+        store.pause()
 
         super.onPause()
     }
@@ -1519,31 +1142,29 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         super.onResume()
 
         if (documentFragment == null) {
-            recheckTrial()
+            store.recheckTrial()
         }
         prompts.showScreenIfDue()
 
         offerCheckpointAtStart()
 
-        adManager.resumeAds()
+        store.resume()
     }
 
     override fun onDestroy() {
         // a ui mode change recreates the activity; the next one shows it again. not a dismissal
         // by the user, so the intro is not marked as seen
         prompts.close()
-        checkpointDialog.close()
+        checkpointOffers.close()
         openDocumentsBar.close()
 
         // appcompat does not finish it for us, and TtsActionModeCallback only shuts its
         // engine down when the mode is destroyed
-        currentActionMode?.finish()
+        actionModes.finish()
 
-        printingManager.close()
+        commands.close()
 
-        adManager.destroyAds()
-
-        billingManager.destroy()
+        store.close()
 
         try {
             // has thrown out of the WebView's focus handling for some users
@@ -1554,9 +1175,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     }
 
     private companion object {
-        /** The checkpoints this run has asked about on the home screen. */
-        val offeredCheckpoints = mutableSetOf<String>()
-
         const val SAVED_KEY_LAST_CACHE_URI = "LAST_CACHE_URI"
         const val SAVED_KEY_OPENED_EXTERNALLY = "OPENED_EXTERNALLY"
         const val SAVED_KEY_PRESENTING = "PRESENTING"
