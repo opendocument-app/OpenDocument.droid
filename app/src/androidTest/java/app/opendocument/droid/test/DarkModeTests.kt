@@ -436,21 +436,13 @@ class DarkModeTests {
         // that is not the one from the load before
         Assert.assertTrue(
             "$name never loaded again",
-            waitForOnMainThread(30000) {
+            waitForOnMain(30000) {
                 fragment.lastDocument != null && fragment.lastDocument !== before
             },
         )
 
         return checkNotNull(fragment.pageView) { "no page view" }
     }
-
-    /** [waitFor], never answered from the middle of what the main thread is doing to the page. */
-    private fun waitForOnMainThread(timeoutMs: Long, condition: () -> Boolean): Boolean =
-        waitFor(timeoutMs) {
-            var holds = false
-            onMain { holds = condition() }
-            holds
-        }
 
     private fun setNightMode(mode: Int) {
         onMain { AppCompatDelegate.setDefaultNightMode(mode) }

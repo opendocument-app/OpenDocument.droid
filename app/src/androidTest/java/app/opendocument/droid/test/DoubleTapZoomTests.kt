@@ -151,11 +151,7 @@ class DoubleTapZoomTests {
         val view = checkNotNull(activity.show(file).pageView) { "no page view" }
         Assert.assertTrue(
             "$name was never drawn",
-            waitFor(60000) {
-                var drawn = false
-                onMain { drawn = view.progress == 100 && view.contentHeight > 0 }
-                drawn
-            },
+            waitForOnMain(60000) { view.progress == 100 && view.contentHeight > 0 },
         )
         return view
     }

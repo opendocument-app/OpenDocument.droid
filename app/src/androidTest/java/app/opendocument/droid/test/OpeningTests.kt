@@ -10,7 +10,6 @@ import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
@@ -175,13 +174,27 @@ class OpeningTests : DocumentTests() {
         }
     }
 
+    /** By its own window: until the dialog has the focus, espresso would take the one behind it. */
+    private fun awaitPasswordDialog() {
+        onView(withText(R.string.toast_error_password_protected))
+            .inRoot(isDialog())
+            .check(matches(isDisplayed()))
+    }
+
+    private fun answerPassword(password: String) {
+        awaitPasswordDialog()
+        onView(withClassName(equalTo("android.widget.EditText")))
+            .inRoot(isDialog())
+            .perform(replaceText(password))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+    }
+
     @Test
     fun aCancelledPasswordIsAskedForAgain() {
         val activity = mainActivityActivityTestRule.activity
         respondToOpenDocumentWith(requireTestFile("password-test.odt"))
         openDocumentThroughPicker()
-        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
-        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        answerPassword("passwort")
         awaitDocumentWith("")
         val id = requireNotNull(documentFragment()?.openId)
         openNext("test.odt")
@@ -192,16 +205,14 @@ class OpeningTests : DocumentTests() {
             open.forgetPassword()
             activity.switcher.show(id)
         }
-        assertShows(R.string.toast_error_password_protected)
+        awaitPasswordDialog()
         onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(tapWithoutTouch())
         Assert.assertTrue(waitFor(DIALOG_TIMEOUT_MS) { activity.hasWindowFocus() })
 
         onMain { activity.switcher.show(id) }
-        assertShows(R.string.toast_error_password_protected)
-        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
-        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        answerPassword("passwort")
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "password-test.odt"
             }
         )
@@ -211,15 +222,13 @@ class OpeningTests : DocumentTests() {
     fun thePasswordIsAskedForAgainAfterARecreation() {
         val activity = mainActivityActivityTestRule.activity
         onMain { activity.loadUri(uriOf(requireTestFile("password-test.odt"))) }
-        assertShows(R.string.toast_error_password_protected)
+        awaitPasswordDialog()
 
         requireNotNull(recreate(activity))
 
-        assertShows(R.string.toast_error_password_protected)
-        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
-        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        answerPassword("passwort")
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "password-test.odt"
             }
         )
@@ -233,24 +242,9 @@ class OpeningTests : DocumentTests() {
 
         openDocumentThroughPicker()
 
-        // The dialog is put up by DocumentFragment.onEncrypted, and the idling resource
-        // stays busy until it is on screen - so this does not have to poll for it.
-        onView(withText("This document is password-protected")).check(matches(isDisplayed()))
-
-        // replaceText rather than typeText: typing raises the keyboard, which lifts the dialog
-        // 519px up the screen, and closing it again drops the dialog back while the click is
-        // already being injected - the tap lands outside, which cancels the dialog
-        onView(withClassName(equalTo("android.widget.EditText")))
-            .perform(replaceText("wrongpassword"))
-
-        onView(withId(android.R.id.button1)).perform(click())
-
-        // Should show password dialog again for wrong password
-        onView(withText("This document is password-protected")).check(matches(isDisplayed()))
-
-        onView(withClassName(equalTo("android.widget.EditText"))).perform(replaceText("passwort"))
-
-        onView(withId(android.R.id.button1)).perform(click())
+        answerPassword("wrongpassword")
+        // a wrong one is asked for again
+        answerPassword("passwort")
 
         // Check if the document buttons become available (indicating successful load)
         waitForDocumentActions()

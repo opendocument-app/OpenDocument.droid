@@ -160,17 +160,15 @@ class SavingTests : DocumentTests() {
         target.delete()
     }
 
-    /** A new paragraph shifts what comes after it, in the file and not yet in the page. */
+    /** A new table shifts what comes after it, in the file and not yet in the page. */
     @Test
-    fun anEditAfterASavedParagraphGoesToItsPlace() {
+    fun anEditAfterASavedTableGoesToItsPlace() {
         Assume.assumeTrue(Features.advancedEditing)
         val target = copyOf("style-various-1.docx", "later.docx")
         val (fragment, pageView) = openForEditing(target)
         placeCaret(pageView)
-        Assert.assertTrue(
-            pageAnswers(pageView, "document.execCommand('insertParagraph')") ||
-                waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() }
-        )
+        onMain { pageView.editor.insertTable() }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
         val first = fragment.lastDocument
         onMain { fragment.prepareSave { fragment.save(uriOf(target)) } }
         Assert.assertTrue(
@@ -191,6 +189,7 @@ class SavingTests : DocumentTests() {
                     "getSelection().collapse(run.firstChild, 0); return true;})()",
             )
         )
+        awaitCaretBefore(page, before)
         composeText(page, "LATERWORD")
         val kept = awaitCheckpoint()
         Assert.assertTrue(contentOf(kept.document).contains("LATERWORD$before"))
