@@ -23,8 +23,10 @@ Source: `app/src/main/java/app/opendocument/droid/`.
 
 `DocumentHalves` has a `DocumentLoader` for each document on screen. Its worker thread runs
 `FileCache` → `FileIdentifier` → `CoreLoader`; results return on the main thread.
-`DocumentSaver` writes edits. Keep one kind of loader and one rendering backend. Unsupported
-formats belong in OpenDocument.core; documents stay on the device.
+`CoreLoader` renders a document and serves it on its `CoreServer`. `EditWriter` applies the edits of
+a page to a fresh decode, for `DocumentSaver` and `Checkpoints`. `CoreFiles` opens the files for all
+of them. Keep one kind of loader and one rendering backend. Unsupported formats belong in
+OpenDocument.core; documents stay on the device.
 
 `MainActivity` connects its parts and holds no logic of theirs: `OpenDocumentSwitcher` turns to
 another open document, `DocumentHalves` has the one or two on screen, `LaunchPrompts` decides what

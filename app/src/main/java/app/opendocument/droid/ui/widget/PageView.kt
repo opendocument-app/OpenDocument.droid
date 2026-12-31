@@ -15,7 +15,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.CoreServer
 import app.opendocument.droid.document.ReadingPosition
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.DocumentFragment
@@ -522,7 +522,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         get() = !destroyed && !isAwaitingNewPage && url?.let { isOwnContent(it) } == true
 
     /** Whether [url] belongs to the active core server. */
-    private fun isOwnContent(url: String): Boolean = CoreLoader.isHostedUri(Uri.parse(url))
+    private fun isOwnContent(url: String): Boolean = CoreServer.isHostedUri(Uri.parse(url))
 
     private fun attachBridge(attach: Boolean) {
         if (attach == isBridgeAttached) {

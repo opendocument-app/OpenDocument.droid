@@ -12,7 +12,6 @@ import java.io.File
 /** Saves on the loader thread with a backup of the target. Keeps the backup if rollback fails. */
 class DocumentSaver(
     private val context: Context,
-    private val coreLoader: CoreLoader,
     private val crashManager: CrashManager,
 ) {
 
@@ -38,25 +37,25 @@ class DocumentSaver(
         var backupIsTheLastCopy = false
 
         try {
+            val cachedFile =
+                checkNotNull(FileCache.getCacheFile(context, document.file.cacheUri)) {
+                    "not a cached file: " + document.file.cacheUri
+                }
+
+            // without edits a "full save" from the main UI
             val fileToSave =
-                if (payload != null) {
-                    coreLoader
-                        .writeEdits(
-                            document.request,
-                            document.file,
+                if (payload == null) cachedFile
+                else
+                    EditWriter.write(
+                            cachedFile.path,
+                            document.request.password,
+                            document.file.filename,
                             document.editing,
                             payload,
+                            File(FileCache.getCacheDirectory(cachedFile), "edited").path,
                             onDropped,
                         )
-                        ?.also {
-                            edited = it
-                        } ?: throw RuntimeException("writing the edits failed")
-                } else {
-                    // "full save" from the main UI
-                    checkNotNull(FileCache.getCacheFile(context, document.file.cacheUri)) {
-                        "not a cached file: " + document.file.cacheUri
-                    }
-                }
+                        .also { edited = it }
 
             // the write goes straight into the user's own document, so keep what is there
             // until the new content has landed whole

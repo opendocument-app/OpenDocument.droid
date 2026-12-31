@@ -7,9 +7,12 @@ import androidx.test.filters.LargeTest
 import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
+import app.opendocument.droid.document.CoreFiles
 import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.EditWriter
 import app.opendocument.droid.document.EditingKind
 import app.opendocument.droid.document.FileIdentifier
+import app.opendocument.droid.document.HostedDocument
 import app.opendocument.droid.document.SpreadsheetBudget
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.ByteArrayOutputStream
@@ -53,9 +56,8 @@ class CoreTest {
 
     /** Writes one run of [file] as the page's editor does, and reads the saved file back. */
     private fun assertEditRoundTrips(prefix: String, file: File, password: String? = null) {
-        val html =
-            URL(coreLoader.host(prefix, file.absolutePath, password, askEditing = true)[0].url)
-                .readText()
+        val hosted = coreLoader.host(prefix, file.absolutePath, password, askEditing = true)
+        val html = URL(hosted.views[0].url).readText()
 
         val id =
             checkNotNull(RUN_ID.find(html)) { "the editable render of ${file.name} names no run" }
@@ -65,11 +67,11 @@ class CoreTest {
             """{"version":3,"ops":[{"op":"insertText","id":$id,"offset":0,"text":"$EDITED"}]}"""
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 file.absolutePath,
                 password,
                 null,
-                coreLoader.editing,
+                hosted.editing,
                 payload,
                 File(cacheDir(), "$prefix-result").path,
             )
@@ -84,7 +86,8 @@ class CoreTest {
         }
 
         val saved =
-            URL(coreLoader.host("$prefix-saved", result.absolutePath, password)[0].url).readText()
+            URL(coreLoader.host("$prefix-saved", result.absolutePath, password).views[0].url)
+                .readText()
         Assert.assertTrue("the saved ${file.name} should carry the edit", saved.contains(EDITED))
 
         result.delete()
@@ -93,9 +96,8 @@ class CoreTest {
     /** A refused style is left out alone, and what follows any other refused edit goes with it. */
     @Test
     fun testARefusedEditDoesNotBlockTheOthers() {
-        val html =
-            URL(coreLoader.host("refused", testFile.absolutePath, askEditing = true)[0].url)
-                .readText()
+        val hosted = coreLoader.host("refused", testFile.absolutePath, askEditing = true)
+        val html = URL(hosted.views[0].url).readText()
         val id = checkNotNull(RUN_ID.find(html)).groupValues[1]
         val insert = { run: String, text: String ->
             """{"op":"insertText","id":$run,"offset":0,"text":"$text"}"""
@@ -105,11 +107,11 @@ class CoreTest {
 
         var dropped = 0
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 testFile.absolutePath,
                 null,
                 null,
-                coreLoader.editing,
+                hosted.editing,
                 listOf(style, insert(id, EDITED), insert(NO_ID, "Refused"), insert(id, "Later"))
                     .joinToString(",", """{"version":3,"ops":[""", "]}"),
                 File(cacheDir(), "refused-result").path,
@@ -117,7 +119,8 @@ class CoreTest {
                 dropped++
             }
 
-        val saved = URL(coreLoader.host("refused-saved", result.absolutePath)[0].url).readText()
+        val saved =
+            URL(coreLoader.host("refused-saved", result.absolutePath).views[0].url).readText()
         Assert.assertEquals(1, dropped)
         Assert.assertTrue("the edit after the style should be kept", saved.contains(EDITED))
         Assert.assertFalse("the last edit should be left out", saved.contains("Later$EDITED"))
@@ -138,7 +141,7 @@ class CoreTest {
                 """{"op":"moveSlide","page":${before.ids[2]},"from":1,"index":0}]}"""
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 pptxTestFile.absolutePath,
                 null,
                 null,
@@ -165,8 +168,8 @@ class CoreTest {
     private class Slides(val ids: List<String>, val texts: List<String>)
 
     /** The slides of an editable render: their ids, and their text without tags or digits. */
-    private fun slidesOf(views: List<CoreLoader.HostedView>): Slides {
-        val html = URL(views[0].url).readText()
+    private fun slidesOf(hosted: HostedDocument): Slides {
+        val html = URL(hosted.views[0].url).readText()
 
         return Slides(
             SLIDE_ID.findAll(html).map { it.groupValues[1] }.toList(),
@@ -182,7 +185,7 @@ class CoreTest {
                 """"quads":[[72,720,200,720,72,700,200,700]],"color":[1,0.9,0.2]}]}"""
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 pdfTestFile.absolutePath,
                 null,
                 null,
@@ -210,11 +213,11 @@ class CoreTest {
         text.writeText("before\n")
         extracted += text
 
-        coreLoader.host("text-edit", text.absolutePath, askEditing = true)
-        Assert.assertEquals(EditingKind.TEXT, coreLoader.editing)
+        val hosted = coreLoader.host("text-edit", text.absolutePath, askEditing = true)
+        Assert.assertEquals(EditingKind.TEXT, hosted.editing)
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 text.absolutePath,
                 null,
                 null,
@@ -235,11 +238,11 @@ class CoreTest {
         csv.writeText("a,b\nc,d\n")
         extracted += csv
 
-        coreLoader.host("csv-edit", csv.absolutePath, askEditing = true)
-        Assert.assertEquals(EditingKind.SHEET, coreLoader.editing)
+        val hosted = coreLoader.host("csv-edit", csv.absolutePath, askEditing = true)
+        Assert.assertEquals(EditingKind.SHEET, hosted.editing)
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 csv.absolutePath,
                 null,
                 null,
@@ -266,22 +269,22 @@ class CoreTest {
         markdown.writeText("Title\n=====\n\nSome *text*.\n")
         extracted += markdown
 
-        val views =
+        val hosted =
             coreLoader.host(
                 "markdown-edit",
                 markdown.absolutePath,
                 askEditing = true,
                 filename = markdown.name,
             )
-        Assert.assertEquals(EditingKind.DOCUMENT, coreLoader.editing)
+        Assert.assertEquals(EditingKind.DOCUMENT, hosted.editing)
 
-        val id = RUN_ID.findAll(URL(views[0].url).readText()).last().groupValues[1]
+        val id = RUN_ID.findAll(URL(hosted.views[0].url).readText()).last().groupValues[1]
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 markdown.absolutePath,
                 null,
                 markdown.name,
-                coreLoader.editing,
+                hosted.editing,
                 """{"version":3,"ops":[{"op":"insertText","id":$id,"offset":0,"text":"$EDITED"}]}""",
                 File(cacheDir(), "markdown-edit-result").path,
             )
@@ -300,42 +303,48 @@ class CoreTest {
      */
     @Test
     fun testPptx() {
-        val views =
+        val hosted =
             coreLoader.host(
                 prefix = "pptx-test",
                 inputPath = pptxTestFile.absolutePath,
             )
-        Assert.assertFalse("hosting the PPTX file should produce a view", views.isEmpty())
-        Assert.assertEquals(true, coreLoader.pageSize?.isLandscape)
+        Assert.assertFalse("hosting the PPTX file should produce a view", hosted.views.isEmpty())
+        Assert.assertEquals(true, hosted.pageSize?.isLandscape)
     }
 
     @Test
     fun testDoc() {
         val views =
-            coreLoader.host(
-                prefix = "doc-test",
-                inputPath = docTestFile.absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "doc-test",
+                    inputPath = docTestFile.absolutePath,
+                )
+                .views
         Assert.assertFalse("hosting the DOC file should produce a view", views.isEmpty())
     }
 
     @Test
     fun testPpt() {
         val views =
-            coreLoader.host(
-                prefix = "ppt-test",
-                inputPath = pptTestFile.absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "ppt-test",
+                    inputPath = pptTestFile.absolutePath,
+                )
+                .views
         Assert.assertFalse("hosting the PPT file should produce a view", views.isEmpty())
     }
 
     @Test
     fun testXls() {
         val views =
-            coreLoader.host(
-                prefix = "xls-test",
-                inputPath = xlsTestFile.absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "xls-test",
+                    inputPath = xlsTestFile.absolutePath,
+                )
+                .views
         Assert.assertFalse("hosting the XLS file should produce a view", views.isEmpty())
     }
 
@@ -343,7 +352,7 @@ class CoreTest {
     @Test
     fun testTarball() {
         val views =
-            coreLoader.host(prefix = "tgz-test", inputPath = fixture("test.tgz").absolutePath)
+            coreLoader.host(prefix = "tgz-test", inputPath = fixture("test.tgz").absolutePath).views
         val listing = URL(views.single().url).readText()
 
         for (name in listOf("notes.txt", "holiday/photo.jpg", "holiday/second.jpg")) {
@@ -373,8 +382,7 @@ class CoreTest {
     @Test
     fun testOnlyFilesWithTextAreReadAloud() {
         for (file in listOf(testFile, spreadsheetTestFile, pdfTestFile)) {
-            coreLoader.host("has-text", file.absolutePath)
-            Assert.assertTrue(file.name, coreLoader.hasText)
+            Assert.assertTrue(file.name, coreLoader.host("has-text", file.absolutePath).hasText)
         }
 
         val image = File(cacheDir(), "pixel.png")
@@ -382,17 +390,17 @@ class CoreTest {
         image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         extracted += image
 
-        coreLoader.host("has-no-text", image.absolutePath)
-        Assert.assertFalse(coreLoader.hasText)
+        Assert.assertFalse(coreLoader.host("has-no-text", image.absolutePath).hasText)
     }
 
     private fun assertEditing(prefix: String, file: File, expected: EditingKind) {
-        coreLoader.host(prefix = prefix, inputPath = file.absolutePath, askEditing = true)
+        val hosted =
+            coreLoader.host(prefix = prefix, inputPath = file.absolutePath, askEditing = true)
 
         Assert.assertEquals(
             "what the core lets the user change in ${file.name}",
             expected,
-            coreLoader.editing,
+            hosted.editing,
         )
     }
 
@@ -420,39 +428,43 @@ class CoreTest {
     @Test
     fun testPasswordProtectedDocumentWithCorrectPassword() {
         val views =
-            coreLoader.host(
-                prefix = "password-test-correct-pw",
-                inputPath = passwordTestFile.absolutePath,
-                password = "passwort",
-            )
+            coreLoader
+                .host(
+                    prefix = "password-test-correct-pw",
+                    inputPath = passwordTestFile.absolutePath,
+                    password = "passwort",
+                )
+                .views
         Assert.assertFalse("the decrypted document should produce a view", views.isEmpty())
     }
 
     @Test
     fun testDecryptedDocumentIsEditable() {
-        coreLoader.host(
-            prefix = "password-test-editable",
-            inputPath = passwordTestFile.absolutePath,
-            password = "passwort",
-            askEditing = true,
-        )
+        val hosted =
+            coreLoader.host(
+                prefix = "password-test-editable",
+                inputPath = passwordTestFile.absolutePath,
+                password = "passwort",
+                askEditing = true,
+            )
 
-        Assert.assertEquals(EditingKind.DOCUMENT, coreLoader.editing)
+        Assert.assertEquals(EditingKind.DOCUMENT, hosted.editing)
     }
 
     @Test
     fun testDecryptedWorkbookIsSavedWithItsPassword() {
-        coreLoader.host(
-            prefix = "password-xlsx",
-            inputPath = encryptedXlsxTestFile.absolutePath,
-            password = "password",
-            askEditing = true,
-        )
+        val hosted =
+            coreLoader.host(
+                prefix = "password-xlsx",
+                inputPath = encryptedXlsxTestFile.absolutePath,
+                password = "password",
+                askEditing = true,
+            )
 
-        Assert.assertEquals(EditingKind.SHEET, coreLoader.editing)
+        Assert.assertEquals(EditingKind.SHEET, hosted.editing)
 
         val result =
-            coreLoader.writeEdits(
+            EditWriter.write(
                 encryptedXlsxTestFile.absolutePath,
                 "password",
                 null,
@@ -471,7 +483,7 @@ class CoreTest {
      */
     @Test
     fun testEncryptedLegacyDocument() {
-        Assert.assertThrows(CoreLoader.UndecryptableFile::class.java) {
+        Assert.assertThrows(CoreFiles.UndecryptableFile::class.java) {
             coreLoader.host(
                 prefix = "encrypted-doc",
                 inputPath = encryptedDocTestFile.absolutePath,
@@ -479,7 +491,7 @@ class CoreTest {
         }
 
         // and a password does not get it any further
-        Assert.assertThrows(CoreLoader.UndecryptableFile::class.java) {
+        Assert.assertThrows(CoreFiles.UndecryptableFile::class.java) {
             coreLoader.host(
                 prefix = "encrypted-doc-pw",
                 inputPath = encryptedDocTestFile.absolutePath,
@@ -505,9 +517,9 @@ class CoreTest {
         val prefixed = File(cacheDir(), "http-prefixed.pdf")
         prefixed.writeBytes(HTTP_PREAMBLE.toByteArray() + pdfTestFile.readBytes())
 
-        coreLoader.host(prefix = "http-prefixed", inputPath = prefixed.path)
+        val hosted = coreLoader.host(prefix = "http-prefixed", inputPath = prefixed.path)
 
-        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
+        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, hosted.fileType)
     }
 
     /** A long http response header. */
@@ -516,9 +528,9 @@ class CoreTest {
         val prefixed = File(cacheDir(), "far-prefixed.tmp")
         prefixed.writeBytes(HTTP_PREAMBLE.repeat(20).toByteArray() + pdfTestFile.readBytes())
 
-        coreLoader.host(prefix = "far", inputPath = prefixed.path)
+        val hosted = coreLoader.host(prefix = "far", inputPath = prefixed.path)
 
-        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, coreLoader.fileType)
+        Assert.assertEquals(FileType.PORTABLE_DOCUMENT_FORMAT, hosted.fileType)
     }
 
     @Test
@@ -532,9 +544,9 @@ class CoreTest {
         val photo = File(cacheDir(), "photo.tmp")
         photo.writeBytes(start + profile + jpeg.toByteArray().drop(2))
 
-        coreLoader.host(prefix = "photo", inputPath = photo.path)
+        val hosted = coreLoader.host(prefix = "photo", inputPath = photo.path)
 
-        Assert.assertEquals(FileType.JPEG, coreLoader.fileType)
+        Assert.assertEquals(FileType.JPEG, hosted.fileType)
     }
 
     /** A provider may cut a long name inside an emoji. */
@@ -543,9 +555,10 @@ class CoreTest {
         val cached = File(cacheDir(), "half-emoji.tmp")
         cached.writeText("# Title\n")
 
-        coreLoader.host(prefix = "emoji", inputPath = cached.path, filename = "notes\uD83D.md")
+        val hosted =
+            coreLoader.host(prefix = "emoji", inputPath = cached.path, filename = "notes\uD83D.md")
 
-        Assert.assertEquals(FileType.MARKDOWN, coreLoader.fileType)
+        Assert.assertEquals(FileType.MARKDOWN, hosted.fileType)
     }
 
     /** A cached copy has lost its name, and nothing else tells Markdown from text. */
@@ -554,11 +567,12 @@ class CoreTest {
         val cached = File(cacheDir(), "cached-file.tmp")
         cached.writeText("# Title\n\nSome *text*.\n")
 
-        coreLoader.host(prefix = "unnamed", inputPath = cached.path)
-        Assert.assertEquals(FileType.TEXT_FILE, coreLoader.fileType)
+        val unnamed = coreLoader.host(prefix = "unnamed", inputPath = cached.path)
+        Assert.assertEquals(FileType.TEXT_FILE, unnamed.fileType)
 
-        coreLoader.host(prefix = "named", inputPath = cached.path, filename = "notes.MD")
-        Assert.assertEquals(FileType.MARKDOWN, coreLoader.fileType)
+        val named =
+            coreLoader.host(prefix = "named", inputPath = cached.path, filename = "notes.MD")
+        Assert.assertEquals(FileType.MARKDOWN, named.fileType)
     }
 
     /** Nothing else keeps binary data out of the text view. */
@@ -597,13 +611,14 @@ class CoreTest {
     /** A name never overrides what the bytes say. */
     @Test
     fun testWhatTheFileIsCalledDoesNotOverrideARealFormat() {
-        coreLoader.host(
-            prefix = "odt-called-markdown",
-            inputPath = testFile.absolutePath,
-            filename = "letter.md",
-        )
+        val hosted =
+            coreLoader.host(
+                prefix = "odt-called-markdown",
+                inputPath = testFile.absolutePath,
+                filename = "letter.md",
+            )
 
-        Assert.assertEquals(FileType.OPENDOCUMENT_TEXT, coreLoader.fileType)
+        Assert.assertEquals(FileType.OPENDOCUMENT_TEXT, hosted.fileType)
     }
 
     /**
@@ -619,10 +634,12 @@ class CoreTest {
         val rows = expectedRows + 500
 
         val views =
-            coreLoader.host(
-                prefix = "big-sheet",
-                inputPath = generateCsv(rows, columns).absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "big-sheet",
+                    inputPath = generateCsv(rows, columns).absolutePath,
+                )
+                .views
 
         val cut =
             checkNotNull(views.first().sheetCut) { "a sheet past the budget should report a cut" }
@@ -637,10 +654,12 @@ class CoreTest {
     @Test
     fun aSheetInsideTheBudgetReportsNoCut() {
         val views =
-            coreLoader.host(
-                prefix = "whole-sheet",
-                inputPath = spreadsheetTestFile.absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "whole-sheet",
+                    inputPath = spreadsheetTestFile.absolutePath,
+                )
+                .views
 
         views.forEach { Assert.assertNull("nothing was cut from " + it.name, it.sheetCut) }
     }
@@ -648,10 +667,12 @@ class CoreTest {
     @Test
     fun testSpreadsheetSheetNames() {
         val views =
-            coreLoader.host(
-                prefix = "spreadsheet-test",
-                inputPath = spreadsheetTestFile.absolutePath,
-            )
+            coreLoader
+                .host(
+                    prefix = "spreadsheet-test",
+                    inputPath = spreadsheetTestFile.absolutePath,
+                )
+                .views
 
         Assert.assertEquals("ODS file should contain 3 sheets", 3, views.size)
 
@@ -675,12 +696,12 @@ class CoreTest {
         }
         val names = listOf("hey", "document", "ho", "Sheet3")
 
-        val views = coreLoader.host("called-document", workbook.path)
+        val views = coreLoader.host("called-document", workbook.path).views
         Assert.assertEquals(names, views.map { it.name })
 
         val whole = coreLoader.host("called-document-whole", workbook.path, askEditing = true)
-        Assert.assertEquals(1, whole.size)
-        Assert.assertEquals(names, coreLoader.workbook?.map { it.name })
+        Assert.assertEquals(1, whole.views.size)
+        Assert.assertEquals(names, whole.sheets?.map { it.name })
     }
 
     companion object {
@@ -751,9 +772,9 @@ class CoreTest {
         fun startServer() {
             // every test here calls host() straight, so all initialize has to do is start the
             // core and its server
-            val loader = CoreLoader(context)
+            val loader = CoreLoader(context, CrashManager())
             sharedLoader = loader
-            loader.initialize(CrashManager())
+            loader.initialize()
         }
 
         @JvmStatic

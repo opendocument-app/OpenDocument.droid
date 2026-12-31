@@ -12,19 +12,19 @@ class CoreServerUriTest {
     @Test
     fun onlyDocumentUrlsOnTheCoreServerAreTrusted() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val loader = CoreLoader(context)
-        loader.initialize(CrashManager())
+        val loader = CoreLoader(context, CrashManager())
+        loader.initialize()
         val file = File.createTempFile("origin", ".txt", context.cacheDir)
         val uri =
             try {
                 file.writeText("document")
-                Uri.parse(loader.host("origin-test", file.path).first().url)
+                Uri.parse(loader.host("origin-test", file.path).views.first().url)
             } finally {
                 loader.close()
                 file.delete()
             }
         val origin = "http://${uri.authority}"
-        assertTrue(CoreLoader.isHostedUri(uri))
+        assertTrue(CoreServer.isHostedUri(uri))
         for (url in
             listOf(
                 "$origin@evil.example/file/odr0/document.html",
@@ -33,7 +33,7 @@ class CoreServerUriTest {
                 "file:///data/local/tmp/document.html",
                 "https://example.com/document.html",
             )) {
-            assertFalse(url, CoreLoader.isHostedUri(Uri.parse(url)))
+            assertFalse(url, CoreServer.isHostedUri(Uri.parse(url)))
         }
     }
 }

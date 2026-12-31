@@ -7,8 +7,8 @@ import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import app.opendocument.droid.document.CoreLoader
 import app.opendocument.droid.document.DocumentLoader
+import app.opendocument.droid.document.EditWriter
 import app.opendocument.droid.document.FileCache
 import app.opendocument.droid.document.LoadedDocument
 import app.opendocument.droid.document.ReadingPosition
@@ -194,7 +194,7 @@ object Checkpoints {
         store.write(
             session.id,
             { prefix ->
-                CoreLoader(context).writeEdits(
+                EditWriter.write(
                     opened.path,
                     request.password,
                     file.filename,
