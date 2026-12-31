@@ -42,31 +42,31 @@ class DocumentEditing(
     private val listener =
         object : EditingTools.Listener {
             override fun requestDocumentColors(callback: (List<Int>) -> Unit) {
-                fragment.pageView?.requestDocumentColors(callback) ?: callback(emptyList())
+                fragment.pageView?.editor?.requestDocumentColors(callback) ?: callback(emptyList())
             }
 
             override fun onToggleStyle(property: String) {
                 analyticsManager.report("edit_format_$property")
 
-                fragment.pageView?.toggleStyle(property)
+                fragment.pageView?.editor?.toggleStyle(property)
             }
 
             override fun onFormat(style: JSONObject) {
                 analyticsManager.report("edit_format_" + style.keys().asSequence().joinToString())
 
-                fragment.pageView?.formatStyle(style)
+                fragment.pageView?.editor?.formatStyle(style)
             }
 
             override fun onEditStructure(function: String, where: String?) {
                 analyticsManager.report("edit_$function")
 
-                fragment.pageView?.editStructure(function, where)
+                fragment.pageView?.editor?.editStructure(function, where)
             }
 
             override fun onShiftIndent(out: Boolean) {
                 analyticsManager.report(if (out) "edit_indent_less" else "edit_indent_more")
 
-                fragment.pageView?.shiftIndent(out)
+                fragment.pageView?.editor?.shiftIndent(out)
             }
 
             override fun onInsert(insert: EditingTools.Insert) {
@@ -76,14 +76,14 @@ class DocumentEditing(
                     EditingTools.Insert.PICTURE -> inserts.picture()
                     EditingTools.Insert.TABLE -> inserts.table()
                     EditingTools.Insert.COMMENT -> inserts.comment()
-                    EditingTools.Insert.DELETE_TABLE -> fragment.pageView?.removeTable()
+                    EditingTools.Insert.DELETE_TABLE -> fragment.pageView?.editor?.removeTable()
                 }
             }
 
             override fun onDrawTool(tool: String, color: Int, recolor: Boolean) {
                 analyticsManager.report("edit_draw_$tool")
 
-                fragment.pageView?.pressDrawTool(tool, color, recolor) { showArmedTool(it) }
+                fragment.pageView?.editor?.pressDrawTool(tool, color, recolor) { showArmedTool(it) }
             }
 
             override fun onHistoryMoved() {
@@ -107,16 +107,16 @@ class DocumentEditing(
 
                 val pageView = fragment.pageView ?: return
                 when (edit) {
-                    EditingTools.SlideEdit.ADD -> pageView.slideLayouts { inserts.slide(it) }
+                    EditingTools.SlideEdit.ADD -> pageView.pages.slideLayouts { inserts.slide(it) }
                     EditingTools.SlideEdit.DELETE ->
-                        pageView.removeSlide { removed ->
+                        pageView.pages.removeSlide { removed ->
                             if (!removed) {
                                 showRefusal("lastSlide")
                             }
                         }
-                    EditingTools.SlideEdit.EARLIER -> pageView.moveSlide(-1)
-                    EditingTools.SlideEdit.LATER -> pageView.moveSlide(1)
-                    EditingTools.SlideEdit.TEXT_BOX -> pageView.insertTextBox()
+                    EditingTools.SlideEdit.EARLIER -> pageView.pages.moveSlide(-1)
+                    EditingTools.SlideEdit.LATER -> pageView.pages.moveSlide(1)
+                    EditingTools.SlideEdit.TEXT_BOX -> pageView.pages.insertTextBox()
                 }
             }
 
@@ -129,7 +129,12 @@ class DocumentEditing(
             override fun onMarkTool(tool: String, color: Int, recolor: Boolean) {
                 analyticsManager.report("edit_mark_$tool")
 
-                fragment.pageView?.pressMarkTool(tool, color, EditingTools.INK_WIDTH, recolor) {
+                fragment.pageView?.editor?.pressMarkTool(
+                    tool,
+                    color,
+                    EditingTools.INK_WIDTH,
+                    recolor,
+                ) {
                     showArmedTool(it)
                 }
             }

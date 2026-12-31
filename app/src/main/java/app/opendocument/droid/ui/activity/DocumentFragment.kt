@@ -267,7 +267,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             // an action mode does not outlive its activity, so neither does the edit mode
             state.lastRequest?.editable = false
-            pageView?.setEditing(lastDocument.editing, false)
+            pageView?.editor?.setEditing(lastDocument.editing, false)
             pageView?.turnsPages = lastDocument.singlePage
             pageView?.showsWorkbook = lastDocument.wholeWorkbook
             keeper.followOpenDocument(lastDocument)
@@ -375,7 +375,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
     /** The tabs as the page has the sheets now: an edit can add, take, move or restore one. */
     private fun followSheets() {
         val document = state.lastDocument
-        pageView?.sheets { names, page ->
+        pageView?.pages?.readSheets { names, page ->
             if (isAdded && document === state.lastDocument) {
                 showTabs(names, page)
             }
@@ -404,12 +404,12 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun onMoveSheet(from: Int, to: Int): Unit = ifUnlocked {
                 analyticsManager.report("edit_sheet")
-                pageView?.moveSheet(from, to)
+                pageView?.pages?.moveSheet(from, to)
             }
 
             override fun onDeleteSheet(index: Int): Unit = ifUnlocked {
                 analyticsManager.report("edit_sheet")
-                pageView?.removeSheet(index)
+                pageView?.pages?.removeSheet(index)
             }
         }
 
@@ -419,7 +419,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         if (document.wholeWorkbook) {
             if (state.lastSelectedTab != index) {
                 state.lastSelectedTab = index
-                pageView?.showSheet(index)
+                pageView?.pages?.show(index)
                 // an edit can have moved the sheet, its name is the same
                 sheetCutNotice.report(document, document.partTitles.indexOf(name))
             }
@@ -456,7 +456,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
 
             override fun insert(index: Int) {
                 analyticsManager.report("edit_sheet")
-                pageView?.insertSheet(index)
+                pageView?.pages?.insertSheet(index)
             }
         }
 
@@ -793,7 +793,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         documentLoader.restore(request, checkpoint, hasChanged = open?.originChanged == true)
     }
 
-    /** Turns the page's edit mode on or off, without a render - see `PageView.setEditing`. */
+    /** Turns the page's edit mode on or off, without a render - see `PageEditor.setEditing`. */
     fun setEditing(editing: Boolean) {
         // closeDocument() removes this fragment and only then finishes the edit mode
         if (!isAdded) {
@@ -809,7 +809,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             setEditState(state.editsDirty, state.canUndo, state.canRedo)
         }
 
-        pageView?.setEditing(document.editing, editing)
+        pageView?.editor?.setEditing(document.editing, editing)
 
         showEditingTools(document, editing)
         overview.onEditingChanged()
@@ -876,7 +876,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         val document = state.lastDocument ?: return
         // a tab can be tapped while the page loads; from then on the tabs follow the page
         if (isFirst && document.wholeWorkbook) {
-            pageView?.showSheet(maxOf(state.lastSelectedTab, 0))
+            pageView?.pages?.show(maxOf(state.lastSelectedTab, 0))
         }
         if (isAdded && isEditing()) {
             showEditingTools(document, true)
@@ -895,11 +895,11 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         get() = ::editing.isInitialized && editing.showsHistory
 
     fun undo() {
-        pageView?.undo()
+        pageView?.editor?.undo()
     }
 
     fun redo() {
-        pageView?.redo()
+        pageView?.editor?.redo()
     }
 
     /** What the page reports while a document is edited. */
@@ -1251,7 +1251,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
         applyDarkening(file)
 
         // the mode it is meant to be in, which a save carries over to the written document
-        pageView?.setEditing(document.editing, document.request.editable)
+        pageView?.editor?.setEditing(document.editing, document.request.editable)
         showEditingTools(document, document.request.editable)
 
         analyticsManager.setCurrentScreen(activity, file.mimeType ?: UNKNOWN_FILE_TYPE)
@@ -1631,7 +1631,7 @@ class DocumentFragment : Fragment(), DocumentLoader.Listener {
             return
         }
 
-        page.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
+        page.editor.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
             if (isAdded && page === pageView) {
                 onAnswer(hasUnsavedEdits() || (edits != null && !Autosave.isEmpty(edits)))
             }

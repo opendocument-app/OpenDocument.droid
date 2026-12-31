@@ -1121,7 +1121,7 @@ class MainActivityTests {
         val result = AtomicReference<List<Int>>()
         val latch = CountDownLatch(1)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            page.requestDocumentColors {
+            page.editor.requestDocumentColors {
                 result.set(it)
                 latch.countDown()
             }
@@ -1313,15 +1313,15 @@ class MainActivityTests {
 
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
         instrumentation.runOnMainSync {
-            pageView.keepSelection()
-            pageView.insertPicture(InsertedPicture(ONE_PIXEL, "image/png", "1cm", "1cm"))
+            pageView.editor.keepSelection()
+            pageView.editor.insertPicture(InsertedPicture(ONE_PIXEL, "image/png", "1cm", "1cm"))
         }
         Assert.assertTrue("a picture should be added", wrote("insertImage"))
 
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
         instrumentation.runOnMainSync {
-            pageView.keepSelection()
-            pageView.insertComment("a remark", "Somebody")
+            pageView.editor.keepSelection()
+            pageView.editor.insertComment("a remark", "Somebody")
         }
         Assert.assertTrue("a comment should be added", wrote("a remark"))
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
@@ -1861,7 +1861,7 @@ class MainActivityTests {
         Assert.assertTrue(served.contains("KEPTWORD"))
 
         waitFor(EDIT_MODE_TIMEOUT_MS) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { restored.undo() }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { restored.editor.undo() }
             pageAnswers(restored, "document.body.innerText.indexOf('LATERWORD') < 0")
         }
         Assert.assertTrue(
@@ -3280,7 +3280,7 @@ class MainActivityTests {
 
         val payload = AtomicReference<String?>()
         onMain {
-            pageView.requestEditPayload(requireNotNull(fragment.lastDocument).editing) {
+            pageView.editor.requestEditPayload(requireNotNull(fragment.lastDocument).editing) {
                 payload.set(it)
             }
         }
@@ -3455,7 +3455,7 @@ class MainActivityTests {
             waitFor(EDIT_MODE_TIMEOUT_MS) { names() == listOf("hey", "ho", "Sheet3") },
         )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.undo() }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.editor.undo() }
         Assert.assertTrue(
             "undo should bring it back",
             waitFor(EDIT_MODE_TIMEOUT_MS) { names().firstOrNull() == added },
@@ -4611,8 +4611,8 @@ class MainActivityTests {
                     " odr.setPage = function (page) { window.turns++; return window.turn(page); }",
             )
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                pageView.showSheet(2)
-                pageView.showSheet(1)
+                pageView.pages.show(2)
+                pageView.pages.show(1)
             }
             Assert.assertTrue(
                 "the other sheet never showed",
