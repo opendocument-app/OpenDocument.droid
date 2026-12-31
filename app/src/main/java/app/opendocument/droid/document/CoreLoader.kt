@@ -15,6 +15,7 @@ import app.opendocument.core.HtmlConfig
 import app.opendocument.core.HtmlEditingScope
 import app.opendocument.core.HtmlPageLayout
 import app.opendocument.core.HtmlView
+import app.opendocument.core.HtmlViewKind
 import app.opendocument.core.HttpServer
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
@@ -237,11 +238,11 @@ class CoreLoader(private val context: Context) {
         pageSize = parts.firstOrNull()?.pageSize()?.let { PageSize.ofPoints(it.width, it.height) }
 
         val hosted = parts.map { hosted(prefix, it) }
-        val whole = views.firstOrNull { it.name() == DOCUMENT_VIEW }
+        val whole = views.firstOrNull { it.kind() == HtmlViewKind.DOCUMENT }
         workbook = if (wholeWorkbook && whole != null) hosted else null
 
-        return if (workbook == null) hosted
-        else listOf(HostedView(DOCUMENT_VIEW, urlOf(prefix, checkNotNull(whole)), null))
+        return if (workbook == null || whole == null) hosted
+        else listOf(HostedView(whole.name(), urlOf(prefix, whole), null))
     }
 
     private fun hosted(prefix: String, view: HtmlView): HostedView {
@@ -411,12 +412,22 @@ class CoreLoader(private val context: Context) {
             null
         }
 
-    /** The document [file] holds: a document file's, or the one sheet of a csv. */
+    /** The document [file] holds: a document file's, the one sheet of a csv, or a markdown text. */
     private fun documentOf(file: DecodedFile): Document? =
         when {
             file.isDocumentFile -> file.asDocumentFile().document()
-            file.isCsvFile -> file.asCsvFile().document()
+            file.isCsvFile -> documentOfText { file.asCsvFile().document() }
+            file.isMarkdownFile -> documentOfText { file.asMarkdownFile().document() }
             else -> null
+        }
+
+    /** Null in an encoding the core cannot decode, which is still shown as plain text. */
+    private fun documentOfText(open: () -> Document): Document? =
+        try {
+            open()
+        } catch (e: OdrException) {
+            Log.w(TAG, "no document in this text", e)
+            null
         }
 
     private fun server(): SharedServer = hosted ?: takeServer(crashManager).also { hosted = it }
@@ -528,9 +539,6 @@ class CoreLoader(private val context: Context) {
             return complete
         }
 
-        /** The core's name for the view of everything. */
-        private const val DOCUMENT_VIEW = "document"
-
         /** A server and the port it got. Process exit releases the socket. */
         private class SharedServer(val server: HttpServer, val port: Int)
 
@@ -637,24 +645,18 @@ class CoreLoader(private val context: Context) {
         const val PREFERRED_SERVER_PORT: Int = 29665
 
         /**
-         * Spreadsheets show one tab per sheet; every other format only shows the full "document"
-         * view without tabs (if the service provides one - e.g. plain text and image files only
-         * have a single differently named view).
+         * Spreadsheets show one tab per sheet; every other format only shows the view of all of it,
+         * without tabs. That one is told by its kind: a sheet can have any name.
          */
         private fun selectViews(file: DecodedFile, views: List<HtmlView>): List<HtmlView> {
             val isSpreadsheet =
                 file.isDocumentFile &&
                     file.asDocumentFile().documentType() == DocumentType.SPREADSHEET
             if (isSpreadsheet) {
-                return views.filter { it.name() != DOCUMENT_VIEW }
+                return views.filter { it.kind() != HtmlViewKind.DOCUMENT }
             }
 
-            val hasDocumentView = views.any { it.name() == DOCUMENT_VIEW }
-            if (hasDocumentView) {
-                return views.filter { it.name() == DOCUMENT_VIEW }
-            }
-
-            return views
+            return views.filter { it.kind() == HtmlViewKind.DOCUMENT }.ifEmpty { views }
         }
     }
 }

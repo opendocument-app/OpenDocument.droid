@@ -1,0 +1,2 @@
+- Markdown files can be edited.
+- A sheet called "document" is no longer missing from the tabs of a spreadsheet.
