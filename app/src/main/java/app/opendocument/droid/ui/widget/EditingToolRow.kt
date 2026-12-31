@@ -206,6 +206,9 @@ internal class EditingToolRow(private val row: LinearLayout) {
         /** What a tool that only offers pro is drawn at, against the free one beside it. */
         const val PRO_ALPHA = 0.45f
 
+        /** Material's opacity for a disabled icon, 38%. */
+        const val DISABLED_ALPHA = 0.38f
+
         private val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     }
 }
