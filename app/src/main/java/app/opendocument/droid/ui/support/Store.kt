@@ -58,28 +58,28 @@ class Store(
                 onAnswered = onChanged,
             )
 
-        adManager = AdManager()
+        adManager =
+            AdManager(
+                activity,
+                adContainer,
+                analyticsManager,
+                crashManager,
+                isAvailable = adsAvailable && !Features.adsOff,
+                onConsentSettled = {
+                    // the landing screen is drawn long before the consent update comes back, and
+                    // the privacy options row only exists once it has
+                    onChanged()
+
+                    prompts.onConsentSettled()
+                },
+                onPurchaseRequested = { offers.offerPass(null) },
+            )
         prompts.follow(adManager, trialScreens)
-        openAds(adsAvailable && !Features.adsOff)
         openBilling(trialScreens)
 
         if (billingManager.startedTrial()) {
             analyticsManager.report("trial_started")
         }
-    }
-
-    private fun openAds(isEnabled: Boolean) {
-        adManager.setEnabled(isEnabled)
-        adManager.setAdContainer(adContainer)
-        // the landing screen is drawn long before the consent update comes back, and the privacy
-        // options row only exists once it has
-        adManager.setConsentListener {
-            onChanged()
-
-            prompts.onConsentSettled()
-        }
-        adManager.setPurchaseListener { offers.offerPass(null) }
-        adManager.initialize(activity, analyticsManager, crashManager)
     }
 
     private fun openBilling(trialScreens: TrialScreens) {

@@ -4,14 +4,11 @@ import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.TypedValue
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
-import app.opendocument.droid.R
+import androidx.core.content.edit
+import androidx.core.view.isVisible
 import app.opendocument.droid.settings.AppPreferences
-import app.opendocument.droid.ui.SnackbarHelper
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -20,37 +17,52 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.ump.ConsentInformation
-import com.google.android.ump.ConsentRequestParameters
-import com.google.android.ump.FormError
-import com.google.android.ump.UserMessagingPlatform
 
-/** The banner in the lite flavor, behind the consent form the ump sdk puts in front of it. */
-class AdManager {
+/**
+ * The ad slot of the lite flavor: google's banner behind the consent [AdConsent] asks for, and the
+ * [HouseAd] that stands in for it. [onConsentSettled] hears when the consent may have changed, and
+ * [onPurchaseRequested] of a tap on the house ad.
+ */
+class AdManager(
+    private val activity: Activity,
+    private val adContainer: LinearLayout,
+    private val analyticsManager: AnalyticsManager,
+    private val crashManager: CrashManager,
+    private val isAvailable: Boolean,
+    onConsentSettled: () -> Unit,
+    private val onPurchaseRequested: () -> Unit,
+) {
 
-    private var enabled = false
-
-    /** Whether [initialize] ran far enough for the fields below to exist. */
-    private var initialized = false
+    /** Until the ads are bought away, which leaves the consent to be changed. */
+    private var enabled = isAvailable
 
     /**
      * Whether the ads sdk was started. Not before the first consent update: the trial asks none.
      */
     private var sdkStarted = false
 
-    private lateinit var activity: Activity
-    private lateinit var crashManager: CrashManager
-    private lateinit var analyticsManager: AnalyticsManager
-    private lateinit var adContainer: LinearLayout
+    private val consent =
+        AdConsent(
+            activity,
+            crashManager,
+            onSettled = {
+                countDocumentIfReady()
+                onConsentSettled()
+                showAdaptiveBanner()
+            },
+            onOptionsClosed = onConsentSettled,
+        )
+
+    val isConsentPending: Boolean
+        get() = consent.isPending
+
+    val askedThisLaunch: Boolean
+        get() = consent.askedThisLaunch
+
     private var adView: AdView? = null
 
-    /** The house ad sitting in the container beside [adView]; only ever one of the two is shown. */
-    private var houseAd: View? = null
-
-    /** Which text the house ad in the container carries. The stored index only moves on a show. */
-    private var houseAdVariant = 0
-
-    /** The slot width the house ad was laid out for, for the breadcrumb it leaves when shown. */
-    private var houseAdWidth = 0
+    /** In the container beside [adView]; only ever one of the two is shown. */
+    private var houseAd: HouseAd? = null
 
     /** The width the banner was last asked at: a change back to it needs no new request. */
     private var requestedWidth = 0
@@ -65,9 +77,6 @@ class AdManager {
     /** Ends the house ad's turn, see [onDocumentOpened]. */
     private val houseTurns = Handler(Looper.getMainLooper())
 
-    /** Asks for the privacy options form again while it loads; apart from the banner's retries. */
-    private val formRetries = Handler(Looper.getMainLooper())
-
     private val houseTurn = HouseAdTurn(SystemClock::elapsedRealtime)
 
     /**
@@ -77,7 +86,7 @@ class AdManager {
     private val houseTurnEnd = Runnable {
         houseTurn.end()
 
-        if (!enabled || isActivityGone()) {
+        if (!enabled || activity.isGone) {
             return@Runnable
         }
 
@@ -101,7 +110,7 @@ class AdManager {
     private val retry = Runnable {
         val adView = this.adView
 
-        if (enabled && !paused && !houseTurn.isRunning && adView != null && !isActivityGone()) {
+        if (enabled && !paused && !houseTurn.isRunning && adView != null && !activity.isGone) {
             retryDelay = (retryDelay * 2).coerceAtMost(RETRY_DELAY_MS)
 
             scheduleRetry()
@@ -110,55 +119,12 @@ class AdManager {
         }
     }
 
-    /** Set by the consent flow, which is also the only thing that makes it readable. */
-    private var consentInformation: ConsentInformation? = null
-
-    private var onConsentSettled: (() -> Unit)? = null
-
-    /** Whether the consent form may still open at this launch, which nothing else opens over. */
-    var isConsentPending = false
-        private set
-
-    /** Whether the consent form was put in front of the user at this launch. */
-    var askedThisLaunch = false
-        private set
-
-    private var onPurchaseRequested: (() -> Unit)? = null
-
-    /**
-     * Which rotation of the house ad comes next. On disk, because this object is rebuilt on every
-     * cold start - as OpenDocument.ios keeps it in its own defaults.
-     */
-    private var houseAdIndex: Int
-        get() = AppPreferences.of(activity).getInt(PREF_HOUSE_AD_INDEX, 0)
-        set(value) {
-            AppPreferences.of(activity).edit().putInt(PREF_HOUSE_AD_INDEX, value).apply()
-        }
-
-    /** Fresh documents opened with the banner up, on disk like [houseAdIndex]. */
+    /** Fresh documents opened with the banner up. On disk, for a turn that spans launches. */
     private var documentsOnAds: Int
         get() = AppPreferences.of(activity).getInt(PREF_DOCUMENTS_ON_ADS, 0)
         set(value) {
-            AppPreferences.of(activity).edit().putInt(PREF_DOCUMENTS_ON_ADS, value).apply()
+            AppPreferences.of(activity).edit { putInt(PREF_DOCUMENTS_ON_ADS, value) }
         }
-
-    fun initialize(
-        activity: Activity,
-        analyticsManager: AnalyticsManager,
-        crashManager: CrashManager,
-    ) {
-        // before the guard: removeAds() and destroyAds() reach these even with ads disabled,
-        // which billing does whenever the user has already paid
-        this.activity = activity
-        this.crashManager = crashManager
-        this.analyticsManager = analyticsManager
-
-        if (!enabled) {
-            return
-        }
-
-        initialized = true
-    }
 
     private fun startSdk() {
         if (sdkStarted) {
@@ -178,24 +144,6 @@ class AdManager {
         val configuration =
             RequestConfiguration.Builder().setTestDeviceIds(listOf(TEST_DEVICE_ID)).build()
         MobileAds.setRequestConfiguration(configuration)
-    }
-
-    fun setEnabled(enabled: Boolean) {
-        this.enabled = enabled
-    }
-
-    fun setAdContainer(adContainer: LinearLayout) {
-        this.adContainer = adContainer
-    }
-
-    /** Fires once the consent flow has settled, so the caller can re-read it. */
-    fun setConsentListener(listener: () -> Unit) {
-        onConsentSettled = listener
-    }
-
-    /** Where the house ad sends whoever taps it. */
-    fun setPurchaseListener(listener: () -> Unit) {
-        onPurchaseRequested = listener
     }
 
     /**
@@ -219,7 +167,7 @@ class AdManager {
     }
 
     private fun countDocumentIfReady() {
-        if (!enabled || isActivityGone() || !houseTurn.takeDocument(hasConsentDecision(), paused)) {
+        if (!enabled || activity.isGone || !houseTurn.takeDocument(consent.hasDecision, paused)) {
             return
         }
 
@@ -244,14 +192,20 @@ class AdManager {
             return
         }
 
-        adView?.visibility = if (view === adView) View.VISIBLE else View.GONE
-        houseAd?.visibility = if (view === houseAd) View.VISIBLE else View.GONE
+        adView?.isVisible = view === adView
+        houseAd?.view?.isVisible = view === houseAd?.view
 
-        adContainer.visibility = View.VISIBLE
+        adContainer.isVisible = true
     }
 
-    private fun hideGoogleAds() {
-        activity.runOnUiThread { adContainer.visibility = View.GONE }
+    private fun showHouseAd() {
+        val houseAd = houseAd ?: return
+        if (!enabled || houseAd.view.isVisible) {
+            return
+        }
+
+        houseAd.onShown()
+        show(houseAd.view)
     }
 
     /**
@@ -259,15 +213,15 @@ class AdManager {
      *
      * [ConsentInformation.canRequestAds] is deliberately not a gate, unlike in google's sample: a
      * refusal still emits a tc string google picks limited ads from, and not asking is the only way
-     * to lose those. Nor are the two errors, neither of which is a refusal. [hasConsentDecision] is
-     * the gate.
+     * to lose those. Nor are the two errors, neither of which is a refusal. [AdConsent.hasDecision]
+     * is the gate.
      */
     fun showGoogleAds() {
         if (!enabled) {
             return
         }
 
-        requestConsentInfo(gatherConsent = true)
+        requestConsent(showsForm = true)
     }
 
     /**
@@ -275,209 +229,27 @@ class AdManager {
      * Ad removal leads here, since [showGoogleAds] never runs once ads are gone.
      */
     fun updateConsentInfo() {
-        requestConsentInfo(gatherConsent = false)
+        requestConsent(showsForm = false)
     }
 
-    private fun requestConsentInfo(gatherConsent: Boolean) {
-        if (!initialized || isActivityGone()) {
+    private fun requestConsent(showsForm: Boolean) {
+        if (!isAvailable || activity.isGone) {
             return
         }
 
         startSdk()
-
-        if (gatherConsent) {
-            isConsentPending = true
-        }
-
-        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
-
-        val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
-        consentInformation.requestConsentInfoUpdate(
-            activity,
-            params,
-            {
-                // both callbacks come back off the network, seconds later and with the
-                // activity captured, so the one they were meant for may be gone by then
-                if (isActivityGone()) {
-                    return@requestConsentInfoUpdate
-                }
-
-                if (gatherConsent) {
-                    if (
-                        consentInformation.consentStatus ==
-                            ConsentInformation.ConsentStatus.REQUIRED
-                    ) {
-                        askedThisLaunch = true
-                    }
-
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) {
-                        loadAndShowError ->
-                        if (isActivityGone()) {
-                            return@loadAndShowConsentFormIfRequired
-                        }
-
-                        if (loadAndShowError != null) {
-                            // the ump sdk only logs an unspecific "Error making request."
-                            crashManager.log("consent form failed: " + describe(loadAndShowError))
-                        }
-
-                        consentSettled(consentInformation)
-                    }
-                } else {
-                    consentSettled(consentInformation)
-                }
-            },
-            { requestConsentError ->
-                if (isActivityGone()) {
-                    return@requestConsentInfoUpdate
-                }
-
-                // fires for the mundane offline case too, not just a real failure
-                crashManager.log("consent info update failed: " + describe(requestConsentError))
-
-                consentSettled(consentInformation)
-            },
-        )
+        consent.request(showsForm)
     }
 
-    private fun isActivityGone(): Boolean =
-        !::activity.isInitialized || activity.isFinishing || activity.isDestroyed
-
-    private fun consentSettled(consentInformation: ConsentInformation) {
-        this.consentInformation = consentInformation
-        isConsentPending = false
-
-        // the served mode is not readable from here; this is what decides it
-        crashManager.log(
-            "consent settled, status=" +
-                consentInformation.consentStatus +
-                ", canRequestAds=" +
-                consentInformation.canRequestAds()
-        )
-
-        activity.runOnUiThread {
-            countDocumentIfReady()
-            onConsentSettled?.invoke()
-
-            if (enabled) {
-                showAdaptiveBanner()
-            }
-        }
-    }
-
-    /**
-     * Whether the sdk holds an answer to send. A refusal counts; an update that never came back on
-     * a device that has never had one does not, and would send no tc string to pick from.
-     */
-    private fun hasConsentDecision(): Boolean =
-        when (consentInformation?.consentStatus) {
-            ConsentInformation.ConsentStatus.OBTAINED,
-            ConsentInformation.ConsentStatus.NOT_REQUIRED -> true
-            else -> false
-        }
+    fun showPrivacyOptions() = consent.showPrivacyOptions()
 
     /** Rebuilds the banner for a new size. A rotation cannot change what consent decided. */
     fun refreshAds() {
-        if (!enabled || consentInformation == null) {
+        if (!enabled || !consent.isSettled) {
             return
         }
 
         activity.runOnUiThread { showAdaptiveBanner() }
-    }
-
-    /** Only from user input - the sdk preloads the form for exactly this. */
-    fun showPrivacyOptions() {
-        // a second tap while the form loads takes over the first one's retries
-        formRetries.removeCallbacksAndMessages(null)
-
-        consentInformation?.let {
-            if (it.privacyOptionsRequirementStatus == PRIVACY_OPTIONS_REQUIRED) {
-                showPrivacyOptionsForm()
-            } else {
-                showNoPrivacyOptions()
-            }
-
-            return
-        }
-
-        // no update in this launch yet: ask for one now, the tap being the reason, without the
-        // banner that settling the consent flow brings
-        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
-        UserMessagingPlatform.getConsentInformation(activity)
-            .requestConsentInfoUpdate(
-                activity,
-                params,
-                {
-                    if (isActivityGone()) {
-                        return@requestConsentInfoUpdate
-                    }
-
-                    if (
-                        UserMessagingPlatform.getConsentInformation(activity)
-                            .privacyOptionsRequirementStatus == PRIVACY_OPTIONS_REQUIRED
-                    ) {
-                        showPrivacyOptionsForm()
-                    } else {
-                        showNoPrivacyOptions()
-                    }
-                },
-                { requestConsentError ->
-                    crashManager.log("consent info update failed: " + describe(requestConsentError))
-
-                    if (!isActivityGone()) {
-                        showPrivacyOptionsUnavailable()
-                    }
-                },
-            )
-    }
-
-    /** Google answered, and has no form for where the phone is: the row stays, as on ios. */
-    private fun showNoPrivacyOptions() {
-        SnackbarHelper.show(
-            activity,
-            R.string.privacy_options_none,
-        )
-    }
-
-    /** Says so, rather than a tap that does nothing: offline, or the form failed. */
-    private fun showPrivacyOptionsUnavailable() {
-        SnackbarHelper.show(
-            activity,
-            R.string.privacy_options_unavailable,
-            isError = true,
-        )
-    }
-
-    private fun showPrivacyOptionsForm(attempt: Int = 0) {
-        UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
-            // a tap right after the update finds the form still loading, which the sdk refuses
-            // as an invalid operation: the tap was meant for it, so ask again for a few seconds
-            if (
-                formError?.errorCode == FormError.ErrorCode.INVALID_OPERATION &&
-                    attempt < FORM_LOADING_ATTEMPTS &&
-                    !isActivityGone()
-            ) {
-                formRetries.postDelayed(
-                    { showPrivacyOptionsForm(attempt + 1) },
-                    FORM_LOADING_DELAY_MS,
-                )
-
-                return@showPrivacyOptionsForm
-            }
-
-            // the answer may have changed, and what waited for the form can come now
-            if (!isActivityGone()) {
-                activity.runOnUiThread { onConsentSettled?.invoke() }
-            }
-
-            if (formError != null) {
-                crashManager.log("privacy options form failed: " + describe(formError))
-
-                if (!isActivityGone()) {
-                    showPrivacyOptionsUnavailable()
-                }
-            }
-        }
     }
 
     // https://developers.google.com/admob/android/banner/adaptive
@@ -485,7 +257,7 @@ class AdManager {
     // banner differently - a change to make on its own rather than in passing
     @Suppress("DEPRECATION")
     private fun showAdaptiveBanner() {
-        if (!enabled || isActivityGone()) {
+        if (!enabled || activity.isGone) {
             return
         }
 
@@ -502,9 +274,10 @@ class AdManager {
         // both live in the container for as long as the activity does, and take turns being shown.
         // the banner staying in the hierarchy is the point: the ad unit refreshes itself, but only
         // for a banner that is on screen, so one that is torn out never gets asked for again
-        layOutHouseAd(houseAd ?: addHouseAd().also { houseAd = it }, adSize, adWidth)
+        val houseAd = houseAd ?: addHouseAd().also { houseAd = it }
+        houseAd.layOut(adWidth, adSize.getHeightInPixels(activity))
 
-        if (!hasConsentDecision() || houseTurn.isRunning) {
+        if (!consent.hasDecision || houseTurn.isRunning) {
             showHouseAd()
 
             return
@@ -536,11 +309,20 @@ class AdManager {
         adView.loadAd(AdRequest.Builder().build())
     }
 
+    private fun addHouseAd(): HouseAd {
+        val houseAd =
+            HouseAd(activity, adContainer, analyticsManager, crashManager, onPurchaseRequested)
+        houseAd.view.isVisible = false
+        adContainer.addView(houseAd.view)
+
+        return houseAd
+    }
+
     private fun addAdView(): AdView {
         val adView = AdView(activity)
 
         adView.adUnitId = AD_UNIT_ID
-        adView.visibility = View.GONE
+        adView.isVisible = false
         adView.adListener =
             object : AdListener() {
                 override fun onAdLoaded() {
@@ -562,8 +344,7 @@ class AdManager {
 
                     // a refresh that did not fill leaves the ad it already has up, and the sdk
                     // keeps refreshing it; only an empty slot needs the house ad and our own
-                    // asking.
-                    // the turn's end asks anyway
+                    // asking. the turn's end asks anyway
                     if (hasAd || houseTurn.isRunning) {
                         return
                     }
@@ -599,111 +380,6 @@ class AdManager {
         retries.postDelayed(retry, retryDelay)
     }
 
-    /** Puts the house ad in the container, hidden, with the text the stored rotation is on. */
-    private fun addHouseAd(): View {
-        val houseAd = activity.layoutInflater.inflate(R.layout.house_ad, adContainer, false)
-
-        houseAdVariant = houseAdIndex % HOUSE_ADS.size
-
-        houseAd.setOnClickListener {
-            analyticsManager.report("house_ad_tapped")
-
-            onPurchaseRequested?.invoke()
-        }
-
-        houseAd.visibility = View.GONE
-        adContainer.addView(houseAd)
-
-        return houseAd
-    }
-
-    /**
-     * Fits the house ad to the slot the banner comes in: parts drop out as it narrows, the subline
-     * first and then the icon. Neither line wraps, so a translation cannot break the height. Runs
-     * again on every width change, on the one view - the text it carries does not change under a
-     * reader who is already looking at it.
-     */
-    private fun layOutHouseAd(houseAd: View, adSize: AdSize, adWidth: Int) {
-        val variant = HOUSE_ADS[houseAdVariant]
-
-        houseAdWidth = adWidth
-
-        houseAd.layoutParams =
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                adSize.getHeightInPixels(activity),
-            )
-
-        // the 90dp slot, which only tablets get
-        val wide = adWidth >= WIDE_WIDTH
-
-        val icon = houseAd.findViewById<ImageView>(R.id.house_ad_icon)
-        if (adWidth < ICON_WIDTH) {
-            icon.visibility = View.GONE
-        } else {
-            icon.visibility = View.VISIBLE
-
-            val size = dp(if (wide) 58 else 34)
-            icon.layoutParams.width = size
-            icon.layoutParams.height = size
-        }
-
-        val headline = houseAd.findViewById<TextView>(R.id.house_ad_headline)
-        headline.setText(if (adWidth < SUBLINE_WIDTH) variant.shortHeadline else variant.headline)
-        headline.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (wide) 17f else 13f)
-
-        val subline = houseAd.findViewById<TextView>(R.id.house_ad_subline)
-        if (adWidth < SUBLINE_WIDTH) {
-            subline.visibility = View.GONE
-        } else {
-            subline.visibility = View.VISIBLE
-
-            subline.setText(if (wide) variant.wideSubline else variant.subline)
-            subline.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (wide) 13f else 11f)
-        }
-
-        val cta = houseAd.findViewById<TextView>(R.id.house_ad_cta)
-        cta.setText(variant.cta)
-        if (wide) {
-            cta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            cta.setPadding(dp(16), dp(8), dp(16), dp(8))
-        }
-    }
-
-    /**
-     * Hands the slot to the house ad. The stored rotation only moves when one is actually shown, so
-     * a session that never fills does not walk through all three texts.
-     */
-    private fun showHouseAd() {
-        if (!enabled) {
-            return
-        }
-
-        val houseAd = this.houseAd ?: return
-
-        if (houseAd.visibility == View.VISIBLE) {
-            return
-        }
-
-        crashManager.log("house ad " + houseAdVariant + " at " + houseAdWidth + "dp")
-
-        houseAdIndex = (houseAdVariant + 1) % HOUSE_ADS.size
-
-        analyticsManager.report("house_ad_shown")
-
-        show(houseAd)
-    }
-
-    private fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
-
-    private class HouseAd(
-        val headline: Int,
-        val shortHeadline: Int,
-        val subline: Int,
-        val wideSubline: Int,
-        val cta: Int,
-    )
-
     /** Stops the banner with the activity: the sdk's own refresh does not know it went away. */
     fun pauseAds() {
         paused = true
@@ -726,7 +402,7 @@ class AdManager {
         countDocumentIfReady()
 
         // a slot that came back still empty gets asked for again; a filled one is the sdk's
-        if (enabled && !hasAd && !houseTurn.isRunning && adView != null && !isActivityGone()) {
+        if (enabled && !hasAd && !houseTurn.isRunning && adView != null && !activity.isGone) {
             scheduleRetry()
         }
     }
@@ -737,7 +413,7 @@ class AdManager {
 
         destroyAds()
 
-        hideGoogleAds()
+        activity.runOnUiThread { adContainer.isVisible = false }
     }
 
     fun destroyAds() {
@@ -752,9 +428,7 @@ class AdManager {
         hasAd = false
         requestedWidth = 0
 
-        if (::adContainer.isInitialized) {
-            adContainer.removeAllViews()
-        }
+        adContainer.removeAllViews()
     }
 
     private fun destroyAdView() {
@@ -767,61 +441,15 @@ class AdManager {
     }
 
     private companion object {
-        val PRIVACY_OPTIONS_REQUIRED = ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
-
         const val AD_UNIT_ID = "ca-app-pub-8161473686436957/5931994762"
 
         const val TEST_DEVICE_ID = "46C05048B04145D0724C1ADA7FC17619"
 
-        // half a second apart, five seconds in all, for the privacy options form to load
-        const val FORM_LOADING_ATTEMPTS = 10
-        const val FORM_LOADING_DELAY_MS = 500L
-
-        const val PREF_HOUSE_AD_INDEX = "house_ad_index"
         const val PREF_DOCUMENTS_ON_ADS = "house_ad_documents"
 
         // 10s, 20s, 40s, then the 60s the unit refreshes at. Not shorter: the sdk throttles a
         // burst of failed requests itself.
         const val FIRST_RETRY_DELAY_MS = 10_000L
         const val RETRY_DELAY_MS = 60_000L
-
-        // the slot widths, in dp, at which the house ad loses a part
-        const val WIDE_WIDTH = 700
-        const val SUBLINE_WIDTH = 360
-        const val ICON_WIDTH = 300
-
-        // three angles at the same offer, one per banner that did not fill
-        val HOUSE_ADS =
-            listOf(
-                HouseAd(
-                    R.string.house_ad_support_headline,
-                    R.string.house_ad_support_headline_short,
-                    R.string.house_ad_support_subline,
-                    R.string.house_ad_support_subline_wide,
-                    R.string.house_ad_cta_go_pro,
-                ),
-                HouseAd(
-                    R.string.house_ad_ad_free_headline,
-                    R.string.house_ad_ad_free_headline,
-                    R.string.house_ad_ad_free_subline,
-                    R.string.house_ad_ad_free_subline_wide,
-                    R.string.house_ad_cta_get_pro,
-                ),
-                HouseAd(
-                    R.string.house_ad_open_source_headline,
-                    R.string.house_ad_open_source_headline_short,
-                    R.string.house_ad_open_source_subline,
-                    R.string.house_ad_open_source_subline_wide,
-                    R.string.house_ad_cta_go_pro,
-                ),
-            )
-
-        fun describe(error: FormError?): String {
-            if (error == null) {
-                return "no error"
-            }
-
-            return error.errorCode.toString() + "/" + error.message
-        }
     }
 }

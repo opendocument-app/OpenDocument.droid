@@ -4,25 +4,20 @@ import android.app.Activity
 import android.widget.LinearLayout
 
 /** The banner, in a build that links no ad sdk. */
-class AdManager {
-
-    fun initialize(
-        activity: Activity,
-        analyticsManager: AnalyticsManager,
-        crashManager: CrashManager,
-    ) {}
-
-    fun setEnabled(enabled: Boolean) {}
-
-    fun setAdContainer(adContainer: LinearLayout) {}
+@Suppress("UNUSED_PARAMETER")
+class AdManager(
+    activity: Activity,
+    adContainer: LinearLayout,
+    analyticsManager: AnalyticsManager,
+    crashManager: CrashManager,
+    isAvailable: Boolean,
+    onConsentSettled: () -> Unit,
+    onPurchaseRequested: () -> Unit,
+) {
 
     val isConsentPending = false
 
     val askedThisLaunch = false
-
-    fun setConsentListener(listener: () -> Unit) {}
-
-    fun setPurchaseListener(listener: () -> Unit) {}
 
     fun showGoogleAds() {}
 
