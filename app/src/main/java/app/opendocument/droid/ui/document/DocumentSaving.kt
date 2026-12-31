@@ -250,7 +250,7 @@ class DocumentSaving(
     }
 
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
-        target?.let { (fragment.activity as? MainActivity)?.onSaveFailed(it) }
+        target?.let { (fragment.activity as? MainActivity)?.saves?.onFailed(it) }
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target
         }

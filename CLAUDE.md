@@ -56,7 +56,7 @@ The release version comes from `-Podr.version`; do not duplicate it in the manif
 
 `src/ads` and `src/noAds`, and `src/review` and `src/noReview`, provide matching APIs.
 Add methods to both implementations. Use `Features`, never `BuildConfig.FLAVOR`.
-`MainActivity.initializeStore` may run again after Play Services resolution.
+`Store.open` may run again after Play Services resolution.
 Analytics and crash reporting only log locally.
 
 Lite sells one auto-renewing yearly pass (`Entitlement.PASS_PRODUCT`) that removes ads

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the body of MainActivity.offerPass, between the dialog's own title and its "Not now", and of
+<!-- the body of SupportOffers.offerPass, between the dialog's own title and its "Not now", and of
      the trial's end screen. The pass button starts without a price, and takes the one Play gives -->
 <!-- scrolls, so that a landscape screen or a large font still reaches the last button -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
