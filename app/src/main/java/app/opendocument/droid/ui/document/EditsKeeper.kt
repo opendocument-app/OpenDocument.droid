@@ -126,7 +126,7 @@ class EditsKeeper(
                 fragment.isAdded &&
                     !isShown &&
                     document === state.lastDocument &&
-                    !fragment.isReplaced(document.request)
+                    !state.isReplaced(document.request)
             ) {
                 (fragment.activity as? MainActivity)?.offerCheckpoint(it, fragment)
             }

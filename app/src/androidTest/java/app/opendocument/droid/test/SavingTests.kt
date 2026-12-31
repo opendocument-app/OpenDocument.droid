@@ -359,7 +359,7 @@ class SavingTests : DocumentTests() {
 
         loadRemembered(fragment, requireTestFile("dummy.pdf"))
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            fragment.onSaveError(saved, null)
+            activity.halves.loaderOf(fragment).saveListener!!.onSaveError(saved, null)
         }
 
         onView(withText(R.string.toast_error_save_failed)).check(matches(isDisplayed()))

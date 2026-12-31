@@ -274,7 +274,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     crashManager.log("WebView renderer exited; crashed=${detail.didCrash()}")
                     (parent as? ViewGroup)?.removeView(this@PageView)
                     destroy()
-                    documentFragment.onPageFailed()
+                    documentFragment.outcomes.onPageFailed()
                     return true
                 }
 
@@ -510,7 +510,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
             return
         }
 
-        documentFragment.onPageFailed()
+        documentFragment.outcomes.onPageFailed()
     }
 
     /** Whether [url] is the page [loadUrl] was last given, whichever page of it the hash names. */

@@ -45,11 +45,12 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     private val documentSaver = DocumentSaver(context, coreLoader, crashManager)
 
     /**
-     * Where the outcomes go. `DocumentFragment` attaches itself before it asks for anything, so an
+     * Where the outcomes go. `DocumentFragment` attaches both before it asks for anything, so an
      * outcome arriving with nothing to hand it to means the fragment went away mid-load - see
      * [deliver].
      */
-    var listener: Listener? = null
+    var loadListener: LoadListener? = null
+    var saveListener: SaveListener? = null
 
     init {
         // posted, not called: loading the native library is not work for the thread putting the
@@ -170,7 +171,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 )
             } catch (e: Throwable) {
                 failed("restore_error", null, request, e)
-                deliver { it.onError(request, null, e) }
+                deliver(::loadListener) { it.onError(request, null, e) }
 
                 return
             }
@@ -283,7 +284,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                     crashManager.log(e1)
                 }
 
-                deliver { it.onError(request, null, e) }
+                deliver(::loadListener) { it.onError(request, null, e) }
 
                 return
             }
@@ -324,7 +325,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
             report("load_success", file)
 
-            deliver { it.onLoadSuccess(document, position) }
+            deliver(::loadListener) { it.onLoadSuccess(document, position) }
         } catch (e: CoreLoader.UndecryptableFile) {
             encrypted(request, file, e, canDecrypt = false)
         } catch (e: OdrException.FileEncrypted) {
@@ -337,7 +338,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             // the user's setting, not a bug: reported, not logged as a crash
             report("load_error_network_denied", file)
 
-            deliver { it.onError(request, file, e) }
+            deliver(::loadListener) { it.onError(request, file, e) }
         } catch (e: Throwable) {
             failed("load_odf_error", file, request, e)
 
@@ -346,9 +347,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             } else if (SupportedDocumentTypes.isRenderedByCore(file.mimeType)) {
                 // the core names the format and still said no, so the file is what is wrong,
                 // not the format
-                deliver { it.onError(request, file, e) }
+                deliver(::loadListener) { it.onError(request, file, e) }
             } else {
-                deliver { it.onUnsupported(request, file) }
+                deliver(::loadListener) { it.onUnsupported(request, file) }
             }
         }
     }
@@ -363,7 +364,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         // a picture taken before it had a password would show what the password guards
         DocumentThumbnails.delete(context, readableUri(request.uri))
 
-        deliver { it.onEncrypted(request, file, canDecrypt) }
+        deliver(::loadListener) { it.onEncrypted(request, file, canDecrypt) }
     }
 
     /**
@@ -391,11 +392,11 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             var complete = true
             val saved = documentSaver.save(document, target, payload) { complete = false }
 
-            deliver { it.onSaveSuccess(document, target, saved, complete) }
+            deliver(::saveListener) { it.onSaveSuccess(document, target, saved, complete) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)
 
-            deliver { it.onSaveError(document, target) }
+            deliver(::saveListener) { it.onSaveError(document, target) }
         }
     }
 
@@ -414,9 +415,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     }
 
     /** Delivers [outcome] on the main thread. Drops results when no listener remains. */
-    private fun deliver(outcome: (Listener) -> Unit) {
+    private fun <T : Any> deliver(to: () -> T?, outcome: (T) -> Unit) {
         mainHandler.post {
-            val listener = this.listener
+            val listener = to()
             if (listener == null) {
                 crashManager.log(RuntimeException("missing listener"))
 
@@ -428,7 +429,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
-        listener = null
+        loadListener = null
+        saveListener = null
 
         // posted, not called: the teardown must not race a load still on the thread
         backgroundHandler.post { coreLoader.close() }
@@ -437,7 +439,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundThread.quitSafely()
     }
 
-    interface Listener {
+    interface LoadListener {
 
         /** [position] is where the reader last left this document, for a fresh open only. */
         fun onLoadSuccess(document: LoadedDocument, position: ReadingPosition?)
@@ -453,6 +455,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
         /** [file] is null when the document could not be read at all. */
         fun onError(request: DocumentRequest, file: IdentifiedFile?, error: Throwable)
+    }
+
+    interface SaveListener {
 
         /**
          * [saved] is what [target] holds now. [complete] is false where the core refused some

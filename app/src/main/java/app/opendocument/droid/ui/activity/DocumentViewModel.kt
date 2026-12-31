@@ -86,6 +86,10 @@ class DocumentViewModel : ViewModel() {
 
     var pending: Load? = null
 
+    /** A stale reload would replace the current document on the core's server. */
+    fun isReplaced(request: DocumentRequest): Boolean =
+        (pending?.request ?: lastRequest) !== request
+
     var lastSelectedTab: Int = -1
 
     // one espresso token per fragment: a load started while another is in flight replaces it,

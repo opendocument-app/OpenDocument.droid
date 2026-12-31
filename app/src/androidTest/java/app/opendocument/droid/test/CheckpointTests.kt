@@ -249,7 +249,7 @@ class CheckpointTests : DocumentTests() {
         onMain {
             pageView.destroy()
             fragment.prepareSave { fragment.save(uriOf(target)) }
-            fragment.onPageFailed()
+            fragment.outcomes.onPageFailed()
         }
 
         settleCheckpoints()
@@ -455,7 +455,7 @@ class CheckpointTests : DocumentTests() {
         val activity = mainActivityActivityTestRule.activity
         val fragment = loadDocument(activity, requireTestFile("test.odt"))
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            fragment.loadUri(
+            fragment.opening.load(
                 uriOf(requireTestFile("password-test.odt")),
                 persistentUri = false,
                 password = "passwort",
