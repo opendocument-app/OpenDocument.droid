@@ -24,8 +24,8 @@ timeout --kill-after=1m 30m ./gradlew connectedProDebugAndroidTest \
 # emulator; the clips are gathered in one place for the cut
 mkdir -p promo/clips
 find "$out" -path '*/promo/*.mp4' -exec cp {} promo/clips/ \;
-if [ "$status" = 0 ] && [ "$(ls promo/clips | wc -l)" -lt 6 ]; then
-  echo "::error::the run passed but recorded $(ls promo/clips | wc -l) of 6 clips"
+if [ "$status" = 0 ] && [ "$(ls promo/clips | wc -l)" -lt 8 ]; then
+  echo "::error::the run passed but recorded $(ls promo/clips | wc -l) of 8 clips"
   status=1
 fi
 

@@ -11,7 +11,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.library.Checkpoint
@@ -36,7 +35,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CheckpointTests : DocumentTests() {
 
-    /** A workbook gets a sheet, moves it and deletes it, and its tabs follow; undo too. */
     @Test
     fun editsAreKeptAndRestoredAfterTheAppIsGone() {
         val (_, pageView) = openForEditing("test.odt")
@@ -56,7 +54,7 @@ class CheckpointTests : DocumentTests() {
         // saved without another edit
         val target = File(requireTestFile("test.odt").parentFile, "restored.odt")
         target.writeText("")
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             fragment.prepareSave { fragment.save(uriOf(target)) }
         }
         Assert.assertTrue(
@@ -160,7 +158,7 @@ class CheckpointTests : DocumentTests() {
         Assert.assertTrue(served.contains("KEPTWORD"))
 
         waitFor(EDIT_MODE_TIMEOUT_MS) {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { restored.editor.undo() }
+            onMain { restored.editor.undo() }
             pageAnswers(restored, "document.body.innerText.indexOf('LATERWORD') < 0")
         }
         Assert.assertTrue(
@@ -211,7 +209,7 @@ class CheckpointTests : DocumentTests() {
                 holds { onView(withText(R.string.action_save_copy)).check(matches(isDisplayed())) }
             },
         )
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             SnackbarHelper.dismiss(mainActivityActivityTestRule.activity)
         }
     }
@@ -223,7 +221,7 @@ class CheckpointTests : DocumentTests() {
         composeText(pageView, "KEPTWORD")
         awaitCheckpoint()
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             fragment.forgetDiscardedEdits()
         }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { checkpoints().list().isEmpty() })
@@ -413,7 +411,6 @@ class CheckpointTests : DocumentTests() {
     @Test
     fun aCheckpointInUseStays() {
         restoredWith("KEPTWORD")
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val kept = checkpoints().list().single()
         val description = File(kept.document.parentFile, "checkpoint.json")
         description.writeText(JSONObject(description.readText()).put("time", 1L).toString())
@@ -476,7 +473,7 @@ class CheckpointTests : DocumentTests() {
     fun theCheckpointOfAPasswordFileIsEncrypted() {
         val activity = mainActivityActivityTestRule.activity
         val fragment = loadDocument(activity, requireTestFile("test.odt"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             fragment.opening.load(
                 uriOf(requireTestFile("password-test.odt")),
                 persistentUri = false,
@@ -488,7 +485,7 @@ class CheckpointTests : DocumentTests() {
                 fragment.lastDocument?.file?.filename == "password-test.odt"
             }
         )
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.EDIT)
         }
         val pageView = requireNotNull(fragment.pageView)
@@ -602,7 +599,7 @@ class CheckpointTests : DocumentTests() {
 
     private fun pageUrl(pageView: PageView): String? {
         val url = AtomicReference<String?>()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { url.set(pageView.url) }
+        onMain { url.set(pageView.url) }
         return url.get()
     }
 

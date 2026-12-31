@@ -17,7 +17,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withParent
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.EditingTools
@@ -42,7 +41,6 @@ class ColorToolsTests : DocumentTests() {
     /** Shades apply through the real editor; recent colours survive reopening the picker. */
     @Test
     fun aSheetFillCanUseAShadeAndClearIt() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         context.getSharedPreferences("editing_colors", 0).edit().clear().commit()
         respondToOpenDocumentWith(requireTestFile("spreadsheet-test.ods"))
         openDocumentThroughPicker()
@@ -225,7 +223,7 @@ class ColorToolsTests : DocumentTests() {
         Assert.assertEquals("the palette fixture was not inserted", "true", fixtureResult)
         val result = AtomicReference<List<Int>>()
         val latch = CountDownLatch(1)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             page.editor.requestDocumentColors {
                 result.set(it)
                 latch.countDown()
@@ -241,7 +239,7 @@ class ColorToolsTests : DocumentTests() {
     private fun waitForToolsColor(matches: (String) -> Boolean): Boolean =
         waitFor(EDIT_MODE_TIMEOUT_MS) {
             val color = AtomicReference("")
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 val tools =
                     mainActivityActivityTestRule.activity.findViewById<EditingTools>(
                         R.id.editing_tools

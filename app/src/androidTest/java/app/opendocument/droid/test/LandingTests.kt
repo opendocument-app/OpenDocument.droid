@@ -1,16 +1,12 @@
-// ActivityTestRule instead of ActivityScenario, matching MainActivityTests - see the note there.
 @file:Suppress("DEPRECATION")
 
 package app.opendocument.droid.test
 
 import android.app.Activity
 import android.app.Instrumentation
-import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.SystemClock
 import android.view.View
-import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.ViewAssertion
@@ -30,7 +26,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
 import app.opendocument.droid.R
 import app.opendocument.droid.library.OpenDocuments
@@ -39,7 +34,6 @@ import app.opendocument.droid.ui.activity.LandingFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import java.io.File
 import java.io.FileOutputStream
-import java.io.InputStream
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
@@ -76,7 +70,7 @@ class LandingTests {
         if (activityRule.activity != null) {
             activityRule.finishActivity()
 
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            instrumentation.waitForIdleSync()
         }
     }
 
@@ -110,7 +104,11 @@ class LandingTests {
 
         Assert.assertTrue(
             "the document did not load after tapping its tile",
-            waitForDocument(activity),
+            waitFor(LOAD_TIMEOUT_MS) {
+                var isShown = false
+                onMain { isShown = activity.halves.focused?.lastDocument != null }
+                isShown
+            },
         )
     }
 
@@ -145,8 +143,8 @@ class LandingTests {
         val activity = launch()
         awaitView(withId(R.id.landing_search)).perform(replaceText("test"), closeSoftKeyboard())
 
-        RecentDocumentsUtil.removeRecentDocument(context(), uriOf(requireTestFile()))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        RecentDocumentsUtil.removeRecentDocument(context, uriOf(requireTestFile()))
+        onMain {
             val landing =
                 activity.supportFragmentManager.findFragmentByTag(LandingFragment.FRAGMENT_TAG)
             (landing as LandingFragment).refresh()
@@ -273,7 +271,7 @@ class LandingTests {
     }
 
     private fun seedRecentDocument() {
-        RecentDocumentsUtil.addRecentDocument(context(), TEST_DOCUMENT, uriOf(requireTestFile()))
+        RecentDocumentsUtil.addRecentDocument(context, TEST_DOCUMENT, uriOf(requireTestFile()))
     }
 
     /**
@@ -290,39 +288,16 @@ class LandingTests {
         val broken = File(requireTestFile().parentFile, BROKEN_DOCUMENT)
         FileOutputStream(broken).use { output -> output.write(ByteArray(4096) { it.toByte() }) }
 
-        RecentDocumentsUtil.addRecentDocument(context(), BROKEN_DOCUMENT, uriOf(broken))
+        RecentDocumentsUtil.addRecentDocument(context, BROKEN_DOCUMENT, uriOf(broken))
     }
 
     /** A document left behind by an earlier run would hide the intro. */
     private fun clearLandingState() {
-        context().deleteFile("recent_documents.json")
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            OpenDocuments.clear(context())
+        context.deleteFile("recent_documents.json")
+        onMain {
+            OpenDocuments.clear(context)
         }
     }
-
-    private fun waitForDocument(activity: MainActivity): Boolean {
-        val deadline = SystemClock.uptimeMillis() + LOAD_TIMEOUT_MS
-
-        while (SystemClock.uptimeMillis() < deadline) {
-            var isLoaded = false
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                isLoaded = activity.halves.focused?.lastDocument != null
-            }
-            if (isLoaded) {
-                return true
-            }
-
-            SystemClock.sleep(200)
-        }
-
-        return false
-    }
-
-    private fun context(): Context = InstrumentationRegistry.getInstrumentation().targetContext
-
-    private fun uriOf(file: File): Uri =
-        FileProvider.getUriForFile(context(), context().packageName + ".provider", file)
 
     private fun requireTestFile(): File = checkNotNull(testFile) { "test file was not extracted" }
 
@@ -337,19 +312,10 @@ class LandingTests {
         @JvmStatic
         @BeforeClass
         fun extractTestFile() {
-            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val directory = "test-documents"
+            File(context.cacheDir, directory).mkdirs()
 
-            val directory = File(instrumentation.targetContext.cacheDir, "test-documents")
-            directory.mkdirs()
-
-            val target = File(directory, TEST_DOCUMENT)
-            copy(instrumentation.context.assets.open(TEST_DOCUMENT), target)
-
-            testFile = target
-        }
-
-        private fun copy(source: InputStream, target: File) {
-            source.use { input -> FileOutputStream(target).use { output -> input.copyTo(output) } }
+            testFile = extract(TEST_DOCUMENT, "$directory/$TEST_DOCUMENT")
         }
     }
 }

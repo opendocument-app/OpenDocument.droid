@@ -1,10 +1,7 @@
 package app.opendocument.droid.test
 
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.Instrumentation
 import android.app.LocaleManager
-import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -19,8 +16,6 @@ import android.widget.EditText
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.IdlingRegistry
-import androidx.test.espresso.IdlingResource
 import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.CoordinatesProvider
 import androidx.test.espresso.action.GeneralClickAction
@@ -35,9 +30,6 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
-import app.opendocument.droid.library.OpenDocuments
-import app.opendocument.droid.ui.OpenFileIdling
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
 import app.opendocument.droid.ui.widget.EditingTools
@@ -45,14 +37,9 @@ import app.opendocument.droid.ui.widget.PageView
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONObject
-import org.junit.After
 import org.junit.Assert
 import org.junit.Assume
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -80,7 +67,7 @@ import org.junit.runner.RunWith
  * **Skipped unless a run names a device**, since `connectedCheck` runs everything there is on five
  * api levels and this is an hour of emulator each. `fastlane android screenshots` is the way in; by
  * hand it is the runner's own arguments, which is also how to look at one language without waiting
- * out the other fourteen:
+ * out the others:
  * ```
  * ./gradlew connectedProDebugAndroidTest \
  *     -Pandroid.testInstrumentationRunnerArguments.class=app.opendocument.droid.test.ScreenshotTests \
@@ -95,35 +82,7 @@ import org.junit.runner.RunWith
 // api 33 for `LocaleManager`, which is what puts the app into a language. The pictures want
 // android 15, which is a floor of its own and asserted below rather than skipped over.
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.TIRAMISU)
-class ScreenshotTests {
-
-    // The activity is launched and finished per screen rather than once for the run: every screen
-    // starts from the landing screen, and an edit mode or a find bar left standing is the sort of
-    // thing that turns up in the next picture rather than in a failure. Ninety launches in a row
-    // is also more than ActivityTestRule is built for, which is why there is none here.
-    private var activity: MainActivity? = null
-
-    private var idlingResource: IdlingResource? = null
-
-    private var dressed = false
-
-    @Before
-    fun setUp() {
-        val idlingResource = OpenFileIdling.idlingResource
-        this.idlingResource = idlingResource
-        IdlingRegistry.getInstance().register(idlingResource)
-    }
-
-    @After
-    fun tearDown() {
-        finish()
-
-        if (dressed) {
-            undressTheDevice()
-        }
-
-        idlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
-    }
+class ScreenshotTests : StoreCaptureTests() {
 
     @Test
     fun takesTheStoreScreenshots() {
@@ -150,7 +109,8 @@ class ScreenshotTests {
         dressed = true
         dressTheDevice()
 
-        val details = JSONObject(asset("screenshots/screenshot-names.json").decodeToString())
+        val details =
+            JSONObject(StoreDocuments.asset("screenshots/screenshot-names.json").decodeToString())
         val spoken = details.getJSONObject("locales")
         val languages = details.getJSONObject("languages")
 
@@ -216,7 +176,7 @@ class ScreenshotTests {
 
         // as the button does it: an edit bar the activity does not know of keeps undo and redo
         // where a wide window has them in the strip
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.EDIT) }
+        onMain { activity.onDocumentAction(DocumentAction.EDIT) }
         Assert.assertNotNull("edit mode did not start", activity.actionModes.editing)
 
         val pageView = requireNotNull(fragment.pageView) { "the edit has no page to tap into" }
@@ -228,7 +188,7 @@ class ScreenshotTests {
         // after the page turned editable, so nothing of the edit mode's own start lays the
         // strip out again over it
         if (shot == Shot.EDIT_LITE) {
-            instrumentation.runOnMainSync {
+            onMain {
                 activity
                     .findViewById<EditingTools>(R.id.editing_tools)
                     .showFormatting(sheet = false, locked = true, trialDays = null)
@@ -259,7 +219,7 @@ class ScreenshotTests {
     private fun searching(locale: String, uri: Uri, query: String) {
         val activity = launchWith(uri)
 
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.SEARCH) }
+        onMain { activity.onDocumentAction(DocumentAction.SEARCH) }
 
         Assert.assertTrue(
             "the search bar never came up",
@@ -311,31 +271,11 @@ class ScreenshotTests {
 
     // --- driving the app ----------------------------------------------------
 
-    private fun launch(): MainActivity {
-        finish()
-        // the pictures show one document, not the ones of the pictures before
-        instrumentation.runOnMainSync { OpenDocuments.clear(context) }
-
-        val intent =
-            Intent(context, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        val launched = instrumentation.startActivitySync(intent) as MainActivity
-        activity = launched
-
-        // espresso picks its root by window focus and fails where it finds none
-        Assert.assertTrue(
-            "the activity never took window focus",
-            waitFor(FOCUS_TIMEOUT_MS) { launched.hasWindowFocus() },
-        )
-
-        return launched
-    }
-
     /** Launches and opens [uri], waiting for the page to have drawn rather than for the load. */
     private fun launchWith(uri: Uri): MainActivity {
         val activity = launch()
 
-        instrumentation.runOnMainSync { activity.loadUri(uri) }
+        onMain { activity.loadUri(uri) }
 
         val fragment = documentFragment(activity)
         Assert.assertTrue(
@@ -355,31 +295,6 @@ class ScreenshotTests {
         return activity
     }
 
-    private fun finish() {
-        val running = activity ?: return
-        activity = null
-
-        instrumentation.runOnMainSync { running.finish() }
-        instrumentation.waitForIdleSync()
-
-        waitFor(FOCUS_TIMEOUT_MS) { running.isDestroyed }
-    }
-
-    private fun documentFragment(activity: MainActivity): DocumentFragment {
-        var fragment: DocumentFragment? = null
-        Assert.assertTrue(
-            "no document fragment came up",
-            waitFor(LOAD_TIMEOUT_MS) {
-                fragment =
-                    activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                        as DocumentFragment?
-                fragment != null
-            },
-        )
-
-        return checkNotNull(fragment)
-    }
-
     /**
      * The way in, the section heading and a document under it: a list with fewer rows drawn than
      * that is one the recently opened documents have not reached yet.
@@ -396,7 +311,7 @@ class ScreenshotTests {
     /** Whether the page has laid something out, which is a step past the load reporting success. */
     private fun hasDrawn(pageView: PageView): Boolean {
         val answer =
-            javascript(
+            evaluateJavascript(
                 pageView,
                 "(function(){return document.readyState === 'complete' && !!document.body &&" +
                     " document.body.innerText.trim().length > 0;})()",
@@ -407,7 +322,7 @@ class ScreenshotTests {
 
     private fun isEditable(pageView: PageView): Boolean {
         val answer =
-            javascript(
+            evaluateJavascript(
                 pageView,
                 "(function(){return !!(document.body && document.body.isContentEditable) ||" +
                     " !!document.querySelector('[contenteditable=\"true\"],'+" +
@@ -415,23 +330,6 @@ class ScreenshotTests {
             )
 
         return "true".equals(answer?.replace("\"", ""), ignoreCase = true)
-    }
-
-    /**
-     * Null when the page did not answer in time, which the caller's poll owns rather than fails.
-     */
-    private fun javascript(pageView: PageView, script: String): String? {
-        val result = AtomicReference<String>()
-        val latch = CountDownLatch(1)
-
-        instrumentation.runOnMainSync {
-            pageView.evaluateJavascript(script) { value ->
-                result.set(value)
-                latch.countDown()
-            }
-        }
-
-        return if (latch.await(JS_ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) result.get() else null
     }
 
     /**
@@ -456,7 +354,7 @@ class ScreenshotTests {
 
             // the first of them, which is the way out: `Skip` sits left of `Next`, and a picker
             // that answers `Next` instead only comes back with the next thing it wants to know
-            instrumentation.runOnMainSync {
+            onMain {
                 asking.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
             settle()
@@ -591,15 +489,6 @@ class ScreenshotTests {
             return given
         }
 
-    private fun asset(name: String): ByteArray =
-        instrumentation.context.assets.open(name).use { it.readBytes() }
-
-    private val instrumentation: Instrumentation
-        get() = InstrumentationRegistry.getInstrumentation()
-
-    private val context: Context
-        get() = instrumentation.targetContext
-
     private fun settle() {
         SystemClock.sleep(SETTLE_MS)
         instrumentation.waitForIdleSync()
@@ -623,21 +512,16 @@ class ScreenshotTests {
         /** Near the top: the sample is a page of A4 with a few lines on it. */
         private val KEYBOARD_OFFSETS = listOf(0.20f, 0.26f, 0.14f, 0.32f, 0.40f)
 
-        // a cold emulator opening a document it has to translate first
-        private const val LOAD_TIMEOUT_MS = 60000L
         private const val DRAW_TIMEOUT_MS = 30000L
         private const val EDIT_TIMEOUT_MS = 30000L
         private const val LIST_TIMEOUT_MS = 20000L
-        private const val FOCUS_TIMEOUT_MS = 10000L
         private const val FIND_TIMEOUT_MS = 10000L
         private const val KEYBOARD_TIMEOUT_MS = 5000L
 
         // one to choose a layout, and room for whatever it wants to know after that
         private const val SETUP_ASKS = 3
         private const val LOCALE_TIMEOUT_MS = 10000L
-        private const val JS_ANSWER_TIMEOUT_MS = 10000L
 
-        private const val POLL_MS = 200L
         private const val SETTLE_MS = 1500L
 
         // long enough for system ui to come back after the theme and the navigation bar change
@@ -648,18 +532,6 @@ class ScreenshotTests {
         // waiting on every rotation
         private const val ROTATE_MS = 2500L
         private const val ROTATE_TIMEOUT_MS = 30000L
-
-        fun waitFor(timeoutMs: Long, until: () -> Boolean): Boolean {
-            val startMs = SystemClock.elapsedRealtime()
-            while (SystemClock.elapsedRealtime() - startMs < timeoutMs) {
-                if (until()) {
-                    return true
-                }
-                SystemClock.sleep(POLL_MS)
-            }
-
-            return until()
-        }
 
         private fun argument(name: String): String? =
             InstrumentationRegistry.getArguments().getString(name)
@@ -676,10 +548,7 @@ class ScreenshotTests {
          * also what puts them in order.
          */
         fun shell(command: String) {
-            val pipe =
-                InstrumentationRegistry.getInstrumentation()
-                    .uiAutomation
-                    .executeShellCommand(command)
+            val pipe = instrumentation.uiAutomation.executeShellCommand(command)
 
             ParcelFileDescriptor.AutoCloseInputStream(pipe).use { it.readBytes() }
         }
@@ -701,7 +570,7 @@ class ScreenshotTests {
         fun dressTheDevice() {
             // the keyboard is not the active window, and without this it is not among the ones
             // `uiAutomation` will answer with at all
-            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            val automation = instrumentation.uiAutomation
             val service = automation.serviceInfo
             service.flags =
                 service.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
@@ -733,7 +602,7 @@ class ScreenshotTests {
 
             // Wifi at full, and no mobile signal at all: a bar of wifi and a full battery is what
             // a store screenshot has looked like for fifteen years, and the alternative here is a
-            // 3G badge from the emulator's fake network in the corner of all 180 of them.
+            // 3G badge from the emulator's fake network in the corner of every picture.
             // mobile first: the extras are one flat bundle, so the `level` that follows belongs to
             // whichever radio was named last, and wifi has to be the one that gets it
             // fully, or the wifi carries the "!" of a network with no internet behind it
@@ -784,9 +653,7 @@ class ScreenshotTests {
         }
 
         private fun isUpright(): Boolean {
-            val shot =
-                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-                    ?: return false
+            val shot = instrumentation.uiAutomation.takeScreenshot() ?: return false
             val upright = shot.height > shot.width
             shot.recycle()
 

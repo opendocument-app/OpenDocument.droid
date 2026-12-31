@@ -5,7 +5,6 @@ import android.view.MotionEvent
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.document.ReadingPosition
 import app.opendocument.droid.library.RecentDocumentsUtil
@@ -42,7 +41,7 @@ class PageLayoutTests : DocumentTests() {
                 },
             )
             val loaded = AtomicBoolean()
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 pageView.preparePrint { finished ->
                     finished()
                     loaded.set(true)
@@ -66,7 +65,7 @@ class PageLayoutTests : DocumentTests() {
 
         val margins = PaginationSetting.isEnabled(activity)
         try {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
@@ -132,7 +131,7 @@ class PageLayoutTests : DocumentTests() {
         val before = documentFragment.lastDocument
         val margins = PaginationSetting.isEnabled(activity)
         try {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
@@ -145,7 +144,7 @@ class PageLayoutTests : DocumentTests() {
         }
 
         // let the reload's success callback run to its end before reading the counter
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        instrumentation.waitForIdleSync()
 
         Assert.assertEquals(
             "the reload counted as a document open",
@@ -198,7 +197,7 @@ class PageLayoutTests : DocumentTests() {
         val document = documentFragment.lastDocument
         val margins = PaginationSetting.isEnabled(activity)
         try {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.PAGE_MARGINS)
             }
 
@@ -222,11 +221,10 @@ class PageLayoutTests : DocumentTests() {
         val tabs = activity.findViewById<TabLayout>(R.id.document_tabs)
         val other = sheets.copyTo(File(sheets.parentFile, "other.ods"), overwrite = true)
         val uri = uriOf(other)
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
 
         try {
             // Request the next workbook before the first one's reload can answer.
-            instrumentation.runOnMainSync {
+            onMain {
                 tabs.getTabAt(2)!!.select()
                 fragment.display.renderAgain()
                 activity.loadUri(uri)
@@ -234,7 +232,7 @@ class PageLayoutTests : DocumentTests() {
             Assert.assertTrue(
                 waitFor(RELOAD_TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uri }
             )
-            instrumentation.runOnMainSync { Assert.assertEquals(0, tabs.selectedTabPosition) }
+            onMain { Assert.assertEquals(0, tabs.selectedTabPosition) }
         } finally {
             other.delete()
         }
@@ -388,7 +386,7 @@ class PageLayoutTests : DocumentTests() {
             )
             Assert.assertFalse(PageByPageSetting.isEnabled(activity, PDF))
 
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 activity.onDocumentAction(DocumentAction.PAGE_BY_PAGE)
             }
             Assert.assertFalse(PageByPageSetting.isEnabled(activity, ODT))
@@ -407,7 +405,7 @@ class PageLayoutTests : DocumentTests() {
 
     private fun swipeToTheLeft(pageView: PageView) {
         val downTime = SystemClock.uptimeMillis()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             for (step in 0..8) {
                 val action =
                     when (step) {
@@ -443,7 +441,7 @@ class PageLayoutTests : DocumentTests() {
 
         fun rememberedPage(pageView: PageView): Int? {
             val page = AtomicReference<Int?>()
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 page.set(ReadingPosition(0, pageView.place).page)
             }
             return page.get()
@@ -461,7 +459,7 @@ class PageLayoutTests : DocumentTests() {
             )
 
             pageView = loadRemembered(documentFragment, sheets)
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 tabs.getTabAt(2)?.select()
             }
             Assert.assertTrue(
@@ -498,7 +496,7 @@ class PageLayoutTests : DocumentTests() {
                 "window.turns = 0; window.turn = odr.setPage;" +
                     " odr.setPage = function (page) { window.turns++; return window.turn(page); }",
             )
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 pageView.pages.show(2)
                 pageView.pages.show(1)
             }
@@ -513,7 +511,6 @@ class PageLayoutTests : DocumentTests() {
     }
 
     private fun forgetRecent(vararg testFiles: File) {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         for (testFile in testFiles) {
             RecentDocumentsUtil.removeRecentDocument(context, uriOf(testFile))
         }

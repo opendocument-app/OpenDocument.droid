@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.FileType
 import app.opendocument.core.Odr
 import app.opendocument.core.OdrException
@@ -16,7 +15,6 @@ import app.opendocument.droid.nonfree.CrashManager
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
-import java.io.FileOutputStream
 import java.net.URL
 import kotlin.random.Random
 import org.junit.AfterClass
@@ -345,7 +343,7 @@ class CoreTest {
     @Test
     fun testTarball() {
         val views =
-            coreLoader.host(prefix = "tgz-test", inputPath = extract("test.tgz").absolutePath)
+            coreLoader.host(prefix = "tgz-test", inputPath = fixture("test.tgz").absolutePath)
         val listing = URL(views.single().url).readText()
 
         for (name in listOf("notes.txt", "holiday/photo.jpg", "holiday/second.jpg")) {
@@ -588,7 +586,6 @@ class CoreTest {
     /** The core would read it as text, and show a blank page for an empty odt. */
     @Test
     fun testEmptyFileIsRejected() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val empty = File(cacheDir(), "empty.odt")
         empty.writeBytes(ByteArray(0))
 
@@ -615,7 +612,6 @@ class CoreTest {
      */
     @Test
     fun aSheetPastTheBudgetSaysWhatItLeftOut() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val budget = SpreadsheetBudget.cells(context)
 
         val columns = 10
@@ -730,17 +726,17 @@ class CoreTest {
         @JvmStatic
         @BeforeClass
         fun extractTestFiles() {
-            testFile = extract("test.odt")
-            passwordTestFile = extract("password-test.odt")
-            spreadsheetTestFile = extract("spreadsheet-test.ods")
-            docxTestFile = extract("style-various-1.docx")
-            pptxTestFile = extract("style-various-1.pptx")
-            docTestFile = extract("11KB.doc")
-            pptTestFile = extract("style-various-1.ppt")
-            xlsTestFile = extract("file_example_XLS_10.xls")
-            encryptedDocTestFile = extract("encrypted.doc")
-            encryptedXlsxTestFile = extract("encrypted.xlsx")
-            pdfTestFile = extract("dummy.pdf")
+            testFile = fixture("test.odt")
+            passwordTestFile = fixture("password-test.odt")
+            spreadsheetTestFile = fixture("spreadsheet-test.ods")
+            docxTestFile = fixture("style-various-1.docx")
+            pptxTestFile = fixture("style-various-1.pptx")
+            docTestFile = fixture("11KB.doc")
+            pptTestFile = fixture("style-various-1.ppt")
+            xlsTestFile = fixture("file_example_XLS_10.xls")
+            encryptedDocTestFile = fixture("encrypted.doc")
+            encryptedXlsxTestFile = fixture("encrypted.xlsx")
+            pdfTestFile = fixture("dummy.pdf")
         }
 
         @JvmStatic
@@ -753,11 +749,9 @@ class CoreTest {
         @JvmStatic
         @BeforeClass
         fun startServer() {
-            val appCtx = InstrumentationRegistry.getInstrumentation().targetContext
-
             // every test here calls host() straight, so all initialize has to do is start the
             // core and its server
-            val loader = CoreLoader(appCtx)
+            val loader = CoreLoader(context)
             sharedLoader = loader
             loader.initialize(CrashManager())
         }
@@ -769,8 +763,7 @@ class CoreTest {
             sharedLoader = null
         }
 
-        private fun cacheDir(): File =
-            InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        private fun cacheDir(): File = context.cacheDir
 
         /** A csv of [rows] x [columns] cells, each one a short string. */
         private fun generateCsv(rows: Int, columns: Int): File {
@@ -797,16 +790,6 @@ class CoreTest {
             return target
         }
 
-        private fun extract(name: String): File {
-            val instrumentation = InstrumentationRegistry.getInstrumentation()
-            val target = File(instrumentation.targetContext.cacheDir, name)
-
-            instrumentation.context.assets.open(name).use { input ->
-                FileOutputStream(target).use { output -> input.copyTo(output) }
-            }
-            extracted += target
-
-            return target
-        }
+        private fun fixture(name: String): File = extract(name).also { extracted += it }
     }
 }

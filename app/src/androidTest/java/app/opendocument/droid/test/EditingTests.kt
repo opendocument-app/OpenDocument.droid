@@ -8,7 +8,6 @@ import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.settings.PaginationSetting
@@ -79,7 +78,7 @@ class EditingTests : DocumentTests() {
         val saved = File(requireTestFile("test.odt").parentFile, "refused.odt")
         saved.writeText("")
         val before = documentFragment.lastDocument
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.prepareSave { documentFragment.save(uriOf(saved)) }
         }
         Assert.assertTrue(
@@ -100,7 +99,7 @@ class EditingTests : DocumentTests() {
 
         try {
             // The editor can be closed with changes still on the page.
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 fragment.pageView!!.editingListener!!.onEditChanged(true, true, false)
                 fragment.onUnlocked()
                 Assert.assertTrue(fragment.hasUnsavedEdits())

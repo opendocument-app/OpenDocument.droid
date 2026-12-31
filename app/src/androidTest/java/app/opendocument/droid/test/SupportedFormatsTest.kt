@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.core.Odr
 import app.opendocument.droid.document.SupportedDocumentTypes
 import app.opendocument.droid.settings.CatchAllSetting
@@ -177,8 +176,6 @@ class SupportedFormatsTest {
      * the latter clears the data along with it.
      */
     private fun resolvesToUs(mimeType: String?, filename: String): Boolean {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-
         val uri = Uri.parse("content://app.opendocument.test/$filename")
 
         val intent =
@@ -198,8 +195,6 @@ class SupportedFormatsTest {
         @JvmStatic
         @BeforeClass
         fun prepare() {
-            val context = InstrumentationRegistry.getInstrumentation().targetContext
-
             // STRICT_CATCH is what this test is about, and the component states survive a test run
             // - a previous one that flipped the switch would otherwise leave CATCH_ALL answering
             // for everything. No other test asks which alias answers, so it is not put back.

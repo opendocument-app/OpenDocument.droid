@@ -3,7 +3,6 @@ package app.opendocument.droid.test
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.settings.ReviewInvitation
 import app.opendocument.droid.ui.widget.DocumentAction
 import org.junit.Assert
@@ -21,11 +20,11 @@ class SlideShowTests : DocumentTests() {
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
         val pageView = requireNotNull(documentFragment.pageView)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(true)
         }
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(0)) })
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             pageView.webViewClient.onPageFinished(pageView, requireNotNull(pageView.url))
             pageView.turnPage(1)
         }
@@ -34,7 +33,7 @@ class SlideShowTests : DocumentTests() {
         // a show that started again would be back at the first slide
         SystemClock.sleep(SCROLL_SETTLE_MS)
         Assert.assertTrue(pageAnswers(pageView, showsSlide(1)))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(false)
         }
         Assert.assertTrue(
@@ -50,7 +49,7 @@ class SlideShowTests : DocumentTests() {
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(true)
         }
 
@@ -69,13 +68,13 @@ class SlideShowTests : DocumentTests() {
             ),
         )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { pageView.turnPage(1) }
+        onMain { pageView.turnPage(1) }
         Assert.assertTrue(
             "the next slide should show",
             waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, showsSlide(1)) },
         )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(false)
         }
         Assert.assertTrue(
@@ -105,7 +104,7 @@ class SlideShowTests : DocumentTests() {
             "odr.presentation.start = function () { throw new Error('no show'); }",
         )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.PRESENT)
             Assert.assertTrue(pageView.presenting)
         }
@@ -122,7 +121,7 @@ class SlideShowTests : DocumentTests() {
         val activity = mainActivityActivityTestRule.activity
         val documentFragment = loadDocument(activity, requireTestFile("style-various-1.pptx"))
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(true)
         }
         Assert.assertTrue(
@@ -137,7 +136,7 @@ class SlideShowTests : DocumentTests() {
         // in one go: the page answers the show's end only after the next file is asked for
         val pdf = uriOf(requireTestFile("dummy.pdf"))
         val opensBefore = ReviewInvitation.documentOpens(activity)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             documentFragment.setPresenting(false)
             activity.loadUri(pdf)
         }

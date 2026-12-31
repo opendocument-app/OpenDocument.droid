@@ -17,7 +17,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.activity.MainActivity
@@ -47,8 +46,7 @@ class ReadAloudTests : DocumentTests() {
             }
         val sent = CopyOnWriteArrayList<String>()
         val finished = AtomicBoolean()
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        instrumentation.runOnMainSync {
+        onMain {
             pageView.readAloudListener =
                 object : PageView.ReadAloudListener {
                     override fun onReadAloud(id: String, text: String, flush: Boolean) {
@@ -66,7 +64,7 @@ class ReadAloudTests : DocumentTests() {
         Assert.assertTrue(
             "no text was sent",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
-                instrumentation.runOnMainSync { pageView.readAloud("start('start')") }
+                onMain { pageView.readAloud("start('start')") }
                 SystemClock.sleep(SCROLL_SETTLE_MS)
                 sent.isNotEmpty()
             },
@@ -154,7 +152,7 @@ class ReadAloudTests : DocumentTests() {
                 pageAnswers(pageView, "document.readyState === 'complete' && !!odr.readAloud")
             },
         )
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.startSupportActionMode(
                 TtsActionModeCallback(activity, pageView, null, CrashManager()) {
                     engine(activity, it)

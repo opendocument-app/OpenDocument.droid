@@ -1,17 +1,12 @@
-// ActivityTestRule instead of ActivityScenario, for the reason MainActivityTests gives.
 @file:Suppress("DEPRECATION")
 
 package app.opendocument.droid.test
 
-import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.PageView
 import java.io.File
@@ -46,7 +41,7 @@ class LargeTextTests {
 
         val start = SystemClock.elapsedRealtime()
 
-        val fragment = loadDocument(activity, file)
+        val fragment = activity.show(file, TIMEOUT_MS)
         val pageView = checkNotNull(fragment.pageView) { "no page view" }
 
         // the loader callback only means the html was published; the page still has to lay out,
@@ -100,7 +95,7 @@ class LargeTextTests {
         val activity = launchApp()
         val (file, _) = write("prose.txt", 50_000, separator = ",")
 
-        val fragment = loadDocument(activity, file)
+        val fragment = activity.show(file, TIMEOUT_MS)
 
         Assert.assertEquals("prose was read as a table", "text/plain", fragment.lastFileType)
     }
@@ -128,7 +123,7 @@ class LargeTextTests {
 
     private fun viewState(pageView: PageView): String {
         val state = AtomicReference<String>()
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             state.set(
                 "shown=${pageView.isShown} size=${pageView.width}x${pageView.height} " +
                     "attached=${pageView.isAttachedToWindow}"
@@ -146,7 +141,7 @@ class LargeTextTests {
         val latch = CountDownLatch(1)
         val found = AtomicInteger(-1)
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             pageView.searchListener = PageView.SearchListener { count, _, complete ->
                 if (complete) {
                     found.set(count)
@@ -157,26 +152,11 @@ class LargeTextTests {
         }
 
         latch.await(TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             pageView.searchListener = null
         }
 
         return found.get()
-    }
-
-    private fun evaluateJavascript(pageView: PageView, script: String): String? {
-        val result = AtomicReference<String>()
-        val latch = CountDownLatch(1)
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            pageView.evaluateJavascript(script) { value ->
-                result.set(value)
-                latch.countDown()
-            }
-        }
-        if (!latch.await(TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-            return null
-        }
-        return result.get()
     }
 
     /**
@@ -184,48 +164,6 @@ class LargeTextTests {
      * for the app's own FileProvider to hand it back - is only there once the process has started.
      */
     private fun launchApp(): MainActivity = mainActivityActivityTestRule.launchActivity(null)
-
-    private fun loadDocument(activity: MainActivity, file: File): DocumentFragment {
-        val uri = uriOf(file)
-
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { activity.loadUri(uri) }
-
-        val fragment = checkNotNull(waitForFragment(activity)) { "no document fragment" }
-        Assert.assertTrue(
-            "${file.name} never loaded",
-            waitFor(TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uri },
-        )
-
-        return fragment
-    }
-
-    private fun waitForFragment(activity: MainActivity): DocumentFragment? {
-        var fragment: DocumentFragment? = null
-        waitFor(TIMEOUT_MS) {
-            fragment =
-                activity.supportFragmentManager.findFragmentByTag("document_fragment")
-                    as DocumentFragment?
-            fragment != null
-        }
-        return fragment
-    }
-
-    private fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {
-        val startMs = SystemClock.elapsedRealtime()
-        do {
-            if (condition()) {
-                return true
-            }
-            SystemClock.sleep(100)
-        } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
-        return false
-    }
-
-    private fun uriOf(file: File): Uri {
-        val appCtx = InstrumentationRegistry.getInstrumentation().targetContext
-
-        return FileProvider.getUriForFile(appCtx, appCtx.packageName + ".provider", file)
-    }
 
     private companion object {
         /** A word once per line, so a search has to reach the end of the file. */
@@ -249,8 +187,7 @@ class LargeTextTests {
          * nothing here depends on which words it is.
          */
         fun write(name: String, bytes: Int, separator: String = ""): Pair<File, Int> {
-            val appCtx = InstrumentationRegistry.getInstrumentation().targetContext
-            val file = File(appCtx.cacheDir, name)
+            val file = File(context.cacheDir, name)
 
             val line =
                 "$NEEDLE censeo Carthaginem esse delendam$separator lorem ipsum dolor sit amet " +

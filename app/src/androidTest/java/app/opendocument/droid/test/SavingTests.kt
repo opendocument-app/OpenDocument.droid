@@ -14,10 +14,8 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import app.opendocument.droid.R
 import app.opendocument.droid.files.UploadOnCloseProvider
-import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.widget.DocumentAction
 import java.io.File
@@ -210,9 +208,7 @@ class SavingTests : DocumentTests() {
             "the window is gone",
             waitFor(EDIT_MODE_TIMEOUT_MS) { openDocuments().all { it.window == null } },
         )
-        val settled = CountDownLatch(1)
-        onMain { Checkpoints.settle { settled.countDown() } }
-        Assert.assertTrue(settled.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+        settleCheckpoints()
         Assert.assertFalse(openDocuments().single().hasUnsavedEdits)
     }
 
@@ -236,7 +232,7 @@ class SavingTests : DocumentTests() {
                     Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(uri))
                 )
 
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            onMain {
                 fragment.setEditing(false)
                 activity.onDocumentAction(DocumentAction.SAVE)
             }
@@ -261,7 +257,6 @@ class SavingTests : DocumentTests() {
 
     @Test
     fun editsAreSavedBackIntoADocumentThatCanBeWritten() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         val document = grantedFormulaSheet("files/writable.ods")
         val control = uploadOnCloseControl
 
@@ -271,13 +266,13 @@ class SavingTests : DocumentTests() {
         Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
         val edited = fragment.lastDocument
 
-        instrumentation.runOnMainSync {
+        onMain {
             fragment.setEditing(false)
             activity.onDocumentAction(DocumentAction.SAVE)
         }
 
         val written =
-            instrumentation.targetContext.contentResolver
+            context.contentResolver
                 .call(
                     control,
                     UploadOnCloseProvider.METHOD_AWAIT_CLOSE,
@@ -305,7 +300,6 @@ class SavingTests : DocumentTests() {
 
     @Test
     fun aDocumentThatRefusedItsEditsIsSavedElsewhereNextTime() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
         typeSevenIntoA1(grantedFormulaSheet("refuses-write/readonly.ods"))
         val activity = mainActivityActivityTestRule.activity
         val fragment = checkNotNull(waitForDocumentFragment(activity, 10000))
@@ -314,7 +308,7 @@ class SavingTests : DocumentTests() {
         Intents.intending(hasAction(Intent.ACTION_CREATE_DOCUMENT))
             .respondWith(Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null))
 
-        instrumentation.runOnMainSync {
+        onMain {
             fragment.setEditing(false)
             activity.onDocumentAction(DocumentAction.SAVE)
         }
@@ -324,7 +318,7 @@ class SavingTests : DocumentTests() {
             "the refused write was not reported",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 val shown = AtomicReference<CharSequence?>()
-                instrumentation.runOnMainSync {
+                onMain {
                     shown.set(
                         activity
                             .findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
@@ -336,7 +330,7 @@ class SavingTests : DocumentTests() {
         )
         Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(0))
 
-        instrumentation.runOnMainSync { activity.onDocumentAction(DocumentAction.SAVE) }
+        onMain { activity.onDocumentAction(DocumentAction.SAVE) }
 
         Assert.assertTrue(
             "the second save did not ask where",
@@ -358,7 +352,7 @@ class SavingTests : DocumentTests() {
         val saved = checkNotNull(fragment.lastDocument)
 
         loadRemembered(fragment, requireTestFile("dummy.pdf"))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.halves.loaderOf(fragment).saveListener!!.onSaveError(saved, null)
         }
 
@@ -381,14 +375,14 @@ class SavingTests : DocumentTests() {
                 )
             )
 
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        onMain {
             activity.onDocumentAction(DocumentAction.SAVE)
         }
 
         // a plain wait: this asserts something does not happen, after a web view round trip
         // that nothing idles on
         SystemClock.sleep(3000)
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        instrumentation.waitForIdleSync()
 
         Intents.intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(1))
         Assert.assertSame(
