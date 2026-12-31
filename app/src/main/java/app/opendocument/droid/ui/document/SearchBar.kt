@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import app.opendocument.droid.R
+import app.opendocument.droid.ui.widget.DISABLED_ALPHA
 import app.opendocument.droid.ui.widget.PageView
 
 /**
@@ -161,11 +162,7 @@ class SearchBar(private val bar: View, private val onEnded: () -> Unit) : PageVi
         val movable = report != null && report.count > 0
         previous.isEnabled = movable
         next.isEnabled = movable
-        previous.alpha = if (movable) 1f else DIMMED
-        next.alpha = if (movable) 1f else DIMMED
-    }
-
-    private companion object {
-        const val DIMMED = 0.38f
+        previous.alpha = if (movable) 1f else DISABLED_ALPHA
+        next.alpha = if (movable) 1f else DISABLED_ALPHA
     }
 }

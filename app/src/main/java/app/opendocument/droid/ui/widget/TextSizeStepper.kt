@@ -50,6 +50,4 @@ object TextSizeStepper {
 
         show()
     }
-
-    private const val DISABLED_ALPHA = 0.38f
 }

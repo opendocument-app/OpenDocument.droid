@@ -14,10 +14,8 @@ object PaginationSetting {
     private const val PREF_PAGINATION_ENABLED = "pagination_enabled"
 
     /** On unless the user says otherwise: the pages are the document as it was written. */
-    const val DEFAULT_ENABLED: Boolean = true
-
     fun isEnabled(context: Context): Boolean =
-        AppPreferences.of(context).getBoolean(PREF_PAGINATION_ENABLED, DEFAULT_ENABLED)
+        AppPreferences.of(context).getBoolean(PREF_PAGINATION_ENABLED, true)
 
     /** Whether [mimeType] is a text document whose layout supports side margins. */
     fun affects(mimeType: String?): Boolean {

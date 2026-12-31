@@ -1,5 +1,6 @@
 package app.opendocument.droid.ui.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
@@ -14,6 +15,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
@@ -38,7 +40,21 @@ class LandingAdapter(private val listener: Listener) :
         fun onOpenClicked()
     }
 
-    fun isFullWidth(position: Int): Boolean =
+    /** The columns of a phone, and more of them where there is room. */
+    fun newGrid(context: Context, maxColumns: Int = Int.MAX_VALUE): GridLayoutManager {
+        val fitting = context.resources.configuration.screenWidthDp / COLUMN_DP
+        val columns = fitting.coerceIn(MIN_COLUMNS, maxColumns)
+
+        return GridLayoutManager(context, columns).apply {
+            spanSizeLookup =
+                object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int =
+                        if (isFullWidth(position)) columns else 1
+                }
+        }
+    }
+
+    private fun isFullWidth(position: Int): Boolean =
         position !in 0 until itemCount || getItem(position).fullWidth
 
     override fun getItemViewType(position: Int): Int =
@@ -242,6 +258,9 @@ class LandingAdapter(private val listener: Listener) :
     }
 
     private companion object {
+        const val MIN_COLUMNS = 3
+        const val COLUMN_DP = 120
+
         const val TYPE_TILE = 0
         const val TYPE_ROW_END = 1
         const val TYPE_ACTION = 2
@@ -251,7 +270,6 @@ class LandingAdapter(private val listener: Listener) :
         const val MAX_NAME_LINES = 2
         const val PICTURE_INSET_DP = 6
         const val PICTURES_CACHED_BYTES = 8 * 1024 * 1024
-        const val LOCKED_ALPHA = 0.45f
 
         /** Decoded pictures by path and the time they were taken, shared by every home screen. */
         val pictures =

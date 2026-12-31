@@ -76,9 +76,8 @@ class LandingViewModel(application: Application) : AndroidViewModel(application)
     private fun stateOf(context: Context, documents: List<RecentDocumentList.Entry>): State {
         val pictures = HashMap<String, String>()
         for (entry in documents) {
-            // the time it was taken tells a new picture from the one the screen holds
-            DocumentThumbnails.fileFor(context, Uri.parse(entry.uri))?.let {
-                pictures[entry.uri] = it.path + "?" + it.lastModified()
+            DocumentThumbnails.keyFor(context, Uri.parse(entry.uri))?.let {
+                pictures[entry.uri] = it
             }
         }
 

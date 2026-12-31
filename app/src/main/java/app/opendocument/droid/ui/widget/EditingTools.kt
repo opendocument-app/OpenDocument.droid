@@ -191,7 +191,7 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
     fun setUndoState(canUndo: Boolean, canRedo: Boolean) {
         for ((tool, usable) in listOf(undoTool to canUndo, redoTool to canRedo)) {
             tool.isEnabled = usable
-            tool.alpha = if (usable) 1f else EditingToolRow.DISABLED_ALPHA
+            tool.alpha = if (usable) 1f else DISABLED_ALPHA
         }
     }
 
@@ -535,9 +535,6 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         /** The names `odr.editing.setTool` has; a pdf's eraser is called the same. */
         const val PEN_TOOL = "pen"
         const val ERASER_TOOL = "eraser"
-
-        /** From here on the strip ends in undo and redo, and Save and Done are words. */
-        const val WIDE_DP = 600
 
         private val UNSPECIFIED = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     }

@@ -36,7 +36,7 @@ internal class EditingColorPicker(private val context: Context) {
         val content =
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(16), 0, dp(16), dp(8))
+                setPadding(context.dp(16), 0, context.dp(16), context.dp(8))
             }
         val scroll = ScrollView(context).apply { addView(content) }
         val builder =
@@ -69,7 +69,7 @@ internal class EditingColorPicker(private val context: Context) {
                 addSection(
                     documentSection,
                     R.string.color_document,
-                    colors.distinct().take(32).map { it to hex(it) },
+                    colors.distinct().map { it to hex(it) },
                     choose,
                 )
             }
@@ -94,7 +94,7 @@ internal class EditingColorPicker(private val context: Context) {
         parent.addView(
             TextView(context).apply {
                 setText(title)
-                setPadding(dp(4), dp(12), dp(4), dp(4))
+                setPadding(context.dp(4), context.dp(12), context.dp(4), context.dp(4))
                 ViewCompat.setAccessibilityHeading(this, true)
             }
         )
@@ -104,7 +104,7 @@ internal class EditingColorPicker(private val context: Context) {
             ((context.resources.configuration.screenWidthDp - 80) / 48).coerceIn(1, 5)
         grid.layoutParams =
             LinearLayout.LayoutParams(
-                    dp(48 * grid.columnCount),
+                    context.dp(48 * grid.columnCount),
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 )
                 .apply { gravity = Gravity.CENTER_HORIZONTAL }
@@ -113,15 +113,15 @@ internal class EditingColorPicker(private val context: Context) {
                 View(context).apply {
                     layoutParams =
                         GridLayout.LayoutParams().apply {
-                            width = dp(48)
-                            height = dp(48)
+                            width = context.dp(48)
+                            height = context.dp(48)
                         }
                     background =
                         android.graphics.drawable.InsetDrawable(
                             context.getDrawable(R.drawable.bg_color_swatch)!!.mutate().also {
                                 (it as GradientDrawable).setColor(color)
                             },
-                            dp(4),
+                            context.dp(4),
                         )
                     contentDescription = name
                     TooltipCompat.setTooltipText(this, name)
@@ -166,8 +166,6 @@ internal class EditingColorPicker(private val context: Context) {
             }
         }
     }
-
-    private fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
     private fun hex(color: Int) = String.format("#%06X", color and 0xffffff)
 }

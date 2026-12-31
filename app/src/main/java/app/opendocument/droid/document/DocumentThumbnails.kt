@@ -21,7 +21,9 @@ object DocumentThumbnails {
     /** Marks a picture the file carried, so a picture of the screen does not replace it. */
     private const val CARRIED = ".carried"
 
-    fun fileFor(context: Context, uri: Uri): File? = file(context, uri).takeIf { it.exists() }
+    /** The path of the picture of [uri], with the time it was taken: a new one is another key. */
+    fun keyFor(context: Context, uri: Uri): String? =
+        file(context, uri).takeIf { it.exists() }?.let { it.path + "?" + it.lastModified() }
 
     /** The picture [bytes] the document carries, in whatever format the core hands over. */
     fun storeCarried(context: Context, uri: Uri, bytes: ByteArray) {

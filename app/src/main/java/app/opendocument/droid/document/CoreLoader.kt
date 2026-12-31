@@ -196,7 +196,7 @@ class CoreLoader(private val context: Context) {
         htmlConfig.textDocumentPageBorders = !singlePage
 
         // the mode starts off; a pdf page carries odr.annotation without it
-        htmlConfig.editable = editing != EditingKind.ANNOTATION && Features.offersEditing(editing)
+        htmlConfig.editable = editing != EditingKind.ANNOTATION && editing.isEditable
 
         // lite: the page refuses the rest with outOfScope, and DocumentFragment offers pro
         htmlConfig.editingScope =

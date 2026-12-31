@@ -48,7 +48,7 @@ class DocumentCommands(private val activity: MainActivity) {
             }
 
             DocumentAction.SAVE -> {
-                fragment?.let { it.prepareSave { activity.saves.save(it) } }
+                fragment?.let { activity.saves.save(it) }
 
                 analyticsManager.report("menu_save")
             }

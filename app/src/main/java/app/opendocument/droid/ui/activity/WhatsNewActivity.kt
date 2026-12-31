@@ -26,6 +26,7 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.settings.NightModeSetting
 import app.opendocument.droid.settings.ReviewInvitation
 import app.opendocument.droid.settings.WhatsNew
+import app.opendocument.droid.ui.widget.dp
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
@@ -211,8 +212,6 @@ class WhatsNewActivity : AppCompatActivity() {
             // no browser: the pages close all the same
         }
     }
-
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
         private const val EXTRA_ON_REQUEST = "on_request"

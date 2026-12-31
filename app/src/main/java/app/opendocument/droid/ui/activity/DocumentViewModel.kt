@@ -73,10 +73,9 @@ class DocumentViewModel : ViewModel() {
         val request: DocumentRequest,
         val fresh: Boolean,
         val position: ReadingPosition? = null,
-        val restored: Boolean = false,
-        val edit: Boolean = restored,
+        val edit: Boolean = false,
         /** Whether to say that the original changed, which is said once. */
-        val saysChanged: Boolean = restored,
+        val saysChanged: Boolean = false,
         /** Whether the edits it should come with could not be read. */
         val saysGone: Boolean = false,
     ) {
@@ -89,6 +88,10 @@ class DocumentViewModel : ViewModel() {
     /** A stale reload would replace the current document on the core's server. */
     fun isReplaced(request: DocumentRequest): Boolean =
         (pending?.request ?: lastRequest) !== request
+
+    /** Whether [document] is still the one on screen, and no other is on its way. */
+    fun isShown(document: LoadedDocument): Boolean =
+        document === lastDocument && !isReplaced(document.request)
 
     var lastSelectedTab: Int = -1
 

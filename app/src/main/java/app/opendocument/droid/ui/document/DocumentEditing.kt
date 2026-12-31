@@ -1,6 +1,5 @@
 package app.opendocument.droid.ui.document
 
-import androidx.core.content.edit
 import app.opendocument.droid.R
 import app.opendocument.droid.document.EditingKind
 import app.opendocument.droid.document.LoadedDocument

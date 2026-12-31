@@ -35,8 +35,6 @@ class Store(
         // the first manager still owns a slot, and the first billing manager a connection
         if (::adManager.isInitialized) {
             adManager.destroyAds()
-        }
-        if (::billingManager.isInitialized) {
             prompts.close()
             billingManager.destroy()
         }

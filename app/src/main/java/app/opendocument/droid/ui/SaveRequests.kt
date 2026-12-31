@@ -29,10 +29,14 @@ class SaveRequests(
         get() = picker.savingCopy
 
     /**
-     * Saves the document of [fragment]. [asCopy] asks for a place also where the edits could go
-     * back into the document.
+     * Saves the document of [fragment], with what its page holds. [asCopy] asks for a place also
+     * where the edits could go back into the document.
      */
     fun save(fragment: DocumentFragment, asCopy: Boolean = false) {
+        fragment.prepareSave { savePrepared(fragment, asCopy) }
+    }
+
+    private fun savePrepared(fragment: DocumentFragment, asCopy: Boolean) {
         // edits go back into the document they were made in, where it can be written. not kept
         // as the picked place: once that write fails, the next save asks where instead
         val place =

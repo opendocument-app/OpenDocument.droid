@@ -51,8 +51,8 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = dp(48)
-        setPadding(dp(4), 0, dp(4), 0)
+        minimumHeight = context.dp(48)
+        setPadding(context.dp(4), 0, context.dp(4), 0)
     }
 
     fun show(state: State) {
@@ -75,23 +75,24 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
         removeAllViews()
 
         val count = state.documents.size
-        val atEnd = if (state.sideBySide == null) 0 else dp(BUTTON_DP)
+        val atEnd = if (state.sideBySide == null) 0 else context.dp(BUTTON_DP)
         val room = width - paddingStart - paddingEnd - atEnd
-        val fitting = maxOf(room / dp(MIN_TAB_DP), 1)
+        val fitting = maxOf(room / context.dp(MIN_TAB_DP), 1)
         val visible =
-            if (count <= fitting) count else maxOf((room - dp(BUTTON_DP)) / dp(MIN_TAB_DP), 1)
+            if (count <= fitting) count
+            else maxOf((room - context.dp(BUTTON_DP)) / context.dp(MIN_TAB_DP), 1)
         val each =
             minOf(
-                (room - if (visible < count) dp(BUTTON_DP) else 0) / maxOf(visible, 1),
-                dp(MAX_TAB_DP),
+                (room - if (visible < count) context.dp(BUTTON_DP) else 0) / maxOf(visible, 1),
+                context.dp(MAX_TAB_DP),
             )
 
         for (document in visibleOf(state, visible)) {
             addView(
                 newTab(document, state),
-                LayoutParams(each - dp(TAB_GAP_DP), dp(40)).apply {
-                    marginStart = dp(TAB_GAP_DP / 2)
-                    marginEnd = dp(TAB_GAP_DP / 2)
+                LayoutParams(each - context.dp(TAB_GAP_DP), context.dp(40)).apply {
+                    marginStart = context.dp(TAB_GAP_DP / 2)
+                    marginEnd = context.dp(TAB_GAP_DP / 2)
                 },
             )
         }
@@ -181,7 +182,7 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
 
     private fun newButton(label: String, onClick: () -> Unit) =
         ImageButton(context).apply {
-            layoutParams = LayoutParams(dp(BUTTON_DP), dp(40))
+            layoutParams = LayoutParams(context.dp(BUTTON_DP), context.dp(40))
             val background = TypedValue()
             context.theme.resolveAttribute(
                 androidx.appcompat.R.attr.selectableItemBackgroundBorderless,
@@ -196,8 +197,6 @@ class DocumentTabs(context: Context, attributeSet: AttributeSet? = null) :
 
     private fun iconColor(): Int =
         MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
-
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private companion object {
         const val MIN_TAB_DP = 120

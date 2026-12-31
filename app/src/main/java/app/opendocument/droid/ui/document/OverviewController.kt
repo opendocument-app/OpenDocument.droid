@@ -12,8 +12,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import app.opendocument.core.DocumentType
-import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.document.EditingKind
 import app.opendocument.droid.document.LoadedDocument
@@ -389,19 +387,14 @@ class OverviewController(
 
         /** What the overview of [document] shows, or null where it has none. */
         fun kindOf(document: LoadedDocument): Kind? {
-            val mimeType = document.file.mimeType ?: return null
-            if (mimeType == "application/pdf") {
+            if (document.file.mimeType == "application/pdf") {
                 return Kind.PAGES
             }
             if (document.partTitles.size > 1 || document.wholeWorkbook) {
                 return Kind.SHEETS
             }
 
-            val fileType = Odr.fileTypeByMimetype(mimeType) ?: return null
-
-            return Kind.SLIDES.takeIf {
-                Odr.documentTypeByFileType(fileType) == DocumentType.PRESENTATION
-            }
+            return Kind.SLIDES.takeIf { document.isPresentation }
         }
     }
 }

@@ -9,7 +9,6 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
-import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.PopupMenu
@@ -18,6 +17,7 @@ import app.opendocument.droid.R
 import app.opendocument.droid.ui.widget.EditingToolSpecs.FONTS
 import app.opendocument.droid.ui.widget.EditingToolSpecs.FONT_SIZES
 import app.opendocument.droid.ui.widget.EditingToolSpecs.NamedColor
+import com.google.android.material.color.MaterialColors
 
 /** What opens over the document from a tool of the [strip]. One at a time. */
 internal class EditingPopups(private val strip: ViewGroup) {
@@ -150,20 +150,18 @@ internal class EditingPopups(private val strip: ViewGroup) {
         popup.elevation = 8 * context.resources.displayMetrics.density
         popup.setBackgroundDrawable(
             GradientDrawable().apply {
-                setColor(themeColor(com.google.android.material.R.attr.colorSurfaceContainer))
+                setColor(
+                    MaterialColors.getColor(
+                        context,
+                        com.google.android.material.R.attr.colorSurfaceContainer,
+                        0,
+                    )
+                )
                 cornerRadius = 12 * context.resources.displayMetrics.density
             }
         )
 
         this.popup = popup
         popup.showAsDropDown(anchor)
-    }
-
-    @ColorInt
-    private fun themeColor(attribute: Int): Int {
-        val value = android.util.TypedValue()
-        context.theme.resolveAttribute(attribute, value, true)
-
-        return value.data
     }
 }

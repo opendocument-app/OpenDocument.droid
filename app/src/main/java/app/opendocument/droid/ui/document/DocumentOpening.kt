@@ -119,7 +119,6 @@ class DocumentOpening(
                 request,
                 fresh = false,
                 position = open?.position ?: checkpoint.position,
-                restored = restored,
                 // later edits than a save are not restored: the page stays as it was
                 edit = restored && open?.wasEditing != false,
                 saysChanged = restored && open?.originChanged != true,
@@ -178,11 +177,7 @@ class DocumentOpening(
         }
 
         loader.checkOriginal(document) {
-            if (
-                !fragment.isAdded ||
-                    document !== state.lastDocument ||
-                    state.isReplaced(document.request)
-            ) {
+            if (!fragment.isAdded || !state.isShown(document)) {
                 return@checkOriginal
             }
             if (saving.isUnderWay) {

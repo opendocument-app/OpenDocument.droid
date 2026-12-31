@@ -71,9 +71,9 @@ internal class ListTools(
         tool.isEnabled = row.isLocked || isUsable
         tool.alpha =
             when {
-                row.isLocked -> EditingToolRow.PRO_ALPHA
+                row.isLocked -> LOCKED_ALPHA
                 isUsable -> 1f
-                else -> EditingToolRow.DISABLED_ALPHA
+                else -> DISABLED_ALPHA
             }
     }
 

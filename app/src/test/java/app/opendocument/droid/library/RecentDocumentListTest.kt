@@ -237,11 +237,11 @@ class RecentDocumentListTest {
     }
 
     @Test
-    fun withPositionChangesOnlyThatDocumentAndKeepsTheOrder() {
+    fun aChangeIsOfOnlyThatDocumentAndKeepsTheOrder() {
         val position = ReadingPosition(0, "{\"text\":12,\"y\":0}")
         val current = listOf(entry("a"), entry("b"))
 
-        val updated = RecentDocumentList.withPosition(current, "b", position)
+        val updated = RecentDocumentList.change(current, "b") { it.copy(position = position) }
 
         assertEquals(listOf("a", "b"), updated.map { it.uri })
         assertNull(updated[0].position)
@@ -249,12 +249,12 @@ class RecentDocumentListTest {
     }
 
     @Test
-    fun withPositionDoesNotReviveARemovedDocument() {
+    fun aChangeDoesNotReviveARemovedDocument() {
         val current = listOf(entry("a"))
 
         assertEquals(
             current,
-            RecentDocumentList.withPosition(current, "gone", ReadingPosition.atPage(0, 2)),
+            RecentDocumentList.change(current, "gone") { it.copy(favorite = true) },
         )
     }
 

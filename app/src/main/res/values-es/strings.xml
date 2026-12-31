@@ -11,7 +11,6 @@
     <string name="toast_hint_sheet_cut_columns">Esta hoja es demasiado grande para mostrarla completa. Se muestran las primeras %1$s de %2$s columnas.</string>
     <string name="toast_hint_sheet_cut_rows_and_columns">Esta hoja es demasiado grande para mostrarla completa. Se muestran las primeras %1$s de %2$s filas y %3$s de %4$s columnas.</string>
     <string name="toast_hint_unsupported_file">¿No le convence cómo se muestra el archivo? Ábralo mejor en otra aplicación.</string>
-    <string name="toast_error_save_nofile">No se ha elegido ningún lugar donde guardar el archivo.</string>
     <string name="toast_error_save_failed">No se ha podido guardar el archivo. Póngase en contacto con support@opendocument.app</string>
     <string name="toast_error_out_of_memory">¡El dispositivo se ha quedado sin memoria! Hay demasiadas imágenes o el archivo es demasiado grande.</string>
     <string name="toast_error_password_protected">Este documento está protegido con contraseña</string>

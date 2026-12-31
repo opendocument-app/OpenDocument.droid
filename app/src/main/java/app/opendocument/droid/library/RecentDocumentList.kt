@@ -64,10 +64,10 @@ object RecentDocumentList {
         )
     }
 
-    /** Puts [position] on the entry for [uri], without moving it. Unchanged if there is none. */
-    fun withPosition(current: List<Entry>, uri: String, position: ReadingPosition?): List<Entry> =
+    /** Changes the entry for [uri], without moving it. Unchanged if there is none. */
+    fun change(current: List<Entry>, uri: String, change: (Entry) -> Entry): List<Entry> =
         current.map {
-            if (it.uri == uri) it.copy(position = position) else it
+            if (it.uri == uri) change(it) else it
         }
 
     /** Drops every entry for [uri]. Returns [current] unchanged if there is none. */
