@@ -87,7 +87,7 @@ class ReadAloudTests : DocumentTests() {
         }
 
         awaitText(R.string.tts_failed_engine)
-        onView(withContentDescription(R.string.action_tts_play)).perform(click())
+        onView(withContentDescription(R.string.action_tts_play)).perform(tapWithoutTouch())
         Assert.assertTrue("Play did not try again", waitFor(10000) { started.get() == 2 })
 
         awaitText(R.string.tts_failed_engine)

@@ -122,7 +122,8 @@ jobs:
           - { arch: x86_64, api-level: 26 }
           - { arch: x86_64, api-level: 29 }
           - { arch: x86_64, api-level: 30 }
-          - { arch: x86_64, api-level: 32 }
+          # a tablet: two documents side by side need 800dp, which no phone has
+          - { arch: x86_64, api-level: 32, profile: pixel_c }
           - { arch: x86_64, api-level: 34 }
     steps:
     - name: checkout
@@ -153,7 +154,7 @@ jobs:
           ~/.android/adb*
         # the avd itself, not its snapshot - the test step boots cold. bump the suffix
         # whenever what is in here changes; v4 was the ram bump
-        key: avd-${{ matrix.api-level }}-v4
+        key: avd-${{ matrix.api-level }}-${{ matrix.profile }}-v4
 
     - name: Enable KVM group perms
       run: |
@@ -176,6 +177,7 @@ jobs:
       with:
         api-level: ${{ matrix.api-level }}
         arch: ${{ matrix.arch }}
+        profile: ${{ matrix.profile }}
         target: google_apis
         force-avd-creation: false
         # the images default to 1536MB, tight enough that the action's first adb command
@@ -204,6 +206,7 @@ jobs:
       with:
         api-level: ${{ matrix.api-level }}
         arch: ${{ matrix.arch }}
+        profile: ${{ matrix.profile }}
         target: google_apis
         force-avd-creation: false
         ram-size: 4096M

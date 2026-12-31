@@ -56,6 +56,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import org.hamcrest.Matcher
@@ -383,9 +384,26 @@ abstract class DocumentTests {
                 connection != null
             },
         )
-        for (end in 1..text.length) {
-            requireNotNull(connection).setComposingText(text.substring(0, end), 1)
-        }
+        val keyboard = requireNotNull(connection)
+        // typing is not in order with the scripts the app runs: asked at once, a page may have none
+        Assert.assertTrue(
+            "the page should take $text",
+            onKeyboardThread(keyboard) {
+                for (end in 1..text.length) {
+                    keyboard.setComposingText(text.substring(0, end), 1)
+                }
+                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                    keyboard.getTextBeforeCursor(text.length, 0)?.toString() == text
+                }
+            },
+        )
+    }
+
+    /** The only thread on which a page tells a keyboard about its text. */
+    private fun <T> onKeyboardThread(keyboard: InputConnection, action: () -> T): T {
+        val task = FutureTask(action)
+        requireNotNull(keyboard.handler) { "the page has no keyboard thread" }.post(task)
+        return task.get()
     }
 
     protected val uploadOnClose =

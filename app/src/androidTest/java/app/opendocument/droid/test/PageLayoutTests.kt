@@ -533,6 +533,7 @@ class PageLayoutTests : DocumentTests() {
                 top = evaluateJavascript(pageView, TOP_PARAGRAPH)
                 SystemClock.sleep(SCROLL_SETTLE_MS)
                 top?.startsWith("\"") == true &&
+                    evaluateJavascript(pageView, IS_LAID_OUT) == "true" &&
                     evaluateJavascript(pageView, TOP_PARAGRAPH) == top &&
                     evaluateJavascript(pageView, "window.scrollY > 100") == "true"
             }
@@ -582,6 +583,9 @@ class PageLayoutTests : DocumentTests() {
 
         /** Well down the document, and well clear of the last screenful - see the test. */
         const val READING_POSITION = 0.5f
+
+        /** Until then, text further down than the laid out pages still moves. */
+        const val IS_LAID_OUT = "!document.querySelector('[aria-busy]')"
 
         /** What the page shows when it reports no page: its webview, scroll, zoom and pages. */
         const val PAGE_DIAGNOSIS =

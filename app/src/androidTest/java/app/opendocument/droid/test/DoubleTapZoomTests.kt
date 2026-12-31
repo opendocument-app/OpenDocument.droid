@@ -101,25 +101,34 @@ class DoubleTapZoomTests {
         Assert.assertTrue("zoomed after a hold", settledScale() < fitted * 1.5f)
     }
 
-    private fun tapThenPutDown(x: Float, y: Float) {
-        touch(MotionEvent.ACTION_DOWN, x, y)
-        touch(MotionEvent.ACTION_UP, x, y)
-        // closer together than 40ms is no double-tap
-        SystemClock.sleep(80)
-        touch(MotionEvent.ACTION_DOWN, x, y)
+    private fun tapThenPutDown(x: Float, y: Float) = onMainThread { dispatchTapThenDown(x, y) }
+
+    private fun doubleTap(x: Float, y: Float) = onMainThread {
+        dispatchTapThenDown(x, y)
+        dispatch(MotionEvent.ACTION_UP, x, y)
     }
 
-    private fun doubleTap(x: Float, y: Float) {
-        tapThenPutDown(x, y)
-        touch(MotionEvent.ACTION_UP, x, y)
+    /** In one go, with the pauses only in the times of the events: a slow device takes longer. */
+    private fun dispatchTapThenDown(x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        dispatch(MotionEvent.ACTION_DOWN, x, y, now - 100)
+        dispatch(MotionEvent.ACTION_UP, x, y, now - 80)
+        // closer together than 40ms is no double-tap
+        dispatch(MotionEvent.ACTION_DOWN, x, y, now)
     }
 
     private var downTime = 0L
 
-    private fun touch(action: Int, x: Float, y: Float) = onMainThread {
-        val now = SystemClock.uptimeMillis()
-        if (action == MotionEvent.ACTION_DOWN) downTime = now
-        val event = MotionEvent.obtain(downTime, now, action, x, y, 0)
+    private fun touch(action: Int, x: Float, y: Float) = onMainThread { dispatch(action, x, y) }
+
+    private fun dispatch(
+        action: Int,
+        x: Float,
+        y: Float,
+        time: Long = SystemClock.uptimeMillis(),
+    ) {
+        if (action == MotionEvent.ACTION_DOWN) downTime = time
+        val event = MotionEvent.obtain(downTime, time, action, x, y, 0)
         pageView.dispatchTouchEvent(event)
         event.recycle()
     }
