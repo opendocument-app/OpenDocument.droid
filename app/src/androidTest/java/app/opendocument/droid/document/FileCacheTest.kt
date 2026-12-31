@@ -88,6 +88,19 @@ class FileCacheTest {
     }
 
     @Test
+    fun aDocumentThatWaitsForItsPasswordKeepsItsCopy() {
+        val created = System.currentTimeMillis() - 10 * 60_000
+        val directory = File(context.cacheDir, "cache/cache.$created.waiting")
+        val waiting = File(directory, "cached-file.tmp").also { files += it }
+        directory.mkdirs()
+        waiting.writeText("encrypted")
+
+        repeat(2) { files += FileCache.storeCopy(context, waiting) }
+
+        assertTrue(waiting.exists())
+    }
+
+    @Test
     fun encodedNamesRoundTripThroughTheProvider() {
         val parent = cachedFile()
         val file = File(parent.parentFile, "a space # and %.txt").also { files += it }

@@ -18,8 +18,8 @@ object FileCache {
 
     private const val CACHE_DIRECTORY_PREFIX = "cache."
 
-    /** A document this new may not be among the open ones yet. */
-    private const val OPENING_MS = 60_000L
+    /** A document this new may not be among the open ones yet: it may wait for its password. */
+    private const val OPENING_MS = 60 * 60_000L
 
     private var providerAuthority: String? = null
 
@@ -139,10 +139,7 @@ object FileCache {
         return directory.resolve("cached-file.tmp").toFile()
     }
 
-    /**
-     * Deletes [file] along with the directory [createCacheFile] made for it - [cleanup] keeps
-     * whichever sorts last, so an empty leftover would be kept in place of the open document.
-     */
+    /** Deletes [file] along with the directory [createCacheFile] made for it. */
     fun deleteCacheFile(file: File) {
         file.delete()
 
@@ -161,35 +158,11 @@ object FileCache {
         val directories =
             cache.list { _, name -> name.startsWith(CACHE_DIRECTORY_PREFIX) } ?: return
 
-        directories.sort()
-        for (name in directories.dropLast(1)) {
+        for (name in directories) {
             val created = name.removePrefix(CACHE_DIRECTORY_PREFIX).substringBefore('.')
             if (name !in kept && now - (created.toLongOrNull() ?: 0) > OPENING_MS) {
-                cleanup(File(cache, name))
+                File(cache, name).deleteRecursively()
             }
-        }
-    }
-
-    private fun cleanup(directory: File) {
-        val files = directory.list() ?: return
-
-        for (name in files) {
-            try {
-                val file = File(directory, name)
-                if (file.isDirectory) {
-                    cleanup(file)
-                } else {
-                    file.delete()
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-        try {
-            directory.delete()
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 }

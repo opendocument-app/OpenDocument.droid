@@ -1,0 +1,1 @@
+- A document that waits for its password can be opened with it also after a while.
