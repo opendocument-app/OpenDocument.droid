@@ -146,6 +146,8 @@ class Autosave(
 
     /** Destroys [pageView], once it has handed over the edits it was asked for on leaving. */
     fun destroy(pageView: PageView) {
+        // the next page may go on with the same checkpoint, which this one must not replace
+        handler.removeCallbacks(run)
         val left = onLeft
         if (left == null) {
             pageView.destroy()
@@ -156,7 +158,7 @@ class Autosave(
             left()
             pageView.destroy()
         }
-        handler.postDelayed({ endLeaving() }, LEAVE_MS)
+        handler.postDelayed({ endLeaving() }, ANSWER_MS)
     }
 
     private fun endLeaving() {
@@ -249,10 +251,7 @@ class Autosave(
         @VisibleForTesting var longestMs = 30_000L
         private const val BUSY_MS = 1_000L
 
-        /** How long a page that is gone from the screen may take to hand over its edits. */
-        private const val LEAVE_MS = 5_000L
-
-        /** How long another document waits for the edits of this one. */
+        /** How long a page may take to hand over its edits, before they are given up. */
         private const val ANSWER_MS = 20_000L
         private const val NO_OPERATIONS = "\"ops\":[]}"
         private const val NO_ANNOTATIONS = "\"annotations\":[]}"
