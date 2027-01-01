@@ -219,6 +219,7 @@ object Checkpoints {
                 position,
                 System.currentTimeMillis(),
                 written,
+                if (isComplete) CheckpointStore.markOf(payload) else null,
             )
         }
 
@@ -263,6 +264,21 @@ object Checkpoints {
         worker.execute {
             session.isDeleted = true
             store.delete(session.id)
+        }
+    }
+
+    /** Deletes what was kept of a page that is gone, if that is the saved [payload] and no more. */
+    fun deleteSaved(context: Context, session: Session, payload: String) {
+        val store = CheckpointStore.of(context)
+        val mark = payload.length to payload.hashCode()
+        // the page may not have handed over its edits yet
+        settle {
+            worker.execute {
+                if (session.keptPayload == mark) {
+                    session.isDeleted = true
+                    store.delete(session.id)
+                }
+            }
         }
     }
 

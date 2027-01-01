@@ -25,6 +25,9 @@ class DocumentViewModel : ViewModel() {
     /** What the page handed over for the save in progress: its operations, or its marks. */
     var currentEditPayload: String? = null
 
+    /** Stands for a payload that went with the process, and whose edits only a checkpoint has. */
+    var lostPayloadMark: String? = null
+
     /** A save on its way to the file, of what the page had handed over: null for a copy. */
     class Saving(val payload: String?)
 
@@ -48,6 +51,11 @@ class DocumentViewModel : ViewModel() {
             value?.let { Checkpoints.hold(it) }
             field = value
         }
+
+    /**
+     * Has edits that went with their page while they were being saved. Asked about if that fails.
+     */
+    var leftSession: Checkpoints.Session? = null
 
     /** Newer edits than the restored ones on screen wait for an answer. */
     var asksAboutNewerEdits = false

@@ -1,0 +1,3 @@
+- Saving a document with an inserted photo to a new place no longer crashes.
+- Saved edits are no longer offered again when the theme changed while you picked a place.
+- Edits made right after the theme changed during a save no longer replace the saved ones.

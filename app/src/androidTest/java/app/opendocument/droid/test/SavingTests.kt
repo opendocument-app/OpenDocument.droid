@@ -3,9 +3,14 @@ package app.opendocument.droid.test
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.os.Parcel
 import android.os.SystemClock
 import android.widget.TextView
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.VerificationModes.times
@@ -15,10 +20,16 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import app.opendocument.droid.R
+import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.files.UploadOnCloseProvider
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
+import app.opendocument.droid.ui.widget.PageView
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Random
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -394,5 +405,293 @@ class SavingTests : DocumentTests() {
             original,
             document.lastDocument,
         )
+    }
+
+    @Test
+    fun aPhotoStaysOutOfTheSavedState() {
+        val fragment = openWithPhoto()
+        prepareSave(fragment)
+
+        val saved = Bundle()
+        onMain {
+            instrumentation.callActivityOnSaveInstanceState(
+                mainActivityActivityTestRule.activity,
+                saved,
+            )
+        }
+        val parcel = Parcel.obtain()
+        saved.writeToParcel(parcel, 0)
+        val size = parcel.dataSize()
+        parcel.recycle()
+        Assert.assertTrue("the system takes about 1 MB, not $size", size < PHOTO_BYTES / 2)
+    }
+
+    @Test
+    fun aPhotoIsSavedAfterTheProcessEndedUnderThePicker() {
+        val fragment = openWithPhoto()
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+
+        val target = emptyTarget()
+        onMain { stale.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { stale.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue("the photo is saved", target.length() > PHOTO_BYTES)
+        Assert.assertFalse(stale.hasUnsavedEdits())
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+        target.delete()
+    }
+
+    /** Anything else would be a file without the photo, said to be saved. */
+    @Test
+    fun aPhotoThatWasNotKeptIsNotSaidToBeSaved() {
+        val fragment = openWithPhoto()
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+        settleCheckpoints()
+        checkpoints().clear()
+
+        val target = emptyTarget()
+        onMain { stale.save(uriOf(target)) }
+
+        assertShows(R.string.toast_error_save_failed)
+        Assert.assertEquals(0, target.length())
+        target.delete()
+    }
+
+    /** As the system changes to the dark theme. The new page never had what was handed over. */
+    @Test
+    fun aSaveGoesOnInANewActivity() {
+        val fragment = openWithPhoto()
+        prepareSave(fragment)
+        val activity = recreate(mainActivityActivityTestRule.activity)
+        val again = requireNotNull(waitForDocumentFragment(requireNotNull(activity), 10000))
+
+        val target = emptyTarget()
+        onMain { again.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { again.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue("the photo is saved", target.length() > PHOTO_BYTES)
+        Assert.assertFalse("what is on screen is what was saved", again.hasUnsavedEdits())
+        target.delete()
+    }
+
+    @Test
+    fun whatIsSavedInANewActivityIsNotAskedAbout() {
+        val (activity, fragment) = comeBackInANewActivity()
+
+        val target = emptyTarget()
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        Assert.assertTrue(
+            "nothing is left to ask about",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { checkpoints().list().isEmpty() },
+        )
+        onView(withText(R.string.checkpoint_restore)).check(doesNotExist())
+        target.delete()
+    }
+
+    @Test
+    fun aSaveGivenUpInANewActivityAsksAboutTheEdits() {
+        val (activity, _) = comeBackInANewActivity()
+
+        onMain {
+            activity.saves.restoreState(Bundle())
+            activity.saves.onFailed(uriOf(emptyTarget()))
+        }
+
+        restoreFromDialog()
+        awaitDocumentWith("KEPTWORD")
+    }
+
+    /** Edits of a page without the saved ones would take their place with the next save. */
+    @Test
+    fun editingWaitsForASaveOfAnEarlierPage() {
+        val (activity, fragment) = comeBackInANewActivity()
+
+        val target = emptyTarget()
+        var startedEarly = true
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+            activity.onDocumentAction(DocumentAction.EDIT)
+            startedEarly = fragment.isEditing()
+        }
+        Assert.assertFalse("the page lacks what is being saved", startedEarly)
+
+        Assert.assertTrue(
+            "the saved document goes on being edited",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument?.request?.uri == uriOf(target) &&
+                    fragment.pageView?.let { pageAnswers(it, EDITABLE_AND_LOADED) } == true
+            },
+        )
+        Assert.assertTrue(shows(fragment.pageView, "KEPTWORD"))
+        target.delete()
+    }
+
+    @Test
+    fun aNewPageThatIsStillLoadingGivesWayToWhatWasSaved() {
+        val (activity, fragment) = comeBackInANewActivity()
+        val page = requireNotNull(fragment.pageView)
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.readyState === 'complete' && !!window.odr")
+            }
+        )
+        evaluateJavascript(page, "void (window.odr = null)")
+
+        val target = emptyTarget()
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument?.request?.uri == uriOf(target) &&
+                    shows(fragment.pageView, "KEPTWORD")
+            }
+        )
+        target.delete()
+    }
+
+    @Test
+    fun anOriginalThatWasNotWrittenToStillTakesItsEdits() {
+        val original = grantedFormulaSheet("documents/original.ods")
+        typeSevenIntoA1(original)
+        val page = page()
+        typeIntoA1(page, "'x'.repeat(70000)")
+        val fragment = requireNotNull(documentFragment())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                checkpoints().list().firstOrNull()?.payloadMark != null
+            }
+        )
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+        settleCheckpoints()
+        checkpoints().clear()
+        onMain {
+            requireNotNull(resumedMainActivity()).saves.restoreState(Bundle())
+            stale.save(original)
+        }
+        assertShows(R.string.toast_error_save_failed)
+
+        Assert.assertTrue(
+            "the original is loaded again",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { !stale.isStale && stale.isShowingDocument() },
+        )
+        onMain {
+            requireNotNull(resumedMainActivity()).onDocumentAction(DocumentAction.EDIT)
+        }
+        val again = requireNotNull(stale.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(again, EDITABLE_AND_LOADED) })
+        typeIntoA1(again, "'8'")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { stale.hasUnsavedEdits() })
+        prepareSave(stale)
+        val place = AtomicReference<Uri?>()
+        onMain { place.set(stale.writableOriginal()) }
+        Assert.assertEquals(original, place.get())
+    }
+
+    /** [value] is a script. */
+    private fun typeIntoA1(page: PageView, value: String) {
+        evaluateJavascript(
+            page,
+            "odr.sheet.cellAt(0, 0)" +
+                ".dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))",
+        )
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.querySelector('.odr-sheet-editor') !== null")
+            }
+        )
+        evaluateJavascript(
+            page,
+            "(function(){var e=document.querySelector('.odr-sheet-editor');e.value=$value;" +
+                "e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));})()",
+        )
+    }
+
+    /** As the system changes to the dark theme while a place is being picked. */
+    private fun comeBackInANewActivity(): Pair<MainActivity, DocumentFragment> {
+        val (fragment, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val activity = mainActivityActivityTestRule.activity
+        onMain {
+            activity.saves.restoreState(
+                Bundle().apply { putParcelable("SAVING_FILE", fragment.cacheUri) }
+            )
+        }
+        val recreated = requireNotNull(recreate(activity))
+        val again = requireNotNull(waitForDocumentFragment(recreated, 10000))
+        settleCheckpoints()
+        onView(withText(R.string.checkpoint_restore)).check(doesNotExist())
+
+        return recreated to again
+    }
+
+    /** Opens a document and inserts a photo of more than [PHOTO_BYTES]. */
+    private fun openWithPhoto(): DocumentFragment {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (fragment, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        val random = Random(1)
+        val noise = IntArray(1000 * 1000) { random.nextInt() or (0xff shl 24) }
+        val photo = ByteArrayOutputStream()
+        Bitmap.createBitmap(noise, 1000, 1000, Bitmap.Config.ARGB_8888)
+            .compress(Bitmap.CompressFormat.JPEG, 100, photo)
+        Assert.assertTrue(photo.size() > PHOTO_BYTES)
+        onMain { pageView.editor.insertPicture(InsertedPicture(photo.toByteArray(), "image/jpeg")) }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+
+        return fragment
+    }
+
+    private fun prepareSave(fragment: DocumentFragment) {
+        val handedOver = CountDownLatch(1)
+        onMain { fragment.prepareSave { handedOver.countDown() } }
+        Assert.assertTrue(handedOver.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+    }
+
+    /** Only the saved state is left of [fragment], for whose document a place is being picked. */
+    private fun comeBackWithoutTheProcess(fragment: DocumentFragment): DocumentFragment {
+        val activity = mainActivityActivityTestRule.activity
+        onMain {
+            activity.saves.restoreState(
+                Bundle().apply { putParcelable("SAVING_FILE", fragment.cacheUri) }
+            )
+            fragment.viewModelStore.clear()
+        }
+        val recreated = requireNotNull(recreate(activity))
+        val stale = requireNotNull(waitForDocumentFragment(recreated, 10000))
+        Assert.assertTrue(stale.isStale)
+
+        return stale
+    }
+
+    private fun emptyTarget(): File =
+        File(requireTestFile("test.odt").parentFile, "picked.odt").apply { writeText("") }
+
+    private companion object {
+        const val PHOTO_BYTES = 1_000_000
     }
 }

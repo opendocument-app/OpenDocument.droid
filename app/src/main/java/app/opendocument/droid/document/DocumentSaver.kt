@@ -20,6 +20,7 @@ class DocumentSaver(
      *
      * @param payload the edits or marks still only in the page, or null for a "full save" of the
      *   file as it is on disk.
+     * @param kept the document with its edits, to be saved in place of the cached one.
      * @param onDropped runs where the core refused some of the edits, and the file is saved without
      *   them.
      * @return what [target] holds now.
@@ -28,6 +29,7 @@ class DocumentSaver(
         document: LoadedDocument,
         target: Uri,
         payload: String?,
+        kept: File? = null,
         onDropped: () -> Unit = {},
     ): Origin {
         // only the edited file is ours to remove afterwards - the other branch hands back the
@@ -44,7 +46,7 @@ class DocumentSaver(
 
             // without edits a "full save" from the main UI
             val fileToSave =
-                if (payload == null) cachedFile
+                if (payload == null) kept ?: cachedFile
                 else
                     EditWriter.write(
                             cachedFile.path,

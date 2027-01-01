@@ -26,6 +26,7 @@ import app.opendocument.droid.document.PageSize
 import app.opendocument.droid.document.PrintingManager
 import app.opendocument.droid.document.ReadingPosition
 import app.opendocument.droid.library.Checkpoint
+import app.opendocument.droid.library.CheckpointStore
 import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
@@ -360,6 +361,7 @@ class DocumentFragment : Fragment() {
                     savedInstanceState.getString(SAVED_KEY_CURRENT_EDIT_PAYLOAD)
             }
             if (isNew) {
+                state.lostPayloadMark = savedInstanceState.getString(SAVED_KEY_PAYLOAD_MARK)
                 return false
             }
 
@@ -424,7 +426,10 @@ class DocumentFragment : Fragment() {
         outState.putParcelable(SAVED_KEY_LAST_REQUEST, state.lastRequest)
         outState.putParcelable(SAVED_KEY_LAST_FILE, state.lastFile)
         outState.putParcelable(SAVED_KEY_LAST_DOCUMENT, state.lastDocument)
-        outState.putString(SAVED_KEY_CURRENT_EDIT_PAYLOAD, state.currentEditPayload)
+        val payload = state.currentEditPayload
+        val mark = payload?.let { CheckpointStore.markOf(it) } ?: state.lostPayloadMark
+        outState.putString(SAVED_KEY_PAYLOAD_MARK, mark)
+        outState.putString(SAVED_KEY_CURRENT_EDIT_PAYLOAD, payload.takeIf { mark == null })
 
         outState.putString(SAVED_KEY_OPEN_ID, state.openId)
         outState.putString(SAVED_KEY_PLACE, pageView?.place)
@@ -768,6 +773,12 @@ class DocumentFragment : Fragment() {
 
     fun save(outFile: Uri) = saving.save(outFile)
 
+    /** A save came to nothing, and the edits it was for may have gone with their page. */
+    fun offerLeftEdits() = keeper.offerLeftEdits()
+
+    /** See [DocumentSaving.delaysEditing]. */
+    fun delaysEditing(): Boolean = saving.delaysEditing()
+
     fun unload() {
         // nothing left to save or to switch tabs on. the request and the file stay: they are what
         // the reopen offer raised over this works from
@@ -949,6 +960,7 @@ class DocumentFragment : Fragment() {
         const val SAVED_KEY_LAST_FILE = "LAST_FILE"
         const val SAVED_KEY_LAST_DOCUMENT = "LAST_DOCUMENT"
         const val SAVED_KEY_CURRENT_EDIT_PAYLOAD = "CURRENT_HTML_DIFF"
+        const val SAVED_KEY_PAYLOAD_MARK = "PAYLOAD_MARK"
         const val SAVED_KEY_PLACE = "PLACE"
         const val SAVED_KEY_OPEN_ID = "OPEN_ID"
 

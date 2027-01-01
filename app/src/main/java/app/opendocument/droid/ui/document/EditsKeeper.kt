@@ -102,11 +102,35 @@ class EditsKeeper(
 
         state.asksAboutNewerEdits = state.lastDocument?.request?.checkpoint != null
         fragment.setEditState(dirty = false, canUndo = false, canRedo = false)
+        state.leftSession = state.leftSession ?: state.session
         state.session = null
-        state.lastDocument?.let {
-            startSession(it)
-            // the newer edits of a restored document are kept under its own name
-            offerKeptEdits(it, except = emptyList())
+        state.lastDocument?.let { startSession(it) }
+        offerLeftEdits()
+    }
+
+    /** Asks about the edits of a page that is gone, unless a save of them is still to come. */
+    fun offerLeftEdits() {
+        val document = state.lastDocument ?: return
+        if (state.leftSession == null || isBeingSaved(document)) {
+            return
+        }
+
+        state.leftSession = null
+        // the newer edits of a restored document are kept under its own name
+        offerKeptEdits(document, except = emptyList())
+    }
+
+    private fun isBeingSaved(document: LoadedDocument): Boolean =
+        state.saving != null ||
+            (fragment.activity as? MainActivity)?.saves?.savingCopy == document.file.cacheUri
+
+    /** [payload] was saved, and is not to be asked about. */
+    fun endLeftSession(payload: String?) {
+        val left = state.leftSession ?: return
+        state.leftSession = null
+        // that of a restored document goes on, and ends with the page
+        if (payload != null && left.id != state.session?.id) {
+            Checkpoints.deleteSaved(fragment.requireContext(), left, payload)
         }
     }
 
