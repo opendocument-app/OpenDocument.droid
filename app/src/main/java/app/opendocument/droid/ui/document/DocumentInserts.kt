@@ -39,6 +39,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     private val handler = Handler(Looper.getMainLooper())
     private var signatureDialog: SignatureDialog? = null
     private var commentDialog: Dialog? = null
+    private var layoutDialog: Dialog? = null
 
     /** The picked picture on its way into the page. */
     private val picturePicker =
@@ -221,16 +222,17 @@ class DocumentInserts(private val fragment: DocumentFragment) {
             1 -> insertSlide(0, index)
             else -> {
                 var chosen = layouts.usual ?: 0
-                MaterialAlertDialogBuilder(fragment.requireContext())
-                    .setTitle(R.string.slide_layout_title)
-                    .setSingleChoiceItems(names.toTypedArray(), chosen) { _, which ->
-                        chosen = which
-                    }
-                    .setPositiveButton(R.string.tool_add_slide) { _, _ ->
-                        insertSlide(chosen, index)
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                layoutDialog =
+                    MaterialAlertDialogBuilder(fragment.requireContext())
+                        .setTitle(R.string.slide_layout_title)
+                        .setSingleChoiceItems(names.toTypedArray(), chosen) { _, which ->
+                            chosen = which
+                        }
+                        .setPositiveButton(R.string.tool_add_slide) { _, _ ->
+                            insertSlide(chosen, index)
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
             }
         }
     }
@@ -246,6 +248,8 @@ class DocumentInserts(private val fragment: DocumentFragment) {
         signatureDialog = null
         commentDialog?.dismiss()
         commentDialog = null
+        layoutDialog?.dismiss()
+        layoutDialog = null
     }
 
     private companion object {

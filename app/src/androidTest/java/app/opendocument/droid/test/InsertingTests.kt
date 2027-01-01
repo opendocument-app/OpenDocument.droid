@@ -5,14 +5,20 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Base64
+import android.view.View
+import android.widget.ListView
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.UiController
+import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -23,6 +29,7 @@ import app.opendocument.droid.R
 import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.nonfree.Features
 import java.io.File
+import org.hamcrest.Matcher
 import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.not
 import org.junit.Assert
@@ -103,6 +110,32 @@ class InsertingTests : DocumentTests() {
         Assert.assertTrue(
             "and the page should say so to the app",
             waitFor(EDIT_MODE_TIMEOUT_MS) { documentFragment.hasUnsavedEdits() },
+        )
+
+        // another layout than the one chosen already
+        onView(withTool(R.string.tool_add_slide)).perform(scrollTo(), tapWithoutTouch())
+        awaitViewWithText(R.string.slide_layout_title)
+        val other = requireNotNull(evaluateJavascript(pageView, "odr.editing.slideLayouts()[3]"))
+        onView(withText(other.removeSurrounding("\"")))
+            .inRoot(isDialog())
+            .perform(chooseWithoutTouch())
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
+        Assert.assertTrue(
+            "a slide of the layout picked should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(
+                    pageView,
+                    "JSON.parse(odr.editing.getOperations()).ops.some(function (o) {" +
+                        " return o.op === 'insertSlide' && o.layout === 3; })",
+                )
+            },
+        )
+        onView(withTool(R.string.tool_delete_slide)).perform(scrollTo(), tapWithoutTouch())
+        Assert.assertTrue(
+            "and be deleted",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                evaluateJavascript(pageView, slides) == (before.toInt() + 1).toString()
+            },
         )
 
         // the new slide holds the caret, so delete takes it
@@ -308,6 +341,26 @@ class InsertingTests : DocumentTests() {
             },
         )
     }
+
+    /** [tapWithoutTouch] for a row of a dialog's list, which has no click of its own. */
+    private fun chooseWithoutTouch(): ViewAction =
+        object : ViewAction {
+            override fun getConstraints(): Matcher<View> =
+                isDescendantOfA(isAssignableFrom(ListView::class.java))
+
+            override fun getDescription() = "choose the row"
+
+            override fun perform(uiController: UiController, view: View) {
+                var row = view
+                while (row.parent !is ListView) {
+                    row = row.parent as View
+                }
+                val list = row.parent as ListView
+                val position = list.getPositionForView(row)
+                list.performItemClick(row, position, list.getItemIdAtPosition(position))
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
 
     /** A drawing of one page with nothing on it. */
     private fun emptyDrawing(): File {
