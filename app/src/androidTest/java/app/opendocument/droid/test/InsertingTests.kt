@@ -5,19 +5,14 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Base64
-import android.view.View
-import android.widget.ListView
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.UiController
-import androidx.test.espresso.ViewAction
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
-import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
+import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -28,7 +23,6 @@ import app.opendocument.droid.R
 import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.nonfree.Features
 import java.io.File
-import org.hamcrest.Matcher
 import org.hamcrest.Matchers.anyOf
 import org.hamcrest.Matchers.not
 import org.junit.Assert
@@ -79,21 +73,28 @@ class InsertingTests : DocumentTests() {
             return
         }
 
-        // the first of the layouts, where the presentation offers a choice
-        val first = evaluateJavascript(pageView, "odr.editing.slideLayouts()[0]")
-        val layouts = evaluateJavascript(pageView, "odr.editing.slideLayouts().length")
-        if (layouts != "1") {
-            awaitViewWithText(R.string.slide_layout_title)
-            onView(withText(requireNotNull(first).removeSurrounding("\"")))
-                .inRoot(isDialog())
-                .perform(chooseWithoutTouch())
-        }
+        // the usual one of the layouts is chosen already
+        val usual = evaluateJavascript(pageView, "odr.editing.usualSlideLayout()")
+        val name = evaluateJavascript(pageView, "odr.editing.slideLayouts()[$usual]")
+        awaitViewWithText(R.string.slide_layout_title)
+        onView(withText(requireNotNull(name).removeSurrounding("\"")))
+            .inRoot(isDialog())
+            .check(matches(isChecked()))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(tapWithoutTouch())
 
         Assert.assertTrue(
             "a slide should be added",
             waitFor(EDIT_MODE_TIMEOUT_MS) {
                 pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertSlide') >= 0")
             },
+        )
+        Assert.assertTrue(
+            "of that layout",
+            pageAnswers(
+                pageView,
+                "JSON.parse(odr.editing.getOperations()).ops.some(function (o) {" +
+                    " return o.op === 'insertSlide' && o.layout === $usual; })",
+            ),
         )
         Assert.assertEquals(
             (before!!.toInt() + 1).toString(),
@@ -186,6 +187,45 @@ class InsertingTests : DocumentTests() {
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
     }
 
+    /** A table's tools come with the caret in it, and without pro they offer it. */
+    @Test
+    fun aTableShowsItsToolsWithoutPro() {
+        Assume.assumeFalse(Features.advancedEditing)
+        val (_, pageView) = openForEditing("style-various-1.docx")
+        Assert.assertTrue(
+            "the caret should go into a table",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(
+                    pageView,
+                    "(function () {" +
+                        " var run = document.querySelector('td x-p x-s');" +
+                        " if (!run || !run.firstChild) return false;" +
+                        " document.body.focus({preventScroll: true});" +
+                        " getSelection().collapse(run.firstChild, 0);" +
+                        " return true; })()",
+                )
+            },
+        )
+
+        Assert.assertTrue(
+            "the table's tools should come up",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                holds {
+                    onView(withGroup(R.string.tool_group_table))
+                        .perform(scrollTo(), tapWithoutTouch())
+                }
+            },
+        )
+        onView(withTool(R.string.tool_insert_rows_below)).perform(scrollTo(), tapWithoutTouch())
+
+        awaitViewWithText(R.string.pro_offer_formatting)
+        onView(withText(R.string.pro_offer_formatting)).check(matches(isDisplayed()))
+        Assert.assertTrue(
+            "and the table stays as it is",
+            pageAnswers(pageView, "JSON.parse(odr.editing.getOperations()).ops.length === 0"),
+        )
+    }
+
     /** The pen takes the selection away, and the page still knows where the caret was. */
     @Test
     fun anInsertPutsThePenDown() {
@@ -268,26 +308,6 @@ class InsertingTests : DocumentTests() {
             },
         )
     }
-
-    /** [tapWithoutTouch] for a row of a dialog's list, which has no click of its own. */
-    private fun chooseWithoutTouch(): ViewAction =
-        object : ViewAction {
-            override fun getConstraints(): Matcher<View> =
-                isDescendantOfA(isAssignableFrom(ListView::class.java))
-
-            override fun getDescription() = "choose the row"
-
-            override fun perform(uiController: UiController, view: View) {
-                var row = view
-                while (row.parent !is ListView) {
-                    row = row.parent as View
-                }
-                val list = row.parent as ListView
-                val position = list.getPositionForView(row)
-                list.performItemClick(row, position, list.getItemIdAtPosition(position))
-                uiController.loopMainThreadUntilIdle()
-            }
-        }
 
     /** A drawing of one page with nothing on it. */
     private fun emptyDrawing(): File {

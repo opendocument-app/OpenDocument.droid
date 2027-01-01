@@ -92,6 +92,11 @@ function printCurrentSheetOnly() {
   document.head.appendChild(s);
 }
 
+function slideLayouts() {
+  if (!(window.odr && odr.editing && odr.editing.slideLayouts)) return null;
+  return {names: odr.editing.slideLayouts(), usual: odr.editing.usualSlideLayout()};
+}
+
 function insertSlideAfterCurrent(layout) {
   if (!(window.odr && odr.editing)) return false;
   var i = currentSlide();

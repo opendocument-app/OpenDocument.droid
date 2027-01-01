@@ -1,0 +1,1 @@
+- A new slide has the layout with a title and a content chosen already.
