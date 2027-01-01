@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Stands in for a banner that did not fill, in the slot it would have had. AdManager
-     sizes it and drops parts as the slot narrows - see showHouseAd. The white is the point
+<!-- Stands in for a banner that did not fill, in the slot it would have had. HouseAd
+     sizes it and drops parts as the slot narrows - see layOut. The white is the point
      rather than overdraw: the page behind it is grey. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
