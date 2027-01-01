@@ -104,11 +104,7 @@ class LandingTests {
 
         Assert.assertTrue(
             "the document did not load after tapping its tile",
-            waitFor(LOAD_TIMEOUT_MS) {
-                var isShown = false
-                onMain { isShown = activity.halves.focused?.lastDocument != null }
-                isShown
-            },
+            waitForOnMain(LOAD_TIMEOUT_MS) { activity.halves.focused?.lastDocument != null },
         )
     }
 

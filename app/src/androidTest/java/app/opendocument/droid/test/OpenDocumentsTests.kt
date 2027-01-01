@@ -108,7 +108,7 @@ class OpenDocumentsTests : DocumentTests() {
         val shown = requireNotNull(documentFragment()?.openId)
         onMain { activity.switcher.close(shown) }
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
             }
         )
@@ -128,7 +128,7 @@ class OpenDocumentsTests : DocumentTests() {
         awaitViewWithText(R.string.open_document_state)
         onView(withText(R.string.open_document_state)).perform(tapWithoutTouch())
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
             }
         )
@@ -158,7 +158,7 @@ class OpenDocumentsTests : DocumentTests() {
             }
         }
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "test.odt"
             }
         )
@@ -334,7 +334,7 @@ class OpenDocumentsTests : DocumentTests() {
         }
 
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "spreadsheet-test.ods"
             }
         )
@@ -414,7 +414,7 @@ class OpenDocumentsTests : DocumentTests() {
         }
 
         Assert.assertTrue(
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == "style-various-1.docx"
             }
         )

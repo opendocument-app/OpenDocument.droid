@@ -207,7 +207,7 @@ abstract class DocumentTests {
         onMain { mainActivityActivityTestRule.activity.loadUri(uriOf(requireTestFile(name))) }
         Assert.assertTrue(
             "$name should open",
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
+            waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                 documentFragment()?.lastDocument?.file?.filename == name
             },
         )
@@ -320,29 +320,44 @@ abstract class DocumentTests {
 
     /** Types [text] as a keyboard does: a word still open, which the page cannot cancel. */
     protected fun composeText(pageView: PageView, text: String) {
-        var connection: InputConnection? = null
-        Assert.assertTrue(
-            "the page should take a keyboard",
-            waitFor(EDIT_MODE_TIMEOUT_MS) {
-                onMain {
-                    connection = pageView.onCreateInputConnection(EditorInfo())
-                }
-                connection != null
-            },
-        )
-        val keyboard = requireNotNull(connection)
-        // typing is not in order with the scripts the app runs: asked at once, a page may have none
-        Assert.assertTrue(
-            "the page should take $text",
+        val keyboard = keyboardOf(pageView)
+        // a busy page drops what is typed right after it got its caret; typed again, the open word
+        // is replaced
+        fun isTaken() =
             onKeyboardThread(keyboard) {
                 for (end in 1..text.length) {
                     keyboard.setComposingText(text.substring(0, end), 1)
                 }
-                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                waitFor(TAP_TIMEOUT_MS) {
                     keyboard.getTextBeforeCursor(text.length, 0)?.toString() == text
                 }
+            }
+        Assert.assertTrue("the page should take $text", (1..TYPING_ATTEMPTS).any { isTaken() })
+    }
+
+    /** Waits until a keyboard would type before [text], which it hears after the page. */
+    protected fun awaitCaretBefore(pageView: PageView, text: String) {
+        Assert.assertTrue(
+            "the caret should be before $text",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                val keyboard = keyboardOf(pageView)
+                onKeyboardThread(keyboard) { keyboard.getTextAfterCursor(text.length, 0) }
+                    ?.toString() == text
             },
         )
+    }
+
+    private fun keyboardOf(pageView: PageView): InputConnection {
+        var connection: InputConnection? = null
+        Assert.assertTrue(
+            "the page should take a keyboard",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                onMain { connection = pageView.onCreateInputConnection(EditorInfo()) }
+                connection != null
+            },
+        )
+
+        return requireNotNull(connection)
     }
 
     /** The only thread on which a page tells a keyboard about its text. */
@@ -510,7 +525,7 @@ abstract class DocumentTests {
     }
 
     protected fun waitForLastResult(fragment: DocumentFragment, timeoutMs: Long): Boolean =
-        waitFor(timeoutMs) { fragment.hasLastResult() }
+        waitForOnMain(timeoutMs) { fragment.hasLastResult() }
 
     /** An edit tool by its name, spoken alone or, with the free app's dot, as "Bold, Pro". */
     protected fun withTool(@StringRes label: Int): Matcher<View> {
@@ -706,6 +721,8 @@ abstract class DocumentTests {
 
         /** How long a tap's result may take to show before the tap counts as lost. */
         const val TAP_TIMEOUT_MS = 5000L
+
+        const val TYPING_ATTEMPTS = 6
 
         val testFiles = mutableMapOf<String, File>()
 

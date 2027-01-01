@@ -3,6 +3,7 @@ package app.opendocument.droid.test
 import android.app.Instrumentation
 import android.content.Context
 import android.net.Uri
+import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,6 +30,11 @@ internal val context: Context
 
 /** Runs [action] on the main thread, and fails here: a failure there would end the whole run. */
 internal fun onMain(action: () -> Unit) {
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+        action()
+        return
+    }
+
     var failure: Throwable? = null
     instrumentation.runOnMainSync { failure = runCatching(action).exceptionOrNull() }
     failure?.let { throw it }
@@ -44,6 +50,14 @@ internal fun waitFor(timeoutMs: Long, condition: () -> Boolean): Boolean {
     } while (SystemClock.elapsedRealtime() - startMs < timeoutMs)
     return false
 }
+
+/** [waitFor], never answered from the middle of what the main thread is doing. */
+internal fun waitForOnMain(timeoutMs: Long, condition: () -> Boolean): Boolean =
+    waitFor(timeoutMs) {
+        var isMet = false
+        onMain { isMet = condition() }
+        isMet
+    }
 
 /** Whether an Espresso check passes now, for polling one. */
 internal fun holds(check: () -> Unit): Boolean =
@@ -134,7 +148,7 @@ internal fun MainActivity.show(file: File, timeoutMs: Long = 60_000): DocumentFr
     var fragment: DocumentFragment? = null
     Assert.assertTrue(
         "${file.name} never loaded",
-        waitFor(timeoutMs) {
+        waitForOnMain(timeoutMs) {
             fragment = findDocumentFragment()
             fragment?.lastDocument?.request?.uri == uri
         },

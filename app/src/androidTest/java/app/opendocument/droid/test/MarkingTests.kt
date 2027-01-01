@@ -200,7 +200,7 @@ class MarkingTests : DocumentTests() {
         try {
             onMain { activity.loadUri(uriOf(other)) }
             Assert.assertTrue(
-                waitFor(EDIT_MODE_TIMEOUT_MS) {
+                waitForOnMain(EDIT_MODE_TIMEOUT_MS) {
                     documentFragment()?.lastDocument?.file?.filename == "other.pdf"
                 }
             )
