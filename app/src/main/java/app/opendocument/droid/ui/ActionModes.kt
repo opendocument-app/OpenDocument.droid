@@ -29,7 +29,7 @@ class ActionModes(private val activity: MainActivity) {
         get() = readingAloud != null
 
     fun edit(fragment: DocumentFragment) {
-        if (!fragment.editingKind.isEditable) {
+        if (!fragment.editingKind.isEditable || fragment.delaysEditing()) {
             return
         }
 

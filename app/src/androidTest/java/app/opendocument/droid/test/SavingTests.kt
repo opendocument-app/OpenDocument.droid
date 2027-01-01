@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.os.Parcel
 import android.os.SystemClock
@@ -25,6 +26,7 @@ import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
+import app.opendocument.droid.ui.widget.PageView
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Random
@@ -514,6 +516,116 @@ class SavingTests : DocumentTests() {
 
         restoreFromDialog()
         awaitDocumentWith("KEPTWORD")
+    }
+
+    /** Edits of a page without the saved ones would take their place with the next save. */
+    @Test
+    fun editingWaitsForASaveOfAnEarlierPage() {
+        val (activity, fragment) = comeBackInANewActivity()
+
+        val target = emptyTarget()
+        var startedEarly = true
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+            activity.onDocumentAction(DocumentAction.EDIT)
+            startedEarly = fragment.isEditing()
+        }
+        Assert.assertFalse("the page lacks what is being saved", startedEarly)
+
+        Assert.assertTrue(
+            "the saved document goes on being edited",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument?.request?.uri == uriOf(target) &&
+                    fragment.pageView?.let { pageAnswers(it, EDITABLE_AND_LOADED) } == true
+            },
+        )
+        Assert.assertTrue(shows(fragment.pageView, "KEPTWORD"))
+        target.delete()
+    }
+
+    @Test
+    fun aNewPageThatIsStillLoadingGivesWayToWhatWasSaved() {
+        val (activity, fragment) = comeBackInANewActivity()
+        val page = requireNotNull(fragment.pageView)
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.readyState === 'complete' && !!window.odr")
+            }
+        )
+        evaluateJavascript(page, "void (window.odr = null)")
+
+        val target = emptyTarget()
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                fragment.lastDocument?.request?.uri == uriOf(target) &&
+                    shows(fragment.pageView, "KEPTWORD")
+            }
+        )
+        target.delete()
+    }
+
+    @Test
+    fun anOriginalThatWasNotWrittenToStillTakesItsEdits() {
+        val original = grantedFormulaSheet("documents/original.ods")
+        typeSevenIntoA1(original)
+        val page = page()
+        typeIntoA1(page, "'x'.repeat(70000)")
+        val fragment = requireNotNull(documentFragment())
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                checkpoints().list().firstOrNull()?.payloadMark != null
+            }
+        )
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+        settleCheckpoints()
+        checkpoints().clear()
+        onMain {
+            requireNotNull(resumedMainActivity()).saves.restoreState(Bundle())
+            stale.save(original)
+        }
+        assertShows(R.string.toast_error_save_failed)
+
+        Assert.assertTrue(
+            "the original is loaded again",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { !stale.isStale && stale.isShowingDocument() },
+        )
+        onMain {
+            requireNotNull(resumedMainActivity()).onDocumentAction(DocumentAction.EDIT)
+        }
+        val again = requireNotNull(stale.pageView)
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(again, EDITABLE_AND_LOADED) })
+        typeIntoA1(again, "'8'")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { stale.hasUnsavedEdits() })
+        prepareSave(stale)
+        val place = AtomicReference<Uri?>()
+        onMain { place.set(stale.writableOriginal()) }
+        Assert.assertEquals(original, place.get())
+    }
+
+    /** [value] is a script. */
+    private fun typeIntoA1(page: PageView, value: String) {
+        evaluateJavascript(
+            page,
+            "odr.sheet.cellAt(0, 0)" +
+                ".dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))",
+        )
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(page, "document.querySelector('.odr-sheet-editor') !== null")
+            }
+        )
+        evaluateJavascript(
+            page,
+            "(function(){var e=document.querySelector('.odr-sheet-editor');e.value=$value;" +
+                "e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));})()",
+        )
     }
 
     /** As the system changes to the dark theme while a place is being picked. */

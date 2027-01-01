@@ -776,6 +776,9 @@ class DocumentFragment : Fragment() {
     /** A save came to nothing, and the edits it was for may have gone with their page. */
     fun offerLeftEdits() = keeper.offerLeftEdits()
 
+    /** See [DocumentSaving.delaysEditing]. */
+    fun delaysEditing(): Boolean = saving.delaysEditing()
+
     fun unload() {
         // nothing left to save or to switch tabs on. the request and the file stay: they are what
         // the reopen offer raised over this works from

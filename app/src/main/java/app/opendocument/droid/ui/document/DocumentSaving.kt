@@ -43,6 +43,24 @@ class DocumentSaving(
     val isUnderWay: Boolean
         get() = state.saving != null
 
+    /** Whether the page never had the edits being saved, as after a change of the theme. */
+    private val isOfEarlierPage: Boolean
+        get() = state.saving?.payload != null && fragment.pageView !== preparedPage
+
+    /**
+     * Edits of a page without the ones being saved would take their place. Answers whether the edit
+     * mode has to wait, which then starts on the saved document.
+     */
+    fun delaysEditing(): Boolean {
+        if (!isOfEarlierPage) return false
+
+        fragment.editWhenFocused = true
+        fragment.progress.show()
+        afterwards { isOver -> if (!isOver) fragment.editWhenFocused = false }
+
+        return true
+    }
+
     /** [action] hears whether the save under way went through. */
     fun afterwards(action: (Boolean) -> Unit) {
         afterSave += action
@@ -75,7 +93,7 @@ class DocumentSaving(
             // a page that lost its edits must not write a file without them
             val isLost = state.editsDirty && payload != null && Autosave.isEmpty(payload)
             if (isLost || (payload == null && fragment.hasUnsavedEdits())) {
-                onSaveError(document, null)
+                fail(document, null)
                 return@requestEditPayload
             }
 
@@ -110,7 +128,7 @@ class DocumentSaving(
                     }
                 if (checkpoint?.payloadMark != mark) {
                     // without the edits it would be another document
-                    onSaveError(document, outFile)
+                    fail(document, outFile)
                     return
                 }
                 checkpoint.document
@@ -174,14 +192,16 @@ class DocumentSaving(
             return
         }
 
+        val isOfEarlierPage = this.isOfEarlierPage
         page.editor.requestEditsToKeep(document.editing, evenIfBusy = true) { edits ->
             when {
                 isReplaced() -> end()
                 edits == payload -> showSaved(document, target)
-                edits == null -> stayUnsaved()
+                // one that is still loading has no edits
+                edits == null -> if (isOfEarlierPage) showSaved(document, target) else stayUnsaved()
                 // undone meanwhile, unless the page lost what was saved
                 Autosave.isEmpty(edits) &&
-                    (payload == null || state.editsDirty || page !== preparedPage) ->
+                    (payload == null || state.editsDirty || isOfEarlierPage) ->
                     showSaved(document, target)
                 else -> keepLaterEdits(document, target, saved, edits)
             }
@@ -258,10 +278,15 @@ class DocumentSaving(
     }
 
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
-        target?.let { (fragment.activity as? MainActivity)?.saves?.onFailed(it) }
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target
         }
+        fail(document, target)
+    }
+
+    /** Nothing was saved. [target] itself may be fine. */
+    private fun fail(document: LoadedDocument, target: Uri?) {
+        target?.let { (fragment.activity as? MainActivity)?.saves?.onFailed(it) }
 
         // said over another document too: nothing else tells that the edits were not written
         if (state.isShown(document)) {
