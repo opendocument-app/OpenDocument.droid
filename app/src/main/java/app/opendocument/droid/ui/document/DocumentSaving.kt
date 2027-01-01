@@ -278,8 +278,9 @@ class DocumentSaving(
     }
 
     override fun onOriginalChanged(document: LoadedDocument) {
-        if (!state.isShown(document)) {
-            onSaveError(document, null)
+        // the edits are not on the page, where "Save a copy" would look for them
+        if (!state.isShown(document) || fragment.isStale || isOfEarlierPage) {
+            fail(document, document.request.uri)
             return
         }
 
