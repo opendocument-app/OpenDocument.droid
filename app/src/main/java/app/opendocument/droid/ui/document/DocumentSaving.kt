@@ -277,6 +277,17 @@ class DocumentSaving(
         }
     }
 
+    override fun onOriginalChanged(document: LoadedDocument) {
+        if (!state.isShown(document)) {
+            onSaveError(document, null)
+            return
+        }
+
+        state.currentEditPayload = null
+        fragment.opening.setApartFromOriginal(document)
+        end(isOver = false)
+    }
+
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target

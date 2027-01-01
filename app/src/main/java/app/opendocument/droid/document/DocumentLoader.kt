@@ -90,26 +90,34 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     /** Tells where the original is no longer the file that [document] was opened from. */
     fun checkOriginal(document: LoadedDocument, onChanged: () -> Unit) {
         backgroundHandler.post {
-            val uri = readableUri(document.request.uri)
-            val checkpoint = document.request.checkpoint
-            val copy = FileCache.getCacheFile(context, document.file.cacheUri)
-            val hasChanged =
-                if (checkpoint != null) {
-                    // the copy is the checkpoint, which knows the file it was made from
-                    CheckpointStore.of(context).read(checkpoint)?.origin?.let { origin ->
-                        hasChanged(uri, origin.size, origin.modified) { origin.sha256 }
-                    }
-                } else {
-                    copy?.let {
+            if (hasOriginalChanged(document)) {
+                mainHandler.post(onChanged)
+            }
+        }
+    }
+
+    private fun hasOriginalChanged(document: LoadedDocument): Boolean {
+        val uri = readableUri(document.request.uri)
+        val checkpoint = document.request.checkpoint
+        // a page that stays after a save is of an older copy, as is a checkpoint
+        val origin =
+            document.request.written
+                ?: checkpoint?.let { CheckpointStore.of(context).read(it)?.origin }
+        val copy = FileCache.getCacheFile(context, document.file.cacheUri)
+        val hasChanged =
+            if (origin != null) {
+                hasChanged(uri, origin.size, origin.modified) { origin.sha256 }
+            } else {
+                copy
+                    ?.takeIf { checkpoint == null }
+                    ?.let {
                         hasChanged(uri, it.length(), document.request.modified) {
                             CheckpointStore.sha256(it)
                         }
                     }
-                }
-            if (hasChanged == true) {
-                mainHandler.post(onChanged)
             }
-        }
+
+        return hasChanged == true
     }
 
     private fun reopenSync(request: DocumentRequest, file: IdentifiedFile, isOutdated: Boolean) {
@@ -138,6 +146,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         val original =
             try {
                 request.modified = CheckpointStore.lastModified(context, uri)
+                request.written = null
                 fileIdentifier.identify(context, uri, FileCache.store(context, uri))
             } catch (e: Throwable) {
                 crashManager.log(e)
@@ -272,6 +281,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
         // before it is read: what changes in between is noticed later
         request.modified = CheckpointStore.lastModified(context, uri)
+        request.written = null
         val file =
             try {
                 fileIdentifier.identify(context, uri, FileCache.store(context, uri))
@@ -396,8 +406,19 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         kept: File?,
     ) {
         try {
+            // once that was said, the user may still pick the original
+            val isOriginal = target == document.request.uri && !document.request.originChanged
+            if (isOriginal && hasOriginalChanged(document)) {
+                deliver(::saveListener) { it.onOriginalChanged(document) }
+
+                return
+            }
+
             var complete = true
             val saved = documentSaver.save(document, target, payload, kept) { complete = false }
+            if (target == document.request.uri) {
+                document.request.written = saved
+            }
 
             deliver(::saveListener) { it.onSaveSuccess(document, target, saved, complete) }
         } catch (e: Throwable) {
@@ -476,6 +497,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             saved: Origin,
             complete: Boolean,
         )
+
+        /** Nothing was written: the original is no longer the file that was opened. */
+        fun onOriginalChanged(document: LoadedDocument)
 
         /** [target] is null when the page could not hand over its edits. */
         fun onSaveError(document: LoadedDocument, target: Uri?)
