@@ -231,8 +231,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         backgroundHandler.post { coreLoader.close() }
     }
 
-    fun save(document: LoadedDocument, target: Uri, payload: String?) {
-        backgroundHandler.post { saveSync(document, target, payload) }
+    /** [kept] is the document with its edits, where a checkpoint has them and no [payload]. */
+    fun save(document: LoadedDocument, target: Uri, payload: String?, kept: File? = null) {
+        backgroundHandler.post { saveSync(document, target, payload, kept) }
     }
 
     /**
@@ -388,10 +389,15 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun saveSync(document: LoadedDocument, target: Uri, payload: String?) {
+    private fun saveSync(
+        document: LoadedDocument,
+        target: Uri,
+        payload: String?,
+        kept: File?,
+    ) {
         try {
             var complete = true
-            val saved = documentSaver.save(document, target, payload) { complete = false }
+            val saved = documentSaver.save(document, target, payload, kept) { complete = false }
 
             deliver(::saveListener) { it.onSaveSuccess(document, target, saved, complete) }
         } catch (e: Throwable) {

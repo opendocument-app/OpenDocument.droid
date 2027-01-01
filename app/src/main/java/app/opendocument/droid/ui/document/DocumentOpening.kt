@@ -205,6 +205,7 @@ class DocumentOpening(
     private fun begin(load: DocumentViewModel.Load) {
         state.pending = load
         state.currentEditPayload = null
+        state.lostPayloadMark = null
         load.encryptedFile = null
 
         fragment.onLoadBegins()

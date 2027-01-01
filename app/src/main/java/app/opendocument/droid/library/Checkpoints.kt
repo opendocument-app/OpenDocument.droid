@@ -219,6 +219,7 @@ object Checkpoints {
                 position,
                 System.currentTimeMillis(),
                 written,
+                if (isComplete) CheckpointStore.markOf(payload) else null,
             )
         }
 

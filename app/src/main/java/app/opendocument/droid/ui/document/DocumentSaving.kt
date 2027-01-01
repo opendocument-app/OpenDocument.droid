@@ -96,13 +96,28 @@ class DocumentSaving(
     fun save(outFile: Uri) {
         if (state.saving != null) return
 
+        val document = checkNotNull(state.lastDocument) { "no document is open" }
+        val kept =
+            state.lostPayloadMark?.let { mark ->
+                val checkpoint =
+                    leftCheckpoint()?.let {
+                        CheckpointStore.of(fragment.requireContext()).read(it)
+                    }
+                if (checkpoint?.payloadMark != mark) {
+                    // without the edits it would be another document
+                    onSaveError(document, outFile)
+                    return
+                }
+                checkpoint.document
+            }
+
         state.saving = DocumentViewModel.Saving(state.currentEditPayload)
-        loader.save(
-            checkNotNull(state.lastDocument) { "no document is open" },
-            outFile,
-            state.currentEditPayload,
-        )
+        loader.save(document, outFile, state.currentEditPayload, kept)
     }
+
+    /** What the edits went to before the screen or the process ended under the picker. */
+    private fun leftCheckpoint(): String? =
+        fragment.openDocument?.let { it.checkpoint ?: it.session }
 
     override fun onSaveSuccess(
         document: LoadedDocument,
@@ -176,8 +191,9 @@ class DocumentSaving(
 
     /** The written document, in the mode the user left the old one in. */
     private fun showSaved(document: LoadedDocument, target: Uri) {
-        keeper.endSession()
+        // before the session ends, which the open entry still names
         followSave(target, checkpoint = null)
+        keeper.endSession()
         (fragment.activity as? MainActivity)?.onSavedTo(fragment, target)
         fragment.opening.load(
             target,
@@ -270,8 +286,7 @@ class DocumentSaving(
     private fun followSave(target: Uri, checkpoint: String?) {
         val context = fragment.requireContext()
         val open = OpenDocuments.byId(context, state.openId) ?: return
-        // that of a process that ended under the picker
-        open.checkpoint?.let { Checkpoints.delete(context, it) }
+        leftCheckpoint()?.let { Checkpoints.delete(context, it) }
         open.saveTo(target, PersistedUriPermissions.isRetained(context, target), checkpoint)
     }
 }

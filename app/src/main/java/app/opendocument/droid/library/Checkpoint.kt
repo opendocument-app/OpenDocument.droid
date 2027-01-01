@@ -34,6 +34,8 @@ class Checkpoint(
     val position: ReadingPosition?,
     val time: Long,
     val document: File,
+    /** Tells which edits it has, where they were large - see [CheckpointStore.markOf]. */
+    val payloadMark: String? = null,
 )
 
 /**
@@ -69,6 +71,7 @@ class CheckpointStore(private val root: File) {
                     else ReadingPosition(json.getInt("tab"), json.stringOrNull("place")),
                     json.getLong("time"),
                     File(directory, json.getString("document")),
+                    json.stringOrNull("payloadMark"),
                 )
                 .takeIf { it.document.isFile }
         } catch (_: Exception) {
@@ -157,12 +160,20 @@ class CheckpointStore(private val root: File) {
             .put("place", checkpoint.position?.place ?: JSONObject.NULL)
             .put("time", checkpoint.time)
             .put("document", checkpoint.document.name)
+            .put("payloadMark", checkpoint.payloadMark)
 
     companion object {
         const val MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
 
         private const val DESCRIPTION = "checkpoint.json"
         private const val PAYLOAD = "payload.json"
+
+        /** In characters, of two bytes each. All the saved state of a window has to fit in 1 MB. */
+        private const val LARGE_PAYLOAD = 64 * 1024
+
+        /** Stands for a [payload] too large for the saved state. Null for any other. */
+        fun markOf(payload: String): String? =
+            if (payload.length > LARGE_PAYLOAD) "${payload.length}-${payload.hashCode()}" else null
 
         fun of(context: Context): CheckpointStore =
             CheckpointStore(File(context.noBackupFilesDir, "checkpoints"))

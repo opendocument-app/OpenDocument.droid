@@ -1,0 +1,1 @@
+- Saving a document with an inserted photo to a new place no longer crashes.

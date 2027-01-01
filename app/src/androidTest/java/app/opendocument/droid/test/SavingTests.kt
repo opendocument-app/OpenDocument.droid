@@ -3,6 +3,9 @@ package app.opendocument.droid.test
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.os.Parcel
 import android.os.SystemClock
 import android.widget.TextView
 import androidx.test.espresso.Espresso.onView
@@ -15,10 +18,14 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import app.opendocument.droid.R
+import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.files.UploadOnCloseProvider
 import app.opendocument.droid.nonfree.Features
+import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.widget.DocumentAction
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Random
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -394,5 +401,108 @@ class SavingTests : DocumentTests() {
             original,
             document.lastDocument,
         )
+    }
+
+    @Test
+    fun aPhotoStaysOutOfTheSavedState() {
+        val fragment = openWithPhoto()
+        prepareSave(fragment)
+
+        val saved = Bundle()
+        onMain {
+            instrumentation.callActivityOnSaveInstanceState(
+                mainActivityActivityTestRule.activity,
+                saved,
+            )
+        }
+        val parcel = Parcel.obtain()
+        saved.writeToParcel(parcel, 0)
+        val size = parcel.dataSize()
+        parcel.recycle()
+        Assert.assertTrue("the system takes about 1 MB, not $size", size < PHOTO_BYTES / 2)
+    }
+
+    @Test
+    fun aPhotoIsSavedAfterTheProcessEndedUnderThePicker() {
+        val fragment = openWithPhoto()
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+
+        val target = emptyTarget()
+        onMain { stale.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { stale.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue("the photo is saved", target.length() > PHOTO_BYTES)
+        Assert.assertFalse(stale.hasUnsavedEdits())
+        settleCheckpoints()
+        Assert.assertTrue(checkpoints().list().isEmpty())
+        target.delete()
+    }
+
+    /** Anything else would be a file without the photo, said to be saved. */
+    @Test
+    fun aPhotoThatWasNotKeptIsNotSaidToBeSaved() {
+        val fragment = openWithPhoto()
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+        settleCheckpoints()
+        checkpoints().clear()
+
+        val target = emptyTarget()
+        onMain { stale.save(uriOf(target)) }
+
+        assertShows(R.string.toast_error_save_failed)
+        Assert.assertEquals(0, target.length())
+        target.delete()
+    }
+
+    /** Opens a document and inserts a photo of more than [PHOTO_BYTES]. */
+    private fun openWithPhoto(): DocumentFragment {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (fragment, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        val random = Random(1)
+        val noise = IntArray(1000 * 1000) { random.nextInt() or (0xff shl 24) }
+        val photo = ByteArrayOutputStream()
+        Bitmap.createBitmap(noise, 1000, 1000, Bitmap.Config.ARGB_8888)
+            .compress(Bitmap.CompressFormat.JPEG, 100, photo)
+        Assert.assertTrue(photo.size() > PHOTO_BYTES)
+        onMain { pageView.editor.insertPicture(InsertedPicture(photo.toByteArray(), "image/jpeg")) }
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+
+        return fragment
+    }
+
+    private fun prepareSave(fragment: DocumentFragment) {
+        val handedOver = CountDownLatch(1)
+        onMain { fragment.prepareSave { handedOver.countDown() } }
+        Assert.assertTrue(handedOver.await(EDIT_MODE_TIMEOUT_MS, TimeUnit.MILLISECONDS))
+    }
+
+    /** Only the saved state is left of [fragment], for whose document a place is being picked. */
+    private fun comeBackWithoutTheProcess(fragment: DocumentFragment): DocumentFragment {
+        val activity = mainActivityActivityTestRule.activity
+        onMain {
+            activity.saves.restoreState(
+                Bundle().apply { putParcelable("SAVING_FILE", fragment.cacheUri) }
+            )
+            fragment.viewModelStore.clear()
+        }
+        val recreated = requireNotNull(recreate(activity))
+        val stale = requireNotNull(waitForDocumentFragment(recreated, 10000))
+        Assert.assertTrue(stale.isStale)
+
+        return stale
+    }
+
+    private fun emptyTarget(): File =
+        File(requireTestFile("test.odt").parentFile, "picked.odt").apply { writeText("") }
+
+    private companion object {
+        const val PHOTO_BYTES = 1_000_000
     }
 }
