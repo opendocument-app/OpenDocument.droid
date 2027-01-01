@@ -72,23 +72,19 @@ class EditingToolsTest {
     }
 
     @Test
-    fun aLockedDrawingOffersNoTableAndNoComment() = onWideStrip { tools ->
-        val drawing = EditingTools.Offers(emptySet(), setOf("color", "highlight"))
+    fun aLockedPageOffersWhatProAdds() = onWideStrip { tools ->
+        val drawing =
+            EditingTools.Offers(
+                gestures = emptySet(),
+                formats = setOf("color", "highlight"),
+                documentGestures = setOf("insertImage", "insertTextBox", "setTool"),
+            )
 
-        tools.showFormatting(
-            sheet = false,
-            locked = true,
-            trialDays = null,
-            drawing = true,
-            offers = drawing,
-        )
+        tools.showFormatting(sheet = false, locked = true, trialDays = null, offers = drawing)
         assertFalse(tools.has(R.string.tool_insert_table))
         assertFalse(tools.has(R.string.tool_insert_comment))
         assertTrue(tools.has(R.string.tool_insert_picture))
         assertTrue(tools.has(R.string.tool_add_text_box))
-
-        tools.showFormatting(sheet = false, locked = true, trialDays = null, offers = drawing)
-        assertTrue(tools.has(R.string.tool_insert_table))
     }
 
     @Test

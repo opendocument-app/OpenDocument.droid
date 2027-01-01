@@ -104,23 +104,6 @@ internal object EditingToolSpecs {
     /** The annotator's name for the tool that places a signature. */
     const val SIGNATURE_TOOL = "stamp"
 
-    val LOCKED_GESTURES =
-        mapOf(
-            Kind.DOCUMENT to
-                setOf(
-                    "insertImage",
-                    "insertTable",
-                    "insertComment",
-                    "insertTableRow",
-                    "setTool",
-                ),
-            Kind.PRESENTATION to
-                setOf("insertSlide", "removeSlide", "moveSlide", "insertImage", "setTool"),
-            Kind.SHEET to setOf("setTool"),
-        )
-
-    val LOCKED_IN_DRAWING = setOf("insertImage", "insertTextBox", "setTool")
-
     /** Which group folds first where the row does not fit. */
     val FOLD_ORDER =
         listOf(

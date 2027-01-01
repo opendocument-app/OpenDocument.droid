@@ -5,8 +5,6 @@ import app.opendocument.core.Document
 import app.opendocument.core.Odr
 import java.io.File
 import java.io.IOException
-import org.json.JSONArray
-import org.json.JSONObject
 
 /** Applies the edits of a page to a document, and writes the result to a file of ours. */
 object EditWriter {
@@ -43,7 +41,7 @@ object EditWriter {
                 EditingKind.DOCUMENT,
                 EditingKind.SHEET,
                 EditingKind.PRESENTATION ->
-                    checkNotNull(CoreFiles.documentOf(file)) { "not a document: $inputPath" }
+                    checkNotNull(file.findDocument()) { "not a document: $inputPath" }
                         .use { document ->
                             if (!applyEdits(document, payload)) {
                                 onDropped()
@@ -61,53 +59,14 @@ object EditWriter {
     }
 
     /**
-     * Applies the operations of [payload], and answers whether all went in. The core takes a
-     * payload whole or not at all, so after a refusal they go in one by one. A refused operation
-     * that only sets a property or a cell is left out alone. After any other, the rest could land
-     * in the wrong place, so it is left out too.
+     * Applies what the core takes of the operations of [payload], and answers whether all went in.
      */
     fun applyEdits(document: Document, payload: String): Boolean {
-        val operations = JSONObject(payload).getJSONArray("ops")
-        val names = List(operations.length()) { operations.getJSONObject(it).getString("op") }
+        val refused = document.editFitting(payload)
+        refused.forEach { Log.w(TAG, "edit ${it.index()} refused: ${it.op()}, ${it.message()}") }
 
-        if (names.none { it in LASTING_OPERATIONS }) {
-            try {
-                document.edit(payload)
-
-                return true
-            } catch (e: Exception) {
-                // half of it is in, and must not go in a second time
-                val isHalfDone = e.message.orEmpty().contains("could not be taken back")
-                if (names.isEmpty() || isHalfDone) {
-                    throw e
-                }
-                Log.w(TAG, "edits refused", e)
-            }
-        }
-
-        var complete = true
-        for ((index, name) in names.withIndex()) {
-            val single =
-                JSONObject().put("version", 3).put("ops", JSONArray().put(operations.get(index)))
-            try {
-                document.edit(single.toString())
-            } catch (e: Exception) {
-                Log.w(TAG, "edit refused: $name", e)
-                complete = false
-                if (!name.startsWith("set") || name == "setText") {
-                    break
-                }
-            }
-        }
-
-        return complete
+        return refused.isEmpty()
     }
 
     private const val TAG = "EditWriter"
-
-    /**
-     * What the core cannot take back. A payload it refuses after one of them would leave the
-     * document half changed.
-     */
-    private val LASTING_OPERATIONS = setOf("deleteRows", "deleteColumns", "setListStart")
 }

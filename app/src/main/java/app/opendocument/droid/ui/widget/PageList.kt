@@ -9,7 +9,7 @@ class PageList(private val view: PageView, private val script: PageScript) {
      * A page or slide as it is now. [id] stays with it through edits. [source] is its place in the
      * file, or for a slide in the edited one; null for a blank page. [turn] is not saved yet.
      */
-    class Page(val id: Int, val source: Int?, val turn: Int, val ratio: Float)
+    class Page(val id: String, val source: Int?, val turn: Int, val ratio: Float)
 
     /** The pages or slides, the current one, and the unsaved operations of a presentation. */
     fun read(callback: (pages: List<Page>, current: Int, operations: String?) -> Unit) {
@@ -20,7 +20,7 @@ class PageList(private val view: PageView, private val script: PageScript) {
                 (0 until pages.length()).map { index ->
                     val page = pages.getJSONObject(index)
                     Page(
-                        page.getInt("id"),
+                        page.getString("id"),
                         page.optInt("source", -1).takeIf { it >= 0 },
                         page.optInt("turn"),
                         page.getDouble("ratio").toFloat(),
@@ -110,11 +110,9 @@ class PageList(private val view: PageView, private val script: PageScript) {
         view.evaluateJavascript(script.call("insertSlideAfterCurrent", layout), null)
     }
 
-    /** Removes the current slide. [callback] gets false where it is the only one, and is left. */
-    fun removeSlide(callback: (Boolean) -> Unit) {
-        view.evaluateJavascript(script.call("removeCurrentSlide")) {
-            callback(PageScript.string(it) != "only")
-        }
+    /** Removes the current slide. The page refuses it for the only one. */
+    fun removeSlide() {
+        view.evaluateJavascript(script.call("removeCurrentSlide"), null)
     }
 
     /** Moves the current slide [by] places. Nothing past either end. */
