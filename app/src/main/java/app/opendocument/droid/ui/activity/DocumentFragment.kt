@@ -16,11 +16,11 @@ import androidx.annotation.VisibleForTesting
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import app.opendocument.droid.R
-import app.opendocument.droid.document.CoreLoader
 import app.opendocument.droid.document.DocumentLoader
 import app.opendocument.droid.document.DocumentRequest
 import app.opendocument.droid.document.EditingKind
 import app.opendocument.droid.document.FileCache
+import app.opendocument.droid.document.HostedDocument
 import app.opendocument.droid.document.LoadedDocument
 import app.opendocument.droid.document.PageSize
 import app.opendocument.droid.document.PrintingManager
@@ -898,11 +898,11 @@ class DocumentFragment : Fragment() {
     val editingKind: EditingKind
         get() = state.lastDocument?.editing ?: EditingKind.NONE
 
-    /** The paper the document is laid out for - see [CoreLoader.pageSize]. */
+    /** The paper the document is laid out for - see [HostedDocument.pageSize]. */
     val pageSize: PageSize?
         get() = state.lastDocument?.pageSize
 
-    /** The language the document states - see [CoreLoader.locale]. */
+    /** The language the document states - see [HostedDocument.locale]. */
     val locale: String?
         get() = state.lastDocument?.locale
 

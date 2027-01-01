@@ -164,7 +164,7 @@ class PagePictures(
     private fun render(operations: String?, dark: Boolean): HtmlService {
         val cached = checkNotNull(FileCache.getCacheFile(context, document.file.cacheUri))
         val file =
-            CoreLoader.openDecrypted(
+            CoreFiles.openDecrypted(
                 cached.path,
                 document.request.password,
                 document.file.filename,
@@ -180,7 +180,7 @@ class PagePictures(
 
         val edited =
             if (operations == null || !file.isDocumentFile) null
-            else file.asDocumentFile().document().also { CoreLoader.applyEdits(it, operations) }
+            else file.asDocumentFile().document().also { EditWriter.applyEdits(it, operations) }
 
         return if (edited != null) Html.translate(edited, config) else Html.translate(file, config)
     }

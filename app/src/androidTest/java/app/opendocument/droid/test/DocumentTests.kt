@@ -30,7 +30,7 @@ import androidx.test.rule.ActivityTestRule
 import app.opendocument.core.Html
 import app.opendocument.core.HtmlConfig
 import app.opendocument.droid.R
-import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.CoreFiles
 import app.opendocument.droid.files.UploadOnCloseProvider
 import app.opendocument.droid.library.Checkpoint
 import app.opendocument.droid.library.OpenDocument
@@ -268,7 +268,7 @@ abstract class DocumentTests {
 
     /** What [file] shows, opened with [password] where it has one. */
     protected fun contentOf(file: File, password: String? = null): String =
-        CoreLoader.openDecrypted(file.path, password, file.name).use { opened ->
+        CoreFiles.openDecrypted(file.path, password, file.name).use { opened ->
             val config = HtmlConfig()
             config.embedImages = true
             config.embedShippedResources = false

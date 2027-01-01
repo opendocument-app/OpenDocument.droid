@@ -3,7 +3,7 @@ package app.opendocument.droid.ui.document
 import android.os.Handler
 import android.os.Looper
 import app.opendocument.droid.R
-import app.opendocument.droid.document.CoreLoader
+import app.opendocument.droid.document.CoreServer
 import app.opendocument.droid.document.DocumentLoader
 import app.opendocument.droid.document.DocumentRequest
 import app.opendocument.droid.document.IdentifiedFile
@@ -145,7 +145,7 @@ class LoadOutcomes(
         state.endLoadIdling()
 
         when {
-            error is CoreLoader.NetworkDenied -> {
+            error is CoreServer.NetworkDenied -> {
                 giveUp()
                 FailureDialogs(activity).offerNetworkPermission()
             }

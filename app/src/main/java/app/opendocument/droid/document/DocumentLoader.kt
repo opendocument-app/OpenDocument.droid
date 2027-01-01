@@ -40,9 +40,9 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
 
     private val fileIdentifier = FileIdentifier(crashManager)
 
-    private val coreLoader = CoreLoader(context)
+    private val coreLoader = CoreLoader(context, crashManager)
 
-    private val documentSaver = DocumentSaver(context, coreLoader, crashManager)
+    private val documentSaver = DocumentSaver(context, crashManager)
 
     /**
      * Where the outcomes go. `DocumentFragment` attaches both before it asks for anything, so an
@@ -55,7 +55,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     init {
         // posted, not called: loading the native library is not work for the thread putting the
         // first frame up, and everything that reaches the core is posted to this one anyway
-        backgroundHandler.post { coreLoader.initialize(crashManager) }
+        backgroundHandler.post { coreLoader.initialize() }
     }
 
     fun load(request: DocumentRequest) {
@@ -302,7 +302,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         orElse: (() -> Unit)? = null,
     ) {
         try {
-            val document = coreLoader.render(request, file)
+            val hosted = coreLoader.render(request, file)
             val position =
                 if (restorePosition && request.persistentUri)
                     RecentDocumentsUtil.getReadingPosition(context, readableUri(request.uri))
@@ -312,21 +312,22 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                     RecentDocumentsUtil.setFileType(
                         context,
                         readableUri(request.uri),
-                        coreLoader.fileType,
+                        hosted.fileType,
                     )
                 } catch (e: IOException) {
                     crashManager.log(e)
                 }
 
-                coreLoader.thumbnail?.let {
+                hosted.thumbnail?.let {
                     DocumentThumbnails.storeCarried(context, readableUri(request.uri), it)
                 }
             }
 
             report("load_success", file)
 
+            val document = hosted.loaded(request, file)
             deliver(::loadListener) { it.onLoadSuccess(document, position) }
-        } catch (e: CoreLoader.UndecryptableFile) {
+        } catch (e: CoreFiles.UndecryptableFile) {
             encrypted(request, file, e, canDecrypt = false)
         } catch (e: OdrException.FileEncrypted) {
             encrypted(request, file, e)
@@ -334,7 +335,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             encrypted(request, file, e)
         } catch (e: OdrException.DecryptionFailed) {
             encrypted(request, file, e)
-        } catch (e: CoreLoader.NetworkDenied) {
+        } catch (e: CoreServer.NetworkDenied) {
             // the user's setting, not a bug: reported, not logged as a crash
             report("load_error_network_denied", file)
 
