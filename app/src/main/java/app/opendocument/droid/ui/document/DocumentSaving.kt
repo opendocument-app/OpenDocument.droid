@@ -277,6 +277,18 @@ class DocumentSaving(
         }
     }
 
+    override fun onOriginalChanged(document: LoadedDocument) {
+        // the edits are not on the page, where "Save a copy" would look for them
+        if (!state.isShown(document) || fragment.isStale || isOfEarlierPage) {
+            fail(document, document.request.uri)
+            return
+        }
+
+        state.currentEditPayload = null
+        fragment.opening.setApartFromOriginal(document)
+        end(isOver = false)
+    }
+
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
         if (target != null && target == document.request.uri) {
             state.refusedWriteBack = target

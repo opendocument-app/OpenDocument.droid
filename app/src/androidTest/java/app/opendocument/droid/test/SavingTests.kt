@@ -518,6 +518,49 @@ class SavingTests : DocumentTests() {
         awaitDocumentWith("KEPTWORD")
     }
 
+    @Test
+    fun anOriginalThatChangedIsKeptFromANewActivity() {
+        val original = copyOf("test.odt", "written-elsewhere.odt")
+        val (activity, fragment) = comeBackInANewActivity(original)
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        val written = original.readBytes()
+
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(original))
+        }
+
+        // the page does not have the edits, which "Save a copy" would leave out
+        restoreFromDialog()
+        val restored = awaitDocumentWith("KEPTWORD")
+        Assert.assertTrue(restored.isApartFromOriginal)
+        Assert.assertArrayEquals(written, original.readBytes())
+        original.delete()
+    }
+
+    @Test
+    fun anOriginalThatChangedIsKeptAfterTheProcessEnded() {
+        val original = copyOf("test.odt", "written-elsewhere.odt")
+        val (fragment, pageView) = openForEditing(original)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val stale = comeBackWithoutTheProcess(fragment)
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        val written = original.readBytes()
+
+        onMain {
+            requireNotNull(resumedMainActivity()).saves.restoreState(Bundle())
+            stale.save(uriOf(original))
+        }
+
+        restoreFromDialog()
+        awaitDocumentWith("KEPTWORD")
+        Assert.assertArrayEquals(written, original.readBytes())
+        original.delete()
+    }
+
     /** Edits of a page without the saved ones would take their place with the next save. */
     @Test
     fun editingWaitsForASaveOfAnEarlierPage() {
@@ -629,8 +672,10 @@ class SavingTests : DocumentTests() {
     }
 
     /** As the system changes to the dark theme while a place is being picked. */
-    private fun comeBackInANewActivity(): Pair<MainActivity, DocumentFragment> {
-        val (fragment, pageView) = openForEditing("test.odt")
+    private fun comeBackInANewActivity(
+        file: File = requireTestFile("test.odt")
+    ): Pair<MainActivity, DocumentFragment> {
+        val (fragment, pageView) = openForEditing(file)
         placeCaret(pageView)
         composeText(pageView, "KEPTWORD")
         awaitCheckpoint()

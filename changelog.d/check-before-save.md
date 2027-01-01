@@ -1,0 +1,1 @@
+- Saving no longer replaces what another app wrote into the file while it was open.

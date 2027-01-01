@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
 import app.opendocument.droid.files.ParcelUtil
+import app.opendocument.droid.library.Origin
 
 /**
  * What the user asked for: a document to open, and how.
@@ -26,6 +27,9 @@ class DocumentRequest(val uri: Uri, val persistentUri: Boolean) : Parcelable {
 
     /** When what is at [uri] had last changed as it was read, or null where unknown. */
     var modified: Long? = null
+
+    /** What our own save left at [uri] since it was read. */
+    var written: Origin? = null
 
     /** What is at [uri] could not be read as the edits of [checkpoint] were opened. */
     var originMissing: Boolean = false

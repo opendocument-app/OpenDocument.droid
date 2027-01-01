@@ -481,6 +481,24 @@ class OpenDocumentsTests : DocumentTests() {
     }
 
     @Test
+    fun aSaveKeepsWhatAnotherAppWrote() {
+        val original = copyOf("test.odt", "written-elsewhere.odt")
+        val (fragment, pageView) = openForEditing(original)
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.hasUnsavedEdits() })
+        requireTestFile("style-various-1.docx").copyTo(original, overwrite = true)
+        val written = original.readBytes()
+
+        onMain { fragment.prepareSave { fragment.save(uriOf(original)) } }
+
+        assertSaysThatTheOriginalChanged(original.name)
+        Assert.assertArrayEquals(written, original.readBytes())
+        Assert.assertTrue(fragment.hasUnsavedEdits())
+        Assert.assertTrue("the next save asks where to", fragment.isApartFromOriginal)
+    }
+
+    @Test
     fun onlyDocumentsWithoutEditsCloseThemselves() {
         val file = IdentifiedFile(Uri.EMPTY, "a.odt", null, "odt")
         val long = System.currentTimeMillis() - OpenDocuments.MAX_UNSEEN_MS - 1

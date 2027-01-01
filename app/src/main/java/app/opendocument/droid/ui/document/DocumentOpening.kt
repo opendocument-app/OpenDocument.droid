@@ -165,6 +165,13 @@ class DocumentOpening(
         loader.reload(load.request, file, restorePosition = true)
     }
 
+    /** The edits of [document] are of an older file: says so, and a save asks for a place. */
+    fun setApartFromOriginal(document: LoadedDocument) {
+        document.request.originChanged = true
+        fragment.openDocument?.markOriginChanged()
+        (fragment.activity as? MainActivity)?.sayOriginalChanged(fragment)
+    }
+
     /**
      * The shown document is opened again. One nobody edited takes what the original has by now, and
      * one with edits says that they are of an older file.
@@ -185,9 +192,7 @@ class DocumentOpening(
                 return@checkOriginal
             }
             if (fragment.hasUnsavedEdits()) {
-                document.request.originChanged = true
-                fragment.openDocument?.markOriginChanged()
-                (fragment.activity as? MainActivity)?.sayOriginalChanged(fragment)
+                setApartFromOriginal(document)
             } else {
                 val request = document.request
                 load(
