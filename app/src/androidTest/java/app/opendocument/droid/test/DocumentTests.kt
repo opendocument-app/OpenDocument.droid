@@ -19,6 +19,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -247,6 +248,11 @@ abstract class DocumentTests {
         rule.finishActivity()
         instrumentation.waitForIdleSync()
         rule.launchActivity(null)
+    }
+
+    protected fun restoreFromDialog() {
+        awaitViewWithText(R.string.checkpoint_restore)
+        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(tapWithoutTouch())
     }
 
     protected fun awaitDocumentWith(text: String): DocumentFragment {

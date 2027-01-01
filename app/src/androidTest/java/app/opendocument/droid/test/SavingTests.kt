@@ -9,6 +9,7 @@ import android.os.Parcel
 import android.os.SystemClock
 import android.widget.TextView
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.VerificationModes.times
@@ -22,6 +23,7 @@ import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.files.UploadOnCloseProvider
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.activity.MainActivity
 import app.opendocument.droid.ui.widget.DocumentAction
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -477,6 +479,62 @@ class SavingTests : DocumentTests() {
         Assert.assertTrue("the photo is saved", target.length() > PHOTO_BYTES)
         Assert.assertFalse("what is on screen is what was saved", again.hasUnsavedEdits())
         target.delete()
+    }
+
+    @Test
+    fun whatIsSavedInANewActivityIsNotAskedAbout() {
+        val (activity, fragment) = comeBackInANewActivity()
+
+        val target = emptyTarget()
+        onMain {
+            activity.saves.restoreState(Bundle())
+            fragment.save(uriOf(target))
+        }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { fragment.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue(contentOf(target).contains("KEPTWORD"))
+        Assert.assertTrue(
+            "nothing is left to ask about",
+            waitFor(EDIT_MODE_TIMEOUT_MS) { checkpoints().list().isEmpty() },
+        )
+        onView(withText(R.string.checkpoint_restore)).check(doesNotExist())
+        target.delete()
+    }
+
+    @Test
+    fun aSaveGivenUpInANewActivityAsksAboutTheEdits() {
+        val (activity, _) = comeBackInANewActivity()
+
+        onMain {
+            activity.saves.restoreState(Bundle())
+            activity.saves.onFailed(uriOf(emptyTarget()))
+        }
+
+        restoreFromDialog()
+        awaitDocumentWith("KEPTWORD")
+    }
+
+    /** As the system changes to the dark theme while a place is being picked. */
+    private fun comeBackInANewActivity(): Pair<MainActivity, DocumentFragment> {
+        val (fragment, pageView) = openForEditing("test.odt")
+        placeCaret(pageView)
+        composeText(pageView, "KEPTWORD")
+        awaitCheckpoint()
+        prepareSave(fragment)
+        val activity = mainActivityActivityTestRule.activity
+        onMain {
+            activity.saves.restoreState(
+                Bundle().apply { putParcelable("SAVING_FILE", fragment.cacheUri) }
+            )
+        }
+        val recreated = requireNotNull(recreate(activity))
+        val again = requireNotNull(waitForDocumentFragment(recreated, 10000))
+        settleCheckpoints()
+        onView(withText(R.string.checkpoint_restore)).check(doesNotExist())
+
+        return recreated to again
     }
 
     /** Opens a document and inserts a photo of more than [PHOTO_BYTES]. */

@@ -52,6 +52,11 @@ class DocumentViewModel : ViewModel() {
             field = value
         }
 
+    /**
+     * Has edits that went with their page while they were being saved. Asked about if that fails.
+     */
+    var leftSession: Checkpoints.Session? = null
+
     /** Newer edits than the restored ones on screen wait for an answer. */
     var asksAboutNewerEdits = false
 

@@ -592,11 +592,6 @@ class CheckpointTests : DocumentTests() {
     }
 
     /** The screen has the focus again once the question, and any after it, is answered. */
-    private fun restoreFromDialog() {
-        awaitViewWithText(R.string.checkpoint_restore)
-        onView(withText(R.string.checkpoint_restore)).inRoot(isDialog()).perform(tapWithoutTouch())
-    }
-
     private fun pageUrl(pageView: PageView): String? {
         val url = AtomicReference<String?>()
         onMain { url.set(pageView.url) }

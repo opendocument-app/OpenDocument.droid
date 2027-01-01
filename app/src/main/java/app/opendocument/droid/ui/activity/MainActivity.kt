@@ -196,7 +196,10 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         SaveRequests(
             this,
             onPicking = { leftForOwnActivity = true },
-            onOver = { loadStale() },
+            onOver = {
+                loadStale()
+                halves.all.forEach { it.offerLeftEdits() }
+            },
         )
 
     /**

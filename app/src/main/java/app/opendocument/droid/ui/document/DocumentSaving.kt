@@ -137,6 +137,7 @@ class DocumentSaving(
         }
 
         state.currentEditPayload = null
+        keeper.endLeftSession(payload)
 
         SnackbarHelper.show(
             fragment.requireActivity(),
@@ -275,6 +276,7 @@ class DocumentSaving(
         )
         // another document would take the message away
         end(isOver = false)
+        keeper.offerLeftEdits()
     }
 
     /** The save under way is over: the document is what was saved, or as unsaved as before. */
