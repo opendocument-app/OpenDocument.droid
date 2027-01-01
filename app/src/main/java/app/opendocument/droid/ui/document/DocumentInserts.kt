@@ -18,6 +18,7 @@ import app.opendocument.droid.document.InsertedPicture
 import app.opendocument.droid.settings.SignatureStore
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.activity.DocumentFragment
+import app.opendocument.droid.ui.widget.PageList
 import app.opendocument.droid.ui.widget.SignatureDialog
 import app.opendocument.droid.ui.widget.SignaturePad
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -38,6 +39,7 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     private val handler = Handler(Looper.getMainLooper())
     private var signatureDialog: SignatureDialog? = null
     private var commentDialog: Dialog? = null
+    private var layoutDialog: Dialog? = null
 
     /** The picked picture on its way into the page. */
     private val picturePicker =
@@ -205,21 +207,33 @@ class DocumentInserts(private val fragment: DocumentFragment) {
         }
     }
 
-    /** Adds a slide after the current one, asking for its layout where there is a choice. */
-    fun slide(layouts: List<String>, index: Int? = null) {
+    /**
+     * Adds a slide after the current one, asking for its layout where there is a choice. The usual
+     * one is chosen already.
+     */
+    fun slide(layouts: PageList.SlideLayouts, index: Int? = null) {
         if (!fragment.isAdded) {
             return
         }
 
-        when (layouts.size) {
+        val names = layouts.names
+        when (names.size) {
             0 -> onRefused("unsupportedEdit")
             1 -> insertSlide(0, index)
-            else ->
-                MaterialAlertDialogBuilder(fragment.requireContext())
-                    .setTitle(R.string.slide_layout_title)
-                    .setItems(layouts.toTypedArray()) { _, which -> insertSlide(which, index) }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+            else -> {
+                var chosen = layouts.usual ?: 0
+                layoutDialog =
+                    MaterialAlertDialogBuilder(fragment.requireContext())
+                        .setTitle(R.string.slide_layout_title)
+                        .setSingleChoiceItems(names.toTypedArray(), chosen) { _, which ->
+                            chosen = which
+                        }
+                        .setPositiveButton(R.string.tool_add_slide) { _, _ ->
+                            insertSlide(chosen, index)
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+            }
         }
     }
 
@@ -234,6 +248,8 @@ class DocumentInserts(private val fragment: DocumentFragment) {
         signatureDialog = null
         commentDialog?.dismiss()
         commentDialog = null
+        layoutDialog?.dismiss()
+        layoutDialog = null
     }
 
     private companion object {

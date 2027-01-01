@@ -96,12 +96,21 @@ class PageList(private val view: PageView, private val script: PageScript) {
         )
     }
 
-    /** The names of the layouts `odr.editing.insertSlide` counts, in its order. */
-    fun slideLayouts(callback: (List<String>) -> Unit) {
-        view.evaluateJavascript(
-            "window.odr && odr.editing && odr.editing.slideLayouts ? odr.editing.slideLayouts() : []"
-        ) {
-            callback(PageScript.strings(it))
+    /**
+     * The names of the layouts `odr.editing.insertSlide` counts, in its order. [usual] is the one a
+     * new slide mostly has, or null.
+     */
+    class SlideLayouts(val names: List<String>, val usual: Int?)
+
+    fun slideLayouts(callback: (SlideLayouts) -> Unit) {
+        view.evaluateJavascript(script.call("slideLayouts")) {
+            val answer = PageScript.json(it)
+            callback(
+                SlideLayouts(
+                    PageScript.strings(answer?.optJSONArray("names")),
+                    answer?.optInt("usual", -1)?.takeIf { usual -> usual >= 0 },
+                )
+            )
         }
     }
 

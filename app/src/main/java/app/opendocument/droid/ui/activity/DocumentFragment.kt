@@ -47,6 +47,7 @@ import app.opendocument.droid.ui.document.OverviewController
 import app.opendocument.droid.ui.document.PasswordPrompt
 import app.opendocument.droid.ui.document.SearchBar
 import app.opendocument.droid.ui.widget.DocumentActions
+import app.opendocument.droid.ui.widget.PageList
 import app.opendocument.droid.ui.widget.PageView
 import app.opendocument.droid.ui.widget.WIDE_DP
 import java.io.File
@@ -713,7 +714,7 @@ class DocumentFragment : Fragment() {
         }
     }
 
-    fun addSlide(layouts: List<String>, index: Int? = null) = inserts.slide(layouts, index)
+    fun addSlide(layouts: PageList.SlideLayouts, index: Int? = null) = inserts.slide(layouts, index)
 
     fun setTextScale(scale: Float) {
         pageView?.setTextScale(scale)
