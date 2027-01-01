@@ -70,7 +70,6 @@ class DocumentInserts(private val fragment: DocumentFragment) {
                 return@askForCaret
             }
 
-            onToolArmed(null)
             SnackbarHelper.show(
                 fragment.requireActivity(),
                 R.string.insert_needs_cursor,
@@ -80,7 +79,6 @@ class DocumentInserts(private val fragment: DocumentFragment) {
 
     /** The system's picker, which hands over the one picture and needs no permission. */
     private fun pickPicture() {
-        fragment.pageView?.editor?.keepSelection()
         try {
             picturePicker.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -130,7 +128,6 @@ class DocumentInserts(private val fragment: DocumentFragment) {
     private fun askForComment() {
         val pageView = fragment.pageView ?: return
         val document = fragment.lastDocument
-        pageView.editor.keepSelection()
 
         val builder = MaterialAlertDialogBuilder(fragment.requireContext())
         val fields = LayoutInflater.from(builder.context).inflate(R.layout.dialog_comment, null)
@@ -146,15 +143,13 @@ class DocumentInserts(private val fragment: DocumentFragment) {
                 .setView(fields)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
-                    // the page takes one line without tabs
-                    val line = { field: EditText ->
-                        field.text.toString().replace(Regex("\\s+"), " ").trim()
-                    }
-                    if (line(text).isEmpty() || document !== fragment.lastDocument) {
+                    val comment = text.text.trim().toString()
+                    val name = author.text.trim().toString()
+                    if (comment.isEmpty() || document !== fragment.lastDocument) {
                         return@setPositiveButton
                     }
-                    preferences.edit { putString(COMMENT_AUTHOR, line(author)) }
-                    pageView.editor.insertComment(line(text), line(author))
+                    preferences.edit { putString(COMMENT_AUTHOR, name) }
+                    pageView.editor.insertComment(comment, name)
                 }
                 .create()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)

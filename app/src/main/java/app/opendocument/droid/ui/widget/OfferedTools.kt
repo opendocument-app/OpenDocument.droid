@@ -4,32 +4,24 @@ import app.opendocument.droid.ui.widget.EditingToolSpecs.FOLD_ORDER
 import app.opendocument.droid.ui.widget.EditingToolSpecs.Group
 import app.opendocument.droid.ui.widget.EditingToolSpecs.INSERTS
 import app.opendocument.droid.ui.widget.EditingToolSpecs.Kind
-import app.opendocument.droid.ui.widget.EditingToolSpecs.LOCKED_GESTURES
-import app.opendocument.droid.ui.widget.EditingToolSpecs.LOCKED_IN_DRAWING
-import app.opendocument.droid.ui.widget.EditingToolSpecs.TEXT_COLOR
 import app.opendocument.droid.ui.widget.EditingToolSpecs.TEXT_FORMATS
 
 /**
  * Which tools there are for a page of [kind], by what it takes: [offers], or everything where that
- * is null. [isDrawing] is a drawing's page, which takes less than a text does. [isInTable] is where
- * the caret of a text is.
+ * is null. [isInTable] is where the caret of a text is.
  */
 internal data class OfferedTools(
     val kind: Kind,
     val offers: EditingTools.Offers?,
     val isLocked: Boolean,
-    val isDrawing: Boolean,
     val isInTable: Boolean,
 ) {
 
-    /** A locked page names none of its structure edits; they are offered as pro all the same. */
+    /** What only pro does is offered by a locked page too. */
     fun takes(gesture: String): Boolean {
         val offers = offers ?: return true
 
-        return gesture in offers.gestures ||
-            (isLocked &&
-                TEXT_COLOR in offers.formats &&
-                gesture in (if (isDrawing) LOCKED_IN_DRAWING else LOCKED_GESTURES[kind].orEmpty()))
+        return gesture in offers.gestures || (isLocked && gesture in offers.documentGestures)
     }
 
     fun formats(key: String): Boolean = offers?.formats?.contains(key) ?: true

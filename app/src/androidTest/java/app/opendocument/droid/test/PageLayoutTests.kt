@@ -585,9 +585,6 @@ class PageLayoutTests : DocumentTests() {
             "window.scrollY > 100 &&" +
                 " Math.abs(window.scrollY - $MIDDLE) < window.innerHeight / 2"
 
-        /** Until then, text further down than the laid out pages still moves. */
-        const val IS_LAID_OUT = "!document.querySelector('[aria-busy]')"
-
         /** What the page shows when it reports no page: its webview, scroll, zoom and pages. */
         const val PAGE_DIAGNOSIS =
             "(function () {" +

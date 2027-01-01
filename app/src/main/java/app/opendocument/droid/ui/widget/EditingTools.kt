@@ -103,8 +103,15 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         DELETE_TABLE,
     }
 
-    /** What the page takes: `gestures` and `formats` of its `odr.getCapabilities()`. */
-    data class Offers(val gestures: Set<String>, val formats: Set<String>)
+    /**
+     * What the page takes, in the names of its `odr.getCapabilities()`. [documentGestures] is what
+     * it would take with pro.
+     */
+    data class Offers(
+        val gestures: Set<String>,
+        val formats: Set<String>,
+        val documentGestures: Set<String> = gestures,
+    )
 
     var listener: Listener? = null
 
@@ -221,15 +228,13 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
      * The formatting tools. A [sheet] takes a fill where a document takes a highlight, no
      * `justify`, and the table's tools. [locked] adds pro's badge, and makes every tool but the
      * free one offer pro. [trialDays] marks them the same way, and the badge counts the days. A
-     * [presentation] adds the slide tools, and a [drawing] takes no table and no comment. What
-     * [offers] leaves out is not shown; null is all.
+     * [presentation] adds the slide tools. What [offers] leaves out is not shown; null is all.
      */
     fun showFormatting(
         sheet: Boolean,
         locked: Boolean,
         trialDays: Int?,
         presentation: Boolean = false,
-        drawing: Boolean = false,
         offers: Offers? = null,
     ) {
         val kind =
@@ -238,12 +243,12 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
                 presentation -> Kind.PRESENTATION
                 else -> Kind.DOCUMENT
             }
-        show(kind, locked, trialDays, offers, drawing)
+        show(kind, locked, trialDays, offers)
     }
 
     /** The marking tools of a pdf, each with a colour of its own, the eraser and the signature. */
     fun showMarking(locked: Boolean, trialDays: Int?) {
-        show(Kind.PDF, locked, trialDays, null, drawing = false)
+        show(Kind.PDF, locked, trialDays, null)
     }
 
     private fun show(
@@ -251,10 +256,9 @@ class EditingTools(context: Context, attributeSet: AttributeSet?) :
         locked: Boolean,
         trialDays: Int?,
         offers: Offers?,
-        drawing: Boolean,
     ) {
         val last = offered
-        val offered = OfferedTools(kind, offers, locked, drawing, inTable)
+        val offered = OfferedTools(kind, offers, locked, inTable)
         // the page repeats its answer, which must not close an open palette
         if (visibility == View.VISIBLE && last == offered && this.trialDays == trialDays) {
             return

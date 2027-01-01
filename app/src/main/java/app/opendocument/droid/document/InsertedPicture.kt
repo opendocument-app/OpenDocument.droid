@@ -8,15 +8,9 @@ import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.Locale
 
-/** A picked picture as `odr.editing.insertImage` takes it: [width] and [height] are lengths. */
-class InsertedPicture(
-    val data: ByteArray,
-    val type: String,
-    val width: String,
-    val height: String,
-) {
+/** A picked picture as `odr.editing.insertImage` takes it, which sizes it. */
+class InsertedPicture(val data: ByteArray, val type: String) {
 
     companion object {
 
@@ -25,9 +19,6 @@ class InsertedPicture(
 
         /** The longer side a picture is written with where it has to be written anew. */
         private const val MAX_PIXELS = 3000
-
-        /** The longest side on the page, in centimeters. */
-        private const val MAX_SIDE = 12.0
 
         private val TYPES = setOf("image/png", "image/jpeg", "image/gif")
 
@@ -48,7 +39,7 @@ class InsertedPicture(
 
             val degrees = degreesOf(bytes)
             if (degrees == 0 && bytes.size <= MAX_BYTES && bounds.outMimeType in TYPES) {
-                return of(bytes, bounds.outMimeType, bounds.outWidth, bounds.outHeight)
+                return InsertedPicture(bytes, bounds.outMimeType)
             }
 
             return rewrite(bytes, bounds, degrees)
@@ -81,11 +72,9 @@ class InsertedPicture(
                 throw IOException("the picture is too large")
             }
 
-            return of(
+            return InsertedPicture(
                 written.toByteArray(),
                 if (png) "image/png" else "image/jpeg",
-                bitmap.width,
-                bitmap.height,
             )
         }
 
@@ -103,16 +92,5 @@ class InsertedPicture(
             } catch (e: IOException) {
                 0
             }
-
-        /** At its own size for 96 pixels an inch, unless that is longer than [MAX_SIDE]. */
-        private fun of(data: ByteArray, type: String, width: Int, height: Int): InsertedPicture {
-            val centimeters = 2.54 / 96
-            val fit = minOf(1.0, MAX_SIDE / (maxOf(width, height) * centimeters))
-            val length = { pixels: Int ->
-                String.format(Locale.ROOT, "%.2fcm", maxOf(0.01, pixels * centimeters * fit))
-            }
-
-            return InsertedPicture(data, type, length(width), length(height))
-        }
     }
 }

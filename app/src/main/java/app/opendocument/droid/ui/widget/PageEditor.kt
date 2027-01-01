@@ -30,7 +30,7 @@ class PageEditor(private val page: PageView, private val script: PageScript) {
                 kind == EditingKind.ANNOTATION ->
                     if (isEditing) "void 0"
                     else "window.odr && odr.annotation && odr.annotation.setTool(null)"
-                isEditing -> script.call("enableEditing")
+                isEditing -> "window.odr && odr.editing && odr.editing.enable()"
                 else -> "window.odr && odr.editing && odr.editing.disable()"
             },
             null,
@@ -88,22 +88,12 @@ class PageEditor(private val page: PageView, private val script: PageScript) {
     }
 
     /**
-     * Calls [function] of `odr.editing`, such as `insertRows`, on the selected rows or columns. In
-     * a text it is the call for the table the caret is in.
+     * Calls [function] of `odr.editing`, such as `insertRows`, on the selected rows or columns, or
+     * in a text on the table the caret is in.
      */
     fun editStructure(function: String, where: String?) {
         val argument = where?.let { JSONObject.quote(it) } ?: ""
-        val after = where == "below" || where == "right"
-        page.evaluateJavascript(
-            when {
-                kind != EditingKind.DOCUMENT -> "odr.editing.$function($argument)"
-                function == "insertRows" -> "odr.editing.insertTableRow({after: $after})"
-                function == "insertColumns" -> "odr.editing.insertTableColumn({after: $after})"
-                function == "deleteRows" -> "odr.editing.removeTableRow()"
-                else -> "odr.editing.removeTableColumn()"
-            },
-            null,
-        )
+        page.evaluateJavascript("odr.editing.$function($argument)", null)
     }
 
     /** Moves the selected paragraphs in, or [out]; items of a list by a level. */
@@ -119,53 +109,46 @@ class PageEditor(private val page: PageView, private val script: PageScript) {
         page.evaluateJavascript("odr.editing.removeTable()", null)
     }
 
-    /** Whether the page has a caret for an insert. Without one, an armed pen goes down. */
+    /**
+     * Whether the page has a place for an insert: the caret, or where it last was. An armed pen
+     * goes down.
+     */
     fun askForCaret(callback: (hasCaret: Boolean) -> Unit) {
         page.evaluateJavascript(script.call("hasCaret")) { callback(it == "true") }
     }
 
-    /** Remembers the selection, which a picker or a dialog over the page can take away. */
-    fun keepSelection() {
-        page.evaluateJavascript(script.call("keepSelection"), null)
-    }
-
-    /** Puts [picture] at the kept selection, or in the middle of the current slide. */
+    /** Puts [picture] at the caret, or in the middle of the current slide. */
     fun insertPicture(picture: InsertedPicture) {
         val request =
             JSONObject()
                 .put("data", Base64.encodeToString(picture.data, Base64.NO_WRAP))
                 .put("type", picture.type)
-                .put("width", picture.width)
-                .put("height", picture.height)
-        val function =
-            if (kind == EditingKind.PRESENTATION) "insertPictureOnCurrentSlide"
-            else "insertPictureAtSelection"
-        page.evaluateJavascript(script.call(function, request), null)
+        page.evaluateJavascript(
+            if (kind == EditingKind.PRESENTATION) {
+                script.call("insertPictureOnCurrentSlide", request)
+            } else {
+                "odr.editing.insertImage($request)"
+            },
+            null,
+        )
     }
 
-    /** Puts a comment at the kept selection. The page takes one line without tabs. */
+    /** Puts a comment at the caret. The page makes one line of it. */
     fun insertComment(text: String, author: String) {
         val comment = JSONObject().put("text", text).put("author", author)
-        page.evaluateJavascript(script.call("insertCommentAtSelection", comment), null)
+        page.evaluateJavascript("odr.editing.insertComment($comment)", null)
     }
 
     /**
      * Arms `pen` or `eraser`, or puts it down where it is armed. With [recolor] the pen only takes
-     * [color]. [callback] gets the tool left armed.
+     * [color]. The page tells which tool is left armed.
      */
-    fun pressDrawTool(
-        tool: String,
-        color: Int,
-        recolor: Boolean,
-        callback: (armed: String?) -> Unit,
-    ) {
+    fun pressDrawTool(tool: String, color: Int, recolor: Boolean) {
         val pen =
             JSONObject().put("color", EditingToolSpecs.hex(color)).put("width", "2pt").takeIf {
                 tool == EditingTools.PEN_TOOL
             }
-        page.evaluateJavascript(script.call("pressDrawTool", tool, pen, recolor)) {
-            callback(PageScript.string(it))
-        }
+        page.evaluateJavascript(script.call("pressDrawTool", tool, pen, recolor), null)
     }
 
     /**

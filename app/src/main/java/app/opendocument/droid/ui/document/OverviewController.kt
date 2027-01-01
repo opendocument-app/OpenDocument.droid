@@ -245,7 +245,7 @@ class OverviewController(
             null -> return
             Kind.SHEETS ->
                 view.setPages(
-                    sheets.names.map { PageOverview.Page(it.hashCode(), name = it) },
+                    sheets.names.map { PageOverview.Page(it, name = it) },
                     sheets.shown,
                 )
             else -> {
@@ -340,11 +340,11 @@ class OverviewController(
         }
     }
 
-    override fun onPicturesWanted(ids: List<Int>) {
+    override fun onPicturesWanted(ids: List<String>) {
         pictures?.want(ids)
     }
 
-    override fun pictureOf(id: Int) = pictures?.pictureOf(id)
+    override fun pictureOf(id: String) = pictures?.pictureOf(id)
 
     override fun onOverviewClosed() = close()
 

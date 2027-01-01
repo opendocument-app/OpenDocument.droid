@@ -179,13 +179,18 @@ class SavingTests : DocumentTests() {
         )
 
         val page = requireNotNull(fragment.pageView)
-        val words = "document.querySelectorAll('x-s')[40].textContent"
+        Assert.assertTrue(waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(page, IS_LAID_OUT) })
+        // the headers have runs too, which take no text
+        val run =
+            "Array.prototype.filter.call(document.querySelectorAll('x-s'), function (e) {" +
+                " return !e.closest('.odr-pagination-header'); })[40]"
+        val words = "$run.textContent"
         val before = requireNotNull(evaluateJavascript(page, words)).trim('"')
         placeCaret(page)
         Assert.assertTrue(
             pageAnswers(
                 page,
-                "(function(){var run = document.querySelectorAll('x-s')[40];" +
+                "(function(){var run = $run;" +
                     "getSelection().collapse(run.firstChild, 0); return true;})()",
             )
         )

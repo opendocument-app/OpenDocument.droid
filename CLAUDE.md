@@ -106,7 +106,8 @@ use the unsupported callback, reopen offer, and contact dialog.
 - Gate individual tools, not the entire edit mode. Highlighting and sheet fill remain free.
 - Undo, redo, and save belong to the action bar; formatting belongs to `EditingTools`. From
   600dp undo and redo are at the end of the strip, and Save and Done are words.
-- Ask the page what it takes (`PageView.offers`) before offering a tool.
+- Ask the page what it takes (`PageView.offers`) before offering a tool. Its `documentGestures` are
+  what Pro adds; keep no list of them.
 - An editable workbook is one page with all sheets, so that the page can add, move, and
   delete them; a large one falls back to a page per sheet.
 - The overview is `OverviewController`. Its pictures come from `PagePictures`: a second, non-editable

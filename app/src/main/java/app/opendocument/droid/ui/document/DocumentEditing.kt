@@ -84,7 +84,7 @@ class DocumentEditing(
             override fun onDrawTool(tool: String, color: Int, recolor: Boolean) {
                 analyticsManager.report("edit_draw_$tool")
 
-                fragment.pageView?.editor?.pressDrawTool(tool, color, recolor) { showArmedTool(it) }
+                fragment.pageView?.editor?.pressDrawTool(tool, color, recolor)
             }
 
             override fun onHistoryMoved() {
@@ -109,12 +109,7 @@ class DocumentEditing(
                 val pageView = fragment.pageView ?: return
                 when (edit) {
                     EditingTools.SlideEdit.ADD -> pageView.pages.slideLayouts { inserts.slide(it) }
-                    EditingTools.SlideEdit.DELETE ->
-                        pageView.pages.removeSlide { removed ->
-                            if (!removed) {
-                                showRefusal("lastSlide")
-                            }
-                        }
+                    EditingTools.SlideEdit.DELETE -> pageView.pages.removeSlide()
                     EditingTools.SlideEdit.EARLIER -> pageView.pages.moveSlide(-1)
                     EditingTools.SlideEdit.LATER -> pageView.pages.moveSlide(1)
                     EditingTools.SlideEdit.TEXT_BOX -> pageView.pages.insertTextBox()
@@ -185,11 +180,10 @@ class DocumentEditing(
     }
 
     fun setSelectionStyle(style: JSONObject) {
-        if (fragment.hasTools) tools.setSelectionStyle(style)
-    }
-
-    fun setInTable(inside: Boolean) {
-        if (fragment.hasTools) tools.setInTable(inside)
+        if (fragment.hasTools) {
+            tools.setInTable(style.optBoolean("table"))
+            tools.setSelectionStyle(style)
+        }
     }
 
     fun setUndoState(canUndo: Boolean, canRedo: Boolean) {
@@ -249,7 +243,6 @@ class DocumentEditing(
                         locked = !Features.advancedEditing,
                         trialDays = trialDays,
                         presentation = document.editing == EditingKind.PRESENTATION,
-                        drawing = document.isDrawing,
                         offers = offers,
                     )
             document.editing == EditingKind.ANNOTATION ->
@@ -336,8 +329,12 @@ class DocumentEditing(
                 "range" -> R.string.edit_refused_range
                 "array" -> R.string.edit_refused_array
                 "sheetCut" -> R.string.edit_refused_sheet_cut
-                "lastPage" -> R.string.edit_refused_last_page
-                "lastSlide" -> R.string.edit_refused_last_slide
+                "lastPage" ->
+                    if (fragment.editingKind == EditingKind.PRESENTATION) {
+                        R.string.edit_refused_last_slide
+                    } else {
+                        R.string.edit_refused_last_page
+                    }
                 else -> R.string.edit_refused_unsupported
             }
 

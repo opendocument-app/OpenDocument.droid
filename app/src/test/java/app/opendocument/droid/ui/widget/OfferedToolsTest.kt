@@ -13,21 +13,20 @@ class OfferedToolsTest {
         kind: Kind,
         gestures: Set<String> = emptySet(),
         formats: Set<String> = emptySet(),
+        documentGestures: Set<String> = gestures,
         isLocked: Boolean = false,
-        isDrawing: Boolean = false,
         isInTable: Boolean = false,
     ) =
         OfferedTools(
             kind,
-            EditingTools.Offers(gestures, formats),
+            EditingTools.Offers(gestures, formats, documentGestures),
             isLocked,
-            isDrawing,
             isInTable,
         )
 
     @Test
     fun aPageThatWasNotAskedTakesEverything() {
-        val tools = OfferedTools(Kind.SHEET, null, false, isDrawing = false, isInTable = false)
+        val tools = OfferedTools(Kind.SHEET, null, false, isInTable = false)
 
         assertTrue(tools.takes("insertRows"))
         assertEquals(listOf(Group.TEXT, Group.TABLE, Group.DRAW), tools.groups)
@@ -50,10 +49,10 @@ class OfferedToolsTest {
 
     @Test
     fun aLockedPageOffersItsStructureEditsAsPro() {
-        val locked = tools(Kind.DOCUMENT, formats = setOf("color"), isLocked = true)
+        val locked = tools(Kind.DOCUMENT, documentGestures = setOf("insertTable"), isLocked = true)
 
         assertTrue(locked.takes("insertTable"))
-        assertFalse(locked.copy(isDrawing = true).takes("insertTable"))
+        assertFalse(locked.takes("insertComment"))
         assertFalse(locked.copy(isLocked = false).takes("insertTable"))
     }
 
@@ -67,7 +66,7 @@ class OfferedToolsTest {
 
     @Test
     fun theGroupsFoldInAFixedOrder() {
-        val tools = OfferedTools(Kind.DOCUMENT, null, false, isDrawing = false, isInTable = true)
+        val tools = OfferedTools(Kind.DOCUMENT, null, false, isInTable = true)
 
         assertEquals(
             listOf(Group.INSERT, Group.LISTS, Group.TABLE, Group.TEXT),

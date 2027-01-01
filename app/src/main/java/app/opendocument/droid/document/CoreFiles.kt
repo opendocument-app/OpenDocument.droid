@@ -1,8 +1,6 @@
 package app.opendocument.droid.document
 
-import android.util.Log
 import app.opendocument.core.DecodedFile
-import app.opendocument.core.Document
 import app.opendocument.core.EncryptionState
 import app.opendocument.core.File as CoreFile
 import app.opendocument.core.Odr
@@ -40,29 +38,9 @@ object CoreFiles {
         return file.decrypt(password)
     }
 
-    /** The document [file] holds: a document file's, the one sheet of a csv, or a markdown text. */
-    fun documentOf(file: DecodedFile): Document? =
-        when {
-            file.isDocumentFile -> file.asDocumentFile().document()
-            file.isCsvFile -> documentOfText { file.asCsvFile().document() }
-            file.isMarkdownFile -> documentOfText { file.asMarkdownFile().document() }
-            else -> null
-        }
-
-    /** Null in an encoding the core cannot decode, which is still shown as plain text. */
-    private fun documentOfText(open: () -> Document): Document? =
-        try {
-            open()
-        } catch (e: OdrException) {
-            Log.w(TAG, "no document in this text", e)
-            null
-        }
-
     fun isDecrypted(file: DecodedFile): Boolean =
         file.encryptionState() == EncryptionState.DECRYPTED
 
     /** An encrypted file whose format odrcore cannot decrypt, whatever the password. */
     class UndecryptableFile(path: String) : IOException("cannot be decrypted: $path")
-
-    private const val TAG = "CoreFiles"
 }

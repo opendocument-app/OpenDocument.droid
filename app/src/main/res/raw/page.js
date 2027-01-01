@@ -16,8 +16,8 @@ function screenPart() {
 
 /**
  * The slide a slide tool acts on: the one holding the selection while it is on screen, else the one
- * across the middle of the screen, or -1. The page's own default keeps a selection that was
- * scrolled away from, which would delete a slide the user cannot see.
+ * across the middle of the screen, or -1. The page's own default does not see a pinch zoom, and
+ * would delete a slide the user cannot see.
  */
 function currentSlide() {
   var all = pageElements();
@@ -79,7 +79,10 @@ function turnPageUnlessMarking(by) {
   odr.setPage(odr.getPage() + by);
 }
 
-/** Of a workbook, on paper too, only the sheet on screen. */
+/**
+ * Of a workbook, on paper too, only the sheet on screen. The `page` of `odr.preparePrint` ends with
+ * the first preview, and the print dialog renders again for another paper.
+ */
 function printCurrentSheetOnly() {
   if (document.getElementById('odr-app-print')) return;
   var s = document.createElement('style');
@@ -95,25 +98,19 @@ function insertSlideAfterCurrent(layout) {
   return i >= 0 && odr.editing.insertSlide({layout: layout, index: i + 1});
 }
 
-/** Answers 'only' for the only slide, which is left. */
 function removeCurrentSlide() {
   if (!(window.odr && odr.editing)) return false;
   var i = currentSlide();
-  if (i < 0) return false;
-  if (pageElements().length < 2) return 'only';
-  return odr.editing.removeSlide({page: i});
+  return i >= 0 && odr.editing.removeSlide({page: i});
 }
 
-/** Keeps the slide in view. Nothing past either end. */
+/** Nothing past either end. */
 function moveCurrentSlide(by) {
   if (!(window.odr && odr.editing)) return false;
-  var all = pageElements();
   var i = currentSlide();
   var to = i + by;
-  if (i < 0 || to < 0 || to >= all.length) return false;
-  var moved = odr.editing.moveSlide({page: i, index: to});
-  all[i].scrollIntoView({block: 'nearest'});
-  return moved;
+  if (i < 0 || to < 0 || to >= odr.getPageCount()) return false;
+  return odr.editing.moveSlide({page: i, index: to});
 }
 
 function insertTextBoxOnCurrentSlide() {
@@ -132,43 +129,18 @@ function insertPictureOnCurrentSlide(picture) {
   return odr.editing.insertImage(picture);
 }
 
-/** The selection goes as a picker or a dialog opens over the page. */
-function keepSelection() {
-  var s = getSelection();
-  window.odrAppRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
-}
-
-function restoreSelection() {
-  if (window.odrAppRange && !getSelection().rangeCount) {
-    getSelection().addRange(window.odrAppRange);
-  }
-  window.odrAppRange = null;
-}
-
-function insertPictureAtSelection(picture) {
-  restoreSelection();
-  return odr.editing.insertImage(picture);
-}
-
-function insertCommentAtSelection(comment) {
-  restoreSelection();
-  return odr.editing.insertComment(comment);
-}
-
-/** Whether there is a caret. Without one the pen goes down, as it takes the caret away. */
+/** Whether an insert has a place to go to. The pen goes down, or the next tap would draw. */
 function hasCaret() {
-  if (getSelection().rangeCount) return true;
   if (odr.editing.getTool()) odr.editing.setTool(null);
-  return false;
+  return odr.editing.hasCaret();
 }
 
-/** Answers the tool left armed. A null [pen] leaves the pen as it is. */
+/** A null [pen] leaves the pen as it is. */
 function pressDrawTool(tool, pen, isRecolored) {
   var e = window.odr && odr.editing;
-  if (!e) return null;
+  if (!e) return;
   if (pen) e.setPen(pen);
   if (!isRecolored) e.setTool(e.getTool() === tool ? null : tool);
-  return e.getTool();
 }
 
 /** Answers the tool left armed. */
@@ -188,22 +160,20 @@ function armStamp(strokes, color, width, toggles) {
 
 /**
  * Whether a pointer is down on the page, or a composition changed a moment ago. An Android keyboard
- * keeps a word composed for as long as the caret is in it, so an older one is not waited for. The
- * first call starts watching.
+ * keeps a word composed for as long as the caret is in it, so the `composing` of `odr.getActivity`
+ * would hold up every checkpoint. The first call starts watching.
  */
 function isTakingInput() {
-  var w = window.odrAppInput;
-  if (!w) {
-    w = window.odrAppInput = {composed: 0, down: 0};
-    var on = function (names, act) {
-      names.forEach(function (name) { document.addEventListener(name, act, true); });
-    };
-    on(['compositionstart', 'compositionupdate'], function () { w.composed = Date.now(); });
-    on(['compositionend'], function () { w.composed = 0; });
-    on(['pointerdown'], function () { w.down = Date.now(); });
-    on(['pointerup', 'pointercancel'], function () { w.down = 0; });
+  if (window.odrAppComposed === undefined) {
+    window.odrAppComposed = 0;
+    ['compositionstart', 'compositionupdate', 'compositionend'].forEach(function (name) {
+      document.addEventListener(name, function () {
+        window.odrAppComposed = name === 'compositionend' ? 0 : Date.now();
+      }, true);
+    });
   }
-  return Date.now() - w.composed < 1500 || Date.now() - w.down < 20000;
+  var isPressed = !!(window.odr && odr.getActivity && odr.getActivity().pressed);
+  return isPressed || Date.now() - window.odrAppComposed < 1500;
 }
 
 /** The names of a workbook's sheets, and the one shown. */
@@ -212,80 +182,41 @@ function sheets() {
   return {names: odr.editing.sheetNames(), shown: odr.getPage()};
 }
 
-/**
- * A turn to the sheet that shows would scroll it to its top, and the editor of an open cell would
- * stay over the other sheet.
- */
+/** A turn to the sheet that shows would scroll it to its top. */
 function showPage(index) {
   if (!window.odr || !odr.setPage || odr.getPage() === index) return;
-  if (document.activeElement) document.activeElement.blur();
   odr.setPage(index);
 }
 
-/**
- * The pages or slides, the current one, and the unsaved operations of a presentation. An element
- * keeps its id, also where an undo puts it back.
- */
+/** The pages or slides, the current one, and the unsaved operations of a presentation. */
 function pages() {
-  if (!window.odr) return null;
+  if (!window.odr || !odr.getPages) return null;
 
-  var all = document.querySelectorAll('.odr-pages > [data-odr-page]');
-  if (!all.length) all = document.querySelectorAll('.odr-page');
-
-  var editing = odr.editing;
-  var hasSlides = editing && editing.slideLayouts && editing.slideLayouts().length;
-  var kept =
-    odr.annotation && odr.annotation.getPages && !hasSlides ? odr.annotation.getPages() : null;
+  var all = odr.getPages();
+  var kept = odr.annotation ? odr.annotation.getPages() : null;
   if (kept && kept.length !== all.length) kept = null;
 
   var operations = '';
-  if (!kept && editing && editing.getOperations) {
-    operations = editing.getOperations();
+  if (!kept && odr.editing) {
+    operations = odr.editing.getOperations();
     if (!JSON.parse(operations).ops.length) operations = '';
   }
 
   var ratio = 0.707;
+  var unnamed = 0;
   return {
     current: odr.getPage() || 0,
     operations: operations,
-    pages: Array.prototype.map.call(all, function (e, i) {
-      window.odrAppPages = window.odrAppPages || 0;
-      if (!e.odrAppPage) e.odrAppPage = ++window.odrAppPages;
-      if (e.offsetHeight) ratio = e.offsetWidth / e.offsetHeight;
+    pages: all.map(function (page, i) {
+      if (page.width && page.height) ratio = page.width / page.height;
       var k = kept && kept[i];
       return {
-        id: e.odrAppPage,
+        // a blank page has no id, and one is like another
+        id: page.id === null ? 'unnamed' + unnamed++ : String(page.id),
         source: k ? (k.blank ? -1 : k.page) : i,
         turn: k ? ((k.rotate % 360) + 360) % 360 : 0,
         ratio: ratio
       };
     })
   };
-}
-
-function enableEditing() {
-  if (!window.odr || !odr.editing) return;
-  odr.editing.enable();
-  reportTableCaret();
-}
-
-/** Says whether the caret of a text is in a table: now, and when it goes into one or out of it. */
-function reportTableCaret() {
-  if (!odr.editing.supports('insertTableRow')) return;
-
-  function report(isFirst) {
-    var s = getSelection();
-    var n = s && s.anchorNode;
-    var e = n && (n.nodeType === 1 ? n : n.parentElement);
-    var inside = !!(e && e.closest('td'));
-    if (!isFirst && inside === window.odrAppTableCaret.inside) return;
-    window.odrAppTableCaret.inside = inside;
-    odrHost.postMessage(JSON.stringify({type: 'tableCaret', detail: {inside: inside}}));
-  }
-
-  if (!window.odrAppTableCaret) {
-    window.odrAppTableCaret = {inside: false};
-    document.addEventListener('selectionchange', function () { report(false); });
-  }
-  report(true);
 }

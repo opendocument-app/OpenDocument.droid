@@ -687,10 +687,6 @@ class DocumentFragment : Fragment() {
                 editing.showArmedTool(tool)
             }
 
-            override fun onTableCaret(inside: Boolean) {
-                editing.setInTable(inside)
-            }
-
             override fun onCellsStale(count: Int) {
                 editing.onCellsStale(count)
             }

@@ -31,7 +31,7 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
 
     /** [ratio] is the width by the height as shown, [turn] the degrees its picture lacks. */
     data class Page(
-        val id: Int,
+        val id: String,
         val name: String? = null,
         val ratio: Float = 1f,
         val turn: Int = 0,
@@ -55,9 +55,9 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
         fun onPageMoved(from: Int, to: Int)
 
         /** The pages near the visible part, the visible ones first. */
-        fun onPicturesWanted(ids: List<Int>)
+        fun onPicturesWanted(ids: List<String>)
 
-        fun pictureOf(id: Int): Bitmap?
+        fun pictureOf(id: String): Bitmap?
 
         fun onOverviewClosed()
     }
@@ -239,7 +239,7 @@ class PageOverview(context: Context, attributeSet: AttributeSet?) :
     }
 
     /** The picture of the page with [id] is there. */
-    fun onPicture(id: Int) {
+    fun onPicture(id: String) {
         val index = pages.indexOfFirst { it.id == id }
         if (index < 0) {
             return

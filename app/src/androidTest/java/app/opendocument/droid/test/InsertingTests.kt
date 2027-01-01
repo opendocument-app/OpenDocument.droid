@@ -3,6 +3,7 @@ package app.opendocument.droid.test
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
+import android.os.SystemClock
 import android.util.Base64
 import android.view.View
 import android.widget.ListView
@@ -170,19 +171,45 @@ class InsertingTests : DocumentTests() {
         Assert.assertTrue("the table should get a row", wrote("insertRows"))
 
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
-        onMain {
-            pageView.editor.keepSelection()
-            pageView.editor.insertPicture(InsertedPicture(ONE_PIXEL, "image/png", "1cm", "1cm"))
-        }
+        onMain { pageView.editor.insertPicture(InsertedPicture(ONE_PIXEL, "image/png")) }
         Assert.assertTrue("a picture should be added", wrote("insertImage"))
 
+        // a dialog can take the selection away, and the page still knows where it was
         pageAnswers(pageView, CARET_IN_FIRST_RUN)
-        onMain {
-            pageView.editor.keepSelection()
-            pageView.editor.insertComment("a remark", "Somebody")
-        }
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.editing.hasCaret()") }
+        )
+        SystemClock.sleep(300)
+        pageAnswers(pageView, "(getSelection().removeAllRanges(), true)")
+        onMain { pageView.editor.insertComment("a\nremark", "Somebody") }
         Assert.assertTrue("a comment should be added", wrote("a remark"))
         Assert.assertTrue("edits should be unsaved", documentFragment.hasUnsavedEdits())
+    }
+
+    /** The pen takes the selection away, and the page still knows where the caret was. */
+    @Test
+    fun anInsertPutsThePenDown() {
+        Assume.assumeTrue(Features.advancedEditing)
+        val (_, pageView) = openForEditing("test.odt")
+        pageAnswers(pageView, CARET_IN_FIRST_RUN)
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { pageAnswers(pageView, "odr.editing.hasCaret()") }
+        )
+        SystemClock.sleep(300)
+        pageAnswers(pageView, "odr.editing.setTool('pen')")
+
+        onView(withTool(R.string.tool_group_insert))
+            .withFailureHandler { _, _ -> }
+            .perform(scrollTo(), tapWithoutTouch())
+        onView(withTool(R.string.tool_insert_table)).perform(scrollTo(), tapWithoutTouch())
+
+        Assert.assertTrue(
+            "a table should be added",
+            waitFor(EDIT_MODE_TIMEOUT_MS) {
+                pageAnswers(pageView, "odr.editing.getOperations().indexOf('insertTable') >= 0")
+            },
+        )
+        Assert.assertTrue(pageAnswers(pageView, "odr.editing.getTool() === null"))
     }
 
     /** Before the comment is typed, not after. */

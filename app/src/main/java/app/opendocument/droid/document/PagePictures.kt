@@ -37,21 +37,21 @@ class PagePictures(
 ) {
 
     /** Told the id of a page that has a new picture. */
-    var onPicture: ((Int) -> Unit)? = null
+    var onPicture: ((String) -> Unit)? = null
 
     /** Where a page is rendered. It has to be in the window, behind something opaque. */
     val webView: WebView = newWebView()
 
-    private val pictures = mutableMapOf<Int, Bitmap>()
+    private val pictures = mutableMapOf<String, Bitmap>()
 
     /** Taken before the last edit: shown until the new one is there. */
-    private val stale = mutableSetOf<Int>()
-    private val failed = mutableSetOf<Int>()
+    private val stale = mutableSetOf<String>()
+    private val failed = mutableSetOf<String>()
 
     /** The view of each page's id: its index among the core's views of one page. */
-    private var views = emptyMap<Int, Int>()
-    private var wanted = emptyList<Int>()
-    private var loading: Int? = null
+    private var views = emptyMap<String, Int>()
+    private var wanted = emptyList<String>()
+    private var loading: String? = null
     private var operations: String? = null
 
     private val main = Handler(Looper.getMainLooper())
@@ -86,10 +86,10 @@ class PagePictures(
         open()
     }
 
-    fun pictureOf(id: Int): Bitmap? = pictures[id]
+    fun pictureOf(id: String): Bitmap? = pictures[id]
 
     /** The [views] by page, and the unsaved [operations] of a presentation the pictures show. */
-    fun update(views: Map<Int, Int>, operations: String?) {
+    fun update(views: Map<String, Int>, operations: String?) {
         this.views = views
         if (operations != this.operations) {
             this.operations = operations
@@ -99,7 +99,7 @@ class PagePictures(
     }
 
     /** The pages to have, the most urgent first. The picture of any other is let go. */
-    fun want(ids: List<Int>) {
+    fun want(ids: List<String>) {
         if (ids == wanted) {
             return
         }
@@ -384,16 +384,15 @@ class PagePictures(
                 "if (document.fonts && document.fonts.status !== 'loaded') return null;" +
                 "if (Array.prototype.some.call(document.images," +
                 " function (i) { return !i.complete; })) return null;" +
-                "var page = document.querySelector('.odr-page, [data-odr-page]') || document.body;" +
-                "var w = document.documentElement.clientWidth, r = page.getBoundingClientRect();" +
-                "if (!w || !r.width) return null;" +
+                "var w = document.documentElement.clientWidth, r = odr.getPageRect(0);" +
+                "if (!w || !r || !r.width) return null;" +
                 // the page is fitted to the window, again where that moved it
                 "window.odrAppFit = window.odrAppFit || 0;" +
                 "if (Math.abs(r.left) + Math.abs(r.top) + Math.abs(r.width - w) > 1" +
                 " && ++window.odrAppFit < 10) {" +
                 " var body = document.body; body.style.transform = 'none';" +
                 " document.documentElement.style.overflow = 'hidden';" +
-                " r = page.getBoundingClientRect();" +
+                " r = odr.getPageRect(0);" +
                 " var b = body.getBoundingClientRect(), s = w / r.width;" +
                 " body.style.transformOrigin = '0 0';" +
                 " body.style.transform = 'scale(' + s + ') translate(' +" +

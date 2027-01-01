@@ -579,6 +579,7 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 EditingTools.Offers(
                     PageScript.strings(editing?.optJSONArray("gestures")).toSet(),
                     PageScript.strings(editing?.optJSONArray("formats")).toSet(),
+                    PageScript.strings(editing?.optJSONArray("documentGestures")).toSet(),
                 )
             offersListener?.invoke(isFirst)
         }
@@ -643,7 +644,6 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                 requestPlace()
                 pageListener?.invoke(detail.optInt("page"))
             }
-            "tableCaret" -> editingListener?.onTableCaret(detail.optBoolean("inside"))
             // laying a text out moves it without a scroll as well
             "paginationChange" -> requestPlace()
             "printReady" -> printing.finish()
@@ -662,7 +662,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
                     detail.optBoolean("canRedo"),
                 )
             // a placed stamp lets go of its tool by itself
-            "annotationToolChange" ->
+            "annotationToolChange",
+            "drawingToolChange" ->
                 editingListener?.onMarkToolChanged(
                     detail.optString("tool").takeIf { !detail.isNull("tool") }
                 )
@@ -686,11 +687,8 @@ constructor(context: Context, attributeSet: AttributeSet?) : WebView(context, at
         /** What the selection shows, a key per property the runs under it agree on. */
         fun onSelectionChanged(style: JSONObject)
 
-        /** The marking tool armed now, or null. */
+        /** The marking or drawing tool armed now, or null. */
         fun onMarkToolChanged(tool: String?)
-
-        /** The caret of a text went into a table, or out of one. */
-        fun onTableCaret(inside: Boolean)
 
         /** How many formula cells an edit left showing an old result. */
         fun onCellsStale(count: Int)

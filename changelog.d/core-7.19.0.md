@@ -1,0 +1,9 @@
+- The headers and footers of Word documents are shown on their pages.
+- A picture put into a text is as wide as the text allows, and no longer at most 12 cm.
+- A picture, a table or a comment goes to where the cursor last was, also after a dialog took it away.
+- The free app shows which table tools Pro adds once the cursor is in a table.
+- Presentations play the circle, diamond, wheel and wedge transitions.
+- Printing keeps highlights and the fill of cells and slides.
+- A formula on another sheet is marked as outdated when an edit changes what it reads.
+- Lines in Hindi, Thai, Chinese, Japanese, Korean and similar scripts are spaced as the document says.
+- Enter and Backspace are saved as they show on devices with a very old WebView.

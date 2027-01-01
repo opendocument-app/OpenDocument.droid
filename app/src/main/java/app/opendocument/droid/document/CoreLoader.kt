@@ -5,6 +5,7 @@ import android.util.Log
 import app.opendocument.core.DecodedFile
 import app.opendocument.core.Document
 import app.opendocument.core.DocumentType
+import app.opendocument.core.EditableContent
 import app.opendocument.core.Html
 import app.opendocument.core.HtmlColorScheme
 import app.opendocument.core.HtmlConfig
@@ -101,7 +102,7 @@ class CoreLoader(private val context: Context, private val crashManager: CrashMa
         var fitsOnePage = false
         if (askEditing) {
             // one decode for every question
-            CoreFiles.documentOf(file).use {
+            file.findDocument().use {
                 editing = editingOf(file, it)
                 locale = it?.locale()
                 fitsOnePage =
@@ -223,48 +224,25 @@ class CoreLoader(private val context: Context, private val crashManager: CrashMa
         return true
     }
 
-    /**
-     * What the user can change in [file]. The capabilities are asked first, because they need no
-     * decode; the file itself has the final answer.
-     */
-    private fun editingOf(file: DecodedFile, document: Document?): EditingKind {
-        val capabilities = file.capabilities()
-
-        if (file.isPdfFile) {
-            return if (capabilities.annotate && file.asPdfFile().isAnnotatable) {
-                EditingKind.ANNOTATION
-            } else {
-                EditingKind.NONE
-            }
+    /** What the user can change in [file], whose [document] is decoded already. */
+    private fun editingOf(file: DecodedFile, document: Document?): EditingKind =
+        when (file.editableContent(document)) {
+            EditableContent.MARKS -> EditingKind.ANNOTATION
+            EditableContent.TEXT -> EditingKind.TEXT
+            EditableContent.DOCUMENT ->
+                when (document?.documentType()) {
+                    DocumentType.SPREADSHEET -> EditingKind.SHEET
+                    DocumentType.PRESENTATION -> EditingKind.PRESENTATION
+                    else -> EditingKind.DOCUMENT
+                }
+            // a file opened with its password is only ever written with it again
+            else ->
+                if (document?.isEditable == true && CoreFiles.isDecrypted(file)) {
+                    EditingKind.ENCRYPTED
+                } else {
+                    EditingKind.NONE
+                }
         }
-
-        if (!capabilities.edit || !capabilities.save) {
-            return EditingKind.NONE
-        }
-
-        if (file.isTextFile) {
-            return if (file.asTextFile().isSavable) EditingKind.TEXT else EditingKind.NONE
-        }
-
-        if (document == null || !document.isEditable) {
-            return EditingKind.NONE
-        }
-
-        // a file opened with its password is only ever written with it again
-        if (CoreFiles.isDecrypted(file)) {
-            if (!document.isSavable(true)) {
-                return EditingKind.ENCRYPTED
-            }
-        } else if (!document.isSavable) {
-            return EditingKind.NONE
-        }
-
-        return when (document.documentType()) {
-            DocumentType.SPREADSHEET -> EditingKind.SHEET
-            DocumentType.PRESENTATION -> EditingKind.PRESENTATION
-            else -> EditingKind.DOCUMENT
-        }
-    }
 
     private fun thumbnailOf(file: DecodedFile): ByteArray? =
         try {

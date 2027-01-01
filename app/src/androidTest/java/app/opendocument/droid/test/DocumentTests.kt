@@ -700,11 +700,16 @@ abstract class DocumentTests {
         const val EDITABLE_AND_LOADED =
             "document.readyState === 'complete' && odr.editing.isEnabled()"
 
+        /** Until then, text further down than the laid out pages still moves. */
+        const val IS_LAID_OUT = "!(odr.pagination && odr.pagination.getState().busy)"
+
         /** Puts the caret into the first run of text. */
         const val CARET_IN_FIRST_RUN =
             "(function () {" +
                 "var run = Array.prototype.find.call(document.querySelectorAll('x-s')," +
-                "  function (e) { return e.textContent.trim(); });" +
+                // a header is shown, and takes no text
+                "  function (e) { return e.textContent.trim() &&" +
+                "    !e.closest('.odr-pagination-header'); });" +
                 // a caret from before the page had the focus takes no text, and setting it on
                 // the same place again changes nothing
                 "getSelection().removeAllRanges();" +

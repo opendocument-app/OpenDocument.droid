@@ -31,7 +31,7 @@ class PageBridge(private val onMessage: (type: String, message: JSONObject) -> U
     }
 
     companion object {
-        /** What the page finds it as, on `window`. `page.js` calls it too. */
+        /** What the page finds it as, on `window`. */
         const val NAME = "odrHost"
 
         const val HOST_MESSAGE_HANDLER = "$NAME.postMessage"
