@@ -18,6 +18,7 @@ import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.DocumentViewModel
 import app.opendocument.droid.ui.activity.MainActivity
+import app.opendocument.droid.ui.widget.PageView
 
 /** Saves the document on screen, and goes on with it as the file it was saved to. */
 class DocumentSaving(
@@ -29,6 +30,9 @@ class DocumentSaving(
 ) : DocumentLoader.SaveListener {
 
     private val handler = Handler(Looper.getMainLooper())
+
+    /** The page that handed over the payload. One in a new activity never had those edits. */
+    private var preparedPage: PageView? = null
 
     /** What waits for the save under way, until which its edits belong to no other file. */
     private val afterSave = mutableListOf<(Boolean) -> Unit>()
@@ -76,6 +80,7 @@ class DocumentSaving(
             }
 
             state.currentEditPayload = payload
+            preparedPage = page
             callback()
         }
     }
@@ -174,7 +179,8 @@ class DocumentSaving(
                 edits == payload -> showSaved(document, target)
                 edits == null -> stayUnsaved()
                 // undone meanwhile, unless the page lost what was saved
-                Autosave.isEmpty(edits) && (payload == null || state.editsDirty) ->
+                Autosave.isEmpty(edits) &&
+                    (payload == null || state.editsDirty || page !== preparedPage) ->
                     showSaved(document, target)
                 else -> keepLaterEdits(document, target, saved, edits)
             }

@@ -460,6 +460,25 @@ class SavingTests : DocumentTests() {
         target.delete()
     }
 
+    /** As the system changes to the dark theme. The new page never had what was handed over. */
+    @Test
+    fun aSaveGoesOnInANewActivity() {
+        val fragment = openWithPhoto()
+        prepareSave(fragment)
+        val activity = recreate(mainActivityActivityTestRule.activity)
+        val again = requireNotNull(waitForDocumentFragment(requireNotNull(activity), 10000))
+
+        val target = emptyTarget()
+        onMain { again.save(uriOf(target)) }
+
+        Assert.assertTrue(
+            waitFor(EDIT_MODE_TIMEOUT_MS) { again.lastDocument?.request?.uri == uriOf(target) }
+        )
+        Assert.assertTrue("the photo is saved", target.length() > PHOTO_BYTES)
+        Assert.assertFalse("what is on screen is what was saved", again.hasUnsavedEdits())
+        target.delete()
+    }
+
     /** Opens a document and inserts a photo of more than [PHOTO_BYTES]. */
     private fun openWithPhoto(): DocumentFragment {
         Assume.assumeTrue(Features.advancedEditing)
