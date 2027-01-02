@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 class AdManager(
     activity: Activity,
     adContainer: LinearLayout,
+    analyticsManager: AnalyticsManager,
     crashManager: CrashManager,
     isAvailable: Boolean,
     onConsentSettled: () -> Unit,

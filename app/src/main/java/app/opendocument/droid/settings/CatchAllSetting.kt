@@ -20,7 +20,13 @@ object CatchAllSetting {
      * landing screen: an upgrade from different alias defaults is only corrected here, and the app
      * is regularly started straight into a document by an external intent.
      */
-    fun applyOnLaunch(context: Context) = apply(context, isEnabled(context))
+    fun applyOnLaunch(context: Context): Boolean {
+        val enabled = isEnabled(context)
+
+        apply(context, enabled)
+
+        return enabled
+    }
 
     fun isEnabled(context: Context): Boolean =
         // on unless the user turned it off - the switch on the landing screen is how they do

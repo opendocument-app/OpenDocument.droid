@@ -41,6 +41,8 @@ class OpenDocumentsBar(
                 OpenDocuments.all(activity).size > 1
 
     fun showList() {
+        activity.analyticsManager.report("open_documents")
+
         sheet?.dismiss()
         sheet = OpenDocumentsSheet(activity).also { it.show() }
     }

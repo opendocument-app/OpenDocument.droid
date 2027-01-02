@@ -21,6 +21,8 @@ class DocumentEditing(
     private val mainActivity: MainActivity
         get() = fragment.requireActivity() as MainActivity
 
+    private val analyticsManager = mainActivity.analyticsManager
+
     /** Whether lite offered pro during this edit - see [showRefusal]. */
     private var proOfferedThisEdit = false
 
@@ -45,22 +47,32 @@ class DocumentEditing(
             }
 
             override fun onToggleStyle(property: String) {
+                analyticsManager.report("edit_format_$property")
+
                 fragment.pageView?.editor?.toggleStyle(property)
             }
 
             override fun onFormat(style: JSONObject) {
+                analyticsManager.report("edit_format_" + style.keys().asSequence().joinToString())
+
                 fragment.pageView?.editor?.formatStyle(style)
             }
 
             override fun onEditStructure(function: String, where: String?) {
+                analyticsManager.report("edit_$function")
+
                 fragment.pageView?.editor?.editStructure(function, where)
             }
 
             override fun onShiftIndent(out: Boolean) {
+                analyticsManager.report(if (out) "edit_indent_less" else "edit_indent_more")
+
                 fragment.pageView?.editor?.shiftIndent(out)
             }
 
             override fun onInsert(insert: EditingTools.Insert) {
+                analyticsManager.report("edit_insert_" + insert.name.lowercase())
+
                 when (insert) {
                     EditingTools.Insert.PICTURE -> inserts.picture()
                     EditingTools.Insert.TABLE -> inserts.table()
@@ -70,6 +82,8 @@ class DocumentEditing(
             }
 
             override fun onDrawTool(tool: String, color: Int, recolor: Boolean) {
+                analyticsManager.report("edit_draw_$tool")
+
                 fragment.pageView?.editor?.pressDrawTool(tool, color, recolor)
             }
 
@@ -78,14 +92,20 @@ class DocumentEditing(
             }
 
             override fun onUndo() {
+                analyticsManager.report("menu_edit_undo")
+
                 fragment.undo()
             }
 
             override fun onRedo() {
+                analyticsManager.report("menu_edit_redo")
+
                 fragment.redo()
             }
 
             override fun onEditSlide(edit: EditingTools.SlideEdit) {
+                analyticsManager.report("edit_slide_" + edit.name.lowercase())
+
                 val pageView = fragment.pageView ?: return
                 when (edit) {
                     EditingTools.SlideEdit.ADD -> pageView.pages.slideLayouts { inserts.slide(it) }
@@ -97,10 +117,14 @@ class DocumentEditing(
             }
 
             override fun onOverview() {
+                analyticsManager.report("edit_overview")
+
                 fragment.openOverview()
             }
 
             override fun onMarkTool(tool: String, color: Int, recolor: Boolean) {
+                analyticsManager.report("edit_mark_$tool")
+
                 fragment.pageView?.editor?.pressMarkTool(
                     tool,
                     color,
@@ -112,6 +136,10 @@ class DocumentEditing(
             }
 
             override fun onSignatureTool(drawNew: Boolean) {
+                analyticsManager.report(
+                    if (drawNew) "edit_mark_signature_new" else "edit_mark_stamp"
+                )
+
                 inserts.signature(drawNew)
             }
 

@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.opendocument.droid.R
+import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.BillingManager
 
 /**
@@ -13,6 +14,7 @@ import app.opendocument.droid.nonfree.BillingManager
  */
 class TrialScreens(
     private val activity: Activity,
+    private val analyticsManager: AnalyticsManager,
     private val billingManager: BillingManager,
     private val offers: SupportOffers,
     private val onAdsChosen: () -> Unit,
@@ -20,6 +22,9 @@ class TrialScreens(
 ) {
 
     private var dialog: AlertDialog? = null
+
+    // the end screen comes back on every resume until answered, and is counted once per launch
+    private var isEndReported = false
 
     val isShowing: Boolean
         get() = dialog != null
@@ -80,6 +85,12 @@ class TrialScreens(
      * choose, and closes it instead.
      */
     private fun showEnd() {
+        if (!isEndReported) {
+            isEndReported = true
+
+            analyticsManager.report("trial_end_shown")
+        }
+
         val offersAds = billingManager.trialEndOffersAds()
 
         val view = activity.layoutInflater.inflate(R.layout.dialog_pass, null)
@@ -97,6 +108,8 @@ class TrialScreens(
                 .setOnDismissListener { dialog = null }
         if (!offersAds) {
             builder.setNegativeButton(R.string.trial_end_close) { _, _ ->
+                analyticsManager.report("trial_end_closed")
+
                 billingManager.settleTrial()
                 onAnswered()
             }
@@ -113,6 +126,8 @@ class TrialScreens(
             view.findViewById<View>(R.id.pass_ads_note).visibility = View.VISIBLE
 
             adsButton.setOnClickListener {
+                analyticsManager.report("trial_chose_ads")
+
                 onAdsChosen()
                 billingManager.chooseAds()
 

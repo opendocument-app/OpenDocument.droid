@@ -9,6 +9,8 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.opendocument.droid.R
+import app.opendocument.droid.nonfree.AnalyticsConstants
+import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.BillingManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
@@ -17,6 +19,7 @@ import app.opendocument.droid.ui.SnackbarHelper
 /** The ways to pay for the app: the pass and the pro app in lite, the sponsors anywhere else. */
 class SupportOffers(
     private val activity: Activity,
+    private val analyticsManager: AnalyticsManager,
     private val crashManager: CrashManager,
     private val billingManager: BillingManager,
 ) {
@@ -48,6 +51,13 @@ class SupportOffers(
      * [feature] says what was just tried; null from every other way in.
      */
     fun offerPass(feature: ProFeature?) {
+        if (feature != null) {
+            // the names OpenDocument.ios reports the same gate under
+            analyticsManager.report("pro_gate_shown", "feature", feature.name.lowercase())
+        } else {
+            analyticsManager.report("pass_shown")
+        }
+
         val view = activity.layoutInflater.inflate(R.layout.dialog_pass, null)
         val featureView = view.findViewById<TextView>(R.id.pass_feature)
 
@@ -101,6 +111,12 @@ class SupportOffers(
         }
 
         buyButton.setOnClickListener {
+            analyticsManager.report("pass_tapped", "feature", feature?.name?.lowercase() ?: "none")
+            if (feature != null) {
+                // the gate's purchase, as OpenDocument.ios reports it
+                analyticsManager.report("pro_gate_tapped", "feature", feature.name.lowercase())
+            }
+
             dialog.dismiss()
 
             billingManager.buyPass(activity) {
@@ -113,6 +129,10 @@ class SupportOffers(
         }
 
         proButton.setOnClickListener {
+            if (feature != null) {
+                analyticsManager.report("pro_gate_tapped", "feature", feature.name.lowercase())
+            }
+
             // the sheet stays up until the listing is: the end screen leaves no moment without it,
             // and stays where nothing takes the link
             if (openProListing()) {
@@ -123,6 +143,8 @@ class SupportOffers(
 
     /** What [offerPass] is for a build with nothing to sell. */
     fun openSponsorPage() {
+        analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
+
         openLink("https://github.com/sponsors/opendocument-app")
     }
 
@@ -131,6 +153,8 @@ class SupportOffers(
      * whether it opened.
      */
     private fun openProListing(): Boolean {
+        analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
+
         // the play listing id is the applicationId, not the renamed java package
         return openLink("https://play.google.com/store/apps/details?id=at.tomtasche.reader.pro")
     }

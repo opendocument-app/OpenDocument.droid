@@ -23,6 +23,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  */
 class FailureDialogs(private val activity: MainActivity) {
 
+    private val analyticsManager = activity.analyticsManager
     private val crashManager = activity.crashManager
 
     /**
@@ -30,6 +31,8 @@ class FailureDialogs(private val activity: MainActivity) {
      * and offers the app's settings to grant it.
      */
     fun offerNetworkPermission() {
+        analyticsManager.report("network_permission_offer")
+
         val dialog =
             AlertDialog.Builder(activity)
                 .setTitle(R.string.dialog_network_denied_title)
@@ -49,6 +52,8 @@ class FailureDialogs(private val activity: MainActivity) {
     }
 
     fun offerContact() {
+        analyticsManager.report("contact_offer")
+
         // its own content view rather than setMessage plus the builder's buttons - see
         // dialog_broken_file.xml
         val builder = MaterialAlertDialogBuilder(activity)

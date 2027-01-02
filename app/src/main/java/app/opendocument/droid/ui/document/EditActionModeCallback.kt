@@ -97,14 +97,19 @@ class EditActionModeCallback(
     override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.edit_undo -> {
+                activity.analyticsManager.report("menu_edit_undo")
+
                 documentFragment.undo()
             }
 
             R.id.edit_redo -> {
+                activity.analyticsManager.report("menu_edit_redo")
+
                 documentFragment.redo()
             }
 
             R.id.edit_save -> {
+                // OpenDocument.ios' name for this; menu_save is the button on the document itself
                 activity.analyticsManager.report("menu_edit_save")
 
                 activity.saves.save(documentFragment)

@@ -19,6 +19,7 @@ import app.opendocument.droid.settings.AppPreferences
 class HouseAd(
     private val activity: Activity,
     container: ViewGroup,
+    private val analyticsManager: AnalyticsManager,
     private val crashManager: CrashManager,
     onTapped: () -> Unit,
 ) {
@@ -32,6 +33,8 @@ class HouseAd(
 
     init {
         view.setOnClickListener {
+            analyticsManager.report("house_ad_tapped")
+
             onTapped()
         }
     }
@@ -94,6 +97,8 @@ class HouseAd(
         crashManager.log("house ad $variant at ${width}dp")
 
         AppPreferences.of(activity).edit { putInt(PREF_INDEX, (variant + 1) % TEXTS.size) }
+
+        analyticsManager.report("house_ad_shown")
     }
 
     private fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()

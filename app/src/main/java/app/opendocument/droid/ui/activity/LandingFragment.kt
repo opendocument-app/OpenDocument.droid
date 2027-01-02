@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import app.opendocument.droid.R
 import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.library.RecentDocumentList
+import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.ui.OpenDocumentsSheet
 import app.opendocument.droid.ui.SnackbarHelper
@@ -58,6 +59,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
         val fab: ExtendedFloatingActionButton = view.findViewById(R.id.landing_open_fab)
         fab.setOnClickListener {
+            mainActivity.analyticsManager.report("fab_open")
+
             mainActivity.findDocument()
         }
         // shrinks to its icon while the grid scrolls down, so it covers less of it
@@ -70,6 +73,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         )
 
         view.findViewById<View>(R.id.landing_settings).setOnClickListener {
+            mainActivity.analyticsManager.report("settings_opened")
+
             mainActivity.showSettings()
         }
 
@@ -226,10 +231,18 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
     }
 
     override fun onNewClicked() {
+        mainActivity.analyticsManager.report("landing_new")
+
         mainActivity.offerNewDocument()
     }
 
     override fun onDocumentClicked(document: LandingItem.Document) {
+        mainActivity.analyticsManager.report(
+            AnalyticsConstants.EVENT_SELECT_CONTENT,
+            AnalyticsConstants.PARAM_CONTENT_TYPE,
+            "recent",
+        )
+
         val open = document.open
         if (open != null) mainActivity.switcher.show(open) else mainActivity.loadUri(document.uri)
     }
@@ -256,6 +269,9 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
             when (item.itemId) {
                 MENU_CLOSE -> document.open?.let { mainActivity.switcher.close(it) }
                 MENU_FAVORITE -> {
+                    mainActivity.analyticsManager.report(
+                        if (document.favorite) "recent_unfavorite" else "recent_favorite"
+                    )
                     viewModel.setFavorite(document.uri, !document.favorite)
                 }
                 MENU_SHARE -> share(document)
@@ -267,6 +283,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
     }
 
     private fun share(document: LandingItem.Document) {
+        mainActivity.analyticsManager.report("recent_shared")
+
         val intent =
             Intent(Intent.ACTION_SEND)
                 .setType(requireContext().contentResolver.getType(document.uri) ?: "*/*")
@@ -282,6 +300,8 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
         val index = documents.indexOfFirst { it.uri == uri }
         val entry: RecentDocumentList.Entry = documents.getOrNull(index) ?: return
 
+        mainActivity.analyticsManager.report("recent_removed")
+
         viewModel.removeRecentDocument(document.uri)
 
         // its grant and its picture are kept for the undo; the next launch prunes both
@@ -296,11 +316,15 @@ class LandingFragment : Fragment(), LandingAdapter.Listener {
 
     override fun onActionClicked(action: Int) {
         if (action == LandingItem.ACTION_SUPPORT) {
+            mainActivity.analyticsManager.report("landing_support")
+
             mainActivity.support.offerSupport()
         }
     }
 
     override fun onOpenClicked() {
+        mainActivity.analyticsManager.report("landing_open")
+
         mainActivity.findDocument()
     }
 

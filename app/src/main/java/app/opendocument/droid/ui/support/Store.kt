@@ -20,6 +20,8 @@ class Store(
     private val onChanged: () -> Unit,
     private val onUnlocked: (isPurchased: Boolean) -> Unit,
 ) {
+
+    private val analyticsManager = activity.analyticsManager
     private val crashManager = activity.crashManager
 
     private lateinit var adManager: AdManager
@@ -45,10 +47,11 @@ class Store(
         // first: what the ads ask to show reaches the trial's screens
         billingManager = BillingManager()
         billingManager.setEnabled(adsAvailable)
-        offers = SupportOffers(activity, crashManager, billingManager)
+        offers = SupportOffers(activity, analyticsManager, crashManager, billingManager)
         val trialScreens =
             TrialScreens(
                 activity,
+                analyticsManager,
                 billingManager,
                 offers,
                 onAdsChosen = { prompts.onAdsChosen() },
@@ -59,6 +62,7 @@ class Store(
             AdManager(
                 activity,
                 adContainer,
+                analyticsManager,
                 crashManager,
                 isAvailable = adsAvailable && !Features.adsOff,
                 onConsentSettled = {
@@ -74,7 +78,7 @@ class Store(
         openBilling(trialScreens)
 
         if (billingManager.startedTrial()) {
-            activity.analyticsManager.report("trial_started")
+            analyticsManager.report("trial_started")
         }
     }
 
@@ -107,10 +111,13 @@ class Store(
             return
         }
 
+        analyticsManager.report("present_offer")
         SnackbarHelper.show(
             activity,
             R.string.crouton_pass,
             SnackbarHelper.Action {
+                analyticsManager.report("present_offer_clicked")
+
                 offers.offerPass(null)
             },
             isIndefinite = true,

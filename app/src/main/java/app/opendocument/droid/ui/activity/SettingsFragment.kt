@@ -72,9 +72,11 @@ class SettingsFragment : Fragment() {
             PaginationSetting.isEnabled(context),
         ) { enabled ->
             PaginationSetting.setEnabled(context, enabled)
+            report(if (enabled) "pagination_enabled" else "pagination_disabled")
         }
         addTextSize()
         addRow(getString(R.string.settings_signature), value = getString(signatureState())) {
+            report("settings_signature")
             showSignature()
         }
         addSwitch(
@@ -83,6 +85,7 @@ class SettingsFragment : Fragment() {
             CatchAllSetting.isEnabled(context),
         ) { enabled ->
             CatchAllSetting.setEnabled(context, enabled)
+            report(if (enabled) "catch_all_enabled" else "catch_all_disabled")
         }
 
         // the way back into the consent form, which the ump sdk requires while a decision can be
@@ -90,12 +93,14 @@ class SettingsFragment : Fragment() {
         if (Features.withAds) {
             addHeader(R.string.settings_privacy)
             addRow(getString(R.string.menu_privacy_options)) {
+                report("settings_privacy_options")
                 mainActivity.showPrivacyOptions()
             }
         }
 
         addHeader(R.string.settings_about)
         addRow(getString(R.string.whats_new)) {
+            report("settings_whats_new")
             mainActivity.showWhatsNew(onRequest = true)
         }
         val trialDays = mainActivity.support.trialDaysLeft
@@ -110,23 +115,28 @@ class SettingsFragment : Fragment() {
                             trialDays,
                         ),
                 ) {
+                    report("settings_support")
                     mainActivity.support.offerSupport()
                 }
             mainActivity.support.isOffered ->
                 addRow(getString(R.string.menu_support)) {
+                    report("settings_support")
                     mainActivity.support.offerSupport()
                 }
             // pro's way to give something back, kept out of the way: its users have paid already
             !Features.promotesSupport ->
                 addRow(getString(R.string.landing_sponsor)) {
+                    report("settings_sponsor")
                     mainActivity.support.openSponsorPage()
                 }
         }
         addRow(getString(R.string.settings_help)) {
+            report("settings_help")
             open(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE)))
         }
         val contact = getString(R.string.support_email)
         addRow(getString(R.string.action_contact), value = contact) {
+            report("settings_contact")
             open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$contact")))
         }
         addRow(getString(R.string.settings_version, versionName()), onClick = null)
@@ -147,6 +157,7 @@ class SettingsFragment : Fragment() {
             (16 * resources.displayMetrics.density).toInt()
         row.addView(stepper)
         TextSizeStepper.bind(stepper, TextSizeSetting.scale(context)) { scale ->
+            report("settings_text_size_" + TextSizeSetting.percent(scale))
             TextSizeSetting.setScale(context, scale)
         }
     }
@@ -220,6 +231,7 @@ class SettingsFragment : Fragment() {
         keep.setOnClickListener {
             SignatureDialog.pickKeep(context, keep, SignatureStore.keep(context)) { picked ->
                 val change = {
+                    report("settings_signature_keep_" + picked.name.lowercase())
                     SignatureStore.setKeep(context, picked)
                     showKeep()
                     render()
@@ -244,6 +256,7 @@ class SettingsFragment : Fragment() {
     private fun drawSignature() {
         SignatureDialog(requireContext(), R.string.signature_draw_new) { strokes, keep ->
                 if (!isAdded) return@SignatureDialog
+                report("settings_signature_drawn")
                 // only a document can use one that is not kept
                 SignatureStore.save(requireContext(), strokes, keep)
                 render()
@@ -256,6 +269,7 @@ class SettingsFragment : Fragment() {
             .setMessage(R.string.signature_delete_question)
             .setPositiveButton(R.string.signature_delete_confirm) { _, _ ->
                 if (!isAdded) return@setPositiveButton
+                report("settings_signature_deleted")
                 SignatureStore.delete(requireContext())
                 render()
             }
@@ -320,6 +334,10 @@ class SettingsFragment : Fragment() {
 
     private fun versionName(): String =
         requireContext().run { packageManager.getPackageInfo(packageName, 0).versionName }.orEmpty()
+
+    private fun report(event: String) {
+        mainActivity.analyticsManager.report(event)
+    }
 
     private val mainActivity: MainActivity
         get() = requireActivity() as MainActivity

@@ -12,7 +12,7 @@ class CheckpointOffers(
     private val restore: (Checkpoint) -> Unit,
 ) {
 
-    private val dialog = CheckpointDialog(activity)
+    private val dialog = CheckpointDialog(activity, activity.analyticsManager)
 
     /**
      * Asks what to do with them. Closing the question keeps them, and asks again at the next start.

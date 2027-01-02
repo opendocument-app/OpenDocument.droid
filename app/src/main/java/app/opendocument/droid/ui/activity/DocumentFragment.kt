@@ -227,6 +227,7 @@ class DocumentFragment : Fragment() {
                 this,
                 state,
                 editing,
+                analyticsManager,
                 view.findViewById(R.id.document_tabs_row),
                 pageContainer,
                 onChanged = { overview.onEdited() },
