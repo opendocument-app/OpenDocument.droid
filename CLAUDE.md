@@ -7,7 +7,6 @@ See README.md for build, release, signing, and translation commands.
 - `./gradlew assembleDebug` builds Lite, Pro, and Foss.
 - `./gradlew testProDebugUnitTest connectedAndroidTest` runs JVM and device tests.
 - `./gradlew spotlessApply spotlessCheck lintProDebug lintLiteDebug` formats and checks code.
-- Keep vendored Java under `com/commonsware/android/print` and its license headers.
 
 ## Architecture
 

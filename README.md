@@ -234,6 +234,6 @@ python3 scripts/promo_video.py --out promo/video --clips \
 
 ## License
 
-Mozilla Public License 2.0, in `LICENSE`. MPL is copyleft per file. Two parts came from
-elsewhere under Apache-2.0 and keep their own headers: `com/commonsware/android/print`, and
-`FindActionModeCallback` with the two `webview_find` resources.
+Mozilla Public License 2.0, in `LICENSE`. MPL is copyleft per file. One part came from
+elsewhere under Apache-2.0 and keeps its own header: `FindActionModeCallback` with the two
+`webview_find` resources.
