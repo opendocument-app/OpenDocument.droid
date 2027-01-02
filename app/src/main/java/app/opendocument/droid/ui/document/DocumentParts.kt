@@ -34,12 +34,12 @@ class DocumentParts(
             }
 
             override fun onMoveSheet(from: Int, to: Int) = editing.ifUnlocked {
-                analyticsManager.report("edit_sheet")
+                analyticsManager.report(if (to < from) "edit_sheet_left" else "edit_sheet_right")
                 fragment.pageView?.pages?.moveSheet(from, to)
             }
 
             override fun onDeleteSheet(index: Int) = editing.ifUnlocked {
-                analyticsManager.report("edit_sheet")
+                analyticsManager.report("edit_sheet_delete")
                 fragment.pageView?.pages?.removeSheet(index)
             }
         }
@@ -62,7 +62,7 @@ class DocumentParts(
     override fun show(index: Int) = tabs.select(index)
 
     override fun insert(index: Int) {
-        analyticsManager.report("edit_sheet")
+        analyticsManager.report("edit_sheet_add")
         fragment.pageView?.pages?.insertSheet(index)
     }
 

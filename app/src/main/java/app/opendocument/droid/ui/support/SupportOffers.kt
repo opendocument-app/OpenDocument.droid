@@ -143,7 +143,7 @@ class SupportOffers(
 
     /** What [offerPass] is for a build with nothing to sell. */
     fun openSponsorPage() {
-        analyticsManager.report(AnalyticsConstants.EVENT_ADD_TO_CART)
+        analyticsManager.report("sponsor_page")
 
         openLink("https://github.com/sponsors/opendocument-app")
     }
