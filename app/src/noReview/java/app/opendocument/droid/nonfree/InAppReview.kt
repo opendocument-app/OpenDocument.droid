@@ -18,26 +18,23 @@ object InAppReview {
 
     private const val REPOSITORY = "https://github.com/opendocument-app/OpenDocument.droid"
 
-    fun request(activity: Activity, analyticsManager: AnalyticsManager, onAsked: () -> Unit) {
+    fun request(activity: Activity, onAsked: () -> Unit) {
         if (activity.isFinishing || activity.isDestroyed) {
             return
         }
 
-        analyticsManager.report("github_ask_start")
         onAsked()
 
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.github_ask_title)
             .setMessage(R.string.github_ask_body)
             .setPositiveButton(R.string.github_ask_star) { _, _ ->
-                analyticsManager.report("github_ask_star")
                 ReviewInvitation.stopAsking(activity)
                 open(activity, REPOSITORY)
             }
             // stacked, as the labels are too long for one row, this reads star, problem, not now;
             // side by side, not now stands apart on the left
             .setNegativeButton(R.string.github_ask_issue) { _, _ ->
-                analyticsManager.report("github_ask_issue")
                 ReviewInvitation.stopAsking(activity)
                 open(activity, "$REPOSITORY/issues")
             }
@@ -46,7 +43,7 @@ object InAppReview {
     }
 
     /** Nothing to fetch ahead, and the moment it is for, leaving the app, is not held up here. */
-    fun prepare(activity: Activity, analyticsManager: AnalyticsManager): Prepared = Prepared()
+    fun prepare(activity: Activity): Prepared = Prepared()
 
     class Prepared {
 

@@ -6,6 +6,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ActionMode
 import app.opendocument.droid.R
 import app.opendocument.droid.document.EditingKind
+import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
@@ -97,20 +98,15 @@ class EditActionModeCallback(
     override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.edit_undo -> {
-                activity.analyticsManager.report("menu_edit_undo")
-
                 documentFragment.undo()
             }
 
             R.id.edit_redo -> {
-                activity.analyticsManager.report("menu_edit_redo")
-
                 documentFragment.redo()
             }
 
             R.id.edit_save -> {
-                // OpenDocument.ios' name for this; menu_save is the button on the document itself
-                activity.analyticsManager.report("menu_edit_save")
+                AnalyticsManager.report("menu_edit_save")
 
                 activity.saves.save(documentFragment)
             }

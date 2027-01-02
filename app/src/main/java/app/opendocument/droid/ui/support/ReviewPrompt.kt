@@ -1,15 +1,11 @@
 package app.opendocument.droid.ui.support
 
 import android.app.Activity
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.InAppReview
 import app.opendocument.droid.settings.ReviewInvitation
 
 /** Asks for a review, once per activity at the most. The activity knows the moments for it. */
-class ReviewPrompt(
-    private val activity: Activity,
-    private val analyticsManager: AnalyticsManager,
-) {
+class ReviewPrompt(private val activity: Activity) {
 
     // the answer to a request is asynchronous, so a second qualifying moment before recordAsk
     // lands would pass isEarned again. never reset: one hand-off per activity is plenty
@@ -23,13 +19,13 @@ class ReviewPrompt(
 
     fun ask() {
         isRequested = true
-        InAppReview.request(activity, analyticsManager) { ReviewInvitation.recordAsk(activity) }
+        InAppReview.request(activity) { ReviewInvitation.recordAsk(activity) }
     }
 
     /** Fetches what [showPrepared] shows later on. */
     fun prepare() {
         isRequested = true
-        prepared = InAppReview.prepare(activity, analyticsManager)
+        prepared = InAppReview.prepare(activity)
     }
 
     /**

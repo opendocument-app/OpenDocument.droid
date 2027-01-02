@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.Dialog
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.AdManager
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.settings.WhatsNew
 import app.opendocument.droid.ui.SnackbarHelper
 
@@ -16,7 +15,6 @@ import app.opendocument.droid.ui.SnackbarHelper
 class LaunchPrompts(
     private val activity: Activity,
     private val host: Host,
-    private val analyticsManager: AnalyticsManager,
 ) {
 
     interface Host {
@@ -32,7 +30,7 @@ class LaunchPrompts(
         fun showWhatsNew(onRequest: Boolean)
     }
 
-    private val reviewPrompt = ReviewPrompt(activity, analyticsManager)
+    private val reviewPrompt = ReviewPrompt(activity)
 
     private lateinit var adManager: AdManager
     private lateinit var trialScreens: TrialScreens
@@ -167,12 +165,10 @@ class LaunchPrompts(
         }
 
         WhatsNew.markHinted(activity)
-        analyticsManager.report("whats_new_hint")
         SnackbarHelper.show(
             activity,
             R.string.whats_new_hint,
             SnackbarHelper.Action(R.string.whats_new_hint_see) {
-                analyticsManager.report("whats_new_hint_open")
                 host.showWhatsNew(onRequest = true)
             },
         )

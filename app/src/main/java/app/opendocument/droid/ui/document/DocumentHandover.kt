@@ -7,7 +7,6 @@ import app.opendocument.droid.R
 import app.opendocument.droid.document.DocumentLoader
 import app.opendocument.droid.document.DocumentRequest
 import app.opendocument.droid.document.IdentifiedFile
-import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.SnackbarHelper
@@ -15,7 +14,6 @@ import app.opendocument.droid.ui.SnackbarHelper
 /** Hands a document to another app, to open it there or to send it on. */
 class DocumentHandover(
     private val documentLoader: DocumentLoader,
-    private val analyticsManager: AnalyticsManager,
     private val crashManager: CrashManager,
 ) {
 
@@ -33,13 +31,7 @@ class DocumentHandover(
         description: Int,
         isIndefinite: Boolean,
     ) {
-        analyticsManager.report(
-            "reopen_offer",
-            AnalyticsConstants.PARAM_CONTENT_TYPE,
-            file?.mimeType,
-            AnalyticsConstants.PARAM_CONTENT,
-            request.uri,
-        )
+        AnalyticsManager.report("reopen_offer")
 
         SnackbarHelper.show(
             activity,
@@ -107,19 +99,11 @@ class DocumentHandover(
         try {
             activity.startActivity(chooserIntent)
 
-            analyticsManager.report(
-                logPrefix + "_success",
-                AnalyticsConstants.PARAM_CONTENT_TYPE,
-                fileType,
-            )
+            AnalyticsManager.report(logPrefix + "_success")
         } catch (e: Throwable) {
             crashManager.log(e)
 
-            analyticsManager.report(
-                logPrefix + "_failed",
-                AnalyticsConstants.PARAM_CONTENT_TYPE,
-                fileType,
-            )
+            AnalyticsManager.report(logPrefix + "_failed")
 
             if (grantPermission) {
                 // if we're trying to reopen the originalUri, the provider might decline the request

@@ -26,7 +26,6 @@ import com.google.android.ump.ConsentInformation
 class AdManager(
     private val activity: Activity,
     private val adContainer: LinearLayout,
-    private val analyticsManager: AnalyticsManager,
     private val crashManager: CrashManager,
     private val isAvailable: Boolean,
     onConsentSettled: () -> Unit,
@@ -310,8 +309,7 @@ class AdManager(
     }
 
     private fun addHouseAd(): HouseAd {
-        val houseAd =
-            HouseAd(activity, adContainer, analyticsManager, crashManager, onPurchaseRequested)
+        val houseAd = HouseAd(activity, adContainer, crashManager, onPurchaseRequested)
         houseAd.view.isVisible = false
         adContainer.addView(houseAd.view)
 

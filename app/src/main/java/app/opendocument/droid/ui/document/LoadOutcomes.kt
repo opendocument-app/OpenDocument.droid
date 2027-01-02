@@ -10,7 +10,6 @@ import app.opendocument.droid.document.IdentifiedFile
 import app.opendocument.droid.document.LoadedDocument
 import app.opendocument.droid.document.ReadingPosition
 import app.opendocument.droid.library.OpenDocuments
-import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.settings.ReviewInvitation
@@ -28,7 +27,6 @@ class LoadOutcomes(
     private val parts: DocumentParts,
     private val passwordPrompt: PasswordPrompt,
     private val handover: DocumentHandover,
-    private val analyticsManager: AnalyticsManager,
     private val crashManager: CrashManager,
 ) : DocumentLoader.LoadListener {
 
@@ -183,11 +181,7 @@ class LoadOutcomes(
             return
         }
 
-        analyticsManager.report(
-            "page_failed",
-            AnalyticsConstants.PARAM_CONTENT_TYPE,
-            state.lastFile?.mimeType,
-        )
+        AnalyticsManager.report("page_failed")
 
         val activity = this.activity
         endLoad()

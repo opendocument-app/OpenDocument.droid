@@ -29,7 +29,6 @@ class OpenDocumentsSheet(private val activity: MainActivity) : LandingAdapter.Li
         list.adapter = adapter
         checkNotNull(dialog.findViewById<TextView>(R.id.open_documents_file)).setOnClickListener {
             dialog.dismiss()
-            activity.analyticsManager.report("open_documents_file")
             activity.findDocument()
         }
 

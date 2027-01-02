@@ -17,7 +17,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import app.opendocument.core.FileType
-import app.opendocument.core.Odr
 import app.opendocument.droid.R
 import app.opendocument.droid.document.DocumentThumbnails
 import app.opendocument.droid.document.NewDocument
@@ -27,7 +26,6 @@ import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.library.PersistedUriPermissions
 import app.opendocument.droid.library.RecentDocumentsUtil
-import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.nonfree.Features
@@ -102,7 +100,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 }
 
                 if (screen.isFullscreen) {
-                    leaveFullscreen()
+                    screen.leaveFullscreen()
 
                     return
                 }
@@ -110,8 +108,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 if (
                     documentFragment != null && (!documentOpenedExternally || halves.other != null)
                 ) {
-                    analyticsManager.report("back_to_landing")
-
                     confirmLeavingEdits {
                         closeFocused()
 
@@ -153,9 +149,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     val actionModes = ActionModes(this)
 
     lateinit var crashManager: CrashManager
-        private set
-
-    lateinit var analyticsManager: AnalyticsManager
         private set
 
     private lateinit var store: Store
@@ -256,8 +249,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
         crashManager = CrashManager()
         crashManager.initialize()
-        analyticsManager = AnalyticsManager()
-        analyticsManager.initialize(this)
 
         commands = DocumentCommands(this)
         checkpointOffers =
@@ -265,9 +256,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 actionModes.finish()
                 restore(it)
             }
-        prompts = LaunchPrompts(this, promptsHost, analyticsManager)
+        prompts = LaunchPrompts(this, promptsHost)
         screen = ScreenMode(this, insetRoot) { updateDocumentActionsVisible() }
-        switcher = OpenDocumentSwitcher(this, this, halves, analyticsManager)
+        switcher = OpenDocumentSwitcher(this, this, halves)
         store =
             Store(
                 this,
@@ -281,8 +272,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         // has to happen here rather than in LandingFragment: users upgrading from a version
         // with different alias defaults have to be corrected even when the app is launched
         // straight into a document and the landing screen is never shown
-        val catchAllEnabled = CatchAllSetting.applyOnLaunch(this)
-        analyticsManager.report(if (catchAllEnabled) "catch_all_enabled" else "catch_all_disabled")
+        CatchAllSetting.applyOnLaunch(this)
 
         // reclaims the grants of documents that dropped off the recent list; hits the
         // filesystem and the permission binder, so off the main thread
@@ -334,14 +324,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             if (data != null) {
                 loadOnStart = data
                 documentOpenedExternally = true
-
-                analyticsManager.report(
-                    AnalyticsConstants.EVENT_SELECT_CONTENT,
-                    AnalyticsConstants.PARAM_CONTENT_TYPE,
-                    "other",
-                )
-            } else {
-                analyticsManager.setCurrentScreen(this, "screen_main")
             }
 
             // asked even when opened with a file, so a new install is told apart from an update
@@ -356,8 +338,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             }
         } else {
             crashManager.log("onCreate empty")
-
-            analyticsManager.setCurrentScreen(this, "screen_main")
         }
     }
 
@@ -486,12 +466,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         crashManager.log("onNewIntent loadUri")
 
         loadUri(data, true)
-
-        analyticsManager.report(
-            AnalyticsConstants.EVENT_SELECT_CONTENT,
-            AnalyticsConstants.PARAM_CONTENT_TYPE,
-            "other",
-        )
     }
 
     // the play services availability dialog calls startActivityForResult() itself with a request
@@ -606,11 +580,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             fragment.editWhenFocused = edit
 
             crashManager.log("loading document at: $uri")
-            analyticsManager.report(
-                AnalyticsConstants.EVENT_VIEW_ITEM,
-                AnalyticsConstants.PARAM_ITEM_NAME,
-                uri.toString(),
-            )
 
             // Keep grants through asynchronous loads. isRetained covers documents opened from
             // recents.
@@ -828,7 +797,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      * the editing scope that pro brings.
      */
     private fun onUnlocked(purchased: Boolean) {
-        analyticsManager.report(if (purchased) "pass_unlocked" else "pass_restored")
+        AnalyticsManager.report(if (purchased) "pass_unlocked" else "pass_restored")
 
         val editing = documentFragment?.isEditing() == true
 
@@ -876,22 +845,12 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     fun confirmLeavingEdits(leave: () -> Unit) =
         confirmLeavingEdits(listOfNotNull(documentFragment), leave = leave)
 
-    private fun leaveFullscreen() {
-        if (screen.leaveFullscreen()) {
-            analyticsManager.report("fullscreen_end")
-        }
-    }
-
     fun toggleFullscreen() {
         if (screen.isFullscreen) {
-            analyticsManager.report("menu_fullscreen_leave")
-
-            leaveFullscreen()
+            screen.leaveFullscreen()
 
             return
         }
-
-        analyticsManager.report("menu_fullscreen_enter")
 
         screen.enterFullscreen()
 
@@ -903,7 +862,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     fun present() {
         val documentFragment = this.documentFragment ?: return
 
-        leaveFullscreen()
+        screen.leaveFullscreen()
         screen.present()
         documentFragment.setPresenting(true)
     }
@@ -920,7 +879,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             return
         }
 
-        analyticsManager.report("close_failed_document")
+        AnalyticsManager.report("close_failed_document")
         switcher.takeSaveRequest(fragment.openId)
 
         closeDocument(fragment, hasFailed = true)
@@ -958,7 +917,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
             UnsavedEditsDialog.show(
                 this,
-                analyticsManager,
                 fragment.lastFilename.takeIf { edited.size > 1 },
                 save = { saves.save(fragment) },
                 discard = { askAbout(index + 1) },
@@ -1012,8 +970,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     }
 
     private fun createDocument(type: FileType, @StringRes name: Int) {
-        analyticsManager.report("new_document", "type", Odr.fileTypeToString(type))
-
         val uri =
             try {
                 NewDocument.create(this, type, getString(name))
@@ -1086,8 +1042,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         // comes first, and the screen waits for it
         store.recheckTrial()
         handler.post { prompts.showScreenIfDue() }
-
-        analyticsManager.setCurrentScreen(this, "screen_main")
     }
 
     fun findDocument() {
@@ -1105,12 +1059,6 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 isError = true,
             )
         }
-
-        analyticsManager.report(
-            AnalyticsConstants.EVENT_SELECT_CONTENT,
-            AnalyticsConstants.PARAM_CONTENT_TYPE,
-            "picker",
-        )
     }
 
     override fun onPause() {

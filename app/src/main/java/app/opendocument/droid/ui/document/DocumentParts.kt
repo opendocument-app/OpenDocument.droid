@@ -3,7 +3,6 @@ package app.opendocument.droid.ui.document
 import android.view.View
 import app.opendocument.droid.document.LoadedDocument
 import app.opendocument.droid.document.ReadingPosition
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.DocumentViewModel
 import app.opendocument.droid.ui.widget.PartTabs
@@ -16,7 +15,6 @@ class DocumentParts(
     private val fragment: DocumentFragment,
     private val state: DocumentViewModel,
     private val editing: DocumentEditing,
-    private val analyticsManager: AnalyticsManager,
     tabsRow: View,
     page: View,
     private val onChanged: () -> Unit,
@@ -34,12 +32,10 @@ class DocumentParts(
             }
 
             override fun onMoveSheet(from: Int, to: Int) = editing.ifUnlocked {
-                analyticsManager.report("edit_sheet")
                 fragment.pageView?.pages?.moveSheet(from, to)
             }
 
             override fun onDeleteSheet(index: Int) = editing.ifUnlocked {
-                analyticsManager.report("edit_sheet")
                 fragment.pageView?.pages?.removeSheet(index)
             }
         }
@@ -62,7 +58,6 @@ class DocumentParts(
     override fun show(index: Int) = tabs.select(index)
 
     override fun insert(index: Int) {
-        analyticsManager.report("edit_sheet")
         fragment.pageView?.pages?.insertSheet(index)
     }
 

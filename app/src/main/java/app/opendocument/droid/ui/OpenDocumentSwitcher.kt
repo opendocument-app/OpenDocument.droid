@@ -4,7 +4,6 @@ import android.app.Activity
 import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.document.DocumentHalves
 
@@ -16,7 +15,6 @@ class OpenDocumentSwitcher(
     private val activity: Activity,
     private val host: Host,
     private val halves: DocumentHalves,
-    private val analyticsManager: AnalyticsManager,
 ) {
 
     /** The window the documents are in. */
@@ -102,7 +100,6 @@ class OpenDocumentSwitcher(
             return
         }
 
-        analyticsManager.report("open_document_shown")
         leaveShown { host.prepareToShow(open).opening.reopen(open) }
     }
 
@@ -160,7 +157,6 @@ class OpenDocumentSwitcher(
     /** Closes the open document [id], which asks about edits no save has written. */
     fun close(id: String) {
         val open = OpenDocuments.byId(activity, id) ?: return
-        analyticsManager.report("open_document_closed")
 
         val shown = halves.all.firstOrNull { it.openId == id }
         if (shown != null) {
@@ -180,7 +176,6 @@ class OpenDocumentSwitcher(
 
         UnsavedEditsDialog.show(
             activity,
-            analyticsManager,
             open.file.filename,
             save = {
                 saveWhenShown = id
@@ -266,7 +261,6 @@ class OpenDocumentSwitcher(
     /** Next to the document on screen goes the one shown before it. */
     fun toggleSideBySide() {
         val other = halves.other
-        analyticsManager.report(if (other == null) "side_by_side" else "side_by_side_end")
         if (other != null) {
             leaveHalf(other)
 
