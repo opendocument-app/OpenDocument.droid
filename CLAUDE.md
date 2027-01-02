@@ -31,7 +31,8 @@ OpenDocument.core; documents stay on the device.
 another open document, `DocumentHalves` has the one or two on screen, `LaunchPrompts` decides what
 comes up by itself. In `DocumentFragment`, `DocumentSaving` saves, `EditsKeeper` keeps
 unsaved edits, `DocumentEditing` drives the strip, and `DocumentMenu` says which actions a document
-takes. An `OpenDocument` changes only through its own operations. Give a new concern
+takes. `DocumentViewModel` is the one place for the state of the document on screen. It and an
+`OpenDocument` change only through their own operations. Give a new concern
 a class of its own rather than more members to `MainActivity`, `DocumentFragment` or `PageView`.
 
 `DocumentRequest` describes the open request; `IdentifiedFile` describes the cached

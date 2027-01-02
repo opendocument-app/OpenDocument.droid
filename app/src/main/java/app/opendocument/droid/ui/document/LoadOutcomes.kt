@@ -67,8 +67,7 @@ class LoadOutcomes(
         }
 
         // needs to be kept for errors too for features like "Open With" to work
-        state.lastRequest = request
-        state.lastFile = file
+        state.answered(request, file)
 
         delayed = null
 
@@ -80,15 +79,12 @@ class LoadOutcomes(
             return
         }
 
-        state.lastDocument = document
-        state.rendersOriginal = false
-        keeper.startSession(document)
+        state.show(document)
         keeper.followOpenDocument(document)
 
         parts.clear()
 
-        val load = state.pending
-        state.pending = null
+        val load = state.endLoad()
         val place = load?.position ?: position
 
         fragment.onLoaded(document, place)

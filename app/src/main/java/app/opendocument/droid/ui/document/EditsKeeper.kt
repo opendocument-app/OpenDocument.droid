@@ -70,10 +70,7 @@ class EditsKeeper(
 
     /** The edits [document] gets from here on have a checkpoint of their own. */
     fun startSession(document: LoadedDocument) {
-        if (state.session == null || state.sessionFile != document.file.cacheUri) {
-            state.session = Checkpoints.Session(document.request.checkpoint)
-            state.sessionFile = document.file.cacheUri
-        }
+        state.startSession(document)
         followSession()
     }
 
@@ -88,34 +85,30 @@ class EditsKeeper(
     /** The edits are saved, or given up. */
     fun endSession() {
         autosave.reset()
-        state.session?.let { Checkpoints.delete(fragment.requireContext(), it) }
-        state.session = null
+        state.endSession()?.let { Checkpoints.delete(fragment.requireContext(), it) }
         followSession()
     }
 
     /** The activity was made anew, as for the dark theme: the page, and the edits on it, went. */
     fun offerLostEdits() {
         // the page may have been left before it told of its first edit
-        if (!state.editsDirty && !state.wasEditing && !state.asksAboutNewerEdits) {
+        if (!state.mayHaveLostEdits) {
             return
         }
 
-        state.asksAboutNewerEdits = state.lastDocument?.request?.checkpoint != null
         fragment.setEditState(dirty = false, canUndo = false, canRedo = false)
-        state.leftSession = state.leftSession ?: state.session
-        state.session = null
-        state.lastDocument?.let { startSession(it) }
+        state.losePage()
+        followSession()
         offerLeftEdits()
     }
 
     /** Asks about the edits of a page that is gone, unless a save of them is still to come. */
     fun offerLeftEdits() {
         val document = state.lastDocument ?: return
-        if (state.leftSession == null || isBeingSaved(document)) {
+        if (isBeingSaved(document) || state.takeLeftSession() == null) {
             return
         }
 
-        state.leftSession = null
         // the newer edits of a restored document are kept under its own name
         offerKeptEdits(document, except = emptyList())
     }
@@ -126,8 +119,7 @@ class EditsKeeper(
 
     /** [payload] was saved, and is not to be asked about. */
     fun endLeftSession(payload: String?) {
-        val left = state.leftSession ?: return
-        state.leftSession = null
+        val left = state.takeLeftSession() ?: return
         // that of a restored document goes on, and ends with the page
         if (payload != null && left.id != state.session?.id) {
             Checkpoints.deleteSaved(fragment.requireContext(), left, payload)
@@ -164,7 +156,7 @@ class EditsKeeper(
                     document.file,
                     id = state.openId ?: UUID.randomUUID().toString(),
                 )
-            state.openId = open.id
+            state.follow(open.id)
             OpenDocuments.add(context, open)
         }
 
