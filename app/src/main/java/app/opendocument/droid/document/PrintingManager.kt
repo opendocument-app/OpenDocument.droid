@@ -16,7 +16,6 @@ import android.webkit.WebView
 import app.opendocument.droid.R
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.activity.MainActivity
-import com.commonsware.android.print.PdfDocumentAdapter
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -43,7 +42,8 @@ class PrintingManager {
     }
 
     fun print(activity: MainActivity, pdfFile: File) {
-        print(activity, PdfDocumentAdapter(activity, JOB_NAME, pdfFile), firstPageSize(pdfFile)) {}
+        val adapter = PdfPrintAdapter(JOB_NAME, pdfFile, activity.crashManager)
+        print(activity, adapter, firstPageSize(pdfFile)) {}
     }
 
     private fun print(
