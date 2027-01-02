@@ -2,7 +2,6 @@ package app.opendocument.droid.ui
 
 import app.opendocument.droid.R
 import app.opendocument.droid.document.PrintingManager
-import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.settings.DocumentDarkening
 import app.opendocument.droid.settings.NightModeSetting
 import app.opendocument.droid.settings.PageByPageSetting
@@ -38,7 +37,6 @@ class DocumentCommands(private val activity: MainActivity) {
                 }
 
                 analyticsManager.report("menu_search")
-                analyticsManager.report(AnalyticsConstants.EVENT_SEARCH)
             }
 
             DocumentAction.OPEN_WITH -> {

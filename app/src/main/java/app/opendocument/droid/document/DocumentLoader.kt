@@ -420,6 +420,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 document.request.written = saved
             }
 
+            report("save_success", document.file)
+
             deliver(::saveListener) { it.onSaveSuccess(document, target, saved, complete) }
         } catch (e: Throwable) {
             failed("save_error", document.file, document.request, e)

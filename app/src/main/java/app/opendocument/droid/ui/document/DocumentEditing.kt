@@ -318,6 +318,8 @@ class DocumentEditing(
             return
         }
 
+        analyticsManager.report("edit_refused", "reason", reason)
+
         val message =
             when (reason) {
                 "newLine" -> R.string.edit_refused_new_line

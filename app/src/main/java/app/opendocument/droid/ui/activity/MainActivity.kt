@@ -282,7 +282,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         // with different alias defaults have to be corrected even when the app is launched
         // straight into a document and the landing screen is never shown
         val catchAllEnabled = CatchAllSetting.applyOnLaunch(this)
-        analyticsManager.report(if (catchAllEnabled) "catch_all_enabled" else "catch_all_disabled")
+        analyticsManager.report(
+            if (catchAllEnabled) "launch_catch_all_enabled" else "launch_catch_all_disabled"
+        )
 
         // reclaims the grants of documents that dropped off the recent list; hits the
         // filesystem and the permission binder, so off the main thread
@@ -606,11 +608,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             fragment.editWhenFocused = edit
 
             crashManager.log("loading document at: $uri")
-            analyticsManager.report(
-                AnalyticsConstants.EVENT_VIEW_ITEM,
-                AnalyticsConstants.PARAM_ITEM_NAME,
-                uri.toString(),
-            )
+            analyticsManager.report(AnalyticsConstants.EVENT_VIEW_ITEM)
 
             // Keep grants through asynchronous loads. isRetained covers documents opened from
             // recents.

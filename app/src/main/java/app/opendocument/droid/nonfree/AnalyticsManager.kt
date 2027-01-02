@@ -7,6 +7,8 @@ import android.util.Log
 /**
  * Reporting has been local logging only since the firebase analytics integration was removed; the
  * call sites are kept so an analytics backend can be wired back in here.
+ *
+ * Nothing that names a document goes in here: no address, no file name.
  */
 class AnalyticsManager {
 
@@ -19,7 +21,7 @@ class AnalyticsManager {
         key2: String? = null,
         value2: Any? = null,
     ) {
-        // keys only: callers pass document uris as values, which have no business in logcat
+        // keys only: what someone does with a document has no business in logcat
         Log.i(
             TAG,
             buildString {

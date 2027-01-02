@@ -37,8 +37,6 @@ class DocumentHandover(
             "reopen_offer",
             AnalyticsConstants.PARAM_CONTENT_TYPE,
             file?.mimeType,
-            AnalyticsConstants.PARAM_CONTENT,
-            request.uri,
         )
 
         SnackbarHelper.show(
