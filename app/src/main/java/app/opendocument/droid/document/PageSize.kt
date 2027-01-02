@@ -1,12 +1,15 @@
 package app.opendocument.droid.document
 
+import android.os.Parcelable
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.parcelize.Parcelize
 
 /** A page in thousandths of an inch, what [android.print.PrintAttributes.MediaSize] measures in. */
-class PageSize(val widthMils: Int, val heightMils: Int) {
+@Parcelize
+class PageSize(val widthMils: Int, val heightMils: Int) : Parcelable {
 
     val isLandscape: Boolean
         get() = widthMils > heightMils
