@@ -30,6 +30,7 @@ import app.opendocument.droid.library.CheckpointStore
 import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
+import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import app.opendocument.droid.ui.document.Autosave
 import app.opendocument.droid.ui.document.DocumentDisplay
@@ -55,6 +56,8 @@ import org.json.JSONObject
 
 /** Shows one document: its page, with the bars, tabs and tools around it. */
 class DocumentFragment : Fragment() {
+
+    private lateinit var analyticsManager: AnalyticsManager
 
     lateinit var crashManager: CrashManager
         private set
@@ -184,6 +187,7 @@ class DocumentFragment : Fragment() {
         pageContainer = view.findViewById(R.id.page_container)
 
         val mainActivity = requireActivity() as MainActivity
+        analyticsManager = mainActivity.analyticsManager
         crashManager = mainActivity.crashManager
 
         createParts(view, mainActivity)
@@ -209,11 +213,11 @@ class DocumentFragment : Fragment() {
     /** What the fragment is made of, each made from those before it. */
     private fun createParts(view: View, mainActivity: MainActivity) {
         documentLoader = mainActivity.halves.loaderOf(this)
-        keeper = EditsKeeper(this, state, crashManager)
+        keeper = EditsKeeper(this, state, analyticsManager, crashManager)
         // the activity's, so it sits above the banner - see main.xml
         editing = DocumentEditing(this, inserts, mainActivity.findViewById(R.id.editing_tools))
         saving = DocumentSaving(this, state, keeper, documentLoader, crashManager)
-        handover = DocumentHandover(documentLoader, crashManager)
+        handover = DocumentHandover(documentLoader, analyticsManager, crashManager)
         progress = LoadProgress(this, crashManager)
         opening = DocumentOpening(this, state, documentLoader, saving)
         display = DocumentDisplay(this, state)
@@ -244,6 +248,7 @@ class DocumentFragment : Fragment() {
                 parts,
                 passwordPrompt,
                 handover,
+                analyticsManager,
                 crashManager,
             )
 
@@ -320,6 +325,11 @@ class DocumentFragment : Fragment() {
         // the mode it is meant to be in, which a save carries over to the written document
         preparePage(document, document.request.editable)
         showEditingTools(document, document.request.editable)
+
+        analyticsManager.setCurrentScreen(
+            requireActivity(),
+            document.file.mimeType ?: UNKNOWN_FILE_TYPE,
+        )
 
         // always, and not only when there is something to put back: a reload that failed on the
         // way here would otherwise leave its place waiting for the next document opened
@@ -952,5 +962,8 @@ class DocumentFragment : Fragment() {
         const val SAVED_KEY_PAYLOAD_MARK = "PAYLOAD_MARK"
         const val SAVED_KEY_PLACE = "PLACE"
         const val SAVED_KEY_OPEN_ID = "OPEN_ID"
+
+        /** What the analytics screen name is when nothing could name the bytes. */
+        const val UNKNOWN_FILE_TYPE = "N/A"
     }
 }

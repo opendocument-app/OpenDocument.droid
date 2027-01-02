@@ -3,7 +3,6 @@ package app.opendocument.droid.ui.support
 import android.widget.LinearLayout
 import app.opendocument.droid.R
 import app.opendocument.droid.nonfree.AdManager
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.BillingManager
 import app.opendocument.droid.nonfree.Features
 import app.opendocument.droid.nonfree.PlayServices
@@ -75,7 +74,7 @@ class Store(
         openBilling(trialScreens)
 
         if (billingManager.startedTrial()) {
-            AnalyticsManager.report("trial_started")
+            activity.analyticsManager.report("trial_started")
         }
     }
 

@@ -6,7 +6,6 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ActionMode
 import app.opendocument.droid.R
 import app.opendocument.droid.document.EditingKind
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.ui.SnackbarHelper
 import app.opendocument.droid.ui.activity.DocumentFragment
 import app.opendocument.droid.ui.activity.MainActivity
@@ -106,7 +105,7 @@ class EditActionModeCallback(
             }
 
             R.id.edit_save -> {
-                AnalyticsManager.report("menu_edit_save")
+                activity.analyticsManager.report("menu_edit_save")
 
                 activity.saves.save(documentFragment)
             }

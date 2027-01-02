@@ -13,6 +13,7 @@ import app.opendocument.droid.library.CheckpointStore
 import app.opendocument.droid.library.Origin
 import app.opendocument.droid.library.PersistedUriPermissions
 import app.opendocument.droid.library.RecentDocumentsUtil
+import app.opendocument.droid.nonfree.AnalyticsConstants
 import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.nonfree.CrashManager
 import java.io.File
@@ -34,6 +35,8 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
     private val backgroundHandler = Handler(backgroundThread.looper)
 
     private val crashManager = CrashManager().apply { initialize() }
+
+    private val analyticsManager = AnalyticsManager().apply { initialize(context) }
 
     private val fileIdentifier = FileIdentifier(crashManager)
 
@@ -331,7 +334,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
                 }
             }
 
-            AnalyticsManager.report("load_success")
+            report("load_success", file)
 
             val document = hosted.loaded(request, file)
             deliver(::loadListener) { it.onLoadSuccess(document, position) }
@@ -345,7 +348,7 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
             encrypted(request, file, e)
         } catch (e: CoreServer.NetworkDenied) {
             // the user's setting, not a bug: reported, not logged as a crash
-            AnalyticsManager.report("load_error_network_denied")
+            report("load_error_network_denied", file)
 
             deliver(::loadListener) { it.onError(request, file, e) }
         } catch (e: Throwable) {
@@ -425,13 +428,17 @@ class DocumentLoader(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun report(event: String, file: IdentifiedFile?) {
+        analyticsManager.report(event, AnalyticsConstants.PARAM_CONTENT_TYPE, file?.mimeType)
+    }
+
     private fun failed(
         event: String,
         file: IdentifiedFile?,
         request: DocumentRequest,
         error: Throwable,
     ) {
-        AnalyticsManager.report(event)
+        report(event, file)
         crashManager.log(error, request.uri)
     }
 

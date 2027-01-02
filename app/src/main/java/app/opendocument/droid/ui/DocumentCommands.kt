@@ -2,7 +2,6 @@ package app.opendocument.droid.ui
 
 import app.opendocument.droid.R
 import app.opendocument.droid.document.PrintingManager
-import app.opendocument.droid.nonfree.AnalyticsManager
 import app.opendocument.droid.settings.DocumentDarkening
 import app.opendocument.droid.settings.NightModeSetting
 import app.opendocument.droid.settings.PageByPageSetting
@@ -76,7 +75,7 @@ class DocumentCommands(private val activity: MainActivity) {
             }
 
             DocumentAction.EDIT_ENCRYPTED -> {
-                AnalyticsManager.report("menu_edit_encrypted")
+                activity.analyticsManager.report("menu_edit_encrypted")
 
                 SnackbarHelper.show(activity, R.string.edit_refused_encrypted)
             }

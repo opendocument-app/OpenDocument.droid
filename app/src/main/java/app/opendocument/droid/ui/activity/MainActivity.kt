@@ -151,6 +151,9 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
     lateinit var crashManager: CrashManager
         private set
 
+    lateinit var analyticsManager: AnalyticsManager
+        private set
+
     private lateinit var store: Store
 
     val support: SupportOffers
@@ -249,6 +252,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
 
         crashManager = CrashManager()
         crashManager.initialize()
+        analyticsManager = AnalyticsManager()
+        analyticsManager.initialize(this)
 
         commands = DocumentCommands(this)
         checkpointOffers =
@@ -256,7 +261,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
                 actionModes.finish()
                 restore(it)
             }
-        prompts = LaunchPrompts(this, promptsHost)
+        prompts = LaunchPrompts(this, promptsHost, analyticsManager)
         screen = ScreenMode(this, insetRoot) { updateDocumentActionsVisible() }
         switcher = OpenDocumentSwitcher(this, this, halves)
         store =
@@ -324,6 +329,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             if (data != null) {
                 loadOnStart = data
                 documentOpenedExternally = true
+            } else {
+                analyticsManager.setCurrentScreen(this, "screen_main")
             }
 
             // asked even when opened with a file, so a new install is told apart from an update
@@ -338,6 +345,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             }
         } else {
             crashManager.log("onCreate empty")
+
+            analyticsManager.setCurrentScreen(this, "screen_main")
         }
     }
 
@@ -797,7 +806,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
      * the editing scope that pro brings.
      */
     private fun onUnlocked(purchased: Boolean) {
-        AnalyticsManager.report(if (purchased) "pass_unlocked" else "pass_restored")
+        analyticsManager.report(if (purchased) "pass_unlocked" else "pass_restored")
 
         val editing = documentFragment?.isEditing() == true
 
@@ -879,7 +888,7 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
             return
         }
 
-        AnalyticsManager.report("close_failed_document")
+        analyticsManager.report("close_failed_document")
         switcher.takeSaveRequest(fragment.openId)
 
         closeDocument(fragment, hasFailed = true)
@@ -1042,6 +1051,8 @@ class MainActivity : AppCompatActivity(), OpenDocumentSwitcher.Host, DocumentAct
         // comes first, and the screen waits for it
         store.recheckTrial()
         handler.post { prompts.showScreenIfDue() }
+
+        analyticsManager.setCurrentScreen(this, "screen_main")
     }
 
     fun findDocument() {

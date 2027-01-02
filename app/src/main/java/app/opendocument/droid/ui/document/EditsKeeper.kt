@@ -22,6 +22,7 @@ import java.util.UUID
 class EditsKeeper(
     private val fragment: DocumentFragment,
     private val state: DocumentViewModel,
+    private val analyticsManager: AnalyticsManager,
     crashManager: CrashManager,
 ) {
 
@@ -46,7 +47,7 @@ class EditsKeeper(
                 get() = state.session
 
             override fun onNotKept(time: Long) {
-                AnalyticsManager.report("checkpoint_failed")
+                analyticsManager.report("checkpoint_failed")
                 val activity = fragment.activity as? MainActivity ?: return
 
                 SnackbarHelper.show(
