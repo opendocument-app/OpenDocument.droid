@@ -45,7 +45,8 @@ app settings and consent belong on the landing screen. "Support the app" is on b
 ## Build and editions
 
 Minimum SDK 26, target 36, compile 37. Compile and target differ intentionally.
-AGP supplies Kotlin support; do not apply a Kotlin plugin. The root build names one with
+AGP supplies Kotlin support; do not apply the Kotlin Android plugin. Only the compiler plugin
+`parcelize` is applied, for what goes into the saved state. The root build names one with
 `apply false` only to raise the compiler's version. Versions live in
 `gradle/libs.versions.toml`. Keep R8, resource shrinking, and configuration caching.
 The release version comes from `-Podr.version`; do not duplicate it in the manifest.
@@ -186,5 +187,4 @@ Capture phone and tablet sets, with the tablet filling both Play tablet slots. C
 both `04-edit` and `04-edit-lite`; staging selects the edition's image. Screenshot failure
 must not block listing text uploads. Do not add screenshot hooks to production code.
 
-Use JVM annotations only where reflection requires them: Parcelable `CREATOR` fields
-and instrumented JUnit `@BeforeClass`/`@AfterClass` methods.
+Use JVM annotations only where reflection requires them: instrumented JUnit `@BeforeClass`/`@AfterClass` methods.

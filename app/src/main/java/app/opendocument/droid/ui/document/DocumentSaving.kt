@@ -250,7 +250,7 @@ class DocumentSaving(
         Checkpoints.keep(
             context,
             session,
-            document.with(request),
+            document.copy(request = request),
             edits,
             fragment.currentPosition(),
             crashManager,
