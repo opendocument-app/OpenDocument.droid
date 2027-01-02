@@ -26,7 +26,6 @@ import app.opendocument.droid.document.PageSize
 import app.opendocument.droid.document.PrintingManager
 import app.opendocument.droid.document.ReadingPosition
 import app.opendocument.droid.library.Checkpoint
-import app.opendocument.droid.library.CheckpointStore
 import app.opendocument.droid.library.Checkpoints
 import app.opendocument.droid.library.OpenDocument
 import app.opendocument.droid.library.OpenDocuments
@@ -286,7 +285,7 @@ class DocumentFragment : Fragment() {
         // an action mode does not outlive its activity, so neither does the edit mode
         isStale = isNew && (state.lastRequest != null || state.openId != null)
         if (isStale) {
-            state.lastRequest?.editable = false
+            state.isEditing = false
             return
         }
 
@@ -295,7 +294,7 @@ class DocumentFragment : Fragment() {
         val document = state.lastDocument ?: return
         crashManager.log("restoring lastDocument")
 
-        state.lastRequest?.editable = false
+        state.isEditing = false
         preparePage(document, isEditing = false)
         keeper.followOpenDocument(document)
         keeper.offerLostEdits()
@@ -343,25 +342,8 @@ class DocumentFragment : Fragment() {
      */
     private fun restoreState(savedInstanceState: Bundle, isNew: Boolean): Boolean {
         try {
-            if (state.lastRequest == null) {
-                @Suppress("DEPRECATION") // the typed getParcelable overload needs API 33
-                state.lastRequest = savedInstanceState.getParcelable(SAVED_KEY_LAST_REQUEST)
-
-                @Suppress("DEPRECATION")
-                state.lastFile = savedInstanceState.getParcelable(SAVED_KEY_LAST_FILE)
-
-                @Suppress("DEPRECATION")
-                state.lastDocument = savedInstanceState.getParcelable(SAVED_KEY_LAST_DOCUMENT)
-                state.openId = savedInstanceState.getString(SAVED_KEY_OPEN_ID)
-                // Parceling separately breaks the shared request identity.
-                state.lastDocument?.let { state.lastRequest = it.request }
-            }
-            if (state.currentEditPayload == null) {
-                state.currentEditPayload =
-                    savedInstanceState.getString(SAVED_KEY_CURRENT_EDIT_PAYLOAD)
-            }
+            state.readFrom(savedInstanceState, isNew)
             if (isNew) {
-                state.lostPayloadMark = savedInstanceState.getString(SAVED_KEY_PAYLOAD_MARK)
                 return false
             }
 
@@ -423,15 +405,7 @@ class DocumentFragment : Fragment() {
 
         crashManager.log("onSaveInstanceState")
 
-        outState.putParcelable(SAVED_KEY_LAST_REQUEST, state.lastRequest)
-        outState.putParcelable(SAVED_KEY_LAST_FILE, state.lastFile)
-        outState.putParcelable(SAVED_KEY_LAST_DOCUMENT, state.lastDocument)
-        val payload = state.currentEditPayload
-        val mark = payload?.let { CheckpointStore.markOf(it) } ?: state.lostPayloadMark
-        outState.putString(SAVED_KEY_PAYLOAD_MARK, mark)
-        outState.putString(SAVED_KEY_CURRENT_EDIT_PAYLOAD, payload.takeIf { mark == null })
-
-        outState.putString(SAVED_KEY_OPEN_ID, state.openId)
+        state.writeTo(outState)
         outState.putString(SAVED_KEY_PLACE, pageView?.place)
 
         pageView?.saveState(outState)
@@ -451,7 +425,7 @@ class DocumentFragment : Fragment() {
 
         // closing the document, or leaving the app with it open
         rememberPosition()
-        state.wasEditing = state.lastRequest?.editable == true
+        state.stop()
         keeper.autosave.onLeave()
     }
 
@@ -488,8 +462,7 @@ class DocumentFragment : Fragment() {
         if (state.lastDocument == null || state.pending != null || isStale || open == null) {
             // the reload after a save has a page in the edit mode still
             (activity as? MainActivity)?.endModeOf(this)
-            state.openId = null
-            state.session = null
+            state.leave()
             editWhenFocused = false
             progress.dismiss()
             open?.leaveUnloaded(wasEditing)
@@ -509,10 +482,9 @@ class DocumentFragment : Fragment() {
             if (error == null) {
                 // the checkpoint stays: it is what the document lives as from here on
                 keeper.autosave.reset()
-                state.session = null
+                state.endSession()
                 (activity as? MainActivity)?.endModeOf(this)
-                state.editsDirty = false
-                state.openId = null
+                state.leave()
                 editWhenFocused = false
                 unload()
                 open.leave(position, checkpoint, wasEditing)
@@ -526,8 +498,7 @@ class DocumentFragment : Fragment() {
         rememberPosition()
         keeper.endSession()
         (activity as? MainActivity)?.endModeOf(this)
-        state.editsDirty = false
-        state.openId = null
+        state.leave()
         editWhenFocused = false
         progress.dismiss()
         unload()
@@ -551,7 +522,7 @@ class DocumentFragment : Fragment() {
     var openId: String?
         get() = state.openId
         set(value) {
-            state.openId = value
+            state.follow(value)
         }
 
     /** The entry this shows. Only while attached. */
@@ -573,7 +544,7 @@ class DocumentFragment : Fragment() {
         }
 
         val document = state.lastDocument ?: return
-        requireLastRequest().editable = editing
+        state.isEditing = editing
 
         if (editing) {
             this.editing.onStart()
@@ -624,14 +595,8 @@ class DocumentFragment : Fragment() {
 
     /** The old page is going away, but a theme change keeps the view model. */
     fun forgetDiscardedEdits() {
-        state.currentEditPayload = null
-        state.editsDirty = false
-        state.asksAboutNewerEdits = false
+        state.giveUpEdits()
         keeper.endSession()
-        state.lastRequest?.let {
-            state.rendersOriginal = it.checkpoint != null
-            it.checkpoint = null
-        }
         keeper.followUnsavedEdits()
     }
 
@@ -699,9 +664,7 @@ class DocumentFragment : Fragment() {
         }
 
     fun setEditState(dirty: Boolean, canUndo: Boolean, canRedo: Boolean) {
-        state.editsDirty = dirty
-        state.canUndo = canUndo
-        state.canRedo = canRedo
+        state.setEdits(dirty, canUndo, canRedo)
 
         if (hasTools) {
             (activity as? MainActivity)?.actionModes?.editing?.setUndoState(canUndo, canRedo)
@@ -782,7 +745,7 @@ class DocumentFragment : Fragment() {
     fun unload() {
         // nothing left to save or to switch tabs on. the request and the file stay: they are what
         // the reopen offer raised over this works from
-        state.lastDocument = null
+        state.unload()
         overview.close()
 
         actions.setActions(emptyList(), null)
@@ -865,11 +828,10 @@ class DocumentFragment : Fragment() {
     fun isShowingDocument(): Boolean = state.lastDocument != null
 
     /** Whether the document is in edit mode. */
-    fun isEditing(): Boolean = state.lastRequest?.editable == true
+    fun isEditing(): Boolean = state.isEditing
 
-    /** Whether the page holds edits or marks no save has written. */
-    fun hasUnsavedEdits(): Boolean =
-        state.editsDirty || state.lastDocument?.request?.checkpoint != null
+    /** See [DocumentViewModel.hasUnsavedEdits]. */
+    fun hasUnsavedEdits(): Boolean = state.hasUnsavedEdits
 
     /** Like [hasUnsavedEdits], but hears of an open cell too, which the page does not tell of. */
     fun askForEdits(onAnswer: (Boolean) -> Unit) {
@@ -956,13 +918,7 @@ class DocumentFragment : Fragment() {
     }
 
     private companion object {
-        const val SAVED_KEY_LAST_REQUEST = "LAST_REQUEST"
-        const val SAVED_KEY_LAST_FILE = "LAST_FILE"
-        const val SAVED_KEY_LAST_DOCUMENT = "LAST_DOCUMENT"
-        const val SAVED_KEY_CURRENT_EDIT_PAYLOAD = "CURRENT_HTML_DIFF"
-        const val SAVED_KEY_PAYLOAD_MARK = "PAYLOAD_MARK"
         const val SAVED_KEY_PLACE = "PLACE"
-        const val SAVED_KEY_OPEN_ID = "OPEN_ID"
 
         /** What the analytics screen name is when nothing could name the bytes. */
         const val UNKNOWN_FILE_TYPE = "N/A"

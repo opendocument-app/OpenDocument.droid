@@ -61,7 +61,7 @@ class DocumentOpening(
 
     /** Shows [open] again, with its edits and where it was read. */
     fun reopen(open: OpenDocument) {
-        state.openId = open.id
+        state.follow(open.id)
         val expected = open.checkpoint
         val checkpoint = expected?.let { CheckpointStore.of(fragment.requireContext()).read(it) }
         if (checkpoint != null) {
@@ -112,8 +112,7 @@ class DocumentOpening(
         fragment.renewPageView()
 
         request.checkpoint = checkpoint.id
-        state.restoredTime = checkpoint.time
-        state.session = null
+        state.restore(checkpoint)
         begin(
             DocumentViewModel.Load(
                 request,
@@ -208,11 +207,7 @@ class DocumentOpening(
     }
 
     private fun begin(load: DocumentViewModel.Load) {
-        state.pending = load
-        state.currentEditPayload = null
-        state.lostPayloadMark = null
-        state.leftSession = null
-        load.encryptedFile = null
+        state.begin(load)
 
         fragment.onLoadBegins()
 

@@ -10,7 +10,6 @@ import app.opendocument.droid.document.LoadedDocument
 import app.opendocument.droid.files.WritableUri
 import app.opendocument.droid.library.CheckpointStore
 import app.opendocument.droid.library.Checkpoints
-import app.opendocument.droid.library.OpenDocuments
 import app.opendocument.droid.library.Origin
 import app.opendocument.droid.library.PersistedUriPermissions
 import app.opendocument.droid.nonfree.CrashManager
@@ -79,7 +78,7 @@ class DocumentSaving(
         val page = fragment.pageView ?: return
         val document = state.lastDocument ?: return
         if (!fragment.hasUnsavedEdits() && !fragment.isEditing()) {
-            state.currentEditPayload = null
+            state.handOver(null)
             callback()
             return
         }
@@ -97,7 +96,7 @@ class DocumentSaving(
                 return@requestEditPayload
             }
 
-            state.currentEditPayload = payload
+            state.handOver(payload)
             preparedPage = page
             callback()
         }
@@ -134,7 +133,7 @@ class DocumentSaving(
                 checkpoint.document
             }
 
-        state.saving = DocumentViewModel.Saving(state.currentEditPayload)
+        state.startSaving()
         loader.save(document, outFile, state.currentEditPayload, kept)
     }
 
@@ -154,7 +153,7 @@ class DocumentSaving(
             return
         }
 
-        state.currentEditPayload = null
+        state.handOver(null)
         keeper.endLeftSession(payload)
 
         SnackbarHelper.show(
@@ -284,14 +283,14 @@ class DocumentSaving(
             return
         }
 
-        state.currentEditPayload = null
+        state.handOver(null)
         fragment.opening.setApartFromOriginal(document)
         end(isOver = false)
     }
 
     override fun onSaveError(document: LoadedDocument, target: Uri?) {
         if (target != null && target == document.request.uri) {
-            state.refusedWriteBack = target
+            state.refuseWriteBack(target)
         }
         fail(document, target)
     }
@@ -302,7 +301,7 @@ class DocumentSaving(
 
         // said over another document too: nothing else tells that the edits were not written
         if (state.isShown(document)) {
-            state.currentEditPayload = null
+            state.handOver(null)
         }
 
         SnackbarHelper.show(
@@ -318,7 +317,7 @@ class DocumentSaving(
 
     /** The save under way is over: the document is what was saved, or as unsaved as before. */
     fun end(isOver: Boolean = true) {
-        state.saving = null
+        state.endSaving()
         val waiting = afterSave.toList()
         afterSave.clear()
         if (!isOver && waiting.isNotEmpty()) {
@@ -330,7 +329,7 @@ class DocumentSaving(
     /** The open entry is of [target] already while that loads, with [checkpoint] as its edits. */
     private fun followSave(target: Uri, checkpoint: String?) {
         val context = fragment.requireContext()
-        val open = OpenDocuments.byId(context, state.openId) ?: return
+        val open = fragment.openDocument ?: return
         leftCheckpoint()?.let { Checkpoints.delete(context, it) }
         open.saveTo(target, PersistedUriPermissions.isRetained(context, target), checkpoint)
     }
