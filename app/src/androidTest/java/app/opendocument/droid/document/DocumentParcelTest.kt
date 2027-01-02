@@ -5,6 +5,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import kotlinx.parcelize.parcelableCreator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -14,9 +15,9 @@ import org.junit.runner.RunWith
 /**
  * The saved instance state of an open document, written and read back.
  *
- * `DocumentFragment` parcels these into the bundle that survives process death, where a field
- * written and read in a different order is silently the neighbouring one. Nothing else covers the
- * round trip - the recreation test restores from the view model, which does not parcel.
+ * `DocumentFragment` parcels these into the bundle that survives process death, where a property
+ * outside of the constructor is silently left out. Nothing else covers the round trip - the
+ * recreation test restores from the view model, which does not parcel.
  *
  * Instrumented because [Parcel] is the framework's.
  */
@@ -31,14 +32,22 @@ class DocumentParcelTest {
                 .apply {
                     editable = true
                     password = "passwort"
+                    checkpoint = "checkpoint"
+                    originChanged = true
+                    modified = 42L
+                    originMissing = true
                 }
 
-        val restored = roundTrip(request, DocumentRequest.CREATOR)
+        val restored = roundTrip(request, parcelableCreator<DocumentRequest>())
 
         assertEquals(request.uri, restored.uri)
         assertTrue(restored.persistentUri)
         assertTrue(restored.editable)
         assertEquals("passwort", restored.password)
+        assertEquals("checkpoint", restored.checkpoint)
+        assertTrue(restored.originChanged)
+        assertEquals(42L, restored.modified)
+        assertTrue(restored.originMissing)
     }
 
     @Test
@@ -46,7 +55,7 @@ class DocumentParcelTest {
         val restored =
             roundTrip(
                 DocumentRequest(Uri.parse("content://provider/document/2"), persistentUri = false),
-                DocumentRequest.CREATOR,
+                parcelableCreator<DocumentRequest>(),
             )
 
         assertNull(restored.password)
@@ -64,7 +73,7 @@ class DocumentParcelTest {
                 "odt",
             )
 
-        val restored = roundTrip(file, IdentifiedFile.CREATOR)
+        val restored = roundTrip(file, parcelableCreator<IdentifiedFile>())
 
         assertEquals(file.cacheUri, restored.cacheUri)
         assertEquals("report.odt", restored.filename)
@@ -78,7 +87,7 @@ class DocumentParcelTest {
         val restored =
             roundTrip(
                 IdentifiedFile(Uri.parse("content://provider/cache.1/x.tmp"), "x", null, null),
-                IdentifiedFile.CREATOR,
+                parcelableCreator<IdentifiedFile>(),
             )
 
         assertNull(restored.mimeType)
@@ -114,7 +123,7 @@ class DocumentParcelTest {
                 singlePage = false,
             )
 
-        val restored = roundTrip(document, LoadedDocument.CREATOR)
+        val restored = roundTrip(document, parcelableCreator<LoadedDocument>())
 
         assertEquals(document.request.uri, restored.request.uri)
         assertEquals("budget.ods", restored.file.filename)
@@ -162,7 +171,7 @@ class DocumentParcelTest {
                     locale = "de-AT",
                     singlePage = true,
                 ),
-                LoadedDocument.CREATOR,
+                parcelableCreator<LoadedDocument>(),
             )
 
         assertEquals(1, restored.partTitles.size)
