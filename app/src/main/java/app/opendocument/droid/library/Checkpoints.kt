@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Debug
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import app.opendocument.droid.document.DocumentLoader
 import app.opendocument.droid.document.EditWriter
 import app.opendocument.droid.document.FileCache
@@ -111,7 +110,7 @@ object Checkpoints {
     }
 
     /** What a finished checkpoint tells, on the main thread. */
-    class Outcome(val error: Throwable?, val millis: Long)
+    class Outcome(val error: Throwable?)
 
     /** Deletes what is too old. A document that is still open keeps its edits. */
     fun expire(context: Context) {
@@ -132,13 +131,12 @@ object Checkpoints {
     ) {
         val app = context.applicationContext
         worker.execute {
-            val start = SystemClock.elapsedRealtime()
             val mark = payload.length to payload.hashCode()
             val store = CheckpointStore.of(app)
             val isKept = session.keptPayload == mark && store.read(session.id) != null
             if (session.isDeleted || isKept) {
                 val error = session.keptError.takeIf { !session.isDeleted }
-                main.post { onDone(Outcome(error, 0)) }
+                main.post { onDone(Outcome(error)) }
                 return@execute
             }
 
@@ -150,19 +148,16 @@ object Checkpoints {
                         if (isComplete) null else IOException("the core refused some edits")
                     if (isComplete) {
                         session.lastGood = System.currentTimeMillis()
-                    } else {
-                        keepPayload(store, session, document, payload)
                     }
 
                     session.keptError
                 } catch (e: Throwable) {
                     crashManager.log(e)
-                    keepPayload(store, session, document, payload)
 
                     e
                 }
 
-            main.post { onDone(Outcome(error, SystemClock.elapsedRealtime() - start)) }
+            main.post { onDone(Outcome(error)) }
         }
     }
 
@@ -213,7 +208,6 @@ object Checkpoints {
                 file.filename,
                 file.mimeType,
                 file.extension,
-                request.password != null,
                 document.editing,
                 origin,
                 position,
@@ -237,24 +231,6 @@ object Checkpoints {
 
         if (needed > LARGE_BYTES && needed > memory.availMem - memory.threshold) {
             throw IOException("not enough memory for a checkpoint")
-        }
-    }
-
-    /** The edits themselves, for a file without a password only: they are plain text. */
-    private fun keepPayload(
-        store: CheckpointStore,
-        session: Session,
-        document: LoadedDocument,
-        payload: String,
-    ) {
-        if (document.request.password != null) {
-            return
-        }
-
-        try {
-            store.keepPayload(session.id, payload)
-        } catch (_: Throwable) {
-            // full or refused: the same thing the outcome says already
         }
     }
 

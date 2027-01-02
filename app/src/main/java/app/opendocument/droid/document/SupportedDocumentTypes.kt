@@ -86,20 +86,6 @@ object SupportedDocumentTypes {
     fun isRenderedByCore(mimeType: String?): Boolean =
         mimeType != null && mimeType.lowercase() in CORE_MIME_TYPES
 
-    /**
-     * Whether the core files this as a document rather than text, an image, an archive, a font or
-     * media.
-     */
-    fun isDocument(mimeType: String?): Boolean {
-        if (mimeType == null) {
-            return false
-        }
-
-        val fileType = Odr.fileTypeByMimetype(mimeType) ?: return false
-
-        return Odr.fileCategoryByFileType(fileType) == FileCategory.DOCUMENT
-    }
-
     /** Whether the app should offer itself for this at all. */
     fun isSupported(mimeType: String?, filename: String?): Boolean {
         // a recognised extension has to be able to win on its own, or every octet-stream is lost

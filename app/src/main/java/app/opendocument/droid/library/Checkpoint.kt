@@ -19,7 +19,7 @@ class Origin(val size: Long, val modified: Long?, val sha256: String)
 
 /**
  * A document with edits no save has written yet: [document] is the whole file with them, in its own
- * format, and with its password where it has one ([encrypted]).
+ * format, and with its password where it has one.
  */
 class Checkpoint(
     val id: String,
@@ -28,7 +28,6 @@ class Checkpoint(
     val filename: String,
     val mimeType: String?,
     val extension: String?,
-    val encrypted: Boolean,
     val editing: EditingKind,
     val origin: Origin,
     val position: ReadingPosition?,
@@ -60,7 +59,6 @@ class CheckpointStore(private val root: File) {
                     json.getString("filename"),
                     json.stringOrNull("mimeType"),
                     json.stringOrNull("extension"),
-                    json.getBoolean("encrypted"),
                     EditingKind.valueOf(json.getString("editing")),
                     Origin(
                         origin.getLong("size"),
@@ -115,13 +113,6 @@ class CheckpointStore(private val root: File) {
         }
     }
 
-    /** Puts edits that could not be applied beside the last good checkpoint. */
-    fun keepPayload(id: String, payload: String) {
-        val directory = File(root, id)
-        directory.mkdirs()
-        File(directory, PAYLOAD).writeText(payload)
-    }
-
     fun delete(id: String) {
         File(root, id).deleteRecursively()
     }
@@ -147,7 +138,6 @@ class CheckpointStore(private val root: File) {
             .put("filename", checkpoint.filename)
             .put("mimeType", checkpoint.mimeType ?: JSONObject.NULL)
             .put("extension", checkpoint.extension ?: JSONObject.NULL)
-            .put("encrypted", checkpoint.encrypted)
             .put("editing", checkpoint.editing.name)
             .put(
                 "origin",
@@ -166,7 +156,6 @@ class CheckpointStore(private val root: File) {
         const val MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
 
         private const val DESCRIPTION = "checkpoint.json"
-        private const val PAYLOAD = "payload.json"
 
         /** In characters, of two bytes each. All the saved state of a window has to fit in 1 MB. */
         private const val LARGE_PAYLOAD = 64 * 1024

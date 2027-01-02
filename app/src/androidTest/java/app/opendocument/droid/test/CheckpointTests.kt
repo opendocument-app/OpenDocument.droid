@@ -496,11 +496,10 @@ class CheckpointTests : DocumentTests() {
         composeText(pageView, "SECRETWORD")
         val kept = awaitCheckpoint()
 
-        Assert.assertTrue(kept.encrypted)
         Odr.open(kept.document.path).use { Assert.assertTrue(it.passwordEncrypted()) }
         Assert.assertTrue(contentOf(kept.document, "passwort").contains("SECRETWORD"))
 
-        // edits that cannot be applied would be left as text, were it not for the password
+        // edits that cannot be applied leave no text
         Assert.assertNotNull(keepPayload(kept, fragment, UNREADABLE).error)
         val folder = requireNotNull(kept.document.parentFile)
         Assert.assertEquals(
@@ -530,7 +529,6 @@ class CheckpointTests : DocumentTests() {
         Assert.assertNotNull("it should be told", keepPayload(kept, fragment, UNREADABLE).error)
         Assert.assertEquals(kept.time, requireNotNull(checkpoints().read(kept.id)).time)
         Assert.assertTrue(contentOf(kept.document).contains("KEPTWORD"))
-        Assert.assertTrue(File(kept.document.parentFile, "payload.json").isFile)
     }
 
     /** One refused edit must not end the protection of all the others. */
@@ -565,7 +563,6 @@ class CheckpointTests : DocumentTests() {
         val partial = requireNotNull(checkpoints().read(kept.id))
         Assert.assertNotEquals(kept.document, partial.document)
         Assert.assertTrue(contentOf(partial.document).contains("KEPTWORD"))
-        Assert.assertTrue(File(partial.document.parentFile, "payload.json").isFile)
     }
 
     /** As if the page had handed over [payload]. */
